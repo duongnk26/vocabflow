@@ -1,0 +1,596 @@
+import { createCustomCardId, STATIC_CATALOG, type StaticCatalog } from '../data/catalog';
+import type { ParsedBackup } from '../domain/backup';
+import { createDefaultStats, rollDailyCounters, updateStreakOnStudy } from '../domain/date';
+import { inferDeck } from '../domain/deckHelpers';
+import { calculateSM2 } from '../domain/sm2';
+import { mergeCardProgress, mergeCustomCard, mergeUserProfile } from '../../server/syncLogic';
+import type {
+  CardProgress,
+  DeckId,
+  EffectiveCard,
+  MigrationMetaRecord,
+  Rating,
+  ReviewLog,
+  SyncMetaRecord,
+  UserCustomCard,
+  UserProfileRecord,
+  UserSettings,
+  UserStats
+} from '../types/vocab';
+import { db as defaultDb, type VocabFlowDB } from './db';
+import { DEFAULT_SETTINGS, runMigrationIfNeeded, type MigrationRunResult } from './migration';
+
+export interface HydratedState {
+  cards: EffectiveCard[];
+  stats: UserStats;
+  settings: UserSettings;
+  profileUpdatedAt: number;
+  migration: MigrationRunResult;
+  migrationMeta: MigrationMetaRecord | null;
+  syncMeta: SyncMetaRecord;
+  isPersisted: boolean;
+}
+
+export function composeEffectiveCards(
+  catalog: StaticCatalog,
+  progressRows: CardProgress[],
+  customRows: UserCustomCard[]
+): EffectiveCard[] {
+  const progressMap = new Map<string, CardProgress>();
+  for (const p of progressRows) {
+    progressMap.set(p.cardId, p);
+  }
+
+  const customMap = new Map<string, UserCustomCard>();
+  for (const c of customRows) {
+    customMap.set(c.cardId, c);
+  }
+
+  const cards: EffectiveCard[] = [];
+
+  for (const cat of catalog.allCards) {
+    const override = customMap.get(cat.cardId);
+    if (override?.isDeleted) continue;
+
+    const progress = progressMap.get(cat.cardId);
+    cards.push({
+      id: cat.cardId,
+      deck: override?.deck ?? cat.deck,
+      word: override ? override.word : cat.word,
+      pos: override ? override.pos : cat.pos,
+      ipa: override ? override.ipa : cat.ipa,
+      meaning: override ? override.meaning : cat.meaning,
+      exampleEn: override ? override.exampleEn : cat.exampleEn,
+      exampleVi: override ? override.exampleVi : cat.exampleVi,
+      note: override ? override.note : cat.note,
+      tag: override ? override.tag : cat.tag,
+      repetitions: progress?.repetitions ?? 0,
+      interval: progress?.interval ?? 0,
+      easeFactor: progress?.easeFactor ?? 2.5,
+      nextReview: progress?.nextReview ?? 0,
+      isNew: progress ? progress.isNew : true,
+      lastReviewed: progress?.lastReviewed ?? null,
+      createdAt: override?.createdAt ?? cat.defaultOrder,
+      isCatalog: true,
+      isCustom: Boolean(override)
+    });
+  }
+
+  for (const custom of customRows) {
+    if (custom.isOverride || custom.isDeleted) continue;
+    const progress = progressMap.get(custom.cardId);
+    cards.push({
+      id: custom.cardId,
+      deck: custom.deck,
+      word: custom.word,
+      pos: custom.pos,
+      ipa: custom.ipa,
+      meaning: custom.meaning,
+      exampleEn: custom.exampleEn,
+      exampleVi: custom.exampleVi,
+      note: custom.note,
+      tag: custom.tag,
+      repetitions: progress?.repetitions ?? 0,
+      interval: progress?.interval ?? 0,
+      easeFactor: progress?.easeFactor ?? 2.5,
+      nextReview: progress?.nextReview ?? custom.createdAt,
+      isNew: progress ? progress.isNew : true,
+      lastReviewed: progress?.lastReviewed ?? null,
+      createdAt: custom.createdAt,
+      isCatalog: false,
+      isCustom: true
+    });
+  }
+
+  return cards;
+}
+
+export async function requestPersistentStorage(): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.persist === 'function') {
+      return await navigator.storage.persist();
+    }
+  } catch (err) {
+    console.warn('Persistent storage request skipped:', err);
+  }
+  return false;
+}
+
+function defaultSyncMeta(): SyncMetaRecord {
+  return {
+    key: 'sync',
+    lastSyncedAt: null,
+    userId: null,
+    pendingProgressIds: [],
+    pendingCustomCardIds: [],
+    pendingReviewLogIds: [],
+    profileDirty: false,
+    lastError: null
+  };
+}
+
+async function markDirty(
+  db: VocabFlowDB,
+  patch: {
+    progressIds?: string[];
+    customCardIds?: string[];
+    reviewLogIds?: string[];
+    profileDirty?: boolean;
+  }
+): Promise<SyncMetaRecord> {
+  const existing = (await db.meta.get('sync')) as SyncMetaRecord | undefined;
+  const current = existing || defaultSyncMeta();
+
+  const next: SyncMetaRecord = {
+    ...current,
+    pendingProgressIds: patch.progressIds
+      ? Array.from(new Set([...current.pendingProgressIds, ...patch.progressIds]))
+      : current.pendingProgressIds,
+    pendingCustomCardIds: patch.customCardIds
+      ? Array.from(new Set([...current.pendingCustomCardIds, ...patch.customCardIds]))
+      : current.pendingCustomCardIds,
+    pendingReviewLogIds: patch.reviewLogIds
+      ? Array.from(new Set([...current.pendingReviewLogIds, ...patch.reviewLogIds]))
+      : current.pendingReviewLogIds,
+    profileDirty: patch.profileDirty ? true : current.profileDirty
+  };
+
+  await db.meta.put(next);
+  return next;
+}
+
+export class VocabRepository {
+  readonly db: VocabFlowDB;
+  readonly catalog: StaticCatalog;
+
+  constructor(db: VocabFlowDB = defaultDb, catalog: StaticCatalog = STATIC_CATALOG) {
+    this.db = db;
+    this.catalog = catalog;
+  }
+
+  async init(): Promise<HydratedState> {
+    const isPersisted = await requestPersistentStorage();
+    const migration = await runMigrationIfNeeded(this.db, this.catalog);
+    const snapshot = await this.loadHydrated(migration, isPersisted);
+    return snapshot;
+  }
+
+  async loadHydrated(
+    migration: MigrationRunResult = { ran: false, source: 'fresh', migratedProgressCount: 0, migratedCustomCount: 0 },
+    isPersisted = false
+  ): Promise<HydratedState> {
+    const [progressRows, customRows, profileRaw, migrationRaw, syncRaw] = await Promise.all([
+      this.db.cardProgress.toArray(),
+      this.db.userCustomCards.toArray(),
+      this.db.meta.get('profile'),
+      this.db.meta.get('migration'),
+      this.db.meta.get('sync')
+    ]);
+
+    const profile = (profileRaw as UserProfileRecord | undefined) || {
+      key: 'profile' as const,
+      stats: createDefaultStats(),
+      settings: { ...DEFAULT_SETTINGS },
+      updatedAt: Date.now()
+    };
+
+    const rolledStats = rollDailyCounters(profile.stats);
+    let profileUpdatedAt = profile.updatedAt;
+    if (rolledStats !== profile.stats) {
+      profileUpdatedAt = Date.now();
+      await this.db.meta.put({
+        key: 'profile',
+        stats: rolledStats,
+        settings: profile.settings,
+        updatedAt: profileUpdatedAt
+      });
+    }
+
+    const cards = composeEffectiveCards(this.catalog, progressRows, customRows);
+    return {
+      cards,
+      stats: rolledStats,
+      settings: profile.settings,
+      profileUpdatedAt,
+      migration,
+      migrationMeta: (migrationRaw as MigrationMetaRecord | undefined) || null,
+      syncMeta: (syncRaw as SyncMetaRecord | undefined) || defaultSyncMeta(),
+      isPersisted
+    };
+  }
+
+  async recordReview(card: EffectiveCard, rating: Rating, nowMs: number = Date.now()): Promise<{
+    progress: CardProgress;
+    stats: UserStats;
+    reviewLog: ReviewLog;
+  }> {
+    const sm2 = calculateSM2(card, rating, true, nowMs);
+    const wasNew = card.isNew;
+
+    const progress: CardProgress = {
+      cardId: card.id,
+      repetitions: sm2.repetitions,
+      interval: sm2.interval,
+      easeFactor: sm2.easeFactor,
+      nextReview: sm2.nextReview,
+      isNew: false,
+      lastReviewed: nowMs,
+      updatedAt: nowMs
+    };
+
+    const reviewLog: ReviewLog = {
+      id: `rl_${nowMs}_${Math.random().toString(36).slice(2, 8)}`,
+      cardId: card.id,
+      rating,
+      intervalAfter: sm2.interval,
+      easeAfter: sm2.easeFactor,
+      reviewedAt: nowMs
+    };
+
+    let updatedStats!: UserStats;
+
+    await this.db.transaction('rw', [this.db.cardProgress, this.db.reviewLogs, this.db.meta], async () => {
+      const profile = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
+      const baseStats = profile?.stats || createDefaultStats(new Date(nowMs));
+      const baseSettings = profile?.settings || { ...DEFAULT_SETTINGS };
+
+      updatedStats = updateStreakOnStudy(baseStats, new Date(nowMs));
+      if (wasNew) updatedStats.todayNewStudied += 1;
+      updatedStats.todayReviewedCount += 1;
+
+      await this.db.cardProgress.put(progress);
+      await this.db.reviewLogs.put(reviewLog);
+      await this.db.meta.put({
+        key: 'profile',
+        stats: updatedStats,
+        settings: baseSettings,
+        updatedAt: nowMs
+      });
+      await markDirty(this.db, {
+        progressIds: [card.id],
+        reviewLogIds: [reviewLog.id],
+        profileDirty: true
+      });
+    });
+
+    return { progress, stats: updatedStats, reviewLog };
+  }
+
+  async saveWord(input: {
+    id?: string;
+    word: string;
+    pos: string;
+    ipa: string;
+    tag: string;
+    meaning: string;
+    exampleEn: string;
+    exampleVi: string;
+    note: string;
+    deck?: DeckId;
+  }): Promise<UserCustomCard> {
+    const nowMs = Date.now();
+    const cleanTag = String(input.tag || 'general').trim().replace(/^#/, '');
+    const cleanWord = String(input.word || '').trim();
+
+    const isExistingCatalog = Boolean(input.id && this.catalog.byId.has(input.id));
+    const existingCustom = input.id ? await this.db.userCustomCards.get(input.id) : undefined;
+    const cardId = input.id || createCustomCardId(cleanWord);
+    const catalogCard = isExistingCatalog ? this.catalog.byId.get(cardId) : undefined;
+
+    const record: UserCustomCard = {
+      cardId,
+      deck: input.deck || catalogCard?.deck || existingCustom?.deck || inferDeck({ tag: cleanTag }),
+      word: cleanWord,
+      pos: String(input.pos || 'noun').trim(),
+      ipa: String(input.ipa || '').trim(),
+      meaning: String(input.meaning || '').trim(),
+      exampleEn: String(input.exampleEn || '').trim(),
+      exampleVi: String(input.exampleVi || '').trim(),
+      note: String(input.note || '').trim(),
+      tag: cleanTag,
+      isOverride: isExistingCatalog,
+      isDeleted: false,
+      createdAt: existingCustom?.createdAt ?? catalogCard?.defaultOrder ?? nowMs,
+      updatedAt: nowMs
+    };
+
+    await this.db.transaction('rw', [this.db.userCustomCards, this.db.meta], async () => {
+      await this.db.userCustomCards.put(record);
+      await markDirty(this.db, { customCardIds: [record.cardId] });
+    });
+
+    return record;
+  }
+
+  async resetCardProgress(cardId: string): Promise<CardProgress> {
+    const nowMs = Date.now();
+    const progress: CardProgress = {
+      cardId,
+      repetitions: 0,
+      interval: 0,
+      easeFactor: 2.5,
+      nextReview: nowMs,
+      isNew: true,
+      lastReviewed: null,
+      updatedAt: nowMs
+    };
+
+    await this.db.transaction('rw', [this.db.cardProgress, this.db.meta], async () => {
+      await this.db.cardProgress.put(progress);
+      await markDirty(this.db, { progressIds: [cardId] });
+    });
+
+    return progress;
+  }
+
+  async deleteCard(card: EffectiveCard): Promise<void> {
+    const nowMs = Date.now();
+    const softDeleted: UserCustomCard = {
+      cardId: card.id,
+      deck: card.deck,
+      word: card.word,
+      pos: card.pos,
+      ipa: card.ipa,
+      meaning: card.meaning,
+      exampleEn: card.exampleEn,
+      exampleVi: card.exampleVi,
+      note: card.note,
+      tag: card.tag,
+      isOverride: card.isCatalog,
+      isDeleted: true,
+      createdAt: card.createdAt,
+      updatedAt: nowMs
+    };
+
+    await this.db.transaction('rw', [this.db.userCustomCards, this.db.meta], async () => {
+      await this.db.userCustomCards.put(softDeleted);
+      await markDirty(this.db, { customCardIds: [card.id] });
+    });
+  }
+
+  async bulkAddCards(
+    entries: Array<{
+      word: string;
+      pos?: string;
+      ipa?: string;
+      meaning: string;
+      exampleEn?: string;
+      exampleVi?: string;
+      tag: string;
+      deck?: DeckId;
+    }>
+  ): Promise<number> {
+    if (entries.length === 0) return 0;
+    const nowMs = Date.now();
+    const records: UserCustomCard[] = entries.map((e, idx) => {
+      const cleanTag = String(e.tag || 'general').trim().replace(/^#/, '');
+      return {
+        cardId: createCustomCardId(e.word) + `_${idx}`,
+        deck: e.deck || inferDeck({ tag: cleanTag }),
+        word: String(e.word || '').trim(),
+        pos: String(e.pos || 'noun').trim(),
+        ipa: String(e.ipa || '').trim(),
+        meaning: String(e.meaning || '').trim(),
+        exampleEn: String(e.exampleEn || '').trim(),
+        exampleVi: String(e.exampleVi || '').trim(),
+        note: '',
+        tag: cleanTag,
+        isOverride: false,
+        isDeleted: false,
+        createdAt: nowMs + idx,
+        updatedAt: nowMs
+      };
+    });
+
+    await this.db.transaction('rw', [this.db.userCustomCards, this.db.meta], async () => {
+      await this.db.userCustomCards.bulkPut(records);
+      await markDirty(this.db, { customCardIds: records.map((r) => r.cardId) });
+    });
+
+    return records.length;
+  }
+
+  async restoreDeletedCatalogDeck(deck: DeckId): Promise<number> {
+    const deletedOverrides = await this.db.userCustomCards
+      .filter((c) => c.deck === deck && c.isOverride && c.isDeleted)
+      .toArray();
+    if (deletedOverrides.length === 0) return 0;
+
+    const nowMs = Date.now();
+    const restored = deletedOverrides.map((c) => ({
+      ...c,
+      isDeleted: false,
+      updatedAt: nowMs
+    }));
+
+    await this.db.transaction('rw', [this.db.userCustomCards, this.db.meta], async () => {
+      await this.db.userCustomCards.bulkPut(restored);
+      await markDirty(this.db, { customCardIds: restored.map((r) => r.cardId) });
+    });
+
+    return restored.length;
+  }
+
+  async saveSettings(settings: UserSettings): Promise<UserSettings> {
+    const nowMs = Date.now();
+    await this.db.transaction('rw', [this.db.meta], async () => {
+      const profile = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
+      await this.db.meta.put({
+        key: 'profile',
+        stats: profile?.stats || createDefaultStats(new Date(nowMs)),
+        settings,
+        updatedAt: nowMs
+      });
+      await markDirty(this.db, { profileDirty: true });
+    });
+    return settings;
+  }
+
+  async exportAll(): Promise<{
+    stats: UserStats;
+    settings: UserSettings;
+    progress: CardProgress[];
+    customCards: UserCustomCard[];
+    reviewLogs: ReviewLog[];
+  }> {
+    const [profileRaw, progress, customCards, reviewLogs] = await Promise.all([
+      this.db.meta.get('profile'),
+      this.db.cardProgress.toArray(),
+      this.db.userCustomCards.toArray(),
+      this.db.reviewLogs.toArray()
+    ]);
+    const profile = (profileRaw as UserProfileRecord | undefined) || {
+      key: 'profile' as const,
+      stats: createDefaultStats(),
+      settings: { ...DEFAULT_SETTINGS },
+      updatedAt: Date.now()
+    };
+    return {
+      stats: profile.stats,
+      settings: profile.settings,
+      progress,
+      customCards,
+      reviewLogs
+    };
+  }
+
+  async applyImportedBackup(backup: ParsedBackup, mode: 'merge' | 'overwrite'): Promise<{ addedCustom: number; mergedProgress: number }> {
+    const nowMs = Date.now();
+    let addedCustom = 0;
+    let mergedProgress = 0;
+
+    await this.db.transaction(
+      'rw',
+      [this.db.cardProgress, this.db.userCustomCards, this.db.reviewLogs, this.db.meta],
+      async () => {
+        if (mode === 'overwrite') {
+          await this.db.cardProgress.clear();
+          await this.db.userCustomCards.clear();
+          await this.db.reviewLogs.clear();
+
+          if (backup.progress.length > 0) await this.db.cardProgress.bulkPut(backup.progress);
+          if (backup.customCards.length > 0) await this.db.userCustomCards.bulkPut(backup.customCards);
+          if (backup.reviewLogs.length > 0) await this.db.reviewLogs.bulkPut(backup.reviewLogs);
+
+          await this.db.meta.put({
+            key: 'profile',
+            stats: backup.stats,
+            settings: backup.settings,
+            updatedAt: nowMs
+          });
+
+          mergedProgress = backup.progress.length;
+          addedCustom = backup.customCards.filter((c) => !c.isDeleted).length;
+
+          await markDirty(this.db, {
+            progressIds: backup.progress.map((p) => p.cardId),
+            customCardIds: backup.customCards.map((c) => c.cardId),
+            reviewLogIds: backup.reviewLogs.map((r) => r.id),
+            profileDirty: true
+          });
+          return;
+        }
+
+        // Merge mode: preserve existing data and merge safely
+        const [existingProgress, existingCustom, profileRaw] = await Promise.all([
+          this.db.cardProgress.toArray(),
+          this.db.userCustomCards.toArray(),
+          this.db.meta.get('profile')
+        ]);
+
+        const progressMap = new Map(existingProgress.map((p) => [p.cardId, p]));
+        const changedProgress: CardProgress[] = [];
+        for (const incoming of backup.progress) {
+          const prev = progressMap.get(incoming.cardId);
+          if (!prev) {
+            changedProgress.push(incoming);
+            mergedProgress++;
+          } else {
+            const winner = mergeCardProgress(prev, incoming);
+            if (winner !== prev) {
+              changedProgress.push(winner);
+              mergedProgress++;
+            }
+          }
+        }
+
+        const customMap = new Map(existingCustom.map((c) => [c.cardId, c]));
+        const existingWords = new Set(
+          this.catalog.allCards.map((c) => c.word.toLowerCase().trim())
+        );
+        for (const c of existingCustom) {
+          if (!c.isDeleted) existingWords.add(c.word.toLowerCase().trim());
+        }
+
+        const changedCustom: UserCustomCard[] = [];
+        for (const incoming of backup.customCards) {
+          if (incoming.isOverride) {
+            const prev = customMap.get(incoming.cardId);
+            if (!prev) {
+              changedCustom.push(incoming);
+            } else {
+              const winner = mergeCustomCard(prev, incoming);
+              if (winner !== prev) changedCustom.push(winner);
+            }
+          } else if (!incoming.isDeleted && !existingWords.has(incoming.word.toLowerCase().trim())) {
+            changedCustom.push(incoming);
+            existingWords.add(incoming.word.toLowerCase().trim());
+            addedCustom++;
+          }
+        }
+
+        if (changedProgress.length > 0) await this.db.cardProgress.bulkPut(changedProgress);
+        if (changedCustom.length > 0) await this.db.userCustomCards.bulkPut(changedCustom);
+        if (backup.reviewLogs.length > 0) await this.db.reviewLogs.bulkPut(backup.reviewLogs);
+
+        const currentProfile = (profileRaw as UserProfileRecord | undefined) || {
+          key: 'profile' as const,
+          stats: createDefaultStats(new Date(nowMs)),
+          settings: { ...DEFAULT_SETTINGS },
+          updatedAt: nowMs
+        };
+        const mergedProfile = mergeUserProfile(
+          { stats: currentProfile.stats, settings: currentProfile.settings, updatedAt: currentProfile.updatedAt },
+          { stats: backup.stats, settings: backup.settings, updatedAt: nowMs }
+        );
+        await this.db.meta.put({
+          key: 'profile',
+          stats: mergedProfile.stats,
+          settings: mergedProfile.settings,
+          updatedAt: mergedProfile.updatedAt
+        });
+
+        await markDirty(this.db, {
+          progressIds: changedProgress.map((p) => p.cardId),
+          customCardIds: changedCustom.map((c) => c.cardId),
+          reviewLogIds: backup.reviewLogs.map((r) => r.id),
+          profileDirty: true
+        });
+      }
+    );
+
+    return { addedCustom, mergedProgress };
+  }
+}
+
+export const repository = new VocabRepository();

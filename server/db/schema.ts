@@ -1,0 +1,147 @@
+import {
+  pgTable,
+  text,
+  integer,
+  doublePrecision,
+  boolean,
+  bigint,
+  smallint,
+  jsonb,
+  timestamp,
+  primaryKey,
+  index
+} from 'drizzle-orm/pg-core';
+import type { UserSettings } from '../../src/types/vocab';
+
+/**
+ * Better Auth core tables (PostgreSQL / Drizzle adapter)
+ */
+export const user = pgTable('user', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  emailVerified: boolean('email_verified').notNull().default(false),
+  image: text('image'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow()
+});
+
+export const session = pgTable('session', {
+  id: text('id').primaryKey(),
+  expiresAt: timestamp('expires_at').notNull(),
+  token: text('token').notNull().unique(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  ipAddress: text('ip_address'),
+  userAgent: text('user_agent'),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' })
+});
+
+export const account = pgTable('account', {
+  id: text('id').primaryKey(),
+  accountId: text('account_id').notNull(),
+  providerId: text('provider_id').notNull(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  accessToken: text('access_token'),
+  refreshToken: text('refresh_token'),
+  idToken: text('id_token'),
+  accessTokenExpiresAt: timestamp('access_token_expires_at'),
+  refreshTokenExpiresAt: timestamp('refresh_token_expires_at'),
+  scope: text('scope'),
+  password: text('password'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow()
+});
+
+export const verification = pgTable('verification', {
+  id: text('id').primaryKey(),
+  identifier: text('identifier').notNull(),
+  value: text('value').notNull(),
+  expiresAt: timestamp('expires_at').notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow()
+});
+
+/**
+ * VocabFlow domain tables (optimized for Neon Free Tier: static catalog stays on client)
+ */
+export const userProfiles = pgTable('user_profiles', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  streak: integer('streak').notNull().default(0),
+  lastStudyDate: text('last_study_date'),
+  todayDate: text('today_date').notNull(),
+  todayNewStudied: integer('today_new_studied').notNull().default(0),
+  todayReviewedCount: integer('today_reviewed_count').notNull().default(0),
+  settings: jsonb('settings').$type<UserSettings>().notNull(),
+  updatedAt: bigint('updated_at', { mode: 'number' }).notNull()
+});
+
+export const cardProgress = pgTable(
+  'card_progress',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    cardId: text('card_id').notNull(),
+    repetitions: integer('repetitions').notNull().default(0),
+    interval: doublePrecision('interval').notNull().default(0),
+    easeFactor: doublePrecision('ease_factor').notNull().default(2.5),
+    nextReview: bigint('next_review', { mode: 'number' }).notNull(),
+    isNew: boolean('is_new').notNull().default(false),
+    lastReviewed: bigint('last_reviewed', { mode: 'number' }),
+    updatedAt: bigint('updated_at', { mode: 'number' }).notNull()
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.cardId] }),
+    index('card_progress_user_updated_idx').on(table.userId, table.updatedAt)
+  ]
+);
+
+export const userCustomCards = pgTable(
+  'user_custom_cards',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    cardId: text('card_id').notNull(),
+    deck: text('deck').notNull(),
+    word: text('word').notNull(),
+    pos: text('pos').notNull().default('noun'),
+    ipa: text('ipa').notNull().default(''),
+    meaning: text('meaning').notNull(),
+    exampleEn: text('example_en').notNull().default(''),
+    exampleVi: text('example_vi').notNull().default(''),
+    note: text('note').notNull().default(''),
+    tag: text('tag').notNull().default('general'),
+    isOverride: boolean('is_override').notNull().default(false),
+    isDeleted: boolean('is_deleted').notNull().default(false),
+    createdAt: bigint('created_at', { mode: 'number' }).notNull(),
+    updatedAt: bigint('updated_at', { mode: 'number' }).notNull()
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.cardId] }),
+    index('user_custom_cards_user_updated_idx').on(table.userId, table.updatedAt)
+  ]
+);
+
+export const reviewLogs = pgTable(
+  'review_logs',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    cardId: text('card_id').notNull(),
+    rating: smallint('rating').notNull(),
+    intervalAfter: doublePrecision('interval_after').notNull(),
+    easeAfter: doublePrecision('ease_after').notNull(),
+    reviewedAt: bigint('reviewed_at', { mode: 'number' }).notNull()
+  },
+  (table) => [index('review_logs_user_reviewed_idx').on(table.userId, table.reviewedAt)]
+);

@@ -1,0 +1,365 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { fromNodeHeaders } from 'better-auth/node';
+import { and, eq, gt, inArray } from 'drizzle-orm';
+import { getAuth } from '../server/auth';
+import { getDb, isDatabaseConfigured } from '../server/db/index';
+import { cardProgress, reviewLogs, userCustomCards, userProfiles } from '../server/db/schema';
+import { mergeCardProgress, mergeCustomCard, mergeUserProfile } from '../server/syncLogic';
+import type {
+  CardProgress,
+  DeckId,
+  Rating,
+  ReviewLog,
+  SyncPayload,
+  SyncResponse,
+  UserCustomCard
+} from '../src/types/vocab';
+
+function isValidNumber(v: unknown): v is number {
+  return typeof v === 'number' && Number.isFinite(v);
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method not allowed' });
+    return;
+  }
+
+  if (!isDatabaseConfigured()) {
+    res.status(503).json({ error: 'DATABASE_URL is not configured.' });
+    return;
+  }
+
+  const auth = getAuth();
+  const sessionResult = await auth.api.getSession({
+    headers: fromNodeHeaders(req.headers)
+  });
+
+  if (!sessionResult?.user?.id) {
+    res.status(401).json({ error: 'Unauthorized' });
+    return;
+  }
+
+  const userId = sessionResult.user.id;
+  const body = (req.body || {}) as Partial<SyncPayload>;
+  const lastSyncedAt = isValidNumber(body.lastSyncedAt) ? body.lastSyncedAt : null;
+  const serverTime = Date.now();
+  const db = getDb();
+
+  try {
+    // 1. Merge & persist incoming profile
+    if (body.profile && body.profile.stats && body.profile.settings) {
+      const existingProfiles = await db
+        .select()
+        .from(userProfiles)
+        .where(eq(userProfiles.userId, userId));
+
+      const incomingProfile = {
+        stats: body.profile.stats,
+        settings: body.profile.settings,
+        updatedAt: Math.max(isValidNumber(body.profile.updatedAt) ? body.profile.updatedAt : serverTime, 0)
+      };
+
+      const merged =
+        existingProfiles.length > 0
+          ? mergeUserProfile(
+              {
+                stats: {
+                  streak: existingProfiles[0].streak,
+                  lastStudyDate: existingProfiles[0].lastStudyDate,
+                  todayDate: existingProfiles[0].todayDate,
+                  todayNewStudied: existingProfiles[0].todayNewStudied,
+                  todayReviewedCount: existingProfiles[0].todayReviewedCount
+                },
+                settings: existingProfiles[0].settings,
+                updatedAt: existingProfiles[0].updatedAt
+              },
+              incomingProfile
+            )
+          : incomingProfile;
+
+      await db
+        .insert(userProfiles)
+        .values({
+          userId,
+          streak: merged.stats.streak,
+          lastStudyDate: merged.stats.lastStudyDate,
+          todayDate: merged.stats.todayDate,
+          todayNewStudied: merged.stats.todayNewStudied,
+          todayReviewedCount: merged.stats.todayReviewedCount,
+          settings: merged.settings,
+          updatedAt: Math.max(merged.updatedAt, serverTime)
+        })
+        .onConflictDoUpdate({
+          target: userProfiles.userId,
+          set: {
+            streak: merged.stats.streak,
+            lastStudyDate: merged.stats.lastStudyDate,
+            todayDate: merged.stats.todayDate,
+            todayNewStudied: merged.stats.todayNewStudied,
+            todayReviewedCount: merged.stats.todayReviewedCount,
+            settings: merged.settings,
+            updatedAt: Math.max(merged.updatedAt, serverTime)
+          }
+        });
+    }
+
+    // 2. Merge & persist incoming card progress (timestamp-guarded LWW)
+    const incomingProgress = Array.isArray(body.progress) ? body.progress : [];
+    if (incomingProgress.length > 0) {
+      const cardIds = incomingProgress.map((p) => p.cardId).filter(Boolean);
+      const existingRows =
+        cardIds.length > 0
+          ? await db
+              .select()
+              .from(cardProgress)
+              .where(and(eq(cardProgress.userId, userId), inArray(cardProgress.cardId, cardIds)))
+          : [];
+      const existingMap = new Map<string, CardProgress>(
+        existingRows.map((r) => [
+          r.cardId,
+          {
+            cardId: r.cardId,
+            repetitions: r.repetitions,
+            interval: r.interval,
+            easeFactor: r.easeFactor,
+            nextReview: r.nextReview,
+            isNew: r.isNew,
+            lastReviewed: r.lastReviewed,
+            updatedAt: r.updatedAt
+          }
+        ])
+      );
+
+      const winners: CardProgress[] = [];
+      for (const p of incomingProgress) {
+        if (!p.cardId) continue;
+        const normalized: CardProgress = {
+          cardId: p.cardId,
+          repetitions: Number(p.repetitions) || 0,
+          interval: Number(p.interval) || 0,
+          easeFactor: Math.max(1.3, Number(p.easeFactor) || 2.5),
+          nextReview: Number(p.nextReview) || serverTime,
+          isNew: Boolean(p.isNew),
+          lastReviewed: isValidNumber(p.lastReviewed) ? p.lastReviewed : null,
+          updatedAt: isValidNumber(p.updatedAt) ? p.updatedAt : serverTime
+        };
+        const prev = existingMap.get(p.cardId);
+        const winner = prev ? mergeCardProgress(prev, normalized) : normalized;
+        if (!prev || winner !== prev) {
+          winners.push({ ...winner, updatedAt: Math.max(winner.updatedAt, serverTime) });
+        }
+      }
+
+      for (const row of winners) {
+        await db
+          .insert(cardProgress)
+          .values({
+            userId,
+            ...row
+          })
+          .onConflictDoUpdate({
+            target: [cardProgress.userId, cardProgress.cardId],
+            set: {
+              repetitions: row.repetitions,
+              interval: row.interval,
+              easeFactor: row.easeFactor,
+              nextReview: row.nextReview,
+              isNew: row.isNew,
+              lastReviewed: row.lastReviewed,
+              updatedAt: row.updatedAt
+            }
+          });
+      }
+    }
+
+    // 3. Merge & persist incoming custom cards & overrides
+    const incomingCustom = Array.isArray(body.customCards) ? body.customCards : [];
+    if (incomingCustom.length > 0) {
+      const cardIds = incomingCustom.map((c) => c.cardId).filter(Boolean);
+      const existingRows =
+        cardIds.length > 0
+          ? await db
+              .select()
+              .from(userCustomCards)
+              .where(and(eq(userCustomCards.userId, userId), inArray(userCustomCards.cardId, cardIds)))
+          : [];
+      const existingMap = new Map<string, UserCustomCard>(
+        existingRows.map((r) => [
+          r.cardId,
+          {
+            cardId: r.cardId,
+            deck: r.deck === 'grade11' ? 'grade11' : 'oxford3000',
+            word: r.word,
+            pos: r.pos,
+            ipa: r.ipa,
+            meaning: r.meaning,
+            exampleEn: r.exampleEn,
+            exampleVi: r.exampleVi,
+            note: r.note,
+            tag: r.tag,
+            isOverride: r.isOverride,
+            isDeleted: r.isDeleted,
+            createdAt: r.createdAt,
+            updatedAt: r.updatedAt
+          }
+        ])
+      );
+
+      const winners: UserCustomCard[] = [];
+      for (const c of incomingCustom) {
+        if (!c.cardId) continue;
+        const normalized: UserCustomCard = {
+          cardId: c.cardId,
+          deck: (c.deck === 'grade11' ? 'grade11' : 'oxford3000') as DeckId,
+          word: String(c.word || ''),
+          pos: String(c.pos || 'noun'),
+          ipa: String(c.ipa || ''),
+          meaning: String(c.meaning || ''),
+          exampleEn: String(c.exampleEn || ''),
+          exampleVi: String(c.exampleVi || ''),
+          note: String(c.note || ''),
+          tag: String(c.tag || 'general'),
+          isOverride: Boolean(c.isOverride),
+          isDeleted: Boolean(c.isDeleted),
+          createdAt: isValidNumber(c.createdAt) ? c.createdAt : serverTime,
+          updatedAt: isValidNumber(c.updatedAt) ? c.updatedAt : serverTime
+        };
+        const prev = existingMap.get(c.cardId);
+        const winner = prev ? mergeCustomCard(prev, normalized) : normalized;
+        if (!prev || winner !== prev) {
+          winners.push({ ...winner, updatedAt: Math.max(winner.updatedAt, serverTime) });
+        }
+      }
+
+      for (const row of winners) {
+        await db
+          .insert(userCustomCards)
+          .values({
+            userId,
+            ...row
+          })
+          .onConflictDoUpdate({
+            target: [userCustomCards.userId, userCustomCards.cardId],
+            set: {
+              deck: row.deck,
+              word: row.word,
+              pos: row.pos,
+              ipa: row.ipa,
+              meaning: row.meaning,
+              exampleEn: row.exampleEn,
+              exampleVi: row.exampleVi,
+              note: row.note,
+              tag: row.tag,
+              isOverride: row.isOverride,
+              isDeleted: row.isDeleted,
+              createdAt: row.createdAt,
+              updatedAt: row.updatedAt
+            }
+          });
+      }
+    }
+
+    // 4. Append-only review logs
+    const incomingLogs = Array.isArray(body.reviewLogs) ? body.reviewLogs : [];
+    if (incomingLogs.length > 0) {
+      const validLogs = incomingLogs
+        .filter((l) => l && l.id && l.cardId)
+        .map((l) => ({
+          id: l.id,
+          userId,
+          cardId: l.cardId,
+          rating: Math.min(4, Math.max(1, Number(l.rating) || 3)) as Rating,
+          intervalAfter: Number(l.intervalAfter) || 0,
+          easeAfter: Number(l.easeAfter) || 2.5,
+          reviewedAt: isValidNumber(l.reviewedAt) ? l.reviewedAt : serverTime
+        }));
+
+      if (validLogs.length > 0) {
+        await db.insert(reviewLogs).values(validLogs).onConflictDoNothing({ target: reviewLogs.id });
+      }
+    }
+
+    // 5. Pull delta rows (or full user snapshot when lastSyncedAt is null)
+    const [serverProfileRows, serverProgressRows, serverCustomRows, serverLogRows] =
+      await Promise.all([
+        db.select().from(userProfiles).where(eq(userProfiles.userId, userId)),
+        lastSyncedAt === null
+          ? db.select().from(cardProgress).where(eq(cardProgress.userId, userId))
+          : db
+              .select()
+              .from(cardProgress)
+              .where(and(eq(cardProgress.userId, userId), gt(cardProgress.updatedAt, lastSyncedAt))),
+        lastSyncedAt === null
+          ? db.select().from(userCustomCards).where(eq(userCustomCards.userId, userId))
+          : db
+              .select()
+              .from(userCustomCards)
+              .where(
+                and(eq(userCustomCards.userId, userId), gt(userCustomCards.updatedAt, lastSyncedAt))
+              ),
+        lastSyncedAt === null
+          ? db.select().from(reviewLogs).where(eq(reviewLogs.userId, userId))
+          : db
+              .select()
+              .from(reviewLogs)
+              .where(and(eq(reviewLogs.userId, userId), gt(reviewLogs.reviewedAt, lastSyncedAt)))
+      ]);
+
+    const response: SyncResponse = {
+      serverTime,
+      profile: serverProfileRows[0]
+        ? {
+            stats: {
+              streak: serverProfileRows[0].streak,
+              lastStudyDate: serverProfileRows[0].lastStudyDate,
+              todayDate: serverProfileRows[0].todayDate,
+              todayNewStudied: serverProfileRows[0].todayNewStudied,
+              todayReviewedCount: serverProfileRows[0].todayReviewedCount
+            },
+            settings: serverProfileRows[0].settings,
+            updatedAt: serverProfileRows[0].updatedAt
+          }
+        : null,
+      progress: serverProgressRows.map((r) => ({
+        cardId: r.cardId,
+        repetitions: r.repetitions,
+        interval: r.interval,
+        easeFactor: r.easeFactor,
+        nextReview: r.nextReview,
+        isNew: r.isNew,
+        lastReviewed: r.lastReviewed,
+        updatedAt: r.updatedAt
+      })),
+      customCards: serverCustomRows.map((r) => ({
+        cardId: r.cardId,
+        deck: r.deck === 'grade11' ? 'grade11' : 'oxford3000',
+        word: r.word,
+        pos: r.pos,
+        ipa: r.ipa,
+        meaning: r.meaning,
+        exampleEn: r.exampleEn,
+        exampleVi: r.exampleVi,
+        note: r.note,
+        tag: r.tag,
+        isOverride: r.isOverride,
+        isDeleted: r.isDeleted,
+        createdAt: r.createdAt,
+        updatedAt: r.updatedAt
+      })),
+      reviewLogs: serverLogRows.map<ReviewLog>((r) => ({
+        id: r.id,
+        cardId: r.cardId,
+        rating: Math.min(4, Math.max(1, r.rating)) as Rating,
+        intervalAfter: r.intervalAfter,
+        easeAfter: r.easeAfter,
+        reviewedAt: r.reviewedAt
+      }))
+    };
+
+    res.status(200).json(response);
+  } catch (err) {
+    console.error('Sync API error:', err);
+    res.status(500).json({ error: 'Sync failed on server.' });
+  }
+}

@@ -1,0 +1,199 @@
+export type DeckId = 'grade11' | 'oxford3000';
+export type Rating = 1 | 2 | 3 | 4;
+export type CardCategory = 'unlearned' | 'learning' | 'mastered';
+export type ThemePreference = 'system' | 'light' | 'dark';
+export type AccentPreference = 'en-US' | 'en-GB';
+export type TabId = 'study' | 'vocab' | 'settings';
+export type StatusFilter = 'all' | CardCategory;
+
+export interface CatalogCard {
+  cardId: string;
+  deck: DeckId;
+  word: string;
+  pos: string;
+  ipa: string;
+  meaning: string;
+  exampleEn: string;
+  exampleVi: string;
+  note: string;
+  tag: string;
+  defaultOrder: number;
+}
+
+export interface CardProgress {
+  cardId: string;
+  repetitions: number;
+  interval: number;
+  easeFactor: number;
+  nextReview: number;
+  isNew: boolean;
+  lastReviewed: number | null;
+  updatedAt: number;
+}
+
+export interface UserCustomCard {
+  cardId: string;
+  deck: DeckId;
+  word: string;
+  pos: string;
+  ipa: string;
+  meaning: string;
+  exampleEn: string;
+  exampleVi: string;
+  note: string;
+  tag: string;
+  /** true when overriding/customizing or soft-deleting a built-in catalog card */
+  isOverride: boolean;
+  isDeleted: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface EffectiveCard {
+  id: string;
+  deck: DeckId;
+  word: string;
+  pos: string;
+  ipa: string;
+  meaning: string;
+  exampleEn: string;
+  exampleVi: string;
+  note: string;
+  tag: string;
+  repetitions: number;
+  interval: number;
+  easeFactor: number;
+  nextReview: number;
+  isNew: boolean;
+  lastReviewed: number | null;
+  createdAt: number;
+  isCatalog: boolean;
+  isCustom: boolean;
+}
+
+export interface ReviewLog {
+  id: string;
+  cardId: string;
+  rating: Rating;
+  intervalAfter: number;
+  easeAfter: number;
+  reviewedAt: number;
+}
+
+export interface UserStats {
+  streak: number;
+  lastStudyDate: string | null;
+  todayDate: string;
+  todayNewStudied: number;
+  todayReviewedCount: number;
+  /** Set during v1 -> v2 migration when streak > 0 to avoid resetting a streak on UTC -> local switch */
+  utcMigrationGracePending?: boolean;
+}
+
+export interface UserSettings {
+  accent: AccentPreference;
+  autoPlay: boolean;
+  dailyNewLimit: number;
+  theme: ThemePreference;
+}
+
+export interface UserProfileRecord {
+  key: 'profile';
+  stats: UserStats;
+  settings: UserSettings;
+  updatedAt: number;
+}
+
+export type MigrationSource = 'indexeddb' | 'localstorage' | 'fresh';
+
+export interface MigrationMetaRecord {
+  key: 'migration';
+  completedAt: number;
+  source: MigrationSource;
+  v1CardCount: number;
+  migratedProgressCount: number;
+  migratedCustomCount: number;
+}
+
+export interface SyncMetaRecord {
+  key: 'sync';
+  lastSyncedAt: number | null;
+  userId: string | null;
+  pendingProgressIds: string[];
+  pendingCustomCardIds: string[];
+  pendingReviewLogIds: string[];
+  profileDirty: boolean;
+  lastError: string | null;
+}
+
+export interface LegacySnapshotRecord {
+  id: string;
+  source: 'indexeddb' | 'localstorage';
+  capturedAt: number;
+  payload: LegacyV1State;
+}
+
+export interface LegacyV1Card {
+  id?: string;
+  deck?: string;
+  word?: string;
+  pos?: string;
+  ipa?: string;
+  meaning?: string;
+  exampleEn?: string;
+  exampleVi?: string;
+  note?: string;
+  tag?: string;
+  repetitions?: number;
+  interval?: number;
+  easeFactor?: number;
+  nextReview?: number;
+  isNew?: boolean;
+  lastReviewed?: number | null;
+  createdAt?: number;
+}
+
+export interface LegacyV1State {
+  cards: LegacyV1Card[];
+  stats?: Partial<UserStats>;
+  settings?: Partial<UserSettings>;
+  updatedAt?: number;
+}
+
+export interface BackupV2Payload {
+  app: 'VocabFlow';
+  version: 2;
+  exportedAt: string;
+  data: {
+    stats: UserStats;
+    settings: UserSettings;
+    progress: CardProgress[];
+    customCards: UserCustomCard[];
+    reviewLogs: ReviewLog[];
+  };
+}
+
+export interface SyncPayload {
+  lastSyncedAt: number | null;
+  clientTime: number;
+  profile: {
+    stats: UserStats;
+    settings: UserSettings;
+    updatedAt: number;
+  } | null;
+  progress: CardProgress[];
+  customCards: UserCustomCard[];
+  reviewLogs: ReviewLog[];
+}
+
+export interface SyncResponse {
+  serverTime: number;
+  profile: {
+    stats: UserStats;
+    settings: UserSettings;
+    updatedAt: number;
+  } | null;
+  progress: CardProgress[];
+  customCards: UserCustomCard[];
+  reviewLogs: ReviewLog[];
+}

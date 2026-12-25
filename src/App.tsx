@@ -1,0 +1,196 @@
+import { useCallback, useRef, useState } from 'react';
+import { AuthModal } from './components/AuthModal';
+import { BottomNav } from './components/BottomNav';
+import { BulkModal } from './components/BulkModal';
+import { ConfirmModal, type ConfirmState } from './components/ConfirmModal';
+import { Header } from './components/Header';
+import { ImportChoiceModal } from './components/ImportChoiceModal';
+import { SettingsView } from './components/SettingsView';
+import { StudyView } from './components/StudyView';
+import { Toast } from './components/Toast';
+import { VocabView } from './components/VocabView';
+import { WordModal } from './components/WordModal';
+import type { ParsedBackup } from './domain/backup';
+import { useVocabStore } from './hooks/useVocabStore';
+import type { EffectiveCard, TabId } from './types/vocab';
+
+export function App() {
+  const [activeTab, setActiveTab] = useState<TabId>('study');
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [wordModalOpen, setWordModalOpen] = useState(false);
+  const [editingCard, setEditingCard] = useState<EffectiveCard | null>(null);
+  const [bulkModalOpen, setBulkModalOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [pendingBackup, setPendingBackup] = useState<ParsedBackup | null>(null);
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMsg(null), 2400);
+  }, []);
+
+  const store = useVocabStore(showToast);
+
+  return (
+    <div className="mx-auto w-full max-w-[480px] h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-900 shadow-2xl relative overflow-hidden border-x border-slate-200/70 dark:border-slate-800/80">
+      <Header
+        streak={store.stats.streak}
+        status={store.saveState}
+        userEmail={store.user?.email ?? null}
+        onToggleTheme={store.toggleTheme}
+        onOpenAuth={() => {
+          if (store.user) {
+            setActiveTab('settings');
+          } else {
+            setAuthModalOpen(true);
+          }
+        }}
+      />
+
+      {!store.ready ? (
+        <div className="flex-1 flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold animate-pulse">
+            VF
+          </div>
+          <p className="text-xs font-semibold">Đang nạp kho từ vựng an toàn...</p>
+        </div>
+      ) : (
+        <>
+          {activeTab === 'study' && (
+            <StudyView
+              cards={store.cards}
+              studyDeckFilter={store.studyDeckFilter}
+              studyUnitFilter={store.studyUnitFilter}
+              studyQueue={store.studyQueue}
+              currentCard={store.currentCard}
+              sessionCompleted={store.sessionCompleted}
+              accent={store.settings.accent}
+              autoPlay={store.settings.autoPlay}
+              onSelectDeck={store.selectStudyDeck}
+              onSelectUnit={store.selectStudyUnit}
+              onRate={store.rateCard}
+              onLoadExtra={store.loadExtraCards}
+              onGoToVocab={() => setActiveTab('vocab')}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === 'vocab' && (
+            <VocabView
+              cards={store.cards}
+              accent={store.settings.accent}
+              onAddWord={() => {
+                setEditingCard(null);
+                setWordModalOpen(true);
+              }}
+              onEditWord={(card) => {
+                setEditingCard(card);
+                setWordModalOpen(true);
+              }}
+              onResetWord={(card) =>
+                setConfirmState({
+                  title: 'Đặt lại tiến trình học?',
+                  message: `Từ "${card.word}" sẽ quay về trạng thái "Từ mới" để bạn ôn lại từ đầu.`,
+                  onConfirm: () => store.resetCard(card)
+                })
+              }
+              onDeleteWord={(card) =>
+                setConfirmState({
+                  title: `Xóa từ "${card.word}"?`,
+                  message: 'Từ này sẽ bị ẩn khỏi kho học của bạn (có thể đồng bộ trên mọi thiết bị).',
+                  onConfirm: () => store.deleteCard(card)
+                })
+              }
+              onOpenBulk={() => setBulkModalOpen(true)}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === 'settings' && (
+            <SettingsView
+              cards={store.cards}
+              settings={store.settings}
+              isPersisted={store.isPersisted}
+              migrationMeta={store.migrationMeta}
+              user={store.user}
+              lastSyncedAt={store.lastSyncedAt}
+              isSyncing={store.isSyncing}
+              syncError={store.syncError}
+              cloudConfigured={store.cloudConfigured}
+              isToppingUpOxford={store.isToppingUpOxford}
+              onUpdateSettings={store.updateSettings}
+              onExportBackup={store.exportBackup}
+              onImportFile={async (file) => {
+                const parsed = await store.parseImportFile(file);
+                if (parsed) setPendingBackup(parsed);
+              }}
+              onRestoreGrade11={store.restoreGrade11}
+              onSyncOxford3000={store.syncOxford3000}
+              onOpenAuth={() => setAuthModalOpen(true)}
+              onSyncNow={store.syncNow}
+              onSignOut={store.signOut}
+            />
+          )}
+        </>
+      )}
+
+      <BottomNav
+        activeTab={activeTab}
+        dueBadgeCount={store.studyQueue.length}
+        onSelectTab={setActiveTab}
+      />
+
+      <WordModal
+        open={wordModalOpen}
+        editingCard={editingCard}
+        onClose={() => {
+          setWordModalOpen(false);
+          setEditingCard(null);
+        }}
+        onSave={async (input) => {
+          await store.saveWord(input);
+          setWordModalOpen(false);
+          setEditingCard(null);
+        }}
+      />
+
+      <BulkModal
+        open={bulkModalOpen}
+        onClose={() => setBulkModalOpen(false)}
+        onSubmit={async (raw, tag) => {
+          await store.bulkAdd(raw, tag);
+          setBulkModalOpen(false);
+        }}
+      />
+
+      <ImportChoiceModal
+        backup={pendingBackup}
+        onCancel={() => setPendingBackup(null)}
+        onConfirm={async (mode) => {
+          if (!pendingBackup) return;
+          const b = pendingBackup;
+          setPendingBackup(null);
+          await store.confirmImport(b, mode);
+        }}
+      />
+
+      <AuthModal
+        open={authModalOpen}
+        googleEnabled={store.googleAuthEnabled}
+        cloudConfigured={store.cloudConfigured}
+        streak={store.stats.streak}
+        onClose={() => setAuthModalOpen(false)}
+        onSignIn={store.signIn}
+        onSignUp={store.signUp}
+        onGoogleSignIn={store.signInWithGoogle}
+      />
+
+      <ConfirmModal state={confirmState} onCancel={() => setConfirmState(null)} />
+
+      <Toast message={toastMsg} />
+    </div>
+  );
+}

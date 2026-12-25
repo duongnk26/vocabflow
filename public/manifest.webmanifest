@@ -1,0 +1,18 @@
+{
+  "name": "VocabFlow — Ôn tập từ vựng SM-2",
+  "short_name": "VocabFlow",
+  "description": "Ứng dụng học từ vựng ngắt quãng SM-2, lưu trữ cục bộ an toàn và đồng bộ Cloud tùy chọn.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

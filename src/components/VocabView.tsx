@@ -1,0 +1,391 @@
+import { useMemo, useState } from 'react';
+import { Pencil, Plus, Search, Volume2 } from 'lucide-react';
+import { GLOBAL_SUCCESS_11_UNITS, OXFORD_3000_LEVELS } from '../data/decks';
+import { inferDeck } from '../domain/deckHelpers';
+import { formatIntervalDays, getCardCategory } from '../domain/sm2';
+import { speakText } from '../domain/tts';
+import type { AccentPreference, DeckId, EffectiveCard, StatusFilter } from '../types/vocab';
+
+const PAGE_SIZE = 60;
+
+interface VocabViewProps {
+  cards: EffectiveCard[];
+  accent: AccentPreference;
+  onAddWord: () => void;
+  onEditWord: (card: EffectiveCard) => void;
+  onResetWord: (card: EffectiveCard) => void;
+  onDeleteWord: (card: EffectiveCard) => void;
+  onOpenBulk: () => void;
+  onToast: (msg: string) => void;
+}
+
+export function VocabView({
+  cards,
+  accent,
+  onAddWord,
+  onEditWord,
+  onResetWord,
+  onDeleteWord,
+  onOpenBulk,
+  onToast
+}: VocabViewProps) {
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [deckFilter, setDeckFilter] = useState<'all' | DeckId>('all');
+  const [tagFilter, setTagFilter] = useState('all');
+  const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
+
+  const g11Total = useMemo(() => cards.filter((c) => inferDeck(c) === 'grade11').length, [cards]);
+  const oxTotal = useMemo(() => cards.filter((c) => inferDeck(c) === 'oxford3000').length, [cards]);
+
+  const deckScoped = useMemo(
+    () => cards.filter((c) => deckFilter === 'all' || inferDeck(c) === deckFilter),
+    [cards, deckFilter]
+  );
+
+  const counts = useMemo(() => {
+    let unlearned = 0;
+    let learning = 0;
+    let mastered = 0;
+    for (const c of deckScoped) {
+      const cat = getCardCategory(c);
+      if (cat === 'unlearned') unlearned++;
+      else if (cat === 'mastered') mastered++;
+      else learning++;
+    }
+    return { all: deckScoped.length, unlearned, learning, mastered };
+  }, [deckScoped]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return deckScoped
+      .filter((c) => {
+        if (statusFilter !== 'all' && getCardCategory(c) !== statusFilter) return false;
+        if (tagFilter !== 'all') {
+          const cTag = (c.tag || '').toLowerCase();
+          const tLow = tagFilter.toLowerCase();
+          if (!cTag.startsWith(tLow) && !cTag.includes(`: ${tLow}`)) return false;
+        }
+        if (q) {
+          const hay = `${c.word} ${c.meaning} ${c.tag} ${c.note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.createdAt - b.createdAt);
+  }, [deckScoped, statusFilter, tagFilter, search]);
+
+  const visibleCards = filtered.slice(0, visibleLimit);
+  const now = Date.now();
+
+  const statusPillClass = (id: StatusFilter) =>
+    `px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${
+      statusFilter === id
+        ? 'bg-indigo-600 text-white'
+        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+    }`;
+
+  return (
+    <section className="flex-1 flex flex-col overflow-hidden relative">
+      {/* Search & Filter Header */}
+      <div className="p-4 pb-2.5 bg-white dark:bg-slate-900 border-b border-slate-200/70 dark:border-slate-800 shrink-0 space-y-2.5">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setVisibleLimit(PAGE_SIZE);
+              }}
+              placeholder="Tìm từ tiếng Anh hoặc nghĩa..."
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={onOpenBulk}
+            className="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold shrink-0 transition active:scale-95"
+            title="Nhập nhanh nhiều từ cùng lúc"
+          >
+            + Hàng loạt
+          </button>
+        </div>
+
+        {/* Status Filter Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              setStatusFilter('all');
+              setVisibleLimit(PAGE_SIZE);
+            }}
+            className={statusPillClass('all')}
+          >
+            Tất cả ({counts.all})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStatusFilter('unlearned');
+              setVisibleLimit(PAGE_SIZE);
+            }}
+            className={statusPillClass('unlearned')}
+          >
+            Chưa học ({counts.unlearned})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStatusFilter('learning');
+              setVisibleLimit(PAGE_SIZE);
+            }}
+            className={statusPillClass('learning')}
+          >
+            Đang ôn ({counts.learning})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStatusFilter('mastered');
+              setVisibleLimit(PAGE_SIZE);
+            }}
+            className={statusPillClass('mastered')}
+          >
+            Đã thuộc ({counts.mastered})
+          </button>
+        </div>
+
+        {/* Main Deck & Sub-filter Row */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button
+            type="button"
+            onClick={() => {
+              setDeckFilter('all');
+              setTagFilter('all');
+              setVisibleLimit(PAGE_SIZE);
+            }}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition ${
+              deckFilter === 'all'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            Tất cả kho
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDeckFilter('grade11');
+              setTagFilter('all');
+              setVisibleLimit(PAGE_SIZE);
+            }}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition ${
+              deckFilter === 'grade11'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            📘 Tiếng Anh 11 ({g11Total})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDeckFilter('oxford3000');
+              setTagFilter('all');
+              setVisibleLimit(PAGE_SIZE);
+            }}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition ${
+              deckFilter === 'oxford3000'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            🌍 3000 Từ ({oxTotal})
+          </button>
+
+          {deckFilter === 'grade11' &&
+            GLOBAL_SUCCESS_11_UNITS.map((u) => {
+              const has = cards.some(
+                (c) => inferDeck(c) === 'grade11' && (c.tag || '').toLowerCase().startsWith(u.id)
+              );
+              if (!has) return null;
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => {
+                    setTagFilter(u.id);
+                    setVisibleLimit(PAGE_SIZE);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition ${
+                    tagFilter === u.id
+                      ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
+                      : 'bg-slate-100 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {u.label}
+                </button>
+              );
+            })}
+
+          {deckFilter === 'oxford3000' &&
+            OXFORD_3000_LEVELS.map((lvl) => {
+              const has = cards.some(
+                (c) => inferDeck(c) === 'oxford3000' && (c.tag || '').toLowerCase().includes(lvl.id)
+              );
+              if (!has) return null;
+              return (
+                <button
+                  key={lvl.id}
+                  type="button"
+                  onClick={() => {
+                    setTagFilter(lvl.id);
+                    setVisibleLimit(PAGE_SIZE);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition ${
+                    tagFilter === lvl.id
+                      ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
+                      : 'bg-slate-100 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {lvl.label}
+                </button>
+              );
+            })}
+        </div>
+      </div>
+
+      {/* Vocabulary List (Paginated for instant 60fps scrolling with 2,200+ words) */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-2.5 pb-24">
+        {visibleCards.length === 0 ? (
+          <div className="text-center py-12 px-4">
+            <div className="text-3xl mb-2">📭</div>
+            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+              Không tìm thấy từ vựng phù hợp
+            </p>
+            <p className="text-xs text-slate-400 mt-1">
+              Thử đổi bộ lọc hoặc bấm "+ Thêm từ mới" bên dưới
+            </p>
+          </div>
+        ) : (
+          <>
+            {visibleCards.map((card) => {
+              const cat = getCardCategory(card);
+              const isDueNow = !card.isNew && card.nextReview <= now;
+              return (
+                <div
+                  key={card.id}
+                  className="bg-white dark:bg-slate-800/90 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-700/80 shadow-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-base font-extrabold text-slate-900 dark:text-white">
+                          {card.word}
+                        </span>
+                        <span className="text-[11px] font-semibold text-violet-600 dark:text-violet-400">
+                          {card.pos}
+                        </span>
+                        {cat === 'unlearned' ? (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300">
+                            Chưa học
+                          </span>
+                        ) : isDueNow ? (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-300">
+                            Đến hạn ôn
+                          </span>
+                        ) : cat === 'mastered' ? (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-300">
+                            Đã thuộc ({Math.round(card.interval)}d)
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-300">
+                            Đang ôn ({formatIntervalDays(card.interval)})
+                          </span>
+                        )}
+                      </div>
+                      {card.ipa && (
+                        <div className="text-xs font-mono text-slate-400 mt-0.5">{card.ipa}</div>
+                      )}
+                      <div className="text-sm font-medium text-slate-700 dark:text-slate-200 mt-1">
+                        {card.meaning}
+                      </div>
+                      {card.exampleEn && (
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2 italic">
+                          "{card.exampleEn}"
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => speakText(card.word, accent, 1.0, onToast)}
+                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-indigo-600 dark:text-indigo-300 active:scale-90"
+                        title="Phát âm"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onEditWord(card)}
+                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 active:scale-90"
+                        title="Sửa từ"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>#{card.tag || 'general'}</span>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => onResetWord(card)}
+                        className="hover:text-amber-500 font-medium"
+                      >
+                        Đặt lại tiến trình
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteWord(card)}
+                        className="hover:text-rose-500 font-medium"
+                      >
+                        Xóa
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {filtered.length > visibleLimit && (
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((prev) => prev + PAGE_SIZE)}
+                className="w-full py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-indigo-600 dark:text-indigo-400 transition active:scale-[0.98]"
+              >
+                Xem thêm {Math.min(PAGE_SIZE, filtered.length - visibleLimit)} từ (còn{' '}
+                {filtered.length - visibleLimit} từ)
+              </button>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Floating Add Button */}
+      <button
+        type="button"
+        onClick={onAddWord}
+        style={{ bottom: 'calc(76px + var(--sab))' }}
+        className="fixed right-4 sm:right-[calc(50%-224px)] z-30 flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-sm shadow-xl shadow-indigo-600/30 hover:brightness-110 transition active:scale-95"
+      >
+        <Plus className="w-5 h-5" strokeWidth={2.5} />
+        <span>Thêm từ mới</span>
+      </button>
+    </section>
+  );
+}
