@@ -225,7 +225,7 @@ export function StudyView({
             }`}
           >
             <span>📘</span>
-            <span className="truncate">Tiếng Anh 11 ({g11Counts.dueTotal})</span>
+            <span className="truncate">Tiếng Anh 11 ({g11Counts.dueTotal}/{g11Counts.total})</span>
           </button>
           <button
             type="button"
@@ -237,7 +237,7 @@ export function StudyView({
             }`}
           >
             <span>🌍</span>
-            <span className="truncate">3000 Từ ({oxCounts.dueTotal})</span>
+            <span className="truncate">3000 Từ ({oxCounts.dueTotal}/{oxCounts.total})</span>
           </button>
         </div>
 
@@ -252,12 +252,12 @@ export function StudyView({
                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80'
             }`}
           >
-            Tất cả ({deckDueCounts.dueTotal})
+            Tất cả ({deckDueCounts.dueTotal}/{deckDueCounts.total})
           </button>
           {subGroups.map((u) => {
             const unitCards = deckCards.filter((c) => matchesUnitFilter(c, u.id));
             if (unitCards.length === 0) return null;
-            const unitDue = computeDeckDueCounts(unitCards, nowTick, rolloverHour).dueTotal;
+            const unitCounts = computeDeckDueCounts(unitCards, nowTick, rolloverHour);
             const active = studyUnitFilter === u.id;
             return (
               <button
@@ -270,7 +270,7 @@ export function StudyView({
                     : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80'
                 }`}
               >
-                {u.label} ({unitDue})
+                {u.label} ({unitCounts.dueTotal}/{unitCounts.total})
               </button>
             );
           })}
