@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createBackupV2Payload, exportBackupJSON, parseBackupJSON, type ParsedBackup } from '../domain/backup';
 import { createDefaultStats } from '../domain/date';
 import { buildStudyQueue, inferDeck } from '../domain/deckHelpers';
+import { formatOAuthErrorMessage, parseOAuthRedirect } from '../domain/oauth';
 import { preloadVoices } from '../domain/tts';
 import { DEFAULT_SETTINGS } from '../storage/migration';
 import { repository } from '../storage/repository';
@@ -20,6 +21,7 @@ export interface AuthUser {
   id: string;
   email: string;
   name: string;
+  image?: string | null;
 }
 
 export function useVocabStore(showToast: (msg: string) => void) {
@@ -99,6 +101,14 @@ export function useVocabStore(showToast: (msg: string) => void) {
     let active = true;
     preloadVoices();
 
+    const oauthState = parseOAuthRedirect(window.location.href);
+    if (oauthState.cleanUrl !== null) {
+      window.history.replaceState({}, '', oauthState.cleanUrl);
+    }
+    if (oauthState.errorCode) {
+      showToast(formatOAuthErrorMessage(oauthState.errorCode));
+    }
+
     (async () => {
       try {
         const hydrated = await repository.init();
@@ -133,9 +143,17 @@ export function useVocabStore(showToast: (msg: string) => void) {
             setUser({
               id: sessUser.id,
               email: sessUser.email,
-              name: sessUser.name
+              name: sessUser.name,
+              image: sessUser.image ?? null
             });
-            await performSync(sessUser.id, 'delta');
+            const syncRes = await performSync(sessUser.id, 'delta');
+            if (active && oauthState.provider === 'google') {
+              showToast(
+                syncRes.ok
+                  ? 'Đăng nhập Google & đồng bộ Cloud thành công!'
+                  : 'Đã đăng nhập Google!'
+              );
+            }
           }
         }
       } catch (err) {
@@ -492,7 +510,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
       if (res.error) throw new Error(res.error.message || 'Đăng nhập thất bại.');
       const u = res.data?.user;
       if (u?.id) {
-        setUser({ id: u.id, email: u.email, name: u.name });
+        setUser({ id: u.id, email: u.email, name: u.name, image: u.image ?? null });
         showToast('Đang gộp dữ liệu trên máy lên Cloud...');
         const syncRes = await performSync(u.id, 'full_claim');
         if (syncRes.ok) showToast('Đăng nhập & đồng bộ Cloud thành công!');
@@ -507,7 +525,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
       if (res.error) throw new Error(res.error.message || 'Đăng ký thất bại.');
       const u = res.data?.user;
       if (u?.id) {
-        setUser({ id: u.id, email: u.email, name: u.name });
+        setUser({ id: u.id, email: u.email, name: u.name, image: u.image ?? null });
         showToast('Đang sao lưu dữ liệu trên máy lên Cloud...');
         const syncRes = await performSync(u.id, 'full_claim');
         if (syncRes.ok) showToast('Tạo tài khoản & đồng bộ Cloud thành công!');
@@ -517,10 +535,16 @@ export function useVocabStore(showToast: (msg: string) => void) {
   );
 
   const signInWithGoogle = useCallback(async () => {
-    await authClient.signIn.social({
+    const callbackURL = new URL('?oauth=google', window.location.origin).toString();
+    const errorCallbackURL = new URL('?oauth_error=1', window.location.origin).toString();
+    const res = await authClient.signIn.social({
       provider: 'google',
-      callbackURL: window.location.origin
+      callbackURL,
+      errorCallbackURL
     });
+    if (res?.error) {
+      throw new Error(res.error.message || 'Không thể kết nối đăng nhập Google.');
+    }
   }, []);
 
   const signOut = useCallback(async () => {

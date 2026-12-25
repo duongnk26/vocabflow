@@ -1,4 +1,4 @@
-import type { UserStats } from '../types/vocab';
+import type { UserStats } from '../types/vocab.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

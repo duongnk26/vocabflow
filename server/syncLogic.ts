@@ -4,8 +4,8 @@ import type {
   UserCustomCard,
   UserSettings,
   UserStats
-} from '../src/types/vocab';
-import { diffCalendarDays } from '../src/domain/date';
+} from '../src/types/vocab.js';
+import { diffCalendarDays } from '../src/domain/date.js';
 
 export interface ProfileSnapshot {
   stats: UserStats;

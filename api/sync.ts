@@ -1,10 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { fromNodeHeaders } from 'better-auth/node';
 import { and, eq, gt, inArray } from 'drizzle-orm';
-import { getAuth } from '../server/auth';
-import { getDb, isDatabaseConfigured } from '../server/db/index';
-import { cardProgress, reviewLogs, userCustomCards, userProfiles } from '../server/db/schema';
-import { mergeCardProgress, mergeCustomCard, mergeUserProfile } from '../server/syncLogic';
+import { getAuth } from '../server/auth.js';
+import { getDb, isDatabaseConfigured } from '../server/db/index.js';
+import { cardProgress, reviewLogs, userCustomCards, userProfiles } from '../server/db/schema.js';
+import { mergeCardProgress, mergeCustomCard, mergeUserProfile } from '../server/syncLogic.js';
 import type {
   CardProgress,
   DeckId,
@@ -13,7 +13,7 @@ import type {
   SyncPayload,
   SyncResponse,
   UserCustomCard
-} from '../src/types/vocab';
+} from '../src/types/vocab.js';
 
 function isValidNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);

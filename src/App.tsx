@@ -40,6 +40,7 @@ export function App() {
         streak={store.stats.streak}
         status={store.saveState}
         userEmail={store.user?.email ?? null}
+        userImage={store.user?.image ?? null}
         onToggleTheme={store.toggleTheme}
         onOpenAuth={() => {
           if (store.user) {

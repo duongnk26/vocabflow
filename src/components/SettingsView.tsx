@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Cloud, CloudOff, Download, LogOut, RefreshCw, Upload } from 'lucide-react';
 import type { EffectiveCard, MigrationMetaRecord, UserSettings } from '../types/vocab';
 
@@ -6,7 +7,7 @@ interface SettingsViewProps {
   settings: UserSettings;
   isPersisted: boolean;
   migrationMeta: MigrationMetaRecord | null;
-  user: { id: string; email: string; name: string } | null;
+  user: { id: string; email: string; name: string; image?: string | null } | null;
   lastSyncedAt: number | null;
   isSyncing: boolean;
   syncError: string | null;
@@ -60,6 +61,11 @@ export function SettingsView({
   const total = cards.length;
   const mastered = cards.filter((c) => !c.isNew && c.interval >= 14).length;
   const due = cards.filter((c) => c.isNew || c.nextReview <= now).length;
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.image]);
 
   return (
     <section className="flex-1 overflow-y-auto p-4 space-y-4 pb-8">
@@ -85,14 +91,30 @@ export function SettingsView({
 
         {user ? (
           <div className="space-y-3">
-            <div className="p-3 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/50 text-xs space-y-1">
-              <div className="font-bold text-slate-900 dark:text-white truncate">{user.email}</div>
-              <div className="text-slate-500 dark:text-slate-400">
-                Lần đồng bộ gần nhất: <strong className="text-slate-700 dark:text-slate-200">{formatSyncTime(lastSyncedAt)}</strong>
+            <div className="p-3 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/50 text-xs flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+                {user.image && !avatarFailed ? (
+                  <img
+                    src={user.image}
+                    alt={user.name || user.email}
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarFailed(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  (user.name || user.email).charAt(0).toUpperCase()
+                )}
               </div>
-              {syncError && (
-                <div className="text-rose-600 dark:text-rose-400 font-medium pt-0.5">{syncError}</div>
-              )}
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="font-bold text-slate-900 dark:text-white truncate">{user.name}</div>
+                <div className="text-slate-600 dark:text-slate-300 truncate">{user.email}</div>
+                <div className="text-slate-500 dark:text-slate-400">
+                  Lần đồng bộ gần nhất: <strong className="text-slate-700 dark:text-slate-200">{formatSyncTime(lastSyncedAt)}</strong>
+                </div>
+                {syncError && (
+                  <div className="text-rose-600 dark:text-rose-400 font-medium pt-0.5">{syncError}</div>
+                )}
+              </div>
             </div>
 
             <div className="flex gap-2">

@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { toNodeHandler } from 'better-auth/node';
-import { getAuth } from '../../server/auth';
-import { isDatabaseConfigured } from '../../server/db/index';
+import { getAuth } from '../../server/auth.js';
+import { isDatabaseConfigured } from '../../server/db/index.js';
 
 export const config = {
   api: {

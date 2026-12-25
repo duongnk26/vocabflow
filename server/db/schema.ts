@@ -11,7 +11,7 @@ import {
   primaryKey,
   index
 } from 'drizzle-orm/pg-core';
-import type { UserSettings } from '../../src/types/vocab';
+import type { UserSettings } from '../../src/types/vocab.js';
 
 /**
  * Better Auth core tables (PostgreSQL / Drizzle adapter)

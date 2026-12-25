@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Cloud, Moon, Sun } from 'lucide-react';
 
 export type SaveIndicatorState = 'saved_local' | 'saving' | 'synced' | 'syncing' | 'offline_pending' | 'error';
@@ -6,6 +7,7 @@ interface HeaderProps {
   streak: number;
   status: SaveIndicatorState;
   userEmail: string | null;
+  userImage?: string | null;
   onToggleTheme: () => void;
   onOpenAuth: () => void;
 }
@@ -43,9 +45,14 @@ const STATUS_CONFIG: Record<SaveIndicatorState, { dot: string; text: string; lab
   }
 };
 
-export function Header({ streak, status, userEmail, onToggleTheme, onOpenAuth }: HeaderProps) {
+export function Header({ streak, status, userEmail, userImage, onToggleTheme, onOpenAuth }: HeaderProps) {
   const cfg = STATUS_CONFIG[status];
   const initial = userEmail ? userEmail.charAt(0).toUpperCase() : null;
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [userImage]);
 
   return (
     <header
@@ -79,13 +86,25 @@ export function Header({ streak, status, userEmail, onToggleTheme, onOpenAuth }:
           onClick={onOpenAuth}
           aria-label={userEmail ? `Tài khoản ${userEmail}` : 'Đăng nhập đồng bộ Cloud'}
           title={userEmail ? `Đang đăng nhập: ${userEmail}` : 'Đăng nhập đồng bộ Cloud'}
-          className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-extrabold transition active:scale-95 ${
+          className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-extrabold transition active:scale-95 overflow-hidden ${
             userEmail
               ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
               : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
           }`}
         >
-          {initial ? initial : <Cloud className="w-4 h-4" />}
+          {userImage && !imgFailed ? (
+            <img
+              src={userImage}
+              alt={userEmail ?? 'Avatar'}
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className="w-full h-full object-cover rounded-xl"
+            />
+          ) : initial ? (
+            initial
+          ) : (
+            <Cloud className="w-4 h-4" />
+          )}
         </button>
 
         <button

@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { getDb } from './db/index';
-import * as schema from './db/schema';
+import { getDb } from './db/index.js';
+import * as schema from './db/schema.js';
 
 type AuthInstance = ReturnType<typeof createAuth>;
 
@@ -34,8 +34,8 @@ function resolveTrustedOrigins(): string[] {
 }
 
 function createAuth() {
-  const googleClientId = process.env.GOOGLE_CLIENT_ID;
-  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
   return betterAuth({
     database: drizzleAdapter(getDb(), {
@@ -54,7 +54,8 @@ function createAuth() {
           socialProviders: {
             google: {
               clientId: googleClientId,
-              clientSecret: googleClientSecret
+              clientSecret: googleClientSecret,
+              prompt: 'select_account'
             }
           }
         }
