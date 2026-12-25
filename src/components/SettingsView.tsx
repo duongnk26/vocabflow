@@ -255,8 +255,8 @@ export function SettingsView({
             <span>{isToppingUpOxford ? '⏳' : '🌍'}</span>
             <span>
               {isToppingUpOxford
-                ? 'Đang kiểm tra & bổ sung đủ 3000 từ...'
-                : 'Nạp & đồng bộ đủ 3000 từ tiếng Anh thông dụng nhất'}
+                ? 'Đang kiểm tra & cập nhật kho Oxford 3000...'
+                : 'Khôi phục / Cập nhật kho Oxford 3000 chuẩn'}
             </span>
           </button>
         </div>

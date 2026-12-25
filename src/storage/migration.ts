@@ -1,5 +1,10 @@
 import { createCustomCardId, STATIC_CATALOG, type StaticCatalog } from '../data/catalog';
 import { extractUnitNumber } from '../data/decks';
+import {
+  isLegacyTemplateExampleEn,
+  isLegacyTemplateExampleVi,
+  isUntouchedLegacyPlaceholderCard
+} from '../data/legacyCleanup';
 import { createDefaultStats, getLocalDateStr } from '../domain/date';
 import { inferDeck } from '../domain/deckHelpers';
 import type {
@@ -72,14 +77,32 @@ function matchCatalogCard(raw: LegacyV1Card, catalog: StaticCatalog): CatalogCar
 }
 
 function isCatalogContentCustomized(raw: LegacyV1Card, catalogCard: CatalogCard): boolean {
+  if (isUntouchedLegacyPlaceholderCard(raw)) {
+    return false;
+  }
   const norm = (s: unknown) => String(s || '').trim();
+  const rawIpa = norm(raw.ipa);
+  const ipaChanged = rawIpa !== '' && rawIpa !== catalogCard.ipa;
+
+  const rawExEn = norm(raw.exampleEn);
+  const exEnChanged =
+    rawExEn !== '' &&
+    rawExEn !== catalogCard.exampleEn &&
+    !isLegacyTemplateExampleEn(catalogCard.word, rawExEn);
+
+  const rawExVi = norm(raw.exampleVi);
+  const exViChanged =
+    rawExVi !== '' &&
+    rawExVi !== catalogCard.exampleVi &&
+    !isLegacyTemplateExampleVi(catalogCard.word, rawExVi);
+
   return (
     norm(raw.word) !== catalogCard.word ||
     norm(raw.pos || catalogCard.pos) !== catalogCard.pos ||
-    norm(raw.ipa) !== catalogCard.ipa ||
+    ipaChanged ||
     norm(raw.meaning) !== catalogCard.meaning ||
-    norm(raw.exampleEn) !== catalogCard.exampleEn ||
-    norm(raw.exampleVi) !== catalogCard.exampleVi ||
+    exEnChanged ||
+    exViChanged ||
     norm(raw.note) !== catalogCard.note ||
     normalizeTag(raw.tag || catalogCard.tag) !== catalogCard.tag
   );
@@ -136,6 +159,10 @@ export function migrateV1PayloadToV2(
     }
 
     const matched = matchCatalogCard(raw, catalog);
+    // Drop untouched fabricated/placeholder non-words completely during v1 migration/import
+    if (!matched && isUntouchedLegacyPlaceholderCard(raw)) {
+      return;
+    }
     const createdAt = Number.isFinite(Number(raw.createdAt)) ? Number(raw.createdAt) : baseUpdatedAt + idx;
     const lastReviewed =
       raw.lastReviewed != null && Number.isFinite(Number(raw.lastReviewed))

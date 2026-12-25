@@ -317,4 +317,137 @@ describe('Zero-breakage v1 -> v2 migration', () => {
 
     v2Db.close();
   });
+
+  it('drops untouched fabricated v1 words, remaps real-word placeholder progress, preserves manual edits, and upgrades template-only curated entries', async () => {
+    const now = 1_766_685_000_000;
+    const v1State: LegacyV1State = {
+      cards: [
+        // 1. Fabricated non-word with SM-2 progress -> must be dropped completely
+        {
+          id: 'v1_angeral',
+          deck: 'oxford3000',
+          word: 'angeral',
+          pos: 'word',
+          ipa: '',
+          meaning: 'dạng từ thông dụng của "anger" (#1432)',
+          exampleEn: 'The word "angeral" often appears in everyday English.',
+          exampleVi: 'Từ "angeral" thường xuất hiện trong tiếng Anh hằng ngày.',
+          note: '',
+          tag: 'Oxford 3000: A1-A2',
+          repetitions: 3,
+          interval: 10,
+          easeFactor: 2.5,
+          nextReview: now + 86_400_000,
+          isNew: false,
+          lastReviewed: now - 5_000,
+          createdAt: 100
+        },
+        // 2. Placeholder for a REAL Oxford word ("water") with progress -> remap progress, no override
+        {
+          id: 'v1_water',
+          deck: 'oxford3000',
+          word: 'water',
+          pos: 'word',
+          ipa: '',
+          meaning: 'từ vựng thông dụng #2500 (chạm Sửa để thêm nghĩa cá nhân)',
+          exampleEn: 'Commonly used word in English: "water".',
+          exampleVi: 'Từ tiếng Anh thông dụng: "water".',
+          note: '',
+          tag: 'Oxford 3000: Core 3000',
+          repetitions: 2,
+          interval: 6,
+          easeFactor: 2.5,
+          nextReview: now + 86_400_000,
+          isNew: false,
+          lastReviewed: now - 4_000,
+          createdAt: 200
+        },
+        // 3. User manually edited meaning of an old placeholder -> preserve override
+        {
+          id: 'v1_angertion_edited',
+          deck: 'oxford3000',
+          word: 'angertion',
+          pos: 'word',
+          ipa: '',
+          meaning: 'nghĩa tự sửa bởi người dùng',
+          exampleEn: 'My own sentence.',
+          exampleVi: '',
+          note: '',
+          tag: 'Oxford 3000: B1',
+          repetitions: 1,
+          interval: 1,
+          easeFactor: 2.5,
+          nextReview: now + 86_400_000,
+          isNew: false,
+          lastReviewed: now - 3_000,
+          createdAt: 300
+        },
+        // 4. Existing curated extended word ("abandon") with blank IPA & old v1 template examples -> NO override, upgrade cleanly
+        {
+          id: 'v1_abandon',
+          deck: 'oxford3000',
+          word: 'abandon',
+          pos: 'verb',
+          ipa: '',
+          meaning: 'từ bỏ, bỏ rơi',
+          exampleEn: 'We should abandon this carefully in daily practice.',
+          exampleVi: 'Ví dụ minh họa cho từ "abandon" (từ bỏ, bỏ rơi).',
+          note: '',
+          tag: 'Oxford 3000: A1-A2',
+          repetitions: 5,
+          interval: 30,
+          easeFactor: 2.6,
+          nextReview: now + 30 * 86_400_000,
+          isNew: false,
+          lastReviewed: now - 2_000,
+          createdAt: 400
+        }
+      ],
+      stats: {
+        streak: 33,
+        lastStudyDate: '2026-12-25',
+        todayDate: '2026-12-25',
+        todayNewStudied: 4,
+        todayReviewedCount: 10
+      },
+      updatedAt: now - 1000
+    };
+
+    await seedLegacyIndexedDB(v1State);
+    const v2Db = new VocabFlowDB('VocabFlowDB_v2_test');
+    await runMigrationIfNeeded(v2Db, STATIC_CATALOG, now);
+
+    // Streak preserved
+    const profile = await v2Db.meta.get('profile');
+    expect(profile?.key === 'profile' ? profile.stats.streak : -1).toBe(33);
+
+    // Fabricated angeral dropped completely (no custom card, no progress)
+    const customRows = await v2Db.userCustomCards.toArray();
+    expect(customRows.some((c) => c.word === 'angeral')).toBe(false);
+    expect(await v2Db.cardProgress.get('ox3k:angeral')).toBeUndefined();
+
+    // Real word "water" kept clean catalog content AND received progress
+    expect(customRows.some((c) => c.cardId === 'ox3k:water')).toBe(false);
+    const waterProg = await v2Db.cardProgress.get('ox3k:water');
+    expect(waterProg?.interval).toBe(6);
+
+    // User-edited entry preserved
+    expect(customRows.some((c) => c.word === 'angertion' && c.meaning === 'nghĩa tự sửa bởi người dùng')).toBe(true);
+
+    // Curated "abandon" did NOT create an override, so it gets upgraded IPA & example while keeping SM-2 progress
+    expect(customRows.some((c) => c.cardId === 'ox3k:abandon')).toBe(false);
+    const abandonProg = await v2Db.cardProgress.get('ox3k:abandon');
+    expect(abandonProg?.interval).toBe(30);
+
+    const effective = composeEffectiveCards(
+      STATIC_CATALOG,
+      await v2Db.cardProgress.toArray(),
+      customRows
+    );
+    const abandonCard = effective.find((c) => c.id === 'ox3k:abandon');
+    expect(abandonCard?.ipa).toMatch(/^\/.+\/$/);
+    expect(abandonCard?.exampleEn).not.toContain('daily practice');
+
+    v2Db.close();
+  });
 });

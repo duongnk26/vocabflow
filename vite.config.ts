@@ -9,7 +9,16 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: false
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('src/data/oxford3000.json')) {
+            return 'oxford3000-data';
+          }
+        }
+      }
+    }
   },
   test: {
     environment: 'jsdom',

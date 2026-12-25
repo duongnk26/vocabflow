@@ -83,10 +83,20 @@ export function useVocabStore(showToast: (msg: string) => void) {
       setIsSyncing(false);
 
       if (res.ok) {
+        const cleanup = await repository.cleanupLegacyPlaceholders();
         setLastSyncedAt(res.serverTime ?? Date.now());
         setSyncError(null);
         setSaveState('synced');
         await refreshFromRepo();
+        if (cleanup.cleanedCount > 0) {
+          syncEngine.scheduleSync(userId, (followUp) => {
+            if (followUp.ok) {
+              setLastSyncedAt(followUp.serverTime ?? Date.now());
+              setSyncError(null);
+              setSaveState('synced');
+            }
+          });
+        }
       } else {
         setSyncError(res.error || null);
         setSaveState(navigator.onLine ? 'saved_local' : 'offline_pending');
@@ -439,65 +449,31 @@ export function useVocabStore(showToast: (msg: string) => void) {
     setIsToppingUpOxford(true);
     try {
       const restored = await repository.restoreDeletedCatalogDeck('oxford3000');
-      const hydratedNow = await repository.loadHydrated(undefined, isPersisted);
-      const existingWords = new Set(hydratedNow.cards.map((c) => c.word.toLowerCase().trim()));
-      const currentOxfordCount = hydratedNow.cards.filter((c) => inferDeck(c) === 'oxford3000').length;
-
-      let addedFromNet = 0;
-      if (currentOxfordCount < 3000) {
-        const res = await fetch(
-          'https://raw.githubusercontent.com/first20hours/google-10000-english/master/google-10000-english-usa-no-swears-medium.txt'
-        );
-        if (res.ok) {
-          const text = await res.text();
-          const words = text
-            .split('\n')
-            .map((w) => w.trim().toLowerCase())
-            .filter((w) => /^[a-z]{2,15}$/.test(w));
-
-          let needed = Math.max(0, 3000 - currentOxfordCount);
-          const entries: Array<{
-            deck: DeckId;
-            word: string;
-            pos: string;
-            meaning: string;
-            exampleEn: string;
-            exampleVi: string;
-            tag: string;
-          }> = [];
-
-          for (let i = 0; i < words.length && needed > 0; i++) {
-            const w = words[i];
-            if (!existingWords.has(w)) {
-              entries.push({
-                deck: 'oxford3000',
-                word: w,
-                pos: 'word',
-                meaning: `từ vựng thông dụng #${3000 - needed + 1} (chạm Sửa để thêm nghĩa cá nhân)`,
-                exampleEn: `Commonly used word in English: "${w}".`,
-                exampleVi: `Từ tiếng Anh thông dụng: "${w}".`,
-                tag: 'Oxford 3000: Core 3000'
-              });
-              existingWords.add(w);
-              needed--;
-            }
-          }
-          addedFromNet = await repository.bulkAddCards(entries);
-        }
-      }
-
+      const cleaned = await repository.cleanupLegacyPlaceholders();
       await refreshFromRepo();
       const totalOx = (await repository.loadHydrated(undefined, isPersisted)).cards.filter(
         (c) => inferDeck(c) === 'oxford3000'
       ).length;
-      showToast(
-        restored + addedFromNet > 0
-          ? `Kho 3000 Từ đã đạt ${totalOx} từ (bổ sung ${restored + addedFromNet} từ mới)!`
-          : `Kho 3000 Từ hiện có ${totalOx} từ!`
-      );
-      if (restored + addedFromNet > 0) queueBackgroundSync();
+
+      if (cleaned.cleanedCount > 0 && restored > 0) {
+        showToast(
+          `Đã cập nhật kho Oxford 3000 (${totalOx} từ): khôi phục ${restored} từ & dọn ${cleaned.cleanedCount} thẻ lỗi cũ!`
+        );
+      } else if (cleaned.cleanedCount > 0) {
+        showToast(
+          `Đã dọn ${cleaned.cleanedCount} thẻ lỗi cũ. Kho Oxford 3000 hiện có ${totalOx} từ chuẩn!`
+        );
+      } else if (restored > 0) {
+        showToast(
+          `Đã khôi phục ${restored} từ. Kho Oxford 3000 hiện có ${totalOx} từ chuẩn!`
+        );
+      } else {
+        showToast(`Kho Oxford 3000 của bạn đã đầy đủ ${totalOx} từ chuẩn!`);
+      }
+
+      if (restored + cleaned.cleanedCount > 0) queueBackgroundSync();
     } catch {
-      showToast('Không thể tải bổ sung khi đang offline.');
+      showToast('Không thể cập nhật kho Oxford 3000.');
     } finally {
       setIsToppingUpOxford(false);
     }

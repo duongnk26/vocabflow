@@ -103,4 +103,86 @@ describe('Backup export/import (v1 & v2 compatibility)', () => {
 
     testDb.close();
   });
+
+  it('cleans legacy placeholders and remaps real-word progress when importing a v2 backup', async () => {
+    const now = 1_766_700_000_000;
+    const v2Backup = JSON.stringify({
+      app: 'VocabFlow',
+      version: 2,
+      exportedAt: '2026-12-26T00:00:00.000Z',
+      data: {
+        stats: {
+          streak: 33,
+          lastStudyDate: '2026-12-25',
+          todayDate: '2026-12-26',
+          todayNewStudied: 0,
+          todayReviewedCount: 0
+        },
+        settings: {
+          accent: 'en-US',
+          autoPlay: false,
+          dailyNewLimit: 15,
+          theme: 'system'
+        },
+        progress: [
+          {
+            cardId: 'custom:water:old',
+            repetitions: 3,
+            interval: 12,
+            easeFactor: 2.5,
+            nextReview: now + 86_400_000,
+            isNew: false,
+            lastReviewed: now - 1000,
+            updatedAt: now - 1000
+          }
+        ],
+        customCards: [
+          {
+            cardId: 'custom:water:old',
+            deck: 'oxford3000',
+            word: 'water',
+            pos: 'word',
+            ipa: '',
+            meaning: 'từ vựng thông dụng #2501 (chạm Sửa để thêm nghĩa cá nhân)',
+            exampleEn: 'Commonly used word in English: "water".',
+            exampleVi: 'Từ tiếng Anh thông dụng: "water".',
+            note: '',
+            tag: 'Oxford 3000: Core 3000',
+            isOverride: false,
+            isDeleted: false,
+            createdAt: 100,
+            updatedAt: now - 1000
+          },
+          {
+            cardId: 'custom:angeral:old',
+            deck: 'oxford3000',
+            word: 'angeral',
+            pos: 'word',
+            ipa: '',
+            meaning: 'dạng từ thông dụng của "anger" (#1432)',
+            exampleEn: 'The word "angeral" often appears in everyday English.',
+            exampleVi: 'Từ "angeral" thường xuất hiện trong tiếng Anh hằng ngày.',
+            note: '',
+            tag: 'Oxford 3000: A1-A2',
+            isOverride: false,
+            isDeleted: false,
+            createdAt: 200,
+            updatedAt: now - 1000
+          }
+        ],
+        reviewLogs: []
+      }
+    });
+
+    const parsed = parseBackupJSON(v2Backup, STATIC_CATALOG, now);
+    await repo.applyImportedBackup(parsed, 'overwrite');
+    const after = await repo.loadHydrated();
+
+    expect(after.stats.streak).toBe(33);
+    expect(after.cards.some((c) => c.word === 'angeral')).toBe(false);
+    expect(after.cards.filter((c) => c.word === 'water')).toHaveLength(1);
+    expect(after.cards.find((c) => c.id === 'ox3k:water')?.interval).toBe(12);
+
+    testDb.close();
+  });
 });

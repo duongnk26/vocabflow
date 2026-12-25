@@ -1,4 +1,5 @@
 import { createCustomCardId, STATIC_CATALOG, type StaticCatalog } from '../data/catalog';
+import { isUntouchedLegacyPlaceholderCard } from '../data/legacyCleanup';
 import type { ParsedBackup } from '../domain/backup';
 import { createDefaultStats, rollDailyCounters, updateStreakOnStudy } from '../domain/date';
 import { inferDeck } from '../domain/deckHelpers';
@@ -77,7 +78,13 @@ export function composeEffectiveCards(
   }
 
   for (const custom of customRows) {
-    if (custom.isOverride || custom.isDeleted) continue;
+    if (custom.isDeleted) continue;
+    if (custom.isOverride) {
+      // Overrides for current catalog IDs are already handled in the catalog loop above.
+      if (catalog.byId.has(custom.cardId)) continue;
+      // Preserve user-edited overrides even if the old catalog ID no longer exists; skip untouched placeholders.
+      if (isUntouchedLegacyPlaceholderCard(custom)) continue;
+    }
     const progress = progressMap.get(custom.cardId);
     cards.push({
       id: custom.cardId,
@@ -171,8 +178,86 @@ export class VocabRepository {
   async init(): Promise<HydratedState> {
     const isPersisted = await requestPersistentStorage();
     const migration = await runMigrationIfNeeded(this.db, this.catalog);
+    await this.cleanupLegacyPlaceholders();
     const snapshot = await this.loadHydrated(migration, isPersisted);
     return snapshot;
+  }
+
+  /**
+   * Idempotently soft-deletes untouched legacy placeholder cards from userCustomCards
+   * (e.g. old GitHub wordlist top-ups or migrated placeholders) and remaps any SM-2 progress
+   * from real-word placeholders onto the corresponding official ox3k:<slug> catalog card.
+   */
+  async cleanupLegacyPlaceholders(nowMs: number = Date.now()): Promise<{
+    cleanedCount: number;
+    remappedProgressCount: number;
+  }> {
+    const candidates = await this.db.userCustomCards
+      .filter((c) => !c.isDeleted && isUntouchedLegacyPlaceholderCard(c))
+      .toArray();
+
+    if (candidates.length === 0) {
+      return { cleanedCount: 0, remappedProgressCount: 0 };
+    }
+
+    let remappedProgressCount = 0;
+
+    await this.db.transaction(
+      'rw',
+      [this.db.userCustomCards, this.db.cardProgress, this.db.meta],
+      async () => {
+        const softDeleted: UserCustomCard[] = [];
+        const progressUpdates: CardProgress[] = [];
+        const progressMap = new Map<string, CardProgress>();
+
+        for (const c of candidates) {
+          softDeleted.push({
+            ...c,
+            isDeleted: true,
+            updatedAt: nowMs
+          });
+
+          const matchedCatalog = this.catalog.oxfordByWord.get(c.word.toLowerCase().trim());
+          if (matchedCatalog && c.cardId !== matchedCatalog.cardId) {
+            const oldProg = await this.db.cardProgress.get(c.cardId);
+            if (oldProg) {
+              const targetProg =
+                progressMap.get(matchedCatalog.cardId) ??
+                (await this.db.cardProgress.get(matchedCatalog.cardId));
+              const remapped: CardProgress = {
+                ...oldProg,
+                cardId: matchedCatalog.cardId,
+                updatedAt: nowMs
+              };
+              const merged = targetProg ? mergeCardProgress(targetProg, remapped) : remapped;
+              progressMap.set(matchedCatalog.cardId, merged);
+              remappedProgressCount++;
+            }
+          }
+        }
+
+        for (const p of progressMap.values()) {
+          progressUpdates.push(p);
+        }
+
+        if (softDeleted.length > 0) {
+          await this.db.userCustomCards.bulkPut(softDeleted);
+        }
+        if (progressUpdates.length > 0) {
+          await this.db.cardProgress.bulkPut(progressUpdates);
+        }
+
+        await markDirty(this.db, {
+          customCardIds: softDeleted.map((c) => c.cardId),
+          progressIds: progressUpdates.map((p) => p.cardId)
+        });
+      }
+    );
+
+    return {
+      cleanedCount: candidates.length,
+      remappedProgressCount
+    };
   }
 
   async loadHydrated(
@@ -412,7 +497,14 @@ export class VocabRepository {
 
   async restoreDeletedCatalogDeck(deck: DeckId): Promise<number> {
     const deletedOverrides = await this.db.userCustomCards
-      .filter((c) => c.deck === deck && c.isOverride && c.isDeleted)
+      .filter(
+        (c) =>
+          c.deck === deck &&
+          c.isOverride &&
+          c.isDeleted &&
+          this.catalog.byId.has(c.cardId) &&
+          !isUntouchedLegacyPlaceholderCard(c)
+      )
       .toArray();
     if (deletedOverrides.length === 0) return 0;
 
@@ -589,6 +681,7 @@ export class VocabRepository {
       }
     );
 
+    await this.cleanupLegacyPlaceholders(nowMs);
     return { addedCustom, mergedProgress };
   }
 }
