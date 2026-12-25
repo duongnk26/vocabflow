@@ -4,6 +4,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/auth/(.*)",
+      "destination": "/api/auth?__auth_path=$1"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },

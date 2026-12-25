@@ -543,7 +543,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
       errorCallbackURL
     });
     if (res?.error) {
-      throw new Error(res.error.message || 'Không thể kết nối đăng nhập Google.');
+      const statusSuffix = res.error.status ? ` (HTTP ${res.error.status})` : '';
+      throw new Error(res.error.message || `Không thể kết nối đăng nhập Google${statusSuffix}.`);
     }
   }, []);
 
