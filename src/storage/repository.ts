@@ -242,8 +242,30 @@ export class VocabRepository {
     const isPersisted = await requestPersistentStorage();
     const migration = await runMigrationIfNeeded(this.db, this.catalog);
     await this.cleanupLegacyPlaceholders();
+    await this.autoRestoreCatalogOnce();
     const snapshot = await this.loadHydrated(migration, isPersisted);
     return snapshot;
+  }
+
+  /**
+   * One-time automatic top-up (replaces the old manual "restore Grade 11 / Oxford 3000" buttons).
+   * Restores catalog words hidden by the v1 migration; runs once per device so later
+   * user deletions are never undone.
+   */
+  async autoRestoreCatalogOnce(): Promise<void> {
+    const FLAG = 'vocabflow_catalog_autorestore_v1';
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem(FLAG)) return;
+    } catch {
+      return;
+    }
+    await this.restoreDeletedCatalogDeck('grade11');
+    await this.restoreDeletedCatalogDeck('oxford3000');
+    try {
+      localStorage.setItem(FLAG, '1');
+    } catch {
+      // ignore storage errors
+    }
   }
 
   /**

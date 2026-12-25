@@ -4,8 +4,7 @@ import { createDefaultStats, DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
 import {
   buildPracticeQueue,
   buildStudyQueue,
-  getDeckLimits,
-  inferDeck
+  getDeckLimits
 } from '../domain/deckHelpers';
 import { formatOAuthErrorMessage, parseOAuthRedirect } from '../domain/oauth';
 import { preloadVoices } from '../domain/tts';
@@ -58,7 +57,6 @@ export function useVocabStore(showToast: (msg: string) => void) {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [cloudConfigured, setCloudConfigured] = useState<boolean | null>(null);
   const [googleAuthEnabled, setGoogleAuthEnabled] = useState(false);
-  const [isToppingUpOxford, setIsToppingUpOxford] = useState(false);
 
   const userRef = useRef<AuthUser | null>(null);
   userRef.current = user;
@@ -588,51 +586,6 @@ export function useVocabStore(showToast: (msg: string) => void) {
     [queueBackgroundSync, refreshFromRepo, showToast]
   );
 
-  const restoreGrade11 = useCallback(async () => {
-    const restored = await repository.restoreDeletedCatalogDeck('grade11');
-    if (restored === 0) {
-      showToast('Kho của bạn đã có đủ 180 từ Tiếng Anh 11 Global Success rồi!');
-      return;
-    }
-    await refreshFromRepo();
-    showToast(`Đã khôi phục ${restored} từ từ bộ Tiếng Anh 11 Global Success!`);
-    queueBackgroundSync();
-  }, [queueBackgroundSync, refreshFromRepo, showToast]);
-
-  const syncOxford3000 = useCallback(async () => {
-    setIsToppingUpOxford(true);
-    try {
-      const restored = await repository.restoreDeletedCatalogDeck('oxford3000');
-      const cleaned = await repository.cleanupLegacyPlaceholders();
-      await refreshFromRepo();
-      const totalOx = (await repository.loadHydrated(undefined, isPersisted)).cards.filter(
-        (c) => inferDeck(c) === 'oxford3000'
-      ).length;
-
-      if (cleaned.cleanedCount > 0 && restored > 0) {
-        showToast(
-          `Đã cập nhật kho Oxford 3000 (${totalOx} từ): khôi phục ${restored} từ & dọn ${cleaned.cleanedCount} thẻ lỗi cũ!`
-        );
-      } else if (cleaned.cleanedCount > 0) {
-        showToast(
-          `Đã dọn ${cleaned.cleanedCount} thẻ lỗi cũ. Kho Oxford 3000 hiện có ${totalOx} từ chuẩn!`
-        );
-      } else if (restored > 0) {
-        showToast(
-          `Đã khôi phục ${restored} từ. Kho Oxford 3000 hiện có ${totalOx} từ chuẩn!`
-        );
-      } else {
-        showToast(`Kho Oxford 3000 của bạn đã đầy đủ ${totalOx} từ chuẩn!`);
-      }
-
-      if (restored + cleaned.cleanedCount > 0) queueBackgroundSync();
-    } catch {
-      showToast('Không thể cập nhật kho Oxford 3000.');
-    } finally {
-      setIsToppingUpOxford(false);
-    }
-  }, [isPersisted, queueBackgroundSync, refreshFromRepo, showToast]);
-
   // Auth actions
   const signIn = useCallback(
     async (email: string, password: string) => {
@@ -726,7 +679,6 @@ export function useVocabStore(showToast: (msg: string) => void) {
     syncError,
     cloudConfigured,
     googleAuthEnabled,
-    isToppingUpOxford,
     selectStudyDeck,
     selectStudyUnit,
     rateCard,
@@ -745,8 +697,6 @@ export function useVocabStore(showToast: (msg: string) => void) {
     exportBackup,
     parseImportFile,
     confirmImport,
-    restoreGrade11,
-    syncOxford3000,
     signIn,
     signUp,
     signInWithGoogle,

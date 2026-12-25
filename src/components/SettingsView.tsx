@@ -28,12 +28,9 @@ interface SettingsViewProps {
   isSyncing: boolean;
   syncError: string | null;
   cloudConfigured: boolean | null;
-  isToppingUpOxford: boolean;
   onUpdateSettings: (next: UserSettings) => Promise<void>;
   onExportBackup: () => Promise<void>;
   onImportFile: (file: File) => void;
-  onRestoreGrade11: () => Promise<void>;
-  onSyncOxford3000: () => Promise<void>;
   onOpenAuth: () => void;
   onSyncNow: () => Promise<void>;
   onSignOut: () => Promise<void>;
@@ -64,12 +61,9 @@ export function SettingsView({
   isSyncing,
   syncError,
   cloudConfigured,
-  isToppingUpOxford,
   onUpdateSettings,
   onExportBackup,
   onImportFile,
-  onRestoreGrade11,
-  onSyncOxford3000,
   onOpenAuth,
   onSyncNow,
   onSignOut
@@ -327,29 +321,6 @@ export function SettingsView({
           </label>
         </div>
 
-        <div className="pt-1 border-t border-slate-100 dark:border-slate-700/70 space-y-2">
-          <button
-            type="button"
-            onClick={onRestoreGrade11}
-            className="w-full py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98]"
-          >
-            <span>📘</span>
-            <span>Nạp / Bổ sung kho Tiếng Anh 11 Global Success (180 từ)</span>
-          </button>
-          <button
-            type="button"
-            disabled={isToppingUpOxford}
-            onClick={onSyncOxford3000}
-            className="w-full py-3 px-4 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 disabled:opacity-60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98]"
-          >
-            <span>{isToppingUpOxford ? '⏳' : '🌍'}</span>
-            <span>
-              {isToppingUpOxford
-                ? 'Đang kiểm tra & cập nhật kho Oxford 3000...'
-                : 'Khôi phục / Cập nhật kho Oxford 3000 chuẩn'}
-            </span>
-          </button>
-        </div>
       </div>
 
       {/* Study Preferences */}

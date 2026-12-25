@@ -135,15 +135,12 @@ export function App() {
               isSyncing={store.isSyncing}
               syncError={store.syncError}
               cloudConfigured={store.cloudConfigured}
-              isToppingUpOxford={store.isToppingUpOxford}
               onUpdateSettings={store.updateSettings}
               onExportBackup={store.exportBackup}
               onImportFile={async (file) => {
                 const parsed = await store.parseImportFile(file);
                 if (parsed) setPendingBackup(parsed);
               }}
-              onRestoreGrade11={store.restoreGrade11}
-              onSyncOxford3000={store.syncOxford3000}
               onOpenAuth={() => setAuthModalOpen(true)}
               onSyncNow={store.syncNow}
               onSignOut={store.signOut}
