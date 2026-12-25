@@ -8,6 +8,13 @@
       "when": 1798221058048,
       "tag": "0000_grey_vengeance",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798224600000,
+      "tag": "0001_anki_fsrs",
+      "breakpoints": true
     }
   ]
 }

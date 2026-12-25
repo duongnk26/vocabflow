@@ -30,6 +30,33 @@ describe('Cloud sync conflict resolution', () => {
     expect(mergeCardProgress(newer, older)).toBe(newer);
   });
 
+  it('preserves an explicit progress reset over older reviewed cloud data', () => {
+    const cloudReviewed: CardProgress = {
+      cardId: 'ox3k:achieve',
+      repetitions: 5,
+      interval: 25,
+      easeFactor: 2.5,
+      nextReview: 999999,
+      isNew: false,
+      lastReviewed: 1000,
+      updatedAt: 1000
+    };
+    const localReset: CardProgress = {
+      cardId: 'ox3k:achieve',
+      repetitions: 0,
+      interval: 0,
+      easeFactor: 2.5,
+      nextReview: 2000,
+      isNew: true,
+      lastReviewed: null,
+      updatedAt: 2000,
+      resetAt: 2000,
+      state: 'new'
+    };
+    expect(mergeCardProgress(cloudReviewed, localReset)).toBe(localReset);
+    expect(mergeCardProgress(localReset, cloudReviewed)).toBe(localReset);
+  });
+
   it('merges userCustomCards by updatedAt including soft deletes', () => {
     const live: UserCustomCard = {
       cardId: 'custom:1',

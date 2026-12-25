@@ -1,6 +1,7 @@
 import type { UserStats } from '../types/vocab.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+export const DEFAULT_DAY_ROLLOVER_HOUR = 4;
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
@@ -17,6 +18,61 @@ export function getLocalDateStr(date: Date = new Date(), offsetDays = 0): string
     d.setDate(d.getDate() + offsetDays);
   }
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+/**
+ * Anki-style study date string (YYYY-MM-DD) using a configurable rollover hour
+ * (default 04:00 AM local time). Studying at 01:00 AM counts toward the previous day.
+ */
+export function getStudyDateStr(
+  date: Date = new Date(),
+  rolloverHour: number = DEFAULT_DAY_ROLLOVER_HOUR,
+  offsetDays = 0
+): string {
+  const d = new Date(date.getTime());
+  const clampedHour = Math.min(23, Math.max(0, Math.floor(rolloverHour)));
+  d.setHours(d.getHours() - clampedHour);
+  if (offsetDays !== 0) {
+    d.setDate(d.getDate() + offsetDays);
+  }
+  return getLocalDateStr(d);
+}
+
+/**
+ * Timestamp (ms) of the start of the study day at `rolloverHour`:00 local time.
+ */
+export function getStudyDayStartMs(
+  date: Date = new Date(),
+  rolloverHour: number = DEFAULT_DAY_ROLLOVER_HOUR,
+  offsetDays = 0
+): number {
+  const ymd = getStudyDateStr(date, rolloverHour, offsetDays);
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!parts) return date.getTime();
+  const clampedHour = Math.min(23, Math.max(0, Math.floor(rolloverHour)));
+  const start = new Date(
+    Number(parts[1]),
+    Number(parts[2]) - 1,
+    Number(parts[3]),
+    clampedHour,
+    0,
+    0,
+    0
+  );
+  return start.getTime();
+}
+
+/**
+ * Align a future review timestamp with interval >= 1 day to the local rollover hour
+ * (default 04:00 AM) so evening reviews never drift later each day.
+ */
+export function alignNextReviewToRollover(
+  nowMs: number,
+  intervalDays: number,
+  rolloverHour: number = DEFAULT_DAY_ROLLOVER_HOUR
+): number {
+  const days = Math.max(1, Math.round(intervalDays));
+  return getStudyDayStartMs(new Date(nowMs), rolloverHour, days);
 }
 
 /**
@@ -46,10 +102,14 @@ export function diffCalendarDays(fromYmd: string, toYmd: string): number {
 }
 
 /**
- * Reset daily counters when the local calendar day changes, without touching streak.
+ * Reset daily counters when the study day changes (at rollover hour), without touching streak.
  */
-export function rollDailyCounters(stats: UserStats, now: Date = new Date()): UserStats {
-  const todayLocal = getLocalDateStr(now);
+export function rollDailyCounters(
+  stats: UserStats,
+  now: Date = new Date(),
+  rolloverHour: number = DEFAULT_DAY_ROLLOVER_HOUR
+): UserStats {
+  const todayLocal = getStudyDateStr(now, rolloverHour);
   if (stats.todayDate === todayLocal) {
     return stats;
   }
@@ -57,7 +117,9 @@ export function rollDailyCounters(stats: UserStats, now: Date = new Date()): Use
     ...stats,
     todayDate: todayLocal,
     todayNewStudied: 0,
-    todayReviewedCount: 0
+    todayReviewedCount: 0,
+    todayNewByDeck: {},
+    todayReviewedByDeck: {}
   };
 }
 
@@ -66,9 +128,13 @@ export function rollDailyCounters(stats: UserStats, now: Date = new Date()): Use
  * Includes a one-time UTC-to-local migration grace window so a user who
  * studied before 07:00 AM UTC+7 under v1 never loses a multi-day streak.
  */
-export function updateStreakOnStudy(stats: UserStats, now: Date = new Date()): UserStats {
-  const rolled = rollDailyCounters(stats, now);
-  const todayLocal = getLocalDateStr(now);
+export function updateStreakOnStudy(
+  stats: UserStats,
+  now: Date = new Date(),
+  rolloverHour: number = DEFAULT_DAY_ROLLOVER_HOUR
+): UserStats {
+  const rolled = rollDailyCounters(stats, now, rolloverHour);
+  const todayLocal = getStudyDateStr(now, rolloverHour);
   const currentStreak = Math.max(0, Number(rolled.streak || 0));
   const lastStudyDate = rolled.lastStudyDate;
 
@@ -134,13 +200,18 @@ export function updateStreakOnStudy(stats: UserStats, now: Date = new Date()): U
   };
 }
 
-export function createDefaultStats(now: Date = new Date()): UserStats {
+export function createDefaultStats(
+  now: Date = new Date(),
+  rolloverHour: number = DEFAULT_DAY_ROLLOVER_HOUR
+): UserStats {
   return {
     streak: 0,
     lastStudyDate: null,
-    todayDate: getLocalDateStr(now),
+    todayDate: getStudyDateStr(now, rolloverHour),
     todayNewStudied: 0,
     todayReviewedCount: 0,
+    todayNewByDeck: {},
+    todayReviewedByDeck: {},
     utcMigrationGracePending: false
   };
 }

@@ -126,7 +126,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
             nextReview: r.nextReview,
             isNew: r.isNew,
             lastReviewed: r.lastReviewed,
-            updatedAt: r.updatedAt
+            updatedAt: r.updatedAt,
+            state: (r.state === 'new' || r.state === 'learning' || r.state === 'relearning' ? r.state : 'review'),
+            stepIndex: r.stepIndex,
+            lapses: r.lapses,
+            stability: r.stability,
+            difficulty: r.difficulty,
+            isSuspended: r.isSuspended,
+            buriedUntil: r.buriedUntil,
+            resetAt: r.resetAt
           }
         ])
       );
@@ -142,7 +150,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
           nextReview: Number(p.nextReview) || serverTime,
           isNew: Boolean(p.isNew),
           lastReviewed: isValidNumber(p.lastReviewed) ? p.lastReviewed : null,
-          updatedAt: isValidNumber(p.updatedAt) ? p.updatedAt : serverTime
+          updatedAt: isValidNumber(p.updatedAt) ? p.updatedAt : serverTime,
+          state:
+            p.state === 'new' || p.state === 'learning' || p.state === 'relearning' || p.state === 'review'
+              ? p.state
+              : Boolean(p.isNew)
+                ? 'new'
+                : 'review',
+          stepIndex: Math.max(0, Number(p.stepIndex) || 0),
+          lapses: Math.max(0, Number(p.lapses) || 0),
+          stability: isValidNumber(p.stability) ? p.stability : null,
+          difficulty: isValidNumber(p.difficulty) ? p.difficulty : null,
+          isSuspended: Boolean(p.isSuspended),
+          buriedUntil: typeof p.buriedUntil === 'string' && p.buriedUntil ? p.buriedUntil : null,
+          resetAt: isValidNumber(p.resetAt) ? p.resetAt : null
         };
         const prev = existingMap.get(p.cardId);
         const winner = prev ? mergeCardProgress(prev, normalized) : normalized;
@@ -167,7 +188,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
               nextReview: row.nextReview,
               isNew: row.isNew,
               lastReviewed: row.lastReviewed,
-              updatedAt: row.updatedAt
+              updatedAt: row.updatedAt,
+              state: row.state ?? 'review',
+              stepIndex: row.stepIndex ?? 0,
+              lapses: row.lapses ?? 0,
+              stability: row.stability ?? null,
+              difficulty: row.difficulty ?? null,
+              isSuspended: row.isSuspended ?? false,
+              buriedUntil: row.buriedUntil ?? null,
+              resetAt: row.resetAt ?? null
             }
           });
       }
@@ -329,7 +358,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         nextReview: r.nextReview,
         isNew: r.isNew,
         lastReviewed: r.lastReviewed,
-        updatedAt: r.updatedAt
+        updatedAt: r.updatedAt,
+        state:
+          r.state === 'new' || r.state === 'learning' || r.state === 'relearning' ? r.state : 'review',
+        stepIndex: r.stepIndex,
+        lapses: r.lapses,
+        stability: r.stability,
+        difficulty: r.difficulty,
+        isSuspended: r.isSuspended,
+        buriedUntil: r.buriedUntil,
+        resetAt: r.resetAt
       })),
       customCards: serverCustomRows.map((r) => ({
         cardId: r.cardId,

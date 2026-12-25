@@ -1,9 +1,15 @@
 import { createCustomCardId, STATIC_CATALOG, type StaticCatalog } from '../data/catalog';
 import { isUntouchedLegacyPlaceholderCard } from '../data/legacyCleanup';
 import type { ParsedBackup } from '../domain/backup';
-import { createDefaultStats, rollDailyCounters, updateStreakOnStudy } from '../domain/date';
+import {
+  createDefaultStats,
+  DEFAULT_DAY_ROLLOVER_HOUR,
+  getStudyDateStr,
+  rollDailyCounters,
+  updateStreakOnStudy
+} from '../domain/date';
 import { inferDeck } from '../domain/deckHelpers';
-import { calculateSM2 } from '../domain/sm2';
+import { inferCardState, scheduleCardFSRS } from '../domain/sm2';
 import { mergeCardProgress, mergeCustomCard, mergeUserProfile } from '../../server/syncLogic';
 import type {
   CardProgress,
@@ -25,11 +31,20 @@ export interface HydratedState {
   cards: EffectiveCard[];
   stats: UserStats;
   settings: UserSettings;
+  reviewLogs: ReviewLog[];
   profileUpdatedAt: number;
   migration: MigrationRunResult;
   migrationMeta: MigrationMetaRecord | null;
   syncMeta: SyncMetaRecord;
   isPersisted: boolean;
+}
+
+export interface ReviewUndoSnapshot {
+  cardId: string;
+  previousProgress: CardProgress | null;
+  previousStats: UserStats;
+  reviewLogId: string;
+  wasNew: boolean;
 }
 
 export function composeEffectiveCards(
@@ -54,6 +69,22 @@ export function composeEffectiveCards(
     if (override?.isDeleted) continue;
 
     const progress = progressMap.get(cat.cardId);
+    const isNew = progress ? progress.isNew : true;
+    const interval = progress?.interval ?? 0;
+    const repetitions = progress?.repetitions ?? 0;
+    const easeFactor = progress?.easeFactor ?? 2.5;
+    const lapses = progress?.lapses ?? 0;
+    const state = progress
+      ? inferCardState({
+          isNew,
+          interval,
+          repetitions,
+          easeFactor,
+          state: progress.state,
+          lapses
+        })
+      : 'new';
+
     cards.push({
       id: cat.cardId,
       deck: override?.deck ?? cat.deck,
@@ -65,15 +96,23 @@ export function composeEffectiveCards(
       exampleVi: override ? override.exampleVi : cat.exampleVi,
       note: override ? override.note : cat.note,
       tag: override ? override.tag : cat.tag,
-      repetitions: progress?.repetitions ?? 0,
-      interval: progress?.interval ?? 0,
-      easeFactor: progress?.easeFactor ?? 2.5,
+      repetitions,
+      interval,
+      easeFactor,
       nextReview: progress?.nextReview ?? 0,
-      isNew: progress ? progress.isNew : true,
+      isNew,
       lastReviewed: progress?.lastReviewed ?? null,
       createdAt: override?.createdAt ?? cat.defaultOrder,
       isCatalog: true,
-      isCustom: Boolean(override)
+      isCustom: Boolean(override),
+      state,
+      stepIndex: progress?.stepIndex ?? 0,
+      lapses,
+      stability: progress?.stability ?? null,
+      difficulty: progress?.difficulty ?? null,
+      isSuspended: Boolean(progress?.isSuspended),
+      buriedUntil: progress?.buriedUntil ?? null,
+      resetAt: progress?.resetAt ?? null
     });
   }
 
@@ -86,6 +125,22 @@ export function composeEffectiveCards(
       if (isUntouchedLegacyPlaceholderCard(custom)) continue;
     }
     const progress = progressMap.get(custom.cardId);
+    const isNew = progress ? progress.isNew : true;
+    const interval = progress?.interval ?? 0;
+    const repetitions = progress?.repetitions ?? 0;
+    const easeFactor = progress?.easeFactor ?? 2.5;
+    const lapses = progress?.lapses ?? 0;
+    const state = progress
+      ? inferCardState({
+          isNew,
+          interval,
+          repetitions,
+          easeFactor,
+          state: progress.state,
+          lapses
+        })
+      : 'new';
+
     cards.push({
       id: custom.cardId,
       deck: custom.deck,
@@ -97,15 +152,23 @@ export function composeEffectiveCards(
       exampleVi: custom.exampleVi,
       note: custom.note,
       tag: custom.tag,
-      repetitions: progress?.repetitions ?? 0,
-      interval: progress?.interval ?? 0,
-      easeFactor: progress?.easeFactor ?? 2.5,
+      repetitions,
+      interval,
+      easeFactor,
       nextReview: progress?.nextReview ?? custom.createdAt,
-      isNew: progress ? progress.isNew : true,
+      isNew,
       lastReviewed: progress?.lastReviewed ?? null,
       createdAt: custom.createdAt,
       isCatalog: false,
-      isCustom: true
+      isCustom: true,
+      state,
+      stepIndex: progress?.stepIndex ?? 0,
+      lapses,
+      stability: progress?.stability ?? null,
+      difficulty: progress?.difficulty ?? null,
+      isSuspended: Boolean(progress?.isSuspended),
+      buriedUntil: progress?.buriedUntil ?? null,
+      resetAt: progress?.resetAt ?? null
     });
   }
 
@@ -264,9 +327,10 @@ export class VocabRepository {
     migration: MigrationRunResult = { ran: false, source: 'fresh', migratedProgressCount: 0, migratedCustomCount: 0 },
     isPersisted = false
   ): Promise<HydratedState> {
-    const [progressRows, customRows, profileRaw, migrationRaw, syncRaw] = await Promise.all([
+    const [progressRows, customRows, reviewLogs, profileRaw, migrationRaw, syncRaw] = await Promise.all([
       this.db.cardProgress.toArray(),
       this.db.userCustomCards.toArray(),
+      this.db.reviewLogs.toArray(),
       this.db.meta.get('profile'),
       this.db.meta.get('migration'),
       this.db.meta.get('sync')
@@ -279,7 +343,8 @@ export class VocabRepository {
       updatedAt: Date.now()
     };
 
-    const rolledStats = rollDailyCounters(profile.stats);
+    const rolloverHour = profile.settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+    const rolledStats = rollDailyCounters(profile.stats, new Date(), rolloverHour);
     let profileUpdatedAt = profile.updatedAt;
     if (rolledStats !== profile.stats) {
       profileUpdatedAt = Date.now();
@@ -296,6 +361,7 @@ export class VocabRepository {
       cards,
       stats: rolledStats,
       settings: profile.settings,
+      reviewLogs,
       profileUpdatedAt,
       migration,
       migrationMeta: (migrationRaw as MigrationMetaRecord | undefined) || null,
@@ -304,43 +370,85 @@ export class VocabRepository {
     };
   }
 
-  async recordReview(card: EffectiveCard, rating: Rating, nowMs: number = Date.now()): Promise<{
+  async recordReview(
+    card: EffectiveCard,
+    rating: Rating,
+    nowMs: number = Date.now()
+  ): Promise<{
     progress: CardProgress;
     stats: UserStats;
     reviewLog: ReviewLog;
+    becameLeech: boolean;
+    undoSnapshot: ReviewUndoSnapshot;
   }> {
-    const sm2 = calculateSM2(card, rating, true, nowMs);
-    const wasNew = card.isNew;
+    const profileBefore = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
+    const baseSettings = profileBefore?.settings || { ...DEFAULT_SETTINGS };
+    const rolloverHour = baseSettings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+
+    const scheduled = scheduleCardFSRS(card, rating, {
+      applyRandom: true,
+      now: nowMs,
+      rolloverHour,
+      maxIntervalDays: baseSettings.maxIntervalDays,
+      desiredRetention: baseSettings.desiredRetention,
+      leechThreshold: baseSettings.leechThreshold
+    });
+
+    const wasNew = card.isNew || card.state === 'new';
+    const deckId = inferDeck(card);
+    const previousProgress = (await this.db.cardProgress.get(card.id)) ?? null;
 
     const progress: CardProgress = {
       cardId: card.id,
-      repetitions: sm2.repetitions,
-      interval: sm2.interval,
-      easeFactor: sm2.easeFactor,
-      nextReview: sm2.nextReview,
+      repetitions: scheduled.repetitions,
+      interval: scheduled.interval,
+      easeFactor: scheduled.easeFactor,
+      nextReview: scheduled.nextReview,
       isNew: false,
       lastReviewed: nowMs,
-      updatedAt: nowMs
+      updatedAt: nowMs,
+      state: scheduled.state,
+      stepIndex: scheduled.stepIndex,
+      lapses: scheduled.lapses,
+      stability: scheduled.stability,
+      difficulty: scheduled.difficulty,
+      isSuspended: card.isSuspended,
+      buriedUntil: null,
+      resetAt: card.resetAt ?? null
     };
 
     const reviewLog: ReviewLog = {
       id: `rl_${nowMs}_${Math.random().toString(36).slice(2, 8)}`,
       cardId: card.id,
       rating,
-      intervalAfter: sm2.interval,
-      easeAfter: sm2.easeFactor,
+      intervalAfter: scheduled.interval,
+      easeAfter: scheduled.easeFactor,
       reviewedAt: nowMs
     };
 
     let updatedStats!: UserStats;
+    let previousStats!: UserStats;
 
     await this.db.transaction('rw', [this.db.cardProgress, this.db.reviewLogs, this.db.meta], async () => {
       const profile = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
-      const baseStats = profile?.stats || createDefaultStats(new Date(nowMs));
-      const baseSettings = profile?.settings || { ...DEFAULT_SETTINGS };
+      previousStats = profile?.stats
+        ? JSON.parse(JSON.stringify(profile.stats))
+        : createDefaultStats(new Date(nowMs), rolloverHour);
+      const baseStats = profile?.stats || createDefaultStats(new Date(nowMs), rolloverHour);
 
-      updatedStats = updateStreakOnStudy(baseStats, new Date(nowMs));
-      if (wasNew) updatedStats.todayNewStudied += 1;
+      updatedStats = updateStreakOnStudy(baseStats, new Date(nowMs), rolloverHour);
+      if (wasNew) {
+        updatedStats.todayNewStudied += 1;
+        updatedStats.todayNewByDeck = {
+          ...(updatedStats.todayNewByDeck || {}),
+          [deckId]: (updatedStats.todayNewByDeck?.[deckId] || 0) + 1
+        };
+      } else if (card.state === 'review') {
+        updatedStats.todayReviewedByDeck = {
+          ...(updatedStats.todayReviewedByDeck || {}),
+          [deckId]: (updatedStats.todayReviewedByDeck?.[deckId] || 0) + 1
+        };
+      }
       updatedStats.todayReviewedCount += 1;
 
       await this.db.cardProgress.put(progress);
@@ -358,7 +466,129 @@ export class VocabRepository {
       });
     });
 
-    return { progress, stats: updatedStats, reviewLog };
+    return {
+      progress,
+      stats: updatedStats,
+      reviewLog,
+      becameLeech: scheduled.becameLeech,
+      undoSnapshot: {
+        cardId: card.id,
+        previousProgress,
+        previousStats,
+        reviewLogId: reviewLog.id,
+        wasNew
+      }
+    };
+  }
+
+  async undoReview(snapshot: ReviewUndoSnapshot, nowMs: number = Date.now()): Promise<void> {
+    await this.db.transaction('rw', [this.db.cardProgress, this.db.reviewLogs, this.db.meta], async () => {
+      if (snapshot.previousProgress) {
+        await this.db.cardProgress.put({
+          ...snapshot.previousProgress,
+          updatedAt: nowMs
+        });
+      } else {
+        await this.db.cardProgress.put({
+          cardId: snapshot.cardId,
+          repetitions: 0,
+          interval: 0,
+          easeFactor: 2.5,
+          nextReview: nowMs,
+          isNew: true,
+          lastReviewed: null,
+          updatedAt: nowMs,
+          state: 'new',
+          stepIndex: 0,
+          lapses: 0,
+          stability: null,
+          difficulty: null,
+          isSuspended: false,
+          buriedUntil: null,
+          resetAt: nowMs
+        });
+      }
+
+      await this.db.reviewLogs.delete(snapshot.reviewLogId);
+
+      const profile = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
+      await this.db.meta.put({
+        key: 'profile',
+        stats: snapshot.previousStats,
+        settings: profile?.settings || { ...DEFAULT_SETTINGS },
+        updatedAt: nowMs
+      });
+
+      await markDirty(this.db, {
+        progressIds: [snapshot.cardId],
+        profileDirty: true
+      });
+    });
+  }
+
+  async buryCard(card: EffectiveCard, rolloverHour: number = DEFAULT_DAY_ROLLOVER_HOUR, nowMs: number = Date.now()): Promise<CardProgress> {
+    const todayStudyDate = getStudyDateStr(new Date(nowMs), rolloverHour);
+    const existing = await this.db.cardProgress.get(card.id);
+    const progress: CardProgress = {
+      ...(existing || {
+        cardId: card.id,
+        repetitions: card.repetitions,
+        interval: card.interval,
+        easeFactor: card.easeFactor,
+        nextReview: card.nextReview,
+        isNew: card.isNew,
+        lastReviewed: card.lastReviewed,
+        state: card.state,
+        stepIndex: card.stepIndex,
+        lapses: card.lapses,
+        stability: card.stability,
+        difficulty: card.difficulty,
+        isSuspended: card.isSuspended,
+        resetAt: card.resetAt
+      }),
+      cardId: card.id,
+      buriedUntil: todayStudyDate,
+      updatedAt: nowMs
+    };
+
+    await this.db.transaction('rw', [this.db.cardProgress, this.db.meta], async () => {
+      await this.db.cardProgress.put(progress);
+      await markDirty(this.db, { progressIds: [card.id] });
+    });
+
+    return progress;
+  }
+
+  async setCardSuspended(card: EffectiveCard, isSuspended: boolean, nowMs: number = Date.now()): Promise<CardProgress> {
+    const existing = await this.db.cardProgress.get(card.id);
+    const progress: CardProgress = {
+      ...(existing || {
+        cardId: card.id,
+        repetitions: card.repetitions,
+        interval: card.interval,
+        easeFactor: card.easeFactor,
+        nextReview: card.nextReview,
+        isNew: card.isNew,
+        lastReviewed: card.lastReviewed,
+        state: card.state,
+        stepIndex: card.stepIndex,
+        lapses: card.lapses,
+        stability: card.stability,
+        difficulty: card.difficulty,
+        buriedUntil: card.buriedUntil,
+        resetAt: card.resetAt
+      }),
+      cardId: card.id,
+      isSuspended,
+      updatedAt: nowMs
+    };
+
+    await this.db.transaction('rw', [this.db.cardProgress, this.db.meta], async () => {
+      await this.db.cardProgress.put(progress);
+      await markDirty(this.db, { progressIds: [card.id] });
+    });
+
+    return progress;
   }
 
   async saveWord(input: {
@@ -407,8 +637,7 @@ export class VocabRepository {
     return record;
   }
 
-  async resetCardProgress(cardId: string): Promise<CardProgress> {
-    const nowMs = Date.now();
+  async resetCardProgress(cardId: string, nowMs: number = Date.now()): Promise<CardProgress> {
     const progress: CardProgress = {
       cardId,
       repetitions: 0,
@@ -417,7 +646,15 @@ export class VocabRepository {
       nextReview: nowMs,
       isNew: true,
       lastReviewed: null,
-      updatedAt: nowMs
+      updatedAt: nowMs,
+      state: 'new',
+      stepIndex: 0,
+      lapses: 0,
+      stability: null,
+      difficulty: null,
+      isSuspended: false,
+      buriedUntil: null,
+      resetAt: nowMs
     };
 
     await this.db.transaction('rw', [this.db.cardProgress, this.db.meta], async () => {

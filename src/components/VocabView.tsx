@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pencil, Plus, Search, Volume2 } from 'lucide-react';
 import { GLOBAL_SUCCESS_11_UNITS, OXFORD_3000_LEVELS } from '../data/decks';
 import { inferDeck } from '../domain/deckHelpers';
-import { formatIntervalDays, getCardCategory } from '../domain/sm2';
+import { DEFAULT_LEECH_THRESHOLD, formatIntervalDays, getCardCategory, isLeechCard } from '../domain/sm2';
 import { speakText } from '../domain/tts';
 import type { AccentPreference, DeckId, EffectiveCard, StatusFilter } from '../types/vocab';
 
@@ -11,9 +11,11 @@ const PAGE_SIZE = 60;
 interface VocabViewProps {
   cards: EffectiveCard[];
   accent: AccentPreference;
+  leechThreshold?: number;
   onAddWord: () => void;
   onEditWord: (card: EffectiveCard) => void;
   onResetWord: (card: EffectiveCard) => void;
+  onToggleSuspend: (card: EffectiveCard) => void;
   onDeleteWord: (card: EffectiveCard) => void;
   onOpenBulk: () => void;
   onToast: (msg: string) => void;
@@ -22,9 +24,11 @@ interface VocabViewProps {
 export function VocabView({
   cards,
   accent,
+  leechThreshold = DEFAULT_LEECH_THRESHOLD,
   onAddWord,
   onEditWord,
   onResetWord,
+  onToggleSuspend,
   onDeleteWord,
   onOpenBulk,
   onToast
@@ -47,20 +51,30 @@ export function VocabView({
     let unlearned = 0;
     let learning = 0;
     let mastered = 0;
+    let suspended = 0;
+    let leech = 0;
     for (const c of deckScoped) {
+      if (c.isSuspended) suspended++;
+      if (isLeechCard(c, leechThreshold)) leech++;
       const cat = getCardCategory(c);
       if (cat === 'unlearned') unlearned++;
       else if (cat === 'mastered') mastered++;
       else learning++;
     }
-    return { all: deckScoped.length, unlearned, learning, mastered };
-  }, [deckScoped]);
+    return { all: deckScoped.length, unlearned, learning, mastered, suspended, leech };
+  }, [deckScoped, leechThreshold]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return deckScoped
       .filter((c) => {
-        if (statusFilter !== 'all' && getCardCategory(c) !== statusFilter) return false;
+        if (statusFilter === 'suspended') {
+          if (!c.isSuspended) return false;
+        } else if (statusFilter === 'leech') {
+          if (!isLeechCard(c, leechThreshold)) return false;
+        } else if (statusFilter !== 'all' && getCardCategory(c) !== statusFilter) {
+          return false;
+        }
         if (tagFilter !== 'all') {
           const cTag = (c.tag || '').toLowerCase();
           const tLow = tagFilter.toLowerCase();
@@ -73,7 +87,7 @@ export function VocabView({
         return true;
       })
       .sort((a, b) => a.createdAt - b.createdAt);
-  }, [deckScoped, statusFilter, tagFilter, search]);
+  }, [deckScoped, statusFilter, tagFilter, search, leechThreshold]);
 
   const visibleCards = filtered.slice(0, visibleLimit);
   const now = Date.now();
@@ -155,6 +169,30 @@ export function VocabView({
           >
             Đã thuộc ({counts.mastered})
           </button>
+          {counts.leech > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter('leech');
+                setVisibleLimit(PAGE_SIZE);
+              }}
+              className={statusPillClass('leech')}
+            >
+              ⚠️ Hay quên ({counts.leech})
+            </button>
+          )}
+          {counts.suspended > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter('suspended');
+                setVisibleLimit(PAGE_SIZE);
+              }}
+              className={statusPillClass('suspended')}
+            >
+              Tạm dừng ({counts.suspended})
+            </button>
+          )}
         </div>
 
         {/* Main Deck & Sub-filter Row */}
@@ -340,14 +378,25 @@ export function VocabView({
                   </div>
 
                   <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-[11px] text-slate-400">
-                    <span>#{card.tag || 'general'}</span>
+                    <span>
+                      #{card.tag || 'general'}
+                      {card.isSuspended && ' • Đã tạm dừng'}
+                      {isLeechCard(card, leechThreshold) && ` • Quên ${card.lapses} lần`}
+                    </span>
                     <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => onToggleSuspend(card)}
+                        className="hover:text-indigo-500 font-medium"
+                      >
+                        {card.isSuspended ? 'Mở lại' : 'Tạm dừng'}
+                      </button>
                       <button
                         type="button"
                         onClick={() => onResetWord(card)}
                         className="hover:text-amber-500 font-medium"
                       >
-                        Đặt lại tiến trình
+                        Đặt lại
                       </button>
                       <button
                         type="button"

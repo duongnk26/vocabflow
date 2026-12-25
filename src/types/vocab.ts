@@ -1,10 +1,18 @@
 export type DeckId = 'grade11' | 'oxford3000';
 export type Rating = 1 | 2 | 3 | 4;
+export type CardState = 'new' | 'learning' | 'review' | 'relearning';
 export type CardCategory = 'unlearned' | 'learning' | 'mastered';
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type AccentPreference = 'en-US' | 'en-GB';
 export type TabId = 'study' | 'vocab' | 'settings';
-export type StatusFilter = 'all' | CardCategory;
+export type StatusFilter = 'all' | CardCategory | 'suspended' | 'leech';
+export type NewCardOrder = 'reviews_first' | 'new_first' | 'mix';
+export type ReviewOrder = 'due_asc' | 'interval_asc';
+
+export interface DeckLimitConfig {
+  dailyNewLimit: number;
+  dailyReviewLimit: number;
+}
 
 export interface CatalogCard {
   cardId: string;
@@ -29,6 +37,15 @@ export interface CardProgress {
   isNew: boolean;
   lastReviewed: number | null;
   updatedAt: number;
+  // Anki / FSRS v6 fields (optional for backward compatibility with older records)
+  state?: CardState;
+  stepIndex?: number;
+  lapses?: number;
+  stability?: number | null;
+  difficulty?: number | null;
+  isSuspended?: boolean;
+  buriedUntil?: string | null;
+  resetAt?: number | null;
 }
 
 export interface UserCustomCard {
@@ -69,6 +86,15 @@ export interface EffectiveCard {
   createdAt: number;
   isCatalog: boolean;
   isCustom: boolean;
+  // Anki / FSRS v6 fields
+  state: CardState;
+  stepIndex: number;
+  lapses: number;
+  stability: number | null;
+  difficulty: number | null;
+  isSuspended: boolean;
+  buriedUntil: string | null;
+  resetAt: number | null;
 }
 
 export interface ReviewLog {
@@ -86,6 +112,8 @@ export interface UserStats {
   todayDate: string;
   todayNewStudied: number;
   todayReviewedCount: number;
+  todayNewByDeck?: Partial<Record<DeckId, number>>;
+  todayReviewedByDeck?: Partial<Record<DeckId, number>>;
   /** Set during v1 -> v2 migration when streak > 0 to avoid resetting a streak on UTC -> local switch */
   utcMigrationGracePending?: boolean;
 }
@@ -95,6 +123,15 @@ export interface UserSettings {
   autoPlay: boolean;
   dailyNewLimit: number;
   theme: ThemePreference;
+  // Anki / FSRS preferences (optional for backward compatibility)
+  dayRolloverHour?: number;
+  learnAheadMinutes?: number;
+  leechThreshold?: number;
+  maxIntervalDays?: number;
+  desiredRetention?: number;
+  newCardOrder?: NewCardOrder;
+  reviewOrder?: ReviewOrder;
+  deckLimits?: Partial<Record<DeckId, DeckLimitConfig>>;
 }
 
 export interface UserProfileRecord {

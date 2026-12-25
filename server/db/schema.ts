@@ -95,7 +95,15 @@ export const cardProgress = pgTable(
     nextReview: bigint('next_review', { mode: 'number' }).notNull(),
     isNew: boolean('is_new').notNull().default(false),
     lastReviewed: bigint('last_reviewed', { mode: 'number' }),
-    updatedAt: bigint('updated_at', { mode: 'number' }).notNull()
+    updatedAt: bigint('updated_at', { mode: 'number' }).notNull(),
+    state: text('state').notNull().default('review'),
+    stepIndex: integer('step_index').notNull().default(0),
+    lapses: integer('lapses').notNull().default(0),
+    stability: doublePrecision('stability'),
+    difficulty: doublePrecision('difficulty'),
+    isSuspended: boolean('is_suspended').notNull().default(false),
+    buriedUntil: text('buried_until'),
+    resetAt: bigint('reset_at', { mode: 'number' })
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.cardId] }),

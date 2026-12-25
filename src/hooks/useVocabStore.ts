@@ -1,17 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createBackupV2Payload, exportBackupJSON, parseBackupJSON, type ParsedBackup } from '../domain/backup';
-import { createDefaultStats } from '../domain/date';
-import { buildStudyQueue, inferDeck } from '../domain/deckHelpers';
+import { createDefaultStats, DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
+import {
+  buildPracticeQueue,
+  buildStudyQueue,
+  getDeckLimits,
+  inferDeck
+} from '../domain/deckHelpers';
 import { formatOAuthErrorMessage, parseOAuthRedirect } from '../domain/oauth';
 import { preloadVoices } from '../domain/tts';
 import { DEFAULT_SETTINGS } from '../storage/migration';
-import { repository } from '../storage/repository';
+import { repository, type ReviewUndoSnapshot } from '../storage/repository';
 import { authClient, fetchServerHealth, syncEngine } from '../storage/syncEngine';
 import type {
   DeckId,
   EffectiveCard,
   MigrationMetaRecord,
   Rating,
+  ReviewLog,
   UserSettings,
   UserStats
 } from '../types/vocab';
@@ -29,15 +35,20 @@ export function useVocabStore(showToast: (msg: string) => void) {
   const [cards, setCards] = useState<EffectiveCard[]>([]);
   const [stats, setStats] = useState<UserStats>(() => createDefaultStats());
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
+  const [reviewLogs, setReviewLogs] = useState<ReviewLog[]>([]);
   const [isPersisted, setIsPersisted] = useState(false);
   const [migrationMeta, setMigrationMeta] = useState<MigrationMetaRecord | null>(null);
 
   // Study session state
   const [studyDeckFilter, setStudyDeckFilter] = useState<DeckId>('grade11');
   const [studyUnitFilter, setStudyUnitFilter] = useState('all');
-  const [allowExtraStudy, setAllowExtraStudy] = useState(false);
+  const [extraNewCount, setExtraNewCount] = useState(0);
+  const [practiceMode, setPracticeMode] = useState(false);
+  const [practiceDismissedIds, setPracticeDismissedIds] = useState<string[]>([]);
   const [sessionCompleted, setSessionCompleted] = useState(0);
-  const [requeuedIds, setRequeuedIds] = useState<string[]>([]);
+  const [reviewAttemptSeq, setReviewAttemptSeq] = useState(0);
+  const [undoStack, setUndoStack] = useState<ReviewUndoSnapshot[]>([]);
+  const [nowTick, setNowTick] = useState(() => Date.now());
 
   // Save & Cloud Sync state
   const [saveState, setSaveState] = useState<SaveIndicatorState>('saved_local');
@@ -69,6 +80,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
     setCards(hydrated.cards);
     setStats(hydrated.stats);
     setSettings(hydrated.settings);
+    setReviewLogs(hydrated.reviewLogs);
     setMigrationMeta(hydrated.migrationMeta);
     setLastSyncedAt(hydrated.syncMeta.lastSyncedAt);
     setSyncError(hydrated.syncMeta.lastError);
@@ -126,6 +138,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
         setCards(hydrated.cards);
         setStats(hydrated.stats);
         setSettings(hydrated.settings);
+        setReviewLogs(hydrated.reviewLogs);
         setIsPersisted(hydrated.isPersisted);
         setMigrationMeta(hydrated.migrationMeta);
         setLastSyncedAt(hydrated.syncMeta.lastSyncedAt);
@@ -221,37 +234,96 @@ export function useVocabStore(showToast: (msg: string) => void) {
     });
   }, []);
 
-  // Derived study queue
-  const studyQueue = useMemo(() => {
-    const base = buildStudyQueue({
+  // Derived study queue (Anki-style intraday learning + review + new)
+  const queueResult = useMemo(() => {
+    const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+    if (practiceMode) {
+      const practiceAll = buildPracticeQueue(
+        cards,
+        studyDeckFilter,
+        studyUnitFilter,
+        25,
+        nowTick,
+        rolloverHour
+      );
+      const dismissed = new Set(practiceDismissedIds);
+      const remaining = practiceAll.filter((c) => !dismissed.has(c.id));
+      return {
+        queue: remaining,
+        nextLearningDueAt: null,
+        dueLearningCount: 0,
+        dueReviewCount: remaining.length,
+        newInQueueCount: 0
+      };
+    }
+
+    const deckLimits = getDeckLimits(settings, studyDeckFilter);
+    const todayNewForDeck = stats.todayNewByDeck?.[studyDeckFilter] ?? 0;
+    const todayReviewedForDeck = stats.todayReviewedByDeck?.[studyDeckFilter] ?? 0;
+
+    return buildStudyQueue({
       cards,
       deckFilter: studyDeckFilter,
       unitFilter: studyUnitFilter,
-      dailyNewLimit: settings.dailyNewLimit,
-      todayNewStudied: stats.todayNewStudied,
-      allowExtraStudy
+      dailyNewLimit: deckLimits.dailyNewLimit,
+      dailyReviewLimit: deckLimits.dailyReviewLimit,
+      todayNewStudied: todayNewForDeck,
+      todayReviewedCount: todayReviewedForDeck,
+      extraNewCount,
+      learnAheadMinutes: settings.learnAheadMinutes,
+      newCardOrder: settings.newCardOrder,
+      reviewOrder: settings.reviewOrder,
+      rolloverHour,
+      now: nowTick
     });
+  }, [
+    cards,
+    studyDeckFilter,
+    studyUnitFilter,
+    settings,
+    stats.todayNewByDeck,
+    stats.todayReviewedByDeck,
+    extraNewCount,
+    practiceMode,
+    practiceDismissedIds,
+    nowTick
+  ]);
 
-    if (requeuedIds.length === 0) return base;
-    const byId = new Map(cards.map((c) => [c.id, c]));
-    const baseIds = new Set(base.map((c) => c.id));
-    const extras: EffectiveCard[] = [];
-    for (const id of requeuedIds) {
-      if (!baseIds.has(id)) {
-        const card = byId.get(id);
-        if (card) extras.push(card);
-      }
-    }
-    return [...base, ...extras];
-  }, [cards, studyDeckFilter, studyUnitFilter, settings.dailyNewLimit, stats.todayNewStudied, allowExtraStudy, requeuedIds]);
-
+  const studyQueue = queueResult.queue;
   const currentCard = studyQueue[0] || null;
+
+  // Lightweight timer: wake up when an intraday learning card becomes due or every 60s for day rollover
+  useEffect(() => {
+    const now = Date.now();
+    const nextLearning = queueResult.nextLearningDueAt;
+    let delayMs = 60_000;
+    if (nextLearning && nextLearning > now) {
+      delayMs = Math.min(delayMs, Math.max(1_000, nextLearning - now + 250));
+    }
+    const timer = setTimeout(() => setNowTick(Date.now()), delayMs);
+    return () => clearTimeout(timer);
+  }, [queueResult.nextLearningDueAt, nowTick]);
 
   const rateCard = useCallback(
     async (rating: Rating) => {
       if (!currentCard) return;
+      setReviewAttemptSeq((prev) => prev + 1);
+
+      // Practice mode reviews ahead WITHOUT mutating FSRS schedules
+      if (practiceMode) {
+        if (rating === 1) {
+          setPracticeDismissedIds((prev) => prev.filter((id) => id !== currentCard.id));
+        } else {
+          setPracticeDismissedIds((prev) => [...prev, currentCard.id]);
+          setSessionCompleted((prev) => prev + 1);
+        }
+        return;
+      }
+
       setSaveState('saving');
-      const { progress, stats: nextStats } = await repository.recordReview(currentCard, rating);
+      const now = Date.now();
+      const { progress, stats: nextStats, reviewLog, becameLeech, undoSnapshot } =
+        await repository.recordReview(currentCard, rating, now);
 
       setCards((prev) =>
         prev.map((c) =>
@@ -263,41 +335,123 @@ export function useVocabStore(showToast: (msg: string) => void) {
                 easeFactor: progress.easeFactor,
                 nextReview: progress.nextReview,
                 isNew: false,
-                lastReviewed: progress.lastReviewed
+                lastReviewed: progress.lastReviewed,
+                state: progress.state ?? c.state,
+                stepIndex: progress.stepIndex ?? 0,
+                lapses: progress.lapses ?? c.lapses,
+                stability: progress.stability ?? null,
+                difficulty: progress.difficulty ?? null,
+                isSuspended: Boolean(progress.isSuspended),
+                buriedUntil: progress.buriedUntil ?? null,
+                resetAt: progress.resetAt ?? null
               }
             : c
         )
       );
       setStats(nextStats);
+      setReviewLogs((prev) => [...prev, reviewLog]);
+      setUndoStack((prev) => [...prev.slice(-19), undoSnapshot]);
+      setNowTick(now);
 
-      if (rating === 1) {
-        setRequeuedIds((prev) => [...prev.filter((id) => id !== currentCard.id), currentCard.id]);
-      } else {
-        setRequeuedIds((prev) => prev.filter((id) => id !== currentCard.id));
+      if (rating !== 1 && progress.state === 'review') {
         setSessionCompleted((prev) => prev + 1);
       }
+
+      if (becameLeech) {
+        showToast(`⚠️ "${currentCard.word}" đã quên ${progress.lapses} lần (Leech). Hãy thêm ghi chú mẹo nhớ!`);
+      }
+
       queueBackgroundSync();
     },
-    [currentCard, queueBackgroundSync]
+    [currentCard, practiceMode, queueBackgroundSync, showToast]
+  );
+
+  const undoLastReview = useCallback(async () => {
+    const last = undoStack[undoStack.length - 1];
+    if (!last) return;
+    setSaveState('saving');
+    await repository.undoReview(last);
+    setUndoStack((prev) => prev.slice(0, -1));
+    await refreshFromRepo();
+    setReviewAttemptSeq((prev) => prev + 1);
+    setNowTick(Date.now());
+    showToast('Đã hoàn tác lượt đánh giá vừa rồi.');
+    queueBackgroundSync();
+  }, [queueBackgroundSync, refreshFromRepo, showToast, undoStack]);
+
+  const buryCard = useCallback(
+    async (card: EffectiveCard) => {
+      setSaveState('saving');
+      const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+      const progress = await repository.buryCard(card, rolloverHour);
+      setCards((prev) =>
+        prev.map((c) => (c.id === card.id ? { ...c, buriedUntil: progress.buriedUntil ?? null } : c))
+      );
+      setReviewAttemptSeq((prev) => prev + 1);
+      showToast(`Đã tạm ẩn "${card.word}" đến ngày mai.`);
+      queueBackgroundSync();
+    },
+    [queueBackgroundSync, settings.dayRolloverHour, showToast]
+  );
+
+  const toggleSuspendCard = useCallback(
+    async (card: EffectiveCard) => {
+      const nextSuspended = !card.isSuspended;
+      setSaveState('saving');
+      await repository.setCardSuspended(card, nextSuspended);
+      setCards((prev) =>
+        prev.map((c) => (c.id === card.id ? { ...c, isSuspended: nextSuspended } : c))
+      );
+      setReviewAttemptSeq((prev) => prev + 1);
+      showToast(
+        nextSuspended
+          ? `Đã tạm ngừng ôn "${card.word}".`
+          : `Đã kích hoạt lại "${card.word}".`
+      );
+      queueBackgroundSync();
+    },
+    [queueBackgroundSync, showToast]
   );
 
   const selectStudyDeck = useCallback((deck: DeckId) => {
     setStudyDeckFilter(deck);
     setStudyUnitFilter('all');
-    setRequeuedIds([]);
+    setExtraNewCount(0);
+    setPracticeMode(false);
+    setPracticeDismissedIds([]);
+    setSessionCompleted(0);
   }, []);
 
   const selectStudyUnit = useCallback((unit: string) => {
     setStudyUnitFilter(unit);
-    setRequeuedIds([]);
+    setExtraNewCount(0);
+    setPracticeMode(false);
+    setPracticeDismissedIds([]);
+    setSessionCompleted(0);
   }, []);
 
-  const loadExtraCards = useCallback(() => {
-    setAllowExtraStudy(true);
+  const loadExtraNewCards = useCallback(() => {
+    setPracticeMode(false);
+    setExtraNewCount((prev) => prev + 10);
     setSessionCompleted(0);
-    setRequeuedIds([]);
-    showToast('Đã nạp thêm thẻ để bạn luyện tập!');
+    setNowTick(Date.now());
+    showToast('Đã nạp thêm 10 từ mới!');
   }, [showToast]);
+
+  const startPracticeMode = useCallback(() => {
+    setPracticeMode(true);
+    setPracticeDismissedIds([]);
+    setSessionCompleted(0);
+    setNowTick(Date.now());
+    showToast('Chế độ Ôn tự do: không làm thay đổi lịch FSRS.');
+  }, [showToast]);
+
+  const exitPracticeMode = useCallback(() => {
+    setPracticeMode(false);
+    setPracticeDismissedIds([]);
+    setSessionCompleted(0);
+    setNowTick(Date.now());
+  }, []);
 
   const saveWord = useCallback(
     async (input: Parameters<typeof repository.saveWord>[0]) => {
@@ -547,13 +701,24 @@ export function useVocabStore(showToast: (msg: string) => void) {
     cards,
     stats,
     settings,
+    reviewLogs,
     isPersisted,
     migrationMeta,
     studyDeckFilter,
     studyUnitFilter,
     studyQueue,
     currentCard,
+    queueCounts: {
+      dueLearning: queueResult.dueLearningCount,
+      dueReview: queueResult.dueReviewCount,
+      newInQueue: queueResult.newInQueueCount,
+      nextLearningDueAt: queueResult.nextLearningDueAt
+    },
+    practiceMode,
     sessionCompleted,
+    reviewAttemptSeq,
+    canUndo: undoStack.length > 0,
+    nowTick,
     saveState,
     user,
     lastSyncedAt,
@@ -565,7 +730,12 @@ export function useVocabStore(showToast: (msg: string) => void) {
     selectStudyDeck,
     selectStudyUnit,
     rateCard,
-    loadExtraCards,
+    undoLastReview,
+    buryCard,
+    toggleSuspendCard,
+    loadExtraNewCards,
+    startPracticeMode,
+    exitPracticeMode,
     saveWord,
     resetCard,
     deleteCard,

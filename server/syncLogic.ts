@@ -14,13 +14,14 @@ export interface ProfileSnapshot {
 }
 
 /**
- * Last-write-wins for card progress: prefer the more recent lastReviewed timestamp,
- * falling back to updatedAt, repetitions, and interval.
+ * Last-write-wins for card progress: prefer the most recent user action timestamp
+ * (`max(lastReviewed, resetAt)`) so explicit progress resets are never overwritten
+ * by older reviewed records from another device or the cloud.
  */
 export function mergeCardProgress(a: CardProgress, b: CardProgress): CardProgress {
-  const lrA = a.lastReviewed ?? 0;
-  const lrB = b.lastReviewed ?? 0;
-  if (lrA !== lrB) return lrB > lrA ? b : a;
+  const actionA = Math.max(a.lastReviewed ?? 0, a.resetAt ?? 0);
+  const actionB = Math.max(b.lastReviewed ?? 0, b.resetAt ?? 0);
+  if (actionA !== actionB) return actionB > actionA ? b : a;
   if (a.updatedAt !== b.updatedAt) return b.updatedAt > a.updatedAt ? b : a;
   if (a.repetitions !== b.repetitions) return b.repetitions > a.repetitions ? b : a;
   if (a.interval !== b.interval) return b.interval > a.interval ? b : a;

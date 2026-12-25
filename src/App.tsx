@@ -67,13 +67,24 @@ export function App() {
               studyUnitFilter={store.studyUnitFilter}
               studyQueue={store.studyQueue}
               currentCard={store.currentCard}
+              queueCounts={store.queueCounts}
+              practiceMode={store.practiceMode}
               sessionCompleted={store.sessionCompleted}
+              reviewAttemptSeq={store.reviewAttemptSeq}
+              canUndo={store.canUndo}
+              nowTick={store.nowTick}
               accent={store.settings.accent}
               autoPlay={store.settings.autoPlay}
+              settings={store.settings}
               onSelectDeck={store.selectStudyDeck}
               onSelectUnit={store.selectStudyUnit}
               onRate={store.rateCard}
-              onLoadExtra={store.loadExtraCards}
+              onUndo={store.undoLastReview}
+              onBury={store.buryCard}
+              onToggleSuspend={store.toggleSuspendCard}
+              onLoadExtraNew={store.loadExtraNewCards}
+              onStartPractice={store.startPracticeMode}
+              onExitPractice={store.exitPracticeMode}
               onGoToVocab={() => setActiveTab('vocab')}
               onToast={showToast}
             />
@@ -83,6 +94,7 @@ export function App() {
             <VocabView
               cards={store.cards}
               accent={store.settings.accent}
+              leechThreshold={store.settings.leechThreshold}
               onAddWord={() => {
                 setEditingCard(null);
                 setWordModalOpen(true);
@@ -98,6 +110,7 @@ export function App() {
                   onConfirm: () => store.resetCard(card)
                 })
               }
+              onToggleSuspend={store.toggleSuspendCard}
               onDeleteWord={(card) =>
                 setConfirmState({
                   title: `Xóa từ "${card.word}"?`,
@@ -113,6 +126,7 @@ export function App() {
           {activeTab === 'settings' && (
             <SettingsView
               cards={store.cards}
+              reviewLogs={store.reviewLogs}
               settings={store.settings}
               isPersisted={store.isPersisted}
               migrationMeta={store.migrationMeta}

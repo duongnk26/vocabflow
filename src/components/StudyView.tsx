@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Volume2 } from 'lucide-react';
+import { EyeOff, PauseCircle, RotateCcw, Volume2 } from 'lucide-react';
 import { GLOBAL_SUCCESS_11_UNITS, OXFORD_3000_LEVELS } from '../data/decks';
-import { inferDeck, matchesUnitFilter } from '../domain/deckHelpers';
-import { calculateSM2 } from '../domain/sm2';
+import { computeDeckDueCounts, inferDeck, matchesUnitFilter } from '../domain/deckHelpers';
+import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
+import {
+  DEFAULT_LEECH_THRESHOLD,
+  isLeechCard,
+  MATURE_INTERVAL_DAYS,
+  previewAllRatings
+} from '../domain/sm2';
 import { speakText } from '../domain/tts';
-import type { AccentPreference, DeckId, EffectiveCard, Rating } from '../types/vocab';
+import type { AccentPreference, DeckId, EffectiveCard, Rating, UserSettings } from '../types/vocab';
 
 interface StudyViewProps {
   cards: EffectiveCard[];
@@ -12,13 +18,29 @@ interface StudyViewProps {
   studyUnitFilter: string;
   studyQueue: EffectiveCard[];
   currentCard: EffectiveCard | null;
+  queueCounts: {
+    dueLearning: number;
+    dueReview: number;
+    newInQueue: number;
+    nextLearningDueAt: number | null;
+  };
+  practiceMode: boolean;
   sessionCompleted: number;
+  reviewAttemptSeq: number;
+  canUndo: boolean;
+  nowTick: number;
   accent: AccentPreference;
   autoPlay: boolean;
+  settings: UserSettings;
   onSelectDeck: (deck: DeckId) => void;
   onSelectUnit: (unit: string) => void;
   onRate: (rating: Rating) => Promise<void>;
-  onLoadExtra: () => void;
+  onUndo: () => Promise<void>;
+  onBury: (card: EffectiveCard) => Promise<void>;
+  onToggleSuspend: (card: EffectiveCard) => Promise<void>;
+  onLoadExtraNew: () => void;
+  onStartPractice: () => void;
+  onExitPractice: () => void;
   onGoToVocab: () => void;
   onToast: (msg: string) => void;
 }
@@ -29,43 +51,104 @@ export function StudyView({
   studyUnitFilter,
   studyQueue,
   currentCard,
+  queueCounts,
+  practiceMode,
   sessionCompleted,
+  reviewAttemptSeq,
+  canUndo,
+  nowTick,
   accent,
   autoPlay,
+  settings,
   onSelectDeck,
   onSelectUnit,
   onRate,
-  onLoadExtra,
+  onUndo,
+  onBury,
+  onToggleSuspend,
+  onLoadExtraNew,
+  onStartPractice,
+  onExitPractice,
   onGoToVocab,
   onToast
 }: StudyViewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
 
-  // Reset flip whenever active card changes
+  const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+  const leechThreshold = settings.leechThreshold ?? DEFAULT_LEECH_THRESHOLD;
+
+  // Reset flip on every card change OR every review attempt (fixes stuck back face when last card repeats)
   useEffect(() => {
     setIsFlipped(false);
-  }, [currentCard?.id, sessionCompleted]);
+  }, [currentCard?.id, reviewAttemptSeq]);
 
   // Auto-play TTS when enabled
   useEffect(() => {
     if (!currentCard || !autoPlay) return;
     const t = setTimeout(() => speakText(currentCard.word, accent, 1.0, onToast), 220);
     return () => clearTimeout(t);
-  }, [currentCard?.id, autoPlay, accent]);
+  }, [currentCard?.id, reviewAttemptSeq, autoPlay, accent]);
 
-  const now = Date.now();
+  // Desktop keyboard shortcuts (Anki-style)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        if (canUndo && !practiceMode) {
+          e.preventDefault();
+          void onUndo();
+        }
+        return;
+      }
+
+      if (!currentCard) return;
+
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (!isFlipped) {
+          e.preventDefault();
+          setIsFlipped(true);
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          void onRate(3);
+        }
+      } else if (isFlipped && (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4')) {
+        e.preventDefault();
+        void onRate(Number(e.key) as Rating);
+      } else if (e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        speakText(currentCard.word, accent, 1.0, onToast);
+      } else if (e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        speakText(currentCard.word, accent, 0.7, onToast);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [accent, canUndo, currentCard, isFlipped, onRate, onToast, onUndo, practiceMode]);
+
   const g11Cards = cards.filter((c) => inferDeck(c) === 'grade11');
   const oxCards = cards.filter((c) => inferDeck(c) === 'oxford3000');
-  const g11Due = g11Cards.filter((c) => c.isNew || c.nextReview <= now).length;
-  const oxDue = oxCards.filter((c) => c.isNew || c.nextReview <= now).length;
+  const g11Counts = computeDeckDueCounts(g11Cards, nowTick, rolloverHour);
+  const oxCounts = computeDeckDueCounts(oxCards, nowTick, rolloverHour);
 
   const deckCards = studyDeckFilter === 'grade11' ? g11Cards : oxCards;
-  const allDueCount = deckCards.filter((c) => c.isNew || c.nextReview <= now).length;
+  const deckDueCounts = studyDeckFilter === 'grade11' ? g11Counts : oxCounts;
   const subGroups = studyDeckFilter === 'grade11' ? GLOBAL_SUCCESS_11_UNITS : OXFORD_3000_LEVELS;
 
-  const scopedCards = cards.filter((c) => matchesUnitFilter(c, studyUnitFilter));
-  const dueReviewsCount = scopedCards.filter((c) => !c.isNew && c.nextReview <= now).length;
-  const queueNewCount = studyQueue.filter((c) => c.isNew).length;
+  // Fix: filter scopedCards from `deckCards` (not all `cards`) so counts match the active deck
+  const scopedCards = deckCards.filter((c) => matchesUnitFilter(c, studyUnitFilter));
+  const scopedCounts = computeDeckDueCounts(scopedCards, nowTick, rolloverHour);
 
   const total = Math.max(1, sessionCompleted + studyQueue.length);
   const pct =
@@ -74,13 +157,58 @@ export function StudyView({
       : Math.min(100, Math.round((sessionCompleted / total) * 100));
 
   const previews: Record<Rating, string> = currentCard
-    ? {
-        1: calculateSM2(currentCard, 1, false).label,
-        2: calculateSM2(currentCard, 2, false).label,
-        3: calculateSM2(currentCard, 3, false).label,
-        4: calculateSM2(currentCard, 4, false).label
-      }
-    : { 1: '1 phút', 2: '12 giờ', 3: '1 ngày', 4: '4 ngày' };
+    ? practiceMode
+      ? { 1: 'Lặp lại', 2: 'Xong', 3: 'Xong', 4: 'Xong' }
+      : previewAllRatings(currentCard, {
+          now: nowTick,
+          rolloverHour,
+          maxIntervalDays: settings.maxIntervalDays,
+          desiredRetention: settings.desiredRetention
+        })
+    : { 1: '1 phút', 2: '6 phút', 3: '10 phút', 4: '4 ngày' };
+
+  const nextDueMins =
+    queueCounts.nextLearningDueAt && queueCounts.nextLearningDueAt > nowTick
+      ? Math.max(1, Math.ceil((queueCounts.nextLearningDueAt - nowTick) / 60_000))
+      : null;
+
+  const currentIsLeech = currentCard ? isLeechCard(currentCard, leechThreshold) : false;
+
+  const renderStateBadge = (card: EffectiveCard) => {
+    if (card.isNew || card.state === 'new') {
+      return (
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+          Từ mới
+        </span>
+      );
+    }
+    if (card.state === 'relearning') {
+      return (
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60">
+          Học lại
+        </span>
+      );
+    }
+    if (card.state === 'learning') {
+      return (
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 dark:bg-orange-950/70 text-orange-600 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800/60">
+          Đang học
+        </span>
+      );
+    }
+    if (card.interval >= MATURE_INTERVAL_DAYS) {
+      return (
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+          Đã thuộc vững
+        </span>
+      );
+    }
+    return (
+      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60">
+        Đang nhớ ({card.repetitions} lần)
+      </span>
+    );
+  };
 
   return (
     <main className="flex-1 flex flex-col overflow-hidden px-4 pt-3 pb-2">
@@ -90,30 +218,26 @@ export function StudyView({
           <button
             type="button"
             onClick={() => onSelectDeck('grade11')}
-            className={`py-2 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 ${
               studyDeckFilter === 'grade11'
                 ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
                 : 'font-bold text-slate-600 dark:text-slate-300'
             }`}
           >
             <span>📘</span>
-            <span>
-              Tiếng Anh 11 ({g11Due}/{g11Cards.length})
-            </span>
+            <span className="truncate">Tiếng Anh 11 ({g11Counts.dueTotal})</span>
           </button>
           <button
             type="button"
             onClick={() => onSelectDeck('oxford3000')}
-            className={`py-2 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 ${
               studyDeckFilter === 'oxford3000'
                 ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
                 : 'font-bold text-slate-600 dark:text-slate-300'
             }`}
           >
             <span>🌍</span>
-            <span>
-              3000 Từ ({oxDue}/{oxCards.length})
-            </span>
+            <span className="truncate">3000 Từ ({oxCounts.dueTotal})</span>
           </button>
         </div>
 
@@ -128,12 +252,12 @@ export function StudyView({
                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80'
             }`}
           >
-            Tất cả ({allDueCount})
+            Tất cả ({deckDueCounts.dueTotal})
           </button>
           {subGroups.map((u) => {
             const unitCards = deckCards.filter((c) => matchesUnitFilter(c, u.id));
             if (unitCards.length === 0) return null;
-            const unitDue = unitCards.filter((c) => c.isNew || c.nextReview <= now).length;
+            const unitDue = computeDeckDueCounts(unitCards, nowTick, rolloverHour).dueTotal;
             const active = studyUnitFilter === u.id;
             return (
               <button
@@ -153,21 +277,53 @@ export function StudyView({
         </div>
       </div>
 
-      {/* Session Stats & Progress */}
+      {/* Practice Mode Banner */}
+      {practiceMode && (
+        <div className="shrink-0 mb-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between text-xs text-amber-800 dark:text-amber-200">
+          <span className="font-semibold">🔄 Ôn tự do (không đổi lịch FSRS)</span>
+          <button
+            type="button"
+            onClick={onExitPractice}
+            className="font-extrabold underline hover:opacity-80"
+          >
+            Thoát
+          </button>
+        </div>
+      )}
+
+      {/* Session Stats, Undo & Quick Actions */}
       <div className="shrink-0 mb-2.5">
-        <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+            <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold">
+              Học lại: <strong>{scopedCounts.dueLearning}</strong>
+            </span>
+            <span>•</span>
             <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold">
-              Cần ôn: <strong>{dueReviewsCount}</strong>
+              Cần ôn: <strong>{scopedCounts.dueReview}</strong>
             </span>
             <span>•</span>
             <span>
-              Mới hôm nay: <strong>{queueNewCount}</strong>
+              Mới: <strong>{queueCounts.newInQueue}</strong>
             </span>
           </div>
-          <span className="font-semibold text-slate-700 dark:text-slate-300">
-            {sessionCompleted} / {sessionCompleted + studyQueue.length}
-          </span>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            {canUndo && !practiceMode && (
+              <button
+                type="button"
+                onClick={onUndo}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-200/70 hover:bg-slate-300/70 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[11px] transition active:scale-95"
+                title="Hoàn tác (Ctrl+Z)"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Hoàn tác</span>
+              </button>
+            )}
+            <span className="font-semibold text-slate-700 dark:text-slate-300">
+              {sessionCompleted}/{sessionCompleted + studyQueue.length}
+            </span>
+          </div>
         </div>
         <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
           <div
@@ -190,26 +346,43 @@ export function StudyView({
                 <div className="card-face bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 shadow-lg shadow-slate-200/50 dark:shadow-black/30 p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {currentCard.isNew ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
-                          Từ mới
-                        </span>
-                      ) : currentCard.interval >= 14 ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
-                          Đã thuộc
-                        </span>
-                      ) : (
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60">
-                          Ôn tập ({currentCard.repetitions} lần)
+                      {renderStateBadge(currentCard)}
+                      {currentIsLeech && (
+                        <span
+                          className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"
+                          title="Từ này bị quên nhiều lần, hãy thêm ghi chú mẹo nhớ"
+                        >
+                          ⚠️ Hay quên ({currentCard.lapses})
                         </span>
                       )}
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300">
                         #{currentCard.tag || 'general'}
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium shrink-0">
-                      Chạm để lật ↻
-                    </span>
+
+                    {!practiceMode && (
+                      <div
+                        className="flex items-center gap-1 shrink-0"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onBury(currentCard)}
+                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 transition active:scale-90"
+                          title="Tạm ẩn đến ngày mai (Bury)"
+                        >
+                          <EyeOff className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onToggleSuspend(currentCard)}
+                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 transition active:scale-90"
+                          title="Tạm ngừng ôn từ này (Suspend)"
+                        >
+                          <PauseCircle className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <div className="my-auto text-center px-2">
@@ -241,7 +414,7 @@ export function StudyView({
                         type="button"
                         onClick={() => speakText(currentCard.word, accent, 0.7, onToast)}
                         className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm transition active:scale-95"
-                        title="Đọc chậm để nghe rõ âm tiết"
+                        title="Đọc chậm để nghe rõ âm tiết (Phím S)"
                       >
                         <span>🐢</span>
                         <span>Chậm</span>
@@ -251,7 +424,7 @@ export function StudyView({
 
                   <div className="text-center">
                     <p className="text-xs text-slate-400 dark:text-slate-500">
-                      Thử nhớ lại nghĩa trước khi chạm lật thẻ
+                      Thử nhớ lại nghĩa trước khi chạm lật thẻ (Space)
                     </p>
                   </div>
                 </div>
@@ -282,7 +455,7 @@ export function StudyView({
                           speakText(currentCard.word, accent, 1.0, onToast);
                         }}
                         className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 active:scale-95 shrink-0"
-                        title="Nghe lại từ"
+                        title="Nghe lại từ (Phím R)"
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
@@ -340,7 +513,7 @@ export function StudyView({
 
                   <div className="pt-2 text-center">
                     <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                      Chạm thẻ để xem lại mặt trước
+                      Chạm thẻ để xem lại mặt trước • Phím 1–4 để đánh giá
                     </span>
                   </div>
                 </div>
@@ -398,22 +571,43 @@ export function StudyView({
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-6 bg-white dark:bg-slate-800/80 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 mb-3">
             <div className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl mb-4 shadow-sm">
-              🎉
+              {practiceMode ? '✅' : '🎉'}
             </div>
             <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
-              Hoàn thành mục tiêu hôm nay!
+              {practiceMode ? 'Hoàn thành lượt ôn tự do!' : 'Hoàn thành mục tiêu hôm nay!'}
             </h3>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
-              Bạn đã ôn hết các thẻ đến hạn. Mọi tiến trình đã được lưu tự động an toàn trên máy.
+              {nextDueMins
+                ? `Còn thẻ đang chờ học lại sau khoảng ${nextDueMins} phút nữa (hệ thống sẽ tự động hiện khi đến giờ).`
+                : 'Bạn đã hoàn thành các thẻ đến hạn (FSRS). Mọi tiến trình đã được lưu an toàn.'}
             </p>
             <div className="mt-5 flex flex-col w-full max-w-xs gap-2.5">
-              <button
-                type="button"
-                onClick={onLoadExtra}
-                className="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition active:scale-[0.98]"
-              >
-                Học thêm từ mới / Ôn trước hạn
-              </button>
+              {practiceMode ? (
+                <button
+                  type="button"
+                  onClick={onExitPractice}
+                  className="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition active:scale-[0.98]"
+                >
+                  Quay lại phiên học chính
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={onLoadExtraNew}
+                    className="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition active:scale-[0.98]"
+                  >
+                    + Học thêm 10 từ mới
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onStartPractice}
+                    className="w-full py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 font-semibold text-sm transition active:scale-[0.98]"
+                  >
+                    🔄 Ôn tự do (không đổi lịch FSRS)
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 onClick={onGoToVocab}

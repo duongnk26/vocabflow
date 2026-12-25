@@ -1,9 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Cloud, CloudOff, Download, LogOut, RefreshCw, Upload } from 'lucide-react';
-import type { EffectiveCard, MigrationMetaRecord, UserSettings } from '../types/vocab';
+import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
+import { computeDeckDueCounts, getDeckLimits } from '../domain/deckHelpers';
+import {
+  DEFAULT_DESIRED_RETENTION,
+  DEFAULT_MAX_INTERVAL_DAYS,
+  MATURE_INTERVAL_DAYS
+} from '../domain/sm2';
+import { computeFutureDueForecast, computeRetention } from '../domain/stats';
+import type {
+  EffectiveCard,
+  MigrationMetaRecord,
+  NewCardOrder,
+  ReviewLog,
+  ReviewOrder,
+  UserSettings
+} from '../types/vocab';
 
 interface SettingsViewProps {
   cards: EffectiveCard[];
+  reviewLogs: ReviewLog[];
   settings: UserSettings;
   isPersisted: boolean;
   migrationMeta: MigrationMetaRecord | null;
@@ -39,6 +55,7 @@ function formatSyncTime(ts: number | null): string {
 
 export function SettingsView({
   cards,
+  reviewLogs,
   settings,
   isPersisted,
   migrationMeta,
@@ -58,9 +75,33 @@ export function SettingsView({
   onSignOut
 }: SettingsViewProps) {
   const now = Date.now();
+  const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+  const deckCounts = computeDeckDueCounts(cards, now, rolloverHour);
   const total = cards.length;
-  const mastered = cards.filter((c) => !c.isNew && c.interval >= 14).length;
-  const due = cards.filter((c) => c.isNew || c.nextReview <= now).length;
+  const mastered = cards.filter((c) => !c.isNew && c.interval >= MATURE_INTERVAL_DAYS).length;
+  const due = deckCounts.dueTotal;
+
+  const ret7 = computeRetention(reviewLogs, 7, now);
+  const ret30 = computeRetention(reviewLogs, 30, now);
+  const forecast = computeFutureDueForecast(cards, 7, now, rolloverHour);
+  const maxForecast = Math.max(1, ...forecast.map((d) => d.count));
+
+  const g11Limits = getDeckLimits(settings, 'grade11');
+  const oxLimits = getDeckLimits(settings, 'oxford3000');
+
+  const updateDeckLimit = (
+    deck: 'grade11' | 'oxford3000',
+    patch: Partial<{ dailyNewLimit: number; dailyReviewLimit: number }>
+  ) => {
+    const current = getDeckLimits(settings, deck);
+    void onUpdateSettings({
+      ...settings,
+      deckLimits: {
+        ...(settings.deckLimits || {}),
+        [deck]: { ...current, ...patch }
+      }
+    });
+  };
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   useEffect(() => {
@@ -174,13 +215,62 @@ export function SettingsView({
               {mastered}
             </div>
             <div className="text-[11px] font-medium text-emerald-700/80 dark:text-emerald-300/80 mt-0.5">
-              Đã thuộc vững
+              Đã thuộc (≥{MATURE_INTERVAL_DAYS}d)
             </div>
           </div>
           <div className="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40">
             <div className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">{due}</div>
             <div className="text-[11px] font-medium text-indigo-700/80 dark:text-indigo-300/80 mt-0.5">
               Đến hạn ôn
+            </div>
+          </div>
+        </div>
+
+        {/* True Retention & 7-day Forecast */}
+        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/70 space-y-3">
+          <div className="grid grid-cols-2 gap-2 text-center">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800">
+              <div className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
+                {ret7.retentionPct === null ? '—' : `${ret7.retentionPct}%`}
+              </div>
+              <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                Tỷ lệ nhớ 7 ngày ({ret7.totalReviews} lượt)
+              </div>
+            </div>
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800">
+              <div className="text-lg font-extrabold text-violet-600 dark:text-violet-400">
+                {ret30.retentionPct === null ? '—' : `${ret30.retentionPct}%`}
+              </div>
+              <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                Tỷ lệ nhớ 30 ngày ({ret30.totalReviews} lượt)
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">
+              Dự báo thẻ cần ôn 7 ngày tới
+            </div>
+            <div className="grid grid-cols-7 gap-1.5 items-end h-16">
+              {forecast.map((d) => {
+                const barHeight = Math.max(d.count > 0 ? 12 : 4, Math.round((d.count / maxForecast) * 100));
+                return (
+                  <div key={d.dateStr} className="flex flex-col items-center justify-end h-full gap-1">
+                    <span className="text-[9px] font-bold text-slate-600 dark:text-slate-300 leading-none">
+                      {d.count}
+                    </span>
+                    <div
+                      className={`w-full rounded-t-md transition-all ${
+                        d.count > 0
+                          ? 'bg-gradient-to-t from-indigo-500 to-violet-400'
+                          : 'bg-slate-200 dark:bg-slate-700'
+                      }`}
+                      style={{ height: `${barHeight}%` }}
+                    />
+                    <span className="text-[9px] text-slate-400 leading-none">{d.label}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -309,25 +399,177 @@ export function SettingsView({
 
         <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60">
           <div>
-            <div className="text-sm font-medium">Số từ mới tối đa / ngày</div>
-            <div className="text-xs text-slate-400">Giúp tránh quá tải khi ôn tập lâu dài</div>
+            <div className="text-sm font-medium">Giờ sang ngày học mới</div>
+            <div className="text-xs text-slate-400">Mặc định 04:00 sáng như Anki</div>
           </div>
           <select
-            value={String(settings.dailyNewLimit)}
+            value={String(rolloverHour)}
             onChange={(e) =>
               onUpdateSettings({
                 ...settings,
-                dailyNewLimit: Number(e.target.value) || 15
+                dayRolloverHour: Number(e.target.value)
               })
             }
             className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold outline-none"
           >
-            <option value="5">5 từ/ngày</option>
-            <option value="10">10 từ/ngày</option>
-            <option value="15">15 từ/ngày</option>
-            <option value="25">25 từ/ngày</option>
-            <option value="50">50 từ/ngày</option>
+            <option value="0">00:00</option>
+            <option value="3">03:00</option>
+            <option value="4">04:00</option>
+            <option value="5">05:00</option>
+            <option value="6">06:00</option>
           </select>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60">
+          <div>
+            <div className="text-sm font-medium">Thứ tự học từ mới / ôn cũ</div>
+            <div className="text-xs text-slate-400">Cách sắp xếp thẻ trong phiên học</div>
+          </div>
+          <select
+            value={settings.newCardOrder ?? 'reviews_first'}
+            onChange={(e) =>
+              onUpdateSettings({
+                ...settings,
+                newCardOrder: e.target.value as NewCardOrder
+              })
+            }
+            className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold outline-none"
+          >
+            <option value="reviews_first">Ôn trước, mới sau</option>
+            <option value="mix">Xen kẽ</option>
+            <option value="new_first">Mới trước, ôn sau</option>
+          </select>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60">
+          <div>
+            <div className="text-sm font-medium">Ưu tiên thẻ ôn tập</div>
+            <div className="text-xs text-slate-400">Thứ tự các thẻ Review đến hạn</div>
+          </div>
+          <select
+            value={settings.reviewOrder ?? 'due_asc'}
+            onChange={(e) =>
+              onUpdateSettings({
+                ...settings,
+                reviewOrder: e.target.value as ReviewOrder
+              })
+            }
+            className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold outline-none"
+          >
+            <option value="due_asc">Quá hạn lâu trước</option>
+            <option value="interval_asc">Khoảng ngắn trước</option>
+          </select>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60">
+          <div>
+            <div className="text-sm font-medium">Mục tiêu tỷ lệ nhớ (FSRS)</div>
+            <div className="text-xs text-slate-400">Cao hơn = ôn dày hơn, nhớ chắc hơn</div>
+          </div>
+          <select
+            value={String(settings.desiredRetention ?? DEFAULT_DESIRED_RETENTION)}
+            onChange={(e) =>
+              onUpdateSettings({
+                ...settings,
+                desiredRetention: Number(e.target.value)
+              })
+            }
+            className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold outline-none"
+          >
+            <option value="0.85">85% (Nhẹ)</option>
+            <option value="0.9">90% (Chuẩn)</option>
+            <option value="0.95">95% (Rất chắc)</option>
+          </select>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60">
+          <div>
+            <div className="text-sm font-medium">Khoảng ôn tối đa</div>
+            <div className="text-xs text-slate-400">Trần khoảng cách giữa 2 lần ôn</div>
+          </div>
+          <select
+            value={String(settings.maxIntervalDays ?? DEFAULT_MAX_INTERVAL_DAYS)}
+            onChange={(e) =>
+              onUpdateSettings({
+                ...settings,
+                maxIntervalDays: Number(e.target.value)
+              })
+            }
+            className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold outline-none"
+          >
+            <option value="180">6 tháng</option>
+            <option value="365">1 năm</option>
+            <option value="730">2 năm</option>
+          </select>
+        </div>
+
+        {/* Per-deck limits */}
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-700/60 space-y-2.5">
+          <div className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            Hạn mức riêng theo bộ từ (Mới / Ôn mỗi ngày)
+          </div>
+          <div className="grid grid-cols-1 gap-2">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-semibold">📘 Tiếng Anh 11</span>
+              <div className="flex items-center gap-1.5">
+                <select
+                  value={String(g11Limits.dailyNewLimit)}
+                  onChange={(e) =>
+                    updateDeckLimit('grade11', { dailyNewLimit: Number(e.target.value) })
+                  }
+                  className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold outline-none"
+                >
+                  <option value="5">5 mới</option>
+                  <option value="10">10 mới</option>
+                  <option value="15">15 mới</option>
+                  <option value="25">25 mới</option>
+                  <option value="50">50 mới</option>
+                </select>
+                <select
+                  value={String(g11Limits.dailyReviewLimit)}
+                  onChange={(e) =>
+                    updateDeckLimit('grade11', { dailyReviewLimit: Number(e.target.value) })
+                  }
+                  className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold outline-none"
+                >
+                  <option value="50">50 ôn</option>
+                  <option value="100">100 ôn</option>
+                  <option value="200">200 ôn</option>
+                  <option value="999">∞ ôn</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-semibold">🌍 Oxford 3000</span>
+              <div className="flex items-center gap-1.5">
+                <select
+                  value={String(oxLimits.dailyNewLimit)}
+                  onChange={(e) =>
+                    updateDeckLimit('oxford3000', { dailyNewLimit: Number(e.target.value) })
+                  }
+                  className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold outline-none"
+                >
+                  <option value="5">5 mới</option>
+                  <option value="10">10 mới</option>
+                  <option value="15">15 mới</option>
+                  <option value="25">25 mới</option>
+                  <option value="50">50 mới</option>
+                </select>
+                <select
+                  value={String(oxLimits.dailyReviewLimit)}
+                  onChange={(e) =>
+                    updateDeckLimit('oxford3000', { dailyReviewLimit: Number(e.target.value) })
+                  }
+                  className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold outline-none"
+                >
+                  <option value="50">50 ôn</option>
+                  <option value="100">100 ôn</option>
+                  <option value="200">200 ôn</option>
+                  <option value="999">∞ ôn</option>
+                </select>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
