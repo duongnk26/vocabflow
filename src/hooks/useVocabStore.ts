@@ -8,7 +8,8 @@ import {
 import {
   buildPracticeQueue,
   buildStudyQueue,
-  getDeckLimits
+  getDeckLimits,
+  inferDeck
 } from '../domain/deckHelpers';
 import { formatOAuthErrorMessage, parseOAuthRedirect } from '../domain/oauth';
 import { preloadVoices } from '../domain/tts';
@@ -541,7 +542,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
         .split('\n')
         .map((l) => l.trim())
         .filter(Boolean);
-      const targetDeck: DeckId = tag.toLowerCase().startsWith('unit ') ? 'grade11' : 'oxford3000';
+      const targetDeck: DeckId = inferDeck({ tag });
       const entries: Array<{
         word: string;
         ipa?: string;

@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Pencil, Plus, Search, Volume2 } from 'lucide-react';
-import { GLOBAL_SUCCESS_11_UNITS, OXFORD_3000_LEVELS } from '../data/decks';
+import {
+  GLOBAL_SUCCESS_11_UNITS,
+  IELTS_4_TO_6_TOPICS,
+  OXFORD_3000_LEVELS
+} from '../data/decks';
 import { inferDeck } from '../domain/deckHelpers';
 import { DEFAULT_LEECH_THRESHOLD, formatIntervalDays, getCardCategory, isLeechCard } from '../domain/sm2';
 import { speakText } from '../domain/tts';
@@ -41,6 +45,7 @@ export function VocabView({
 
   const g11Total = useMemo(() => cards.filter((c) => inferDeck(c) === 'grade11').length, [cards]);
   const oxTotal = useMemo(() => cards.filter((c) => inferDeck(c) === 'oxford3000').length, [cards]);
+  const ieltsTotal = useMemo(() => cards.filter((c) => inferDeck(c) === 'ielts4to6').length, [cards]);
 
   const deckScoped = useMemo(
     () => cards.filter((c) => deckFilter === 'all' || inferDeck(c) === deckFilter),
@@ -230,6 +235,21 @@ export function VocabView({
           <button
             type="button"
             onClick={() => {
+              setDeckFilter('ielts4to6');
+              setTagFilter('all');
+              setVisibleLimit(PAGE_SIZE);
+            }}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition ${
+              deckFilter === 'ielts4to6'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            🎯 IELTS 4→6 ({ieltsTotal})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               setDeckFilter('oxford3000');
               setTagFilter('all');
               setVisibleLimit(PAGE_SIZE);
@@ -264,6 +284,34 @@ export function VocabView({
                   }`}
                 >
                   {u.label}
+                </button>
+              );
+            })}
+
+          {deckFilter === 'ielts4to6' &&
+            IELTS_4_TO_6_TOPICS.map((topic) => {
+              const has = cards.some(
+                (c) =>
+                  inferDeck(c) === 'ielts4to6' &&
+                  ((c.tag || '').toLowerCase().startsWith(topic.id) ||
+                    (c.tag || '').toLowerCase().includes(`: ${topic.id}`))
+              );
+              if (!has) return null;
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  onClick={() => {
+                    setTagFilter(topic.id);
+                    setVisibleLimit(PAGE_SIZE);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition ${
+                    tagFilter === topic.id
+                      ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
+                      : 'bg-slate-100 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {topic.label}
                 </button>
               );
             })}

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { STATIC_CATALOG } from '../src/data/catalog';
+import { IELTS_4_TO_6_TOPICS } from '../src/data/decks';
 import {
   isLegacyPlaceholderMeaning,
   isLegacyTemplateExampleEn,
   isLegacyTemplateExampleVi
 } from '../src/data/legacyCleanup';
+import { inferDeck, matchesUnitFilter } from '../src/domain/deckHelpers';
 import { buildClozeSentence } from '../src/domain/studyModes';
 
 describe('Static dictionary catalog', () => {
@@ -123,5 +125,40 @@ describe('Static dictionary catalog', () => {
       if (buildClozeSentence(c.word, c.exampleEn)) clozeMatches++;
     }
     expect(clozeMatches / STATIC_CATALOG.oxfordCards.length).toBeGreaterThanOrEqual(0.995);
+  });
+
+  it('contains 600-800 curated IELTS 4.0-6.0 entries across 12 topics with collocations and unique IDs', () => {
+    const ielts = STATIC_CATALOG.ieltsCards;
+    expect(ielts.length).toBeGreaterThanOrEqual(600);
+    expect(ielts.length).toBeLessThanOrEqual(820);
+
+    const allIds = new Set(STATIC_CATALOG.allCards.map((c) => c.cardId));
+    expect(allIds.size).toBe(STATIC_CATALOG.allCards.length);
+
+    let phraseCount = 0;
+    let clozeMatches = 0;
+    for (const c of ielts) {
+      expect(c.cardId.startsWith('ielts:')).toBe(true);
+      expect(inferDeck(c)).toBe('ielts4to6');
+      expect(c.pos.length).toBeGreaterThan(0);
+      expect(c.ipa).toMatch(/^\/.+\/$/);
+      expect(c.meaning.length).toBeGreaterThan(0);
+      expect(c.meaning.includes(';')).toBe(false);
+      expect(c.meaning.split(',').length - 1).toBeLessThan(4);
+      expect(c.exampleEn.length).toBeGreaterThan(0);
+      expect(/^[\x20-\x7E]+$/.test(c.exampleEn), `non-ASCII exampleEn for ${c.word}`).toBe(true);
+      expect(c.exampleVi.length, `missing exampleVi for ${c.word}`).toBeGreaterThan(0);
+      if (c.word.includes(' ') || c.word.includes('-')) phraseCount++;
+      if (buildClozeSentence(c.word, c.exampleEn)) clozeMatches++;
+    }
+
+    expect(phraseCount / ielts.length).toBeGreaterThanOrEqual(0.35);
+    expect(clozeMatches / ielts.length).toBeGreaterThanOrEqual(0.95);
+
+    // Every IELTS topic sub-filter must match at least 45 cards
+    for (const topic of IELTS_4_TO_6_TOPICS) {
+      const matched = ielts.filter((c) => matchesUnitFilter(c, topic.id));
+      expect(matched.length, `topic ${topic.id} too small`).toBeGreaterThanOrEqual(45);
+    }
   });
 });

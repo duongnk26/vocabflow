@@ -87,9 +87,10 @@ export function SettingsView({
 
   const g11Limits = getDeckLimits(settings, 'grade11');
   const oxLimits = getDeckLimits(settings, 'oxford3000');
+  const ieltsLimits = getDeckLimits(settings, 'ielts4to6');
 
   const updateDeckLimit = (
-    deck: 'grade11' | 'oxford3000',
+    deck: 'grade11' | 'oxford3000' | 'ielts4to6',
     patch: Partial<{ dailyNewLimit: number; dailyReviewLimit: number }>
   ) => {
     const current = getDeckLimits(settings, deck);
@@ -539,6 +540,36 @@ export function SettingsView({
             Hạn mức riêng theo bộ từ (Mới / Ôn mỗi ngày)
           </div>
           <div className="grid grid-cols-1 gap-2">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-semibold">🎯 IELTS 4.0 → 6.0</span>
+              <div className="flex items-center gap-1.5">
+                <select
+                  value={String(ieltsLimits.dailyNewLimit)}
+                  onChange={(e) =>
+                    updateDeckLimit('ielts4to6', { dailyNewLimit: Number(e.target.value) })
+                  }
+                  className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold outline-none"
+                >
+                  <option value="5">5 mới</option>
+                  <option value="10">10 mới</option>
+                  <option value="15">15 mới</option>
+                  <option value="25">25 mới</option>
+                  <option value="50">50 mới</option>
+                </select>
+                <select
+                  value={String(ieltsLimits.dailyReviewLimit)}
+                  onChange={(e) =>
+                    updateDeckLimit('ielts4to6', { dailyReviewLimit: Number(e.target.value) })
+                  }
+                  className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold outline-none"
+                >
+                  <option value="50">50 ôn</option>
+                  <option value="100">100 ôn</option>
+                  <option value="200">200 ôn</option>
+                  <option value="999">∞ ôn</option>
+                </select>
+              </div>
+            </div>
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-semibold">📘 Tiếng Anh 11</span>
               <div className="flex items-center gap-1.5">

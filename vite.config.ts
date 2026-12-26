@@ -16,6 +16,9 @@ export default defineConfig({
           if (id.includes('src/data/oxford3000.json')) {
             return 'oxford3000-data';
           }
+          if (id.includes('src/data/ielts4to6.json')) {
+            return 'ielts4to6-data';
+          }
         }
       }
     }

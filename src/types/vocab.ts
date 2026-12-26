@@ -1,4 +1,4 @@
-export type DeckId = 'grade11' | 'oxford3000';
+export type DeckId = 'grade11' | 'oxford3000' | 'ielts4to6';
 export type Rating = 1 | 2 | 3 | 4;
 export type CardState = 'new' | 'learning' | 'review' | 'relearning';
 export type CardCategory = 'unlearned' | 'learning' | 'mastered';

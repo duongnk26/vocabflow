@@ -1,21 +1,24 @@
-import type { CatalogCard } from '../types/vocab';
+import type { CatalogCard, DeckId } from '../types/vocab';
 import {
   buildGrade11StableId,
+  buildIeltsStableId,
   buildOxfordStableId,
   extractUnitNumber,
   slugifyWord
 } from './decks';
 import { SEED_WORDS, type RawSeedWord } from './grade11';
+import { IELTS_4_TO_6_WORDS } from './ielts4to6';
 import { OXFORD_3000_COMPLETE_3000 } from './oxford3000';
 
-// Preserve v1 base timestamp ordering: Grade 11 words sit before Oxford 3000 words.
+// Preserve v1 base timestamp ordering: Grade 11 -> Oxford 3000 -> IELTS 4.0-6.0.
 const GRADE11_BASE_ORDER = 1_000_000;
 const OXFORD_BASE_ORDER = 2_000_000;
+const IELTS_BASE_ORDER = 3_000_000;
 
 function toCatalogCard(
   raw: RawSeedWord,
   cardId: string,
-  deck: 'grade11' | 'oxford3000',
+  deck: DeckId,
   defaultOrder: number
 ): CatalogCard {
   return {
@@ -37,19 +40,23 @@ export interface StaticCatalog {
   allCards: CatalogCard[];
   grade11Cards: CatalogCard[];
   oxfordCards: CatalogCard[];
+  ieltsCards: CatalogCard[];
   byId: Map<string, CatalogCard>;
   grade11ByWordAndUnit: Map<string, CatalogCard>;
   grade11ByWord: Map<string, CatalogCard[]>;
   oxfordByWord: Map<string, CatalogCard>;
+  ieltsByWord: Map<string, CatalogCard>;
 }
 
 export function buildStaticCatalog(): StaticCatalog {
   const grade11Cards: CatalogCard[] = [];
   const oxfordCards: CatalogCard[] = [];
+  const ieltsCards: CatalogCard[] = [];
   const byId = new Map<string, CatalogCard>();
   const grade11ByWordAndUnit = new Map<string, CatalogCard>();
   const grade11ByWord = new Map<string, CatalogCard[]>();
   const oxfordByWord = new Map<string, CatalogCard>();
+  const ieltsByWord = new Map<string, CatalogCard>();
 
   SEED_WORDS.forEach((raw, idx) => {
     let cardId = raw.stableId || buildGrade11StableId(raw.word, raw.tag, idx);
@@ -88,14 +95,31 @@ export function buildStaticCatalog(): StaticCatalog {
     }
   });
 
+  IELTS_4_TO_6_WORDS.forEach((raw, idx) => {
+    let cardId = buildIeltsStableId(raw.word, raw.topicId, idx);
+    if (byId.has(cardId)) {
+      cardId = `${cardId}-${idx}`;
+    }
+    const card = toCatalogCard(raw, cardId, 'ielts4to6', IELTS_BASE_ORDER + idx * 10);
+    ieltsCards.push(card);
+    byId.set(card.cardId, card);
+
+    const wKey = card.word.toLowerCase().trim();
+    if (!ieltsByWord.has(wKey)) {
+      ieltsByWord.set(wKey, card);
+    }
+  });
+
   return {
-    allCards: [...grade11Cards, ...oxfordCards],
+    allCards: [...grade11Cards, ...oxfordCards, ...ieltsCards],
     grade11Cards,
     oxfordCards,
+    ieltsCards,
     byId,
     grade11ByWordAndUnit,
     grade11ByWord,
-    oxfordByWord
+    oxfordByWord,
+    ieltsByWord
   };
 }
 

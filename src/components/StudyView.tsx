@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { EyeOff, PauseCircle, RotateCcw, Volume2 } from 'lucide-react';
-import { GLOBAL_SUCCESS_11_UNITS, OXFORD_3000_LEVELS } from '../data/decks';
+import {
+  GLOBAL_SUCCESS_11_UNITS,
+  IELTS_4_TO_6_TOPICS,
+  OXFORD_3000_LEVELS
+} from '../data/decks';
 import { computeDeckDueCounts, inferDeck, matchesUnitFilter } from '../domain/deckHelpers';
 import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
 import {
@@ -298,12 +302,29 @@ export function StudyView({
 
   const g11Cards = cards.filter((c) => inferDeck(c) === 'grade11');
   const oxCards = cards.filter((c) => inferDeck(c) === 'oxford3000');
+  const ieltsCards = cards.filter((c) => inferDeck(c) === 'ielts4to6');
   const g11Counts = computeDeckDueCounts(g11Cards, nowTick, rolloverHour);
   const oxCounts = computeDeckDueCounts(oxCards, nowTick, rolloverHour);
+  const ieltsCounts = computeDeckDueCounts(ieltsCards, nowTick, rolloverHour);
 
-  const deckCards = studyDeckFilter === 'grade11' ? g11Cards : oxCards;
-  const deckDueCounts = studyDeckFilter === 'grade11' ? g11Counts : oxCounts;
-  const subGroups = studyDeckFilter === 'grade11' ? GLOBAL_SUCCESS_11_UNITS : OXFORD_3000_LEVELS;
+  const deckCards =
+    studyDeckFilter === 'grade11'
+      ? g11Cards
+      : studyDeckFilter === 'ielts4to6'
+        ? ieltsCards
+        : oxCards;
+  const deckDueCounts =
+    studyDeckFilter === 'grade11'
+      ? g11Counts
+      : studyDeckFilter === 'ielts4to6'
+        ? ieltsCounts
+        : oxCounts;
+  const subGroups =
+    studyDeckFilter === 'grade11'
+      ? GLOBAL_SUCCESS_11_UNITS
+      : studyDeckFilter === 'ielts4to6'
+        ? IELTS_4_TO_6_TOPICS
+        : OXFORD_3000_LEVELS;
 
   // Fix: filter scopedCards from `deckCards` (not all `cards`) so counts match the active deck
   const scopedCards = deckCards.filter((c) => matchesUnitFilter(c, studyUnitFilter));
@@ -371,32 +392,44 @@ export function StudyView({
 
   return (
     <main className="flex-1 flex flex-col overflow-hidden px-4 pt-3 pb-2">
-      {/* Top 2 Main Deck Selector */}
+      {/* Top 3 Main Deck Selector */}
       <div className="shrink-0 mb-2">
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90">
+        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90">
           <button
             type="button"
-            onClick={() => onSelectDeck('grade11')}
-            className={`py-2 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 ${
-              studyDeckFilter === 'grade11'
+            onClick={() => onSelectDeck('ielts4to6')}
+            className={`py-2 px-1.5 rounded-xl text-[11px] transition flex items-center justify-center gap-1 ${
+              studyDeckFilter === 'ielts4to6'
                 ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
                 : 'font-bold text-slate-600 dark:text-slate-300'
             }`}
           >
-            <span>📘</span>
-            <span className="truncate">Tiếng Anh 11 ({g11Counts.dueTotal}/{g11Counts.total})</span>
+            <span>🎯</span>
+            <span className="truncate">IELTS ({ieltsCounts.dueTotal}/{ieltsCounts.total})</span>
           </button>
           <button
             type="button"
             onClick={() => onSelectDeck('oxford3000')}
-            className={`py-2 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-1.5 rounded-xl text-[11px] transition flex items-center justify-center gap-1 ${
               studyDeckFilter === 'oxford3000'
                 ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
                 : 'font-bold text-slate-600 dark:text-slate-300'
             }`}
           >
             <span>🌍</span>
-            <span className="truncate">3000 Từ ({oxCounts.dueTotal}/{oxCounts.total})</span>
+            <span className="truncate">3000 ({oxCounts.dueTotal}/{oxCounts.total})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectDeck('grade11')}
+            className={`py-2 px-1.5 rounded-xl text-[11px] transition flex items-center justify-center gap-1 ${
+              studyDeckFilter === 'grade11'
+                ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                : 'font-bold text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <span>📘</span>
+            <span className="truncate">Anh 11 ({g11Counts.dueTotal}/{g11Counts.total})</span>
           </button>
         </div>
 

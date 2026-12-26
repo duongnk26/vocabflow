@@ -13,12 +13,15 @@ export const DEFAULT_LEARN_AHEAD_MINUTES = 20;
 export const DEFAULT_DAILY_REVIEW_LIMIT = 100;
 
 export function inferDeck(card: { deck?: string | null; tag?: string | null } | null | undefined): DeckId {
-  if (card && (card.deck === 'grade11' || card.deck === 'oxford3000')) {
+  if (card && (card.deck === 'grade11' || card.deck === 'oxford3000' || card.deck === 'ielts4to6')) {
     return card.deck;
   }
   const tag = String(card?.tag || '').toLowerCase();
   if (tag.startsWith('unit ') || tag.includes('global success')) {
     return 'grade11';
+  }
+  if (tag.startsWith('ielts:') || tag.startsWith('ielts ')) {
+    return 'ielts4to6';
   }
   return 'oxford3000';
 }

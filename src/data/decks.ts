@@ -23,6 +23,21 @@ export const OXFORD_3000_LEVELS: DeckSubFilter[] = [
   { id: 'core 3000', label: 'Mở rộng 3000' }
 ];
 
+export const IELTS_4_TO_6_TOPICS: DeckSubFilter[] = [
+  { id: 'education', label: 'Giáo dục' },
+  { id: 'environment', label: 'Môi trường' },
+  { id: 'work', label: 'Công việc' },
+  { id: 'health', label: 'Sức khỏe' },
+  { id: 'technology', label: 'Công nghệ' },
+  { id: 'society', label: 'Xã hội' },
+  { id: 'cities', label: 'Đô thị' },
+  { id: 'economy', label: 'Kinh tế' },
+  { id: 'culture', label: 'Văn hóa' },
+  { id: 'task 1', label: 'Task 1' },
+  { id: 'linking', label: 'Từ nối' },
+  { id: 'awl', label: 'AWL Core' }
+];
+
 export function slugifyWord(word: string): string {
   return String(word || '')
     .toLowerCase()
@@ -46,4 +61,14 @@ export function buildGrade11StableId(word: string, tag: string, fallbackIndex?: 
 export function buildOxfordStableId(word: string, fallbackIndex?: number): string {
   const slug = slugifyWord(word) || `word-${fallbackIndex ?? 0}`;
   return `ox3k:${slug}`;
+}
+
+export function buildIeltsStableId(
+  word: string,
+  topicId: string,
+  fallbackIndex?: number
+): string {
+  const topicSlug = slugifyWord(topicId) || 'core';
+  const wordSlug = slugifyWord(word) || `word-${fallbackIndex ?? 0}`;
+  return `ielts:${topicSlug}:${wordSlug}`;
 }

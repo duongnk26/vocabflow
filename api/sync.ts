@@ -15,6 +15,13 @@ import type {
   UserCustomCard
 } from '../src/types/vocab.js';
 
+function normalizeDeckId(raw: unknown): DeckId {
+  if (raw === 'grade11' || raw === 'oxford3000' || raw === 'ielts4to6') {
+    return raw;
+  }
+  return 'oxford3000';
+}
+
 function isValidNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
 }
@@ -239,7 +246,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
           r.cardId,
           {
             cardId: r.cardId,
-            deck: r.deck === 'grade11' ? 'grade11' : 'oxford3000',
+            deck: normalizeDeckId(r.deck),
             word: r.word,
             pos: r.pos,
             ipa: r.ipa,
@@ -261,7 +268,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         if (!c.cardId) continue;
         const normalized: UserCustomCard = {
           cardId: c.cardId,
-          deck: (c.deck === 'grade11' ? 'grade11' : 'oxford3000') as DeckId,
+          deck: normalizeDeckId(c.deck),
           word: String(c.word || ''),
           pos: String(c.pos || 'noun'),
           ipa: String(c.ipa || ''),
