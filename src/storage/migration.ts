@@ -1,4 +1,5 @@
-import { createCustomCardId, STATIC_CATALOG, type StaticCatalog } from '../data/catalog';
+import { createCustomCardId, type StaticCatalog } from '../data/catalogCore';
+import { getLoadedCatalog } from '../data/catalogLoader';
 import { extractUnitNumber } from '../data/decks';
 import {
   isLegacyTemplateExampleEn,
@@ -139,7 +140,7 @@ function buildCustomCardIdStableForMigration(raw: LegacyV1Card, index: number): 
  */
 export function migrateV1PayloadToV2(
   legacyState: LegacyV1State,
-  catalog: StaticCatalog = STATIC_CATALOG,
+  catalog: StaticCatalog = getLoadedCatalog(),
   now: number = Date.now()
 ): V2MigrationBundle {
   const baseUpdatedAt = Number.isFinite(Number(legacyState.updatedAt))
@@ -311,7 +312,7 @@ export interface MigrationRunResult {
  */
 export async function runMigrationIfNeeded(
   db: VocabFlowDB,
-  catalog: StaticCatalog = STATIC_CATALOG,
+  catalog: StaticCatalog = getLoadedCatalog(),
   now: number = Date.now()
 ): Promise<MigrationRunResult> {
   const existingMeta = await db.meta.get('migration');

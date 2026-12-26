@@ -155,6 +155,8 @@ export interface UserSettings {
   deckLimits?: Partial<Record<DeckId, DeckLimitConfig>>;
   studyMode?: StudyMode;
   spellingTolerance?: SpellingTolerance;
+  onboardingCompleted?: boolean;
+  defaultDeck?: DeckId;
 }
 
 export interface UserProfileRecord {

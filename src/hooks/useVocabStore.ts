@@ -14,7 +14,13 @@ import {
 import { formatOAuthErrorMessage, parseOAuthRedirect } from '../domain/oauth';
 import { preloadVoices } from '../domain/tts';
 import { DEFAULT_SETTINGS } from '../storage/migration';
-import { repository, type ReviewUndoSnapshot } from '../storage/repository';
+import {
+  LAST_DECK_STORAGE_KEY,
+  ONBOARDING_DONE_STORAGE_KEY,
+  repository,
+  type ReviewUndoSnapshot
+} from '../storage/repository';
+import type { OnboardingChoice } from '../components/OnboardingModal';
 import { authClient, fetchServerHealth, syncEngine } from '../storage/syncEngine';
 import type {
   DeckId,
@@ -35,8 +41,31 @@ export interface AuthUser {
   image?: string | null;
 }
 
+function readLastDeckFromStorage(): DeckId | null {
+  try {
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(LAST_DECK_STORAGE_KEY) : null;
+    if (saved === 'grade11' || saved === 'oxford3000' || saved === 'ielts4to6') {
+      return saved;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function writeLastDeckToStorage(deck: DeckId): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(LAST_DECK_STORAGE_KEY, deck);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function useVocabStore(showToast: (msg: string) => void) {
   const [ready, setReady] = useState(false);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [cards, setCards] = useState<EffectiveCard[]>([]);
   const [stats, setStats] = useState<UserStats>(() => createDefaultStats());
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
@@ -45,7 +74,9 @@ export function useVocabStore(showToast: (msg: string) => void) {
   const [migrationMeta, setMigrationMeta] = useState<MigrationMetaRecord | null>(null);
 
   // Study session state
-  const [studyDeckFilter, setStudyDeckFilter] = useState<DeckId>('grade11');
+  const [studyDeckFilter, setStudyDeckFilter] = useState<DeckId>(
+    () => readLastDeckFromStorage() ?? 'grade11'
+  );
   const [studyUnitFilter, setStudyUnitFilter] = useState('all');
   const [extraNewCount, setExtraNewCount] = useState(0);
   const [practiceMode, setPracticeMode] = useState(false);
@@ -137,7 +168,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
 
     (async () => {
       try {
-        const hydrated = await repository.init();
+        const storedDeck = readLastDeckFromStorage();
+        const hydrated = await repository.init(storedDeck ?? undefined);
         if (!active) return;
         setCards(hydrated.cards);
         setStats(hydrated.stats);
@@ -147,8 +179,30 @@ export function useVocabStore(showToast: (msg: string) => void) {
         setMigrationMeta(hydrated.migrationMeta);
         setLastSyncedAt(hydrated.syncMeta.lastSyncedAt);
         setSyncError(hydrated.syncMeta.lastError);
+        setNeedsOnboarding(hydrated.needsOnboarding);
+        if (!storedDeck && hydrated.settings.defaultDeck) {
+          setStudyDeckFilter(hydrated.settings.defaultDeck);
+        }
         applyThemeToDocument(hydrated.settings.theme);
         setReady(true);
+
+        if (!hydrated.needsOnboarding) {
+          const scheduleIdlePrefetch = () => {
+            void repository.ensureFullCatalog().then(async () => {
+              if (!active) return;
+              const full = await repository.loadHydrated(undefined, hydrated.isPersisted, false);
+              if (active) setCards(full.cards);
+            });
+          };
+          if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+            (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback(
+              scheduleIdlePrefetch,
+              { timeout: 2500 }
+            );
+          } else {
+            setTimeout(scheduleIdlePrefetch, 1500);
+          }
+        }
 
         if (hydrated.migration.ran && hydrated.migration.source !== 'fresh') {
           showToast(
@@ -463,14 +517,58 @@ export function useVocabStore(showToast: (msg: string) => void) {
     [queueBackgroundSync, showToast]
   );
 
-  const selectStudyDeck = useCallback((deck: DeckId) => {
-    setStudyDeckFilter(deck);
-    setStudyUnitFilter('all');
-    setExtraNewCount(0);
-    setPracticeMode(false);
-    setPracticeDismissedIds([]);
-    setSessionCompleted(0);
-  }, []);
+  const selectStudyDeck = useCallback(
+    (deck: DeckId) => {
+      writeLastDeckToStorage(deck);
+      setStudyDeckFilter(deck);
+      setStudyUnitFilter('all');
+      setExtraNewCount(0);
+      setPracticeMode(false);
+      setPracticeDismissedIds([]);
+      setSessionCompleted(0);
+      void repository.ensureDecksLoaded([deck]).then(() => refreshFromRepo());
+    },
+    [refreshFromRepo]
+  );
+
+  const ensureAllCatalogLoaded = useCallback(async () => {
+    await repository.ensureFullCatalog();
+    await refreshFromRepo();
+  }, [refreshFromRepo]);
+
+  const completeOnboarding = useCallback(
+    async (choice: OnboardingChoice) => {
+      await repository.ensureDecksLoaded([choice.deck]);
+      const nextSettings: UserSettings = {
+        ...settings,
+        onboardingCompleted: true,
+        defaultDeck: choice.deck
+      };
+      await repository.saveSettings(nextSettings);
+      try {
+        localStorage.setItem(ONBOARDING_DONE_STORAGE_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+      writeLastDeckToStorage(choice.deck);
+      setSettings(nextSettings);
+      setStudyDeckFilter(choice.deck);
+      setStudyUnitFilter(choice.initialUnit || 'all');
+      setExtraNewCount(0);
+      setPracticeMode(false);
+      setPracticeDismissedIds([]);
+      setSessionCompleted(0);
+      setNeedsOnboarding(false);
+      await refreshFromRepo();
+      queueBackgroundSync();
+
+      // Prefetch remaining deck chunks quietly in the background
+      setTimeout(() => {
+        void repository.ensureFullCatalog().then(() => refreshFromRepo());
+      }, 1500);
+    },
+    [queueBackgroundSync, refreshFromRepo, settings]
+  );
 
   const selectStudyUnit = useCallback((unit: string) => {
     setStudyUnitFilter(unit);
@@ -612,7 +710,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
     async (file: File): Promise<ParsedBackup | null> => {
       try {
         const text = await file.text();
-        return parseBackupJSON(text);
+        const catalog = await repository.ensureFullCatalog();
+        return parseBackupJSON(text, catalog);
       } catch (err) {
         showToast(err instanceof Error ? err.message : 'Không thể đọc file JSON này.');
         return null;
@@ -703,6 +802,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
 
   return {
     ready,
+    needsOnboarding,
     cards,
     stats,
     streakEval,
@@ -734,6 +834,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
     googleAuthEnabled,
     selectStudyDeck,
     selectStudyUnit,
+    ensureAllCatalogLoaded,
+    completeOnboarding,
     rateCard,
     undoLastReview,
     buryCard,

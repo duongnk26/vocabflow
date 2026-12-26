@@ -1,4 +1,10 @@
-import { createCustomCardId, STATIC_CATALOG, type StaticCatalog } from '../data/catalog';
+import { createCustomCardId, type StaticCatalog } from '../data/catalogCore';
+import {
+  getLoadedCatalog,
+  getLoadedDecks,
+  loadCatalogDecks,
+  loadFullCatalog
+} from '../data/catalogLoader';
 import { isUntouchedLegacyPlaceholderCard } from '../data/legacyCleanup';
 import type { ParsedBackup } from '../domain/backup';
 import {
@@ -30,7 +36,19 @@ import type {
   UserStats
 } from '../types/vocab';
 import { db as defaultDb, type VocabFlowDB } from './db';
+import { readLegacyV1State } from './legacyReader';
 import { DEFAULT_SETTINGS, runMigrationIfNeeded, type MigrationRunResult } from './migration';
+
+export const ONBOARDING_DONE_STORAGE_KEY = 'vocabflow_onboarding_done';
+export const LAST_DECK_STORAGE_KEY = 'vocabflow_last_deck';
+
+function hasLocalOnboardingFlag(): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(ONBOARDING_DONE_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export interface HydratedState {
   cards: EffectiveCard[];
@@ -42,6 +60,8 @@ export interface HydratedState {
   migrationMeta: MigrationMetaRecord | null;
   syncMeta: SyncMetaRecord;
   isPersisted: boolean;
+  needsOnboarding: boolean;
+  loadedDecks: DeckId[];
 }
 
 export interface ReviewUndoSnapshot {
@@ -238,19 +258,79 @@ async function markDirty(
 
 export class VocabRepository {
   readonly db: VocabFlowDB;
-  readonly catalog: StaticCatalog;
+  private readonly explicitCatalog: StaticCatalog | null;
 
-  constructor(db: VocabFlowDB = defaultDb, catalog: StaticCatalog = STATIC_CATALOG) {
+  constructor(db: VocabFlowDB = defaultDb, catalog?: StaticCatalog) {
     this.db = db;
-    this.catalog = catalog;
+    this.explicitCatalog = catalog ?? null;
   }
 
-  async init(): Promise<HydratedState> {
+  get catalog(): StaticCatalog {
+    return this.explicitCatalog ?? getLoadedCatalog();
+  }
+
+  async ensureDecksLoaded(decks: ReadonlyArray<DeckId>): Promise<StaticCatalog> {
+    if (this.explicitCatalog) return this.explicitCatalog;
+    return loadCatalogDecks(decks);
+  }
+
+  async ensureFullCatalog(): Promise<StaticCatalog> {
+    if (this.explicitCatalog) return this.explicitCatalog;
+    return loadFullCatalog();
+  }
+
+  async init(preferredDeck?: DeckId): Promise<HydratedState> {
     const isPersisted = await requestPersistentStorage();
+
+    // Only load full catalog before migration if legacy v1 data actually exists
+    if (!this.explicitCatalog) {
+      const existingMig = await this.db.meta.get('migration');
+      if (!existingMig) {
+        const legacyProbe = await readLegacyV1State();
+        if (legacyProbe.source !== null) {
+          await this.ensureFullCatalog();
+        }
+      }
+    }
+
     const migration = await runMigrationIfNeeded(this.db, this.catalog);
     await this.cleanupLegacyPlaceholders();
     await this.autoRestoreCatalogOnce();
-    const snapshot = await this.loadHydrated(migration, isPersisted);
+
+    // Determine whether user is brand-new (needs 1-step onboarding) and which deck chunks are needed now
+    const [progressRows, customRows, reviewLogs, profile] = await Promise.all([
+      this.db.cardProgress.toArray(),
+      this.db.userCustomCards.toArray(),
+      this.db.reviewLogs.toArray(),
+      this.db.meta.get('profile') as Promise<UserProfileRecord | undefined>
+    ]);
+
+    const settings: UserSettings = { ...DEFAULT_SETTINGS, ...(profile?.settings || {}) };
+    const stats: UserStats = profile?.stats || createDefaultStats();
+
+    const isExistingUser =
+      Boolean(settings.onboardingCompleted) ||
+      hasLocalOnboardingFlag() ||
+      migration.source !== 'fresh' ||
+      progressRows.length > 0 ||
+      customRows.length > 0 ||
+      reviewLogs.length > 0 ||
+      stats.streak > 0 ||
+      stats.lastStudyDate !== null ||
+      stats.todayReviewedCount > 0;
+
+    const needsOnboarding = !isExistingUser;
+
+    if (!this.explicitCatalog && !needsOnboarding) {
+      const neededDecks = new Set<DeckId>([preferredDeck || settings.defaultDeck || 'grade11']);
+      for (const p of progressRows) {
+        if (p.cardId.startsWith('ox3k:')) neededDecks.add('oxford3000');
+        else if (p.cardId.startsWith('ielts:')) neededDecks.add('ielts4to6');
+      }
+      await this.ensureDecksLoaded(Array.from(neededDecks));
+    }
+
+    const snapshot = await this.loadHydrated(migration, isPersisted, needsOnboarding);
     return snapshot;
   }
 
@@ -354,7 +434,8 @@ export class VocabRepository {
 
   async loadHydrated(
     migration: MigrationRunResult = { ran: false, source: 'fresh', migratedProgressCount: 0, migratedCustomCount: 0 },
-    isPersisted = false
+    isPersisted = false,
+    needsOnboarding = false
   ): Promise<HydratedState> {
     const [progressRows, customRows, reviewLogs, profileRaw, migrationRaw, syncRaw] = await Promise.all([
       this.db.cardProgress.toArray(),
@@ -392,6 +473,10 @@ export class VocabRepository {
     }
 
     const cards = composeEffectiveCards(this.catalog, progressRows, customRows);
+    const loadedDecks: DeckId[] = this.explicitCatalog
+      ? ['grade11', 'oxford3000', 'ielts4to6']
+      : getLoadedDecks();
+
     return {
       cards,
       stats: rolledStats,
@@ -401,7 +486,9 @@ export class VocabRepository {
       migration,
       migrationMeta: (migrationRaw as MigrationMetaRecord | undefined) || null,
       syncMeta: (syncRaw as SyncMetaRecord | undefined) || defaultSyncMeta(),
-      isPersisted
+      isPersisted,
+      needsOnboarding,
+      loadedDecks
     };
   }
 

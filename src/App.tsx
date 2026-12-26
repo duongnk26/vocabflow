@@ -5,6 +5,7 @@ import { BulkModal } from './components/BulkModal';
 import { ConfirmModal, type ConfirmState } from './components/ConfirmModal';
 import { Header } from './components/Header';
 import { ImportChoiceModal } from './components/ImportChoiceModal';
+import { OnboardingModal } from './components/OnboardingModal';
 import { SettingsView } from './components/SettingsView';
 import { StreakModal } from './components/StreakModal';
 import { StudyView } from './components/StudyView';
@@ -159,7 +160,17 @@ export function App() {
       <BottomNav
         activeTab={activeTab}
         dueBadgeCount={store.studyQueue.length}
-        onSelectTab={setActiveTab}
+        onSelectTab={(tab) => {
+          setActiveTab(tab);
+          if (tab === 'vocab' || tab === 'settings') {
+            void store.ensureAllCatalogLoaded();
+          }
+        }}
+      />
+
+      <OnboardingModal
+        open={store.ready && store.needsOnboarding}
+        onComplete={store.completeOnboarding}
       />
 
       <WordModal

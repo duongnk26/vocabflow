@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { EyeOff, PauseCircle, RotateCcw, Volume2 } from 'lucide-react';
+import { CATALOG_EXPECTED_COUNTS } from '../data/catalogCore';
 import {
   GLOBAL_SUCCESS_11_UNITS,
   IELTS_4_TO_6_TOPICS,
@@ -405,7 +406,9 @@ export function StudyView({
             }`}
           >
             <span>🎯</span>
-            <span className="truncate">IELTS ({ieltsCounts.dueTotal}/{ieltsCounts.total})</span>
+            <span className="truncate">
+              IELTS ({ieltsCounts.dueTotal}/{ieltsCounts.total || CATALOG_EXPECTED_COUNTS.ielts4to6})
+            </span>
           </button>
           <button
             type="button"
@@ -417,7 +420,9 @@ export function StudyView({
             }`}
           >
             <span>🌍</span>
-            <span className="truncate">3000 ({oxCounts.dueTotal}/{oxCounts.total})</span>
+            <span className="truncate">
+              3000 ({oxCounts.dueTotal}/{oxCounts.total || CATALOG_EXPECTED_COUNTS.oxford3000})
+            </span>
           </button>
           <button
             type="button"
@@ -429,7 +434,9 @@ export function StudyView({
             }`}
           >
             <span>📘</span>
-            <span className="truncate">Anh 11 ({g11Counts.dueTotal}/{g11Counts.total})</span>
+            <span className="truncate">
+              Anh 11 ({g11Counts.dueTotal}/{g11Counts.total || CATALOG_EXPECTED_COUNTS.grade11})
+            </span>
           </button>
         </div>
 

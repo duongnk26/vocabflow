@@ -1,4 +1,5 @@
-import { STATIC_CATALOG, type StaticCatalog } from '../data/catalog';
+import type { StaticCatalog } from '../data/catalogCore';
+import { getLoadedCatalog } from '../data/catalogLoader';
 import { migrateV1PayloadToV2 } from '../storage/migration';
 import type {
   BackupV2Payload,
@@ -77,7 +78,7 @@ export async function exportBackupJSON(
  */
 export function parseBackupJSON(
   rawText: string,
-  catalog: StaticCatalog = STATIC_CATALOG,
+  catalog: StaticCatalog = getLoadedCatalog(),
   now: number = Date.now()
 ): ParsedBackup {
   const parsed = JSON.parse(rawText) as Record<string, unknown>;
