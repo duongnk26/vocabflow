@@ -5,12 +5,30 @@ import {
   isLegacyTemplateExampleEn,
   isLegacyTemplateExampleVi
 } from '../src/data/legacyCleanup';
+import { buildClozeSentence } from '../src/domain/studyModes';
 
 describe('Static dictionary catalog', () => {
   it('contains exact 180 Grade 11 words with unique stable IDs', () => {
     expect(STATIC_CATALOG.grade11Cards).toHaveLength(180);
     const ids = new Set(STATIC_CATALOG.grade11Cards.map((c) => c.cardId));
     expect(ids.size).toBe(180);
+  });
+
+  it('fixes Grade 11 typos while preserving stable cardId and legacy alias lookup', () => {
+    const skyscraper = STATIC_CATALOG.byId.get('g11:u3:sky-scraper');
+    expect(skyscraper).toBeDefined();
+    expect(skyscraper?.word).toBe('skyscraper');
+    expect(STATIC_CATALOG.grade11ByWordAndUnit.get('sky scraper::u3')?.cardId).toBe(
+      'g11:u3:sky-scraper'
+    );
+    expect(STATIC_CATALOG.byId.get('g11:u3:infrastructure')?.ipa).toBe('/ˈɪnfrəstrʌktʃə/');
+
+    for (const c of STATIC_CATALOG.grade11Cards) {
+      expect(
+        buildClozeSentence(c.word, c.exampleEn),
+        `Cloze mismatch in Grade 11 for ${c.word}: ${c.exampleEn}`
+      ).not.toBeNull();
+    }
   });
 
   it('keeps duplicate Grade 11 word "restore" distinct across Unit 6 and Unit 10', () => {
@@ -62,9 +80,15 @@ describe('Static dictionary catalog', () => {
       expect(c.pos.length).toBeGreaterThan(0);
       expect(c.ipa).toMatch(/^\/.+\/$/);
       expect(c.meaning.length).toBeGreaterThan(0);
+      expect(c.meaning.includes(';'), `semicolon in meaning for ${c.word}: ${c.meaning}`).toBe(false);
+      expect(
+        c.meaning.split(',').length - 1,
+        `too many commas in meaning for ${c.word}: ${c.meaning}`
+      ).toBeLessThan(4);
       expect(isLegacyPlaceholderMeaning(c.meaning), `placeholder meaning for ${c.word}`).toBe(false);
       expect(c.exampleEn.length).toBeGreaterThan(0);
       expect(/^[\x20-\x7E]+$/.test(c.exampleEn), `non-ASCII exampleEn for ${c.word}: ${c.exampleEn}`).toBe(true);
+      expect(c.exampleVi.length, `missing exampleVi for ${c.word}`).toBeGreaterThan(0);
       expect(isLegacyTemplateExampleEn(c.word, c.exampleEn), `template exampleEn for ${c.word}`).toBe(false);
       expect(isLegacyTemplateExampleVi(c.word, c.exampleVi), `template exampleVi for ${c.word}`).toBe(false);
       letters.add(c.word[0].toLowerCase());
@@ -74,5 +98,30 @@ describe('Static dictionary catalog', () => {
     for (const ch of ['n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'y', 'z']) {
       expect(letters.has(ch), `missing words starting with '${ch}'`).toBe(true);
     }
+  });
+
+  it('orders Oxford 3000 by CEFR tier (A1-A2 -> B1 -> B2) without alphabetical clustering', () => {
+    const tierOrder = STATIC_CATALOG.oxfordCards.map((c) =>
+      c.tag.includes('A1-A2') ? 0 : c.tag.includes('B1') ? 1 : 2
+    );
+    for (let i = 1; i < tierOrder.length; i++) {
+      expect(tierOrder[i]).toBeGreaterThanOrEqual(tierOrder[i - 1]);
+    }
+
+    // Ensure very low adjacent 2-letter prefix collisions (anti-interference ordering)
+    let adjacentSamePrefix = 0;
+    for (let i = 1; i < STATIC_CATALOG.oxfordCards.length; i++) {
+      const prev = STATIC_CATALOG.oxfordCards[i - 1].word.toLowerCase().slice(0, 2);
+      const curr = STATIC_CATALOG.oxfordCards[i].word.toLowerCase().slice(0, 2);
+      if (prev === curr) adjacentSamePrefix++;
+    }
+    expect(adjacentSamePrefix).toBeLessThan(20);
+
+    // Ensure >= 99.5% of Oxford 3000 examples match Cloze mode
+    let clozeMatches = 0;
+    for (const c of STATIC_CATALOG.oxfordCards) {
+      if (buildClozeSentence(c.word, c.exampleEn)) clozeMatches++;
+    }
+    expect(clozeMatches / STATIC_CATALOG.oxfordCards.length).toBeGreaterThanOrEqual(0.995);
   });
 });

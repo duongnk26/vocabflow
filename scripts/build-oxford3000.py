@@ -22,6 +22,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = Path('/tmp/vocabflow_dict_cache')
+DATA_DIR = REPO_ROOT / 'scripts' / 'data'
 OUTPUT_PATH = REPO_ROOT / 'src' / 'data' / 'oxford3000.json'
 
 SOURCES = {
@@ -30,6 +31,7 @@ SOURCES = {
     'skypedia_en_vi.db': 'https://raw.githubusercontent.com/skypediacode/english-vietnamese-dictionary/main/dictionary_en_vi.db',
     'dnizfor_data.json': 'https://raw.githubusercontent.com/dnizfor/vocabulary-flashcard-dataset/main/data/data.json',
     'anhviet109k.txt': 'https://raw.githubusercontent.com/manhminno/English-Vietnamese-Dictionary/master/data/english-vietnamese.txt',
+    'en_50k.txt': 'https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt',
 }
 
 DISPLAY_CASE_MAP = {
@@ -316,7 +318,7 @@ def download_sources() -> None:
 
 
 def load_original_curated() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
-    """Read original 1,103 curated entries straight from `main:src/data/oxford3000.ts`."""
+    """Read original curated entries from `main:src/data/oxford3000.ts` (pre-JSON) or `main:src/data/oxford3000.json`."""
     try:
         src = subprocess.check_output(
             ['git', 'show', 'main:src/data/oxford3000.ts'],
@@ -325,7 +327,33 @@ def load_original_curated() -> tuple[list[dict[str, str]], list[dict[str, str]]]
             encoding='utf-8',
         )
     except subprocess.CalledProcessError:
-        src = (REPO_ROOT / 'src' / 'data' / 'oxford3000.ts').read_text(encoding='utf-8')
+        src = ''
+
+    if 'export const OXFORD_3000_EXTENDED_ENTRIES' not in src:
+        # Post-JSON main: load all 3,446 baseline entries directly from main:src/data/oxford3000.json
+        try:
+            raw_json = subprocess.check_output(
+                ['git', 'show', 'main:src/data/oxford3000.json'],
+                cwd=REPO_ROOT,
+                text=True,
+                encoding='utf-8',
+            )
+        except subprocess.CalledProcessError:
+            raw_json = OUTPUT_PATH.read_text(encoding='utf-8')
+        rows = json.loads(raw_json)
+        base_entries = [
+            {
+                'word': r[0],
+                'pos': r[1],
+                'ipa': r[2],
+                'meaning': r[3],
+                'exampleEn': r[4],
+                'exampleVi': r[5],
+                'level': r[6],
+            }
+            for r in rows
+        ]
+        return base_entries, []
 
     base_block = src.split('export const OXFORD_3000_EXTENDED_ENTRIES')[0]
     ext_block = src.split('export const OXFORD_3000_EXTENDED_ENTRIES')[1].split(
@@ -756,12 +784,120 @@ def pick_examples(
     return '', ''
 
 
-def quality_gate(entries: list[list[str]], original_words: set[str]) -> None:
+def load_frequency_ranks() -> dict[str, int]:
+    """Load 0-based English word frequency ranks from hermitdave/FrequencyWords en_50k.txt."""
+    path = CACHE_DIR / 'en_50k.txt'
+    ranks: dict[str, int] = {}
+    if not path.exists():
+        return ranks
+    for idx, line in enumerate(path.read_text(encoding='utf-8', errors='replace').splitlines()):
+        parts = line.strip().split()
+        if parts:
+            w = parts[0].lower()
+            if w not in ranks:
+                ranks[w] = idx
+    return ranks
+
+
+def load_overlay_json(filename: str) -> dict[str, Any]:
+    path = DATA_DIR / filename
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def slugify_word(word: str) -> str:
+    """Exact mirror of src/data/decks.ts slugifyWord()."""
+    s = str(word or '').lower().strip()
+    s = re.sub(r"['’‘]", '', s)
+    s = re.sub(r'[^a-z0-9]+', '-', s)
+    return s.strip('-')
+
+
+def build_oxford_card_id(word: str, fallback_idx: int = 0) -> str:
+    slug = slugify_word(word) or f'word-{fallback_idx}'
+    return f'ox3k:{slug}'
+
+
+def load_baseline_card_ids() -> set[str]:
+    """Load baseline ox3k:* cardIds from git main:src/data/oxford3000.json to guarantee 100% ID preservation."""
+    try:
+        raw = subprocess.check_output(
+            ['git', 'show', 'main:src/data/oxford3000.json'],
+            cwd=REPO_ROOT,
+            text=True,
+            encoding='utf-8',
+        )
+        rows = json.loads(raw)
+        return {build_oxford_card_id(r[0], i) for i, r in enumerate(rows)}
+    except Exception:
+        return set()
+
+
+def cefr_sublevel_rank(word: str, level: str, tyy_map: dict[str, list[dict[str, Any]]]) -> int:
+    """Distinguish A1 (0) vs A2 (1) within 'a1-a2', followed by B1 (2) and B2 (3)."""
+    if level == 'a1-a2':
+        tyy_e = pick_tyypgzl_entry(word.lower().strip(), tyy_map)
+        raw_lv = str(tyy_e.get('level', '')).strip().upper() if tyy_e else ''
+        return 0 if raw_lv == 'A1' else 1
+    if level == 'b1':
+        return 2
+    return 3
+
+
+def word_freq_rank(word: str, freq_ranks: dict[str, int]) -> int:
+    wl = word.lower().strip()
+    if wl in freq_ranks:
+        return freq_ranks[wl]
+    uk = US_TO_UK.get(wl)
+    if uk and uk in freq_ranks:
+        return freq_ranks[uk]
+    # For multi-word phrases, average token ranks
+    parts = [p for p in re.split(r'[\s-]+', wl) if p]
+    if len(parts) > 1:
+        part_ranks = [freq_ranks.get(p, 60_000) for p in parts]
+        return sum(part_ranks) // len(part_ranks) + 5_000
+    return 999_999
+
+
+def anti_interference_reorder(entries: list[list[str]], window: int = 20) -> list[list[str]]:
+    """Locally reorder within a small frequency window to prevent alphabetical/prefix clustering."""
+    pool = list(entries)
+    result: list[list[str]] = []
+    while pool:
+        if not result:
+            result.append(pool.pop(0))
+            continue
+        prev_w = result[-1][0].lower().strip()
+        prev_p2 = prev_w[:2]
+        prev_c1 = prev_w[:1]
+        prev2_c1 = result[-2][0].lower().strip()[:1] if len(result) >= 2 else ''
+
+        limit = min(window, len(pool))
+        chosen_idx = 0
+        for i in range(limit):
+            cand_w = pool[i][0].lower().strip()
+            cand_p2 = cand_w[:2]
+            cand_c1 = cand_w[:1]
+            # Avoid same 2-letter prefix back-to-back and avoid 3 consecutive same-first-letter words
+            if cand_p2 != prev_p2 and not (cand_c1 == prev_c1 and cand_c1 == prev2_c1):
+                chosen_idx = i
+                break
+        result.append(pool.pop(chosen_idx))
+    return result
+
+
+def quality_gate(
+    entries: list[list[str]],
+    original_words: set[str],
+    baseline_card_ids: set[str] | None = None,
+) -> None:
     errors: list[str] = []
     if len(entries) < 3400:
         errors.append(f'Expected >= 3400 entries, got {len(entries)}')
 
     seen: set[str] = set()
+    seen_ids: set[str] = set()
     missing_orig = set(original_words)
     for idx, row in enumerate(entries):
         if len(row) != 7:
@@ -774,18 +910,31 @@ def quality_gate(entries: list[list[str]], original_words: set[str]) -> None:
         seen.add(key)
         missing_orig.discard(key)
 
+        cid = build_oxford_card_id(word, idx)
+        if cid in seen_ids:
+            errors.append(f'Duplicate cardId: {cid} ({word})')
+        seen_ids.add(cid)
+
         if not pos or pos == 'word':
             errors.append(f'Invalid pos for {word!r}: {pos!r}')
         if not re.match(r'^/.+/$', ipa):
             errors.append(f'Invalid IPA for {word!r}: {ipa!r}')
         if not meaning or re.search(r'dạng từ thông dụng|chạm sửa|#\d+', meaning, re.IGNORECASE):
             errors.append(f'Bad/placeholder meaning for {word!r}: {meaning!r}')
+        if ';' in meaning:
+            errors.append(f'Meaning contains semicolon for {word!r}: {meaning!r}')
+        if meaning.count(',') >= 4:
+            errors.append(f'Meaning has >= 4 commas for {word!r}: {meaning!r}')
+        if len(meaning) > 75:
+            errors.append(f'Meaning too long ({len(meaning)} chars) for {word!r}: {meaning!r}')
         if any(bad in meaning.lower() for bad in OCR_BAD_SUBSTRS):
             errors.append(f'OCR/junk meaning for {word!r}: {meaning!r}')
         if not ex_en or not ex_en.isascii() or '_' in ex_en:
             errors.append(f'Bad exampleEn for {word!r}: {ex_en!r}')
         if any(t in ex_en.lower() for t in LEGACY_TEMPLATES_EN):
             errors.append(f'Legacy template exampleEn for {word!r}: {ex_en!r}')
+        if not ex_vi or not ex_vi.strip():
+            errors.append(f'Missing exampleVi for {word!r}')
         if ex_vi and any(t in ex_vi.lower() for t in LEGACY_TEMPLATES_VI):
             errors.append(f'Legacy template exampleVi for {word!r}: {ex_vi!r}')
         if level not in ('a1-a2', 'b1', 'b2'):
@@ -793,6 +942,11 @@ def quality_gate(entries: list[list[str]], original_words: set[str]) -> None:
 
     if missing_orig:
         errors.append(f'Missing {len(missing_orig)} original curated words: {sorted(missing_orig)[:15]}')
+
+    if baseline_card_ids:
+        lost_ids = baseline_card_ids - seen_ids
+        if lost_ids:
+            errors.append(f'Lost {len(lost_ids)} baseline cardIds: {sorted(lost_ids)[:15]}')
 
     if errors:
         print(f'\n[QUALITY GATE FAILED] {len(errors)} errors:')
@@ -820,6 +974,11 @@ def main() -> None:
     tyy_map = load_tyypgzl()
     dniz_map = load_dnizfor()
     av_map = parse_anhviet109k(all_target_words)
+    freq_ranks = load_frequency_ranks()
+    example_fixes = load_overlay_json('oxford3000_example_fixes.json')
+    meaning_clean = load_overlay_json('oxford3000_meaning_clean.json')
+    example_vi_map = load_overlay_json('oxford3000_example_vi.json')
+    baseline_card_ids = load_baseline_card_ids()
     conn = sqlite3.connect(str(CACHE_DIR / 'skypedia_en_vi.db'))
     cur = conn.cursor()
 
@@ -893,6 +1052,33 @@ def main() -> None:
 
     conn.close()
 
+    # Apply committed reproducible overlays (example fixes, clean meanings, Vietnamese example translations)
+    for row in final_entries:
+        key = row[0].lower().strip()
+        if key in meaning_clean and meaning_clean[key]:
+            row[3] = str(meaning_clean[key]).strip()
+        if key in example_fixes:
+            fix = example_fixes[key]
+            row[4] = str(fix['exampleEn']).strip()
+            row[5] = str(fix['exampleVi']).strip()
+        elif not row[5].strip() and key in example_vi_map:
+            row[5] = str(example_vi_map[key]).strip()
+
+    # Reorder defaultOrder by CEFR sublevel (A1 -> A2 -> B1 -> B2) + real-world frequency + anti-interference
+    # (NEVER changes word or cardId ox3k:<slug>)
+    tiers: dict[int, list[list[str]]] = {0: [], 1: [], 2: [], 3: []}
+    for row in final_entries:
+        tier = cefr_sublevel_rank(row[0], row[6], tyy_map)
+        tiers[tier].append(row)
+
+    ordered_entries: list[list[str]] = []
+    for tier in (0, 1, 2, 3):
+        tier_rows = tiers[tier]
+        tier_rows.sort(key=lambda r: (word_freq_rank(r[0], freq_ranks), r[0].lower()))
+        ordered_entries.extend(anti_interference_reorder(tier_rows, window=20))
+
+    final_entries = ordered_entries
+
     print(f'Total built: {len(final_entries)}')
     print(f'Missing IPA ({len(missing_ipa)}): {missing_ipa[:40]}')
     print(f'Missing meaning ({len(missing_meaning)}): {missing_meaning[:60]}')
@@ -905,7 +1091,7 @@ def main() -> None:
         )
         print(f'Wrote draft to {OUTPUT_PATH} for inspection.')
 
-    quality_gate(final_entries, original_words)
+    quality_gate(final_entries, original_words, baseline_card_ids)
 
     OUTPUT_PATH.write_text(
         json.dumps(final_entries, ensure_ascii=False, separators=(',', ':')),

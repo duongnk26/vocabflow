@@ -6,6 +6,10 @@ export interface RawSeedWord {
   exampleEn: string;
   exampleVi: string;
   tag: string;
+  /** Optional pinned stable cardId when fixing a typo in `word` without breaking user progress. */
+  stableId?: string;
+  /** Optional legacy word spellings for v1 migration lookup. */
+  legacyAliases?: string[];
 }
 
 export const SEED_WORDS: RawSeedWord[] = [
@@ -48,10 +52,10 @@ export const SEED_WORDS: RawSeedWord[] = [
   { word: 'digital native', pos: 'noun phrase', ipa: '/ˌdɪdʒɪtl ˈneɪtɪv/', meaning: 'công dân số (sinh ra cùng công nghệ)', exampleEn: 'Gen Alpha are true digital natives.', exampleVi: 'Thế hệ Alpha là những công dân số thực thụ.', tag: 'Unit 2: The generation gap' },
 
   { word: 'smart city', pos: 'noun phrase', ipa: '/ˌsmɑːt ˈsɪti/', meaning: 'thành phố thông minh', exampleEn: 'Smart cities use sensors to manage traffic smoothly.', exampleVi: 'Thành phố thông minh dùng cảm biến để điều tiết giao thông mượt mà.', tag: 'Unit 3: Cities of the future' },
-  { word: 'infrastructure', pos: 'noun', ipa: '/ˈɪfrəstrʌktʃə/', meaning: 'cơ sở hạ tầng', exampleEn: 'Modern infrastructure supports sustainable urban growth.', exampleVi: 'Cơ sở hạ tầng hiện đại hỗ trợ đô thị phát triển bền vững.', tag: 'Unit 3: Cities of the future' },
+  { word: 'infrastructure', pos: 'noun', ipa: '/ˈɪnfrəstrʌktʃə/', meaning: 'cơ sở hạ tầng', exampleEn: 'Modern infrastructure supports sustainable urban growth.', exampleVi: 'Cơ sở hạ tầng hiện đại hỗ trợ đô thị phát triển bền vững.', tag: 'Unit 3: Cities of the future' },
   { word: 'sustainable', pos: 'adj', ipa: '/səˈsteɪnəbl/', meaning: 'bền vững', exampleEn: 'We need sustainable energy sources for future cities.', exampleVi: 'Chúng ta cần nguồn năng lượng bền vững cho các thành phố tương lai.', tag: 'Unit 3: Cities of the future' },
   { word: 'pedestrian', pos: 'noun', ipa: '/pəˈdestriən/', meaning: 'người đi bộ', exampleEn: 'Wide pavements make the street safer for pedestrians.', exampleVi: 'Vỉa hè rộng giúp đường phố an toàn hơn cho người đi bộ.', tag: 'Unit 3: Cities of the future' },
-  { word: 'sky scraper', pos: 'noun', ipa: '/ˈskaɪskreɪpə/', meaning: 'tòa nhà chọc trời', exampleEn: 'Glass skyscrapers reflect sunlight across the district.', exampleVi: 'Các tòa nhà chọc trời bằng kính phản chiếu ánh nắng khắp khu vực.', tag: 'Unit 3: Cities of the future' },
+  { word: 'skyscraper', pos: 'noun', ipa: '/ˈskaɪskreɪpə/', meaning: 'tòa nhà chọc trời', exampleEn: 'Glass skyscrapers reflect sunlight across the district.', exampleVi: 'Các tòa nhà chọc trời bằng kính phản chiếu ánh nắng khắp khu vực.', tag: 'Unit 3: Cities of the future', stableId: 'g11:u3:sky-scraper', legacyAliases: ['sky scraper'] },
   { word: 'urban', pos: 'adj', ipa: '/ˈɜːbən/', meaning: 'thuộc về đô thị', exampleEn: 'Urban planning improves living conditions in big cities.', exampleVi: 'Quy hoạch đô thị cải thiện điều kiện sống ở các thành phố lớn.', tag: 'Unit 3: Cities of the future' },
   { word: 'eco-friendly', pos: 'adj', ipa: '/ˌiːkəʊ ˈfrendli/', meaning: 'thân thiện với môi trường', exampleEn: 'Electric buses are an eco-friendly choice.', exampleVi: 'Xe buýt điện là lựa chọn thân thiện với môi trường.', tag: 'Unit 3: Cities of the future' },
   { word: 'sensor', pos: 'noun', ipa: '/ˈsensə/', meaning: 'cảm biến', exampleEn: 'Streetlights with sensors save electricity at night.', exampleVi: 'Đèn đường có cảm biến giúp tiết kiệm điện vào ban đêm.', tag: 'Unit 3: Cities of the future' },
@@ -170,7 +174,7 @@ export const SEED_WORDS: RawSeedWord[] = [
   { word: 'victim', pos: 'noun', ipa: '/ˈvɪktɪm/', meaning: 'nạn nhân', exampleEn: 'We should support victims of online harassment.', exampleVi: 'Chúng ta nên hỗ trợ các nạn nhân bị quấy rối trực tuyến.', tag: 'Unit 9: Social issues' },
   { word: 'crime', pos: 'noun', ipa: '/kraɪm/', meaning: 'tội phạm', exampleEn: 'Community programs help lower youth crime rates.', exampleVi: 'Các chương trình cộng đồng giúp giảm tỷ lệ phạm tội ở thanh thiếu niên.', tag: 'Unit 9: Social issues' },
   { word: 'unemployment', pos: 'noun', ipa: '/ˌʌnɪmˈplɔɪmənt/', meaning: 'tình trạng thất nghiệp', exampleEn: 'Job training reduces unemployment among young workers.', exampleVi: 'Đào tạo nghề làm giảm thất nghiệp ở lao động trẻ.', tag: 'Unit 9: Social issues' },
-  { word: 'alcohol', pos: 'noun', ipa: '/ˈælkəhɒl/', meaning: 'đồ uống có cồn, rượu bia', exampleEn: 'Underage drinking poses serious health risks.', exampleVi: 'Uống rượu bia ở tuổi vị thành niên gây rủi ro sức khỏe nghiêm trọng.', tag: 'Unit 9: Social issues' },
+  { word: 'alcohol', pos: 'noun', ipa: '/ˈælkəhɒl/', meaning: 'đồ uống có cồn, rượu bia', exampleEn: 'Underage alcohol consumption poses serious health risks.', exampleVi: 'Việc tiêu thụ đồ uống có cồn ở tuổi vị thành niên gây rủi ro sức khỏe nghiêm trọng.', tag: 'Unit 9: Social issues' },
   { word: 'verbal abuse', pos: 'noun phrase', ipa: '/ˌvɜːbl əˈbjuːs/', meaning: 'bạo hành bằng lời nói, lăng mạ', exampleEn: 'Verbal abuse can leave deep emotional scars.', exampleVi: 'Lăng mạ bằng lời nói có thể để lại tổn thương tinh thần sâu sắc.', tag: 'Unit 9: Social issues' },
   { word: 'stand up for', pos: 'phrasal verb', ipa: '/ˌstænd ˈʌp fɔː/', meaning: 'bảo vệ, đứng lên bênh vực', exampleEn: 'Always stand up for friends who are treated unfairly.', exampleVi: 'Luôn đứng lên bênh vực bạn bè bị đối xử bất công.', tag: 'Unit 9: Social issues' },
   { word: 'depression', pos: 'noun', ipa: '/dɪˈpreʃn/', meaning: 'chứng trầm cảm', exampleEn: 'Early support helps people recover from depression.', exampleVi: 'Sự hỗ trợ sớm giúp mọi người vượt qua trầm cảm.', tag: 'Unit 9: Social issues' },

@@ -126,7 +126,12 @@ function build32DayUserState(updatedAt: number, streak = 32): LegacyV1State {
     };
   });
 
-  const oxfordCards = STATIC_CATALOG.oxfordCards.slice(0, 10).map((c) => ({
+  const resilientCard = STATIC_CATALOG.byId.get('ox3k:resilient')!;
+  const oxfordSample = [
+    resilientCard,
+    ...STATIC_CATALOG.oxfordCards.filter((c) => c.cardId !== 'ox3k:resilient').slice(0, 9)
+  ];
+  const oxfordCards = oxfordSample.map((c) => ({
     id: `v1_${c.cardId}`,
     deck: c.deck,
     word: c.word,

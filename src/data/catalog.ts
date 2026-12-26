@@ -52,7 +52,7 @@ export function buildStaticCatalog(): StaticCatalog {
   const oxfordByWord = new Map<string, CatalogCard>();
 
   SEED_WORDS.forEach((raw, idx) => {
-    let cardId = buildGrade11StableId(raw.word, raw.tag, idx);
+    let cardId = raw.stableId || buildGrade11StableId(raw.word, raw.tag, idx);
     if (byId.has(cardId)) {
       cardId = `${cardId}-${idx}`;
     }
@@ -60,13 +60,17 @@ export function buildStaticCatalog(): StaticCatalog {
     grade11Cards.push(card);
     byId.set(card.cardId, card);
 
-    const wKey = card.word.toLowerCase().trim();
     const unit = extractUnitNumber(card.tag) || 'misc';
-    grade11ByWordAndUnit.set(`${wKey}::u${unit}`, card);
+    const lookupKeys = [card.word, ...(raw.legacyAliases || [])]
+      .map((w) => w.toLowerCase().trim())
+      .filter(Boolean);
 
-    const list = grade11ByWord.get(wKey) || [];
-    list.push(card);
-    grade11ByWord.set(wKey, list);
+    for (const wKey of new Set(lookupKeys)) {
+      grade11ByWordAndUnit.set(`${wKey}::u${unit}`, card);
+      const list = grade11ByWord.get(wKey) || [];
+      list.push(card);
+      grade11ByWord.set(wKey, list);
+    }
   });
 
   OXFORD_3000_COMPLETE_3000.forEach((raw, idx) => {
