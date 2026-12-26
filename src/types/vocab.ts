@@ -42,6 +42,7 @@ export interface LexicalEnrichment {
   synonyms?: string[];
   wordFamily?: string[];
   bandTarget?: IeltsBandTarget | null;
+  personalSentence?: string | null;
 }
 
 export interface ReviewAttemptMeta {

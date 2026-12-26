@@ -24,7 +24,7 @@ import {
   normalizeCustomDeckColor
 } from '../domain/customDecks';
 import { inferDeck } from '../domain/deckHelpers';
-import { sanitizeLexicalEnrichment } from '../domain/lexical';
+import { sanitizeLexicalEnrichment, sanitizePersonalSentence } from '../domain/lexical';
 import { inferCardState, scheduleCardFSRS } from '../domain/sm2';
 import {
   mergeCardProgress,
@@ -142,6 +142,11 @@ export function composeEffectiveCards(
       collocations: override?.collocations !== undefined ? override.collocations : cat.collocations,
       synonyms: override?.synonyms !== undefined ? override.synonyms : cat.synonyms,
       wordFamily: override?.wordFamily !== undefined ? override.wordFamily : cat.wordFamily,
+      ...(override?.personalSentence !== undefined
+        ? { personalSentence: override.personalSentence }
+        : cat.personalSentence !== undefined
+          ? { personalSentence: cat.personalSentence }
+          : {}),
       ...(effectiveBandTarget ? { bandTarget: effectiveBandTarget } : {}),
       repetitions,
       interval,
@@ -203,6 +208,7 @@ export function composeEffectiveCards(
       ...(custom.collocations !== undefined ? { collocations: custom.collocations } : {}),
       ...(custom.synonyms !== undefined ? { synonyms: custom.synonyms } : {}),
       ...(custom.wordFamily !== undefined ? { wordFamily: custom.wordFamily } : {}),
+      ...(custom.personalSentence !== undefined ? { personalSentence: custom.personalSentence } : {}),
       ...(custom.bandTarget ? { bandTarget: custom.bandTarget } : {}),
       repetitions,
       interval,
@@ -912,6 +918,7 @@ export class VocabRepository {
     synonyms?: string[];
     wordFamily?: string[];
     bandTarget?: IeltsBandTarget | null;
+    personalSentence?: string | null;
   }): Promise<UserCustomCard> {
     const nowMs = Date.now();
     const cleanTag = String(input.tag || 'general').trim().replace(/^#/, '');
@@ -925,7 +932,11 @@ export class VocabRepository {
       collocations: input.collocations !== undefined ? input.collocations : existingCustom?.collocations,
       synonyms: input.synonyms !== undefined ? input.synonyms : existingCustom?.synonyms,
       wordFamily: input.wordFamily !== undefined ? input.wordFamily : existingCustom?.wordFamily,
-      bandTarget: input.bandTarget !== undefined ? input.bandTarget : existingCustom?.bandTarget
+      bandTarget: input.bandTarget !== undefined ? input.bandTarget : existingCustom?.bandTarget,
+      personalSentence:
+        input.personalSentence !== undefined
+          ? input.personalSentence
+          : existingCustom?.personalSentence
     });
 
     const record: UserCustomCard = {
@@ -943,6 +954,48 @@ export class VocabRepository {
       isOverride: isExistingCatalog,
       isDeleted: false,
       createdAt: existingCustom?.createdAt ?? catalogCard?.defaultOrder ?? nowMs,
+      updatedAt: nowMs
+    };
+
+    await this.db.transaction('rw', [this.db.userCustomCards, this.db.meta], async () => {
+      await this.db.userCustomCards.put(record);
+      await markDirty(this.db, { customCardIds: [record.cardId] });
+    });
+
+    return record;
+  }
+
+  async savePersonalSentence(card: EffectiveCard, sentence: string): Promise<UserCustomCard> {
+    const nowMs = Date.now();
+    const existingCustom = await this.db.userCustomCards.get(card.id);
+    const cleanSentence = sanitizePersonalSentence(sentence);
+    const cleanLexical = sanitizeLexicalEnrichment({
+      collocations:
+        existingCustom?.collocations !== undefined ? existingCustom.collocations : card.collocations,
+      synonyms: existingCustom?.synonyms !== undefined ? existingCustom.synonyms : card.synonyms,
+      wordFamily:
+        existingCustom?.wordFamily !== undefined ? existingCustom.wordFamily : card.wordFamily,
+      bandTarget:
+        existingCustom?.bandTarget !== undefined ? existingCustom.bandTarget : card.bandTarget,
+      personalSentence: cleanSentence ?? null
+    });
+
+    const record: UserCustomCard = {
+      cardId: card.id,
+      deck: existingCustom?.deck ?? card.deck,
+      word: existingCustom?.word ?? card.word,
+      pos: existingCustom?.pos ?? card.pos,
+      ipa: existingCustom?.ipa ?? card.ipa,
+      meaning: existingCustom?.meaning ?? card.meaning,
+      exampleEn: existingCustom?.exampleEn ?? card.exampleEn,
+      exampleVi: existingCustom?.exampleVi ?? card.exampleVi,
+      note: existingCustom?.note ?? card.note,
+      tag: existingCustom?.tag ?? card.tag,
+      ...cleanLexical,
+      personalSentence: cleanSentence ?? null,
+      isOverride: Boolean(card.isCatalog || this.catalog.byId.has(card.id)),
+      isDeleted: false,
+      createdAt: existingCustom?.createdAt ?? card.createdAt,
       updatedAt: nowMs
     };
 

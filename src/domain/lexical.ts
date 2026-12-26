@@ -1,6 +1,7 @@
 import type { IeltsBandTarget, LexicalEnrichment } from '../types/vocab.js';
 
 export const VALID_BAND_TARGETS: readonly IeltsBandTarget[] = ['4.5', '5.0', '5.5', '6.0'] as const;
+export const MAX_PERSONAL_SENTENCE_LEN = 300;
 
 const VALID_BAND_SET = new Set<string>(VALID_BAND_TARGETS);
 
@@ -41,6 +42,18 @@ export function sanitizeBandTarget(raw: unknown): IeltsBandTarget | null | undef
   return undefined;
 }
 
+export function sanitizePersonalSentence(
+  raw: unknown,
+  maxLen = MAX_PERSONAL_SENTENCE_LEN
+): string | null | undefined {
+  if (raw === undefined) return undefined;
+  if (raw === null) return null;
+  if (typeof raw !== 'string') return undefined;
+  const cleaned = raw.replace(/\s+/g, ' ').trim();
+  if (!cleaned) return null;
+  return cleaned.length > maxLen ? cleaned.slice(0, maxLen).trim() : cleaned;
+}
+
 export function sanitizeLexicalEnrichment(raw: unknown): LexicalEnrichment {
   if (!raw || typeof raw !== 'object') return {};
   const obj = raw as Record<string, unknown>;
@@ -61,12 +74,16 @@ export function sanitizeLexicalEnrichment(raw: unknown): LexicalEnrichment {
   const bandTarget = sanitizeBandTarget(
     obj.bandTarget !== undefined ? obj.bandTarget : nested?.bandTarget
   );
+  const personalSentence = sanitizePersonalSentence(
+    obj.personalSentence !== undefined ? obj.personalSentence : nested?.personalSentence
+  );
 
   const out: LexicalEnrichment = {};
   if (collocations !== undefined) out.collocations = collocations;
   if (synonyms !== undefined) out.synonyms = synonyms;
   if (wordFamily !== undefined) out.wordFamily = wordFamily;
   if (bandTarget !== undefined) out.bandTarget = bandTarget;
+  if (personalSentence !== undefined) out.personalSentence = personalSentence;
   return out;
 }
 
@@ -76,7 +93,8 @@ export function packLexicalMetadata(card: LexicalEnrichment): LexicalEnrichment 
     clean.collocations === undefined &&
     clean.synonyms === undefined &&
     clean.wordFamily === undefined &&
-    clean.bandTarget === undefined
+    clean.bandTarget === undefined &&
+    clean.personalSentence === undefined
   ) {
     return null;
   }

@@ -6,6 +6,7 @@ import { ConfirmModal, type ConfirmState } from './components/ConfirmModal';
 import { DeckPickerModal, type DeckPickerInitialMode } from './components/DeckPickerModal';
 import { Header } from './components/Header';
 import { ImportChoiceModal } from './components/ImportChoiceModal';
+import { LexicalDrillView } from './components/LexicalDrillView';
 import { OnboardingModal } from './components/OnboardingModal';
 import { ParaphraseMatchView } from './components/ParaphraseMatchView';
 import { SettingsView } from './components/SettingsView';
@@ -31,6 +32,7 @@ export function App() {
   const [deckPickerOpen, setDeckPickerOpen] = useState(false);
   const [deckPickerMode, setDeckPickerMode] = useState<DeckPickerInitialMode>({ type: 'list' });
   const [paraphraseOpen, setParaphraseOpen] = useState(false);
+  const [lexicalDrillOpen, setLexicalDrillOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [pendingBackup, setPendingBackup] = useState<ParsedBackup | null>(null);
@@ -84,7 +86,20 @@ export function App() {
             />
           )}
 
-          {activeTab === 'study' && !paraphraseOpen && (
+          {activeTab === 'study' && lexicalDrillOpen && (
+            <LexicalDrillView
+              cards={store.cards}
+              deckFilter={store.studyDeckFilter}
+              unitFilter={store.studyUnitFilter}
+              accent={store.settings.accent}
+              audioSource={store.settings.audioSource}
+              onRecordPass={store.recordParaphrasePass}
+              onClose={() => setLexicalDrillOpen(false)}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === 'study' && !paraphraseOpen && !lexicalDrillOpen && (
             <StudyView
               cards={store.cards}
               customDecks={store.customDecks}
@@ -114,9 +129,16 @@ export function App() {
               onStartPractice={store.startPracticeMode}
               onExitPractice={store.exitPracticeMode}
               onStartParaphrase={() => {
+                setLexicalDrillOpen(false);
                 setParaphraseOpen(true);
                 void store.ensureParaphraseCatalog();
               }}
+              onStartLexicalDrill={() => {
+                setParaphraseOpen(false);
+                setLexicalDrillOpen(true);
+                void store.ensureLexicalDrillCatalog();
+              }}
+              onSavePersonalSentence={store.savePersonalSentence}
               onGoToVocab={() => setActiveTab('vocab')}
               onOpenDeckPicker={() => {
                 setDeckPickerMode({ type: 'list' });
@@ -218,6 +240,7 @@ export function App() {
                 store.selectStudyDeck(deckId);
                 store.selectStudyUnit(unitFilter);
                 setParaphraseOpen(false);
+                setLexicalDrillOpen(false);
                 setActiveTab('study');
               }}
               onPracticeMistakes={(cardIds) => {
@@ -226,6 +249,7 @@ export function App() {
                   forcedMode: 'dictation'
                 });
                 setParaphraseOpen(false);
+                setLexicalDrillOpen(false);
                 setActiveTab('study');
               }}
               onSaveMistakesToDeck={store.saveCardsToCustomDeck}
@@ -240,6 +264,7 @@ export function App() {
         dueBadgeCount={store.studyQueue.length}
         onSelectTab={(tab) => {
           setParaphraseOpen(false);
+          setLexicalDrillOpen(false);
           setActiveTab(tab);
           if (tab === 'vocab' || tab === 'settings') {
             void store.ensureAllCatalogLoaded();

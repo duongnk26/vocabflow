@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { EyeOff, FolderPlus, Layers, PauseCircle, RotateCcw, Shuffle, Volume2 } from 'lucide-react';
 import { LexicalSection } from './LexicalSection';
+import { PersonalSentenceBox } from './PersonalSentenceBox';
+import { ShadowingBar } from './ShadowingBar';
 import { CATALOG_EXPECTED_COUNTS } from '../data/catalogCore';
 import {
   GLOBAL_SUCCESS_11_UNITS,
@@ -76,6 +78,8 @@ interface StudyViewProps {
   onStartPractice: () => void;
   onExitPractice: () => void;
   onStartParaphrase: () => void;
+  onStartLexicalDrill: () => void;
+  onSavePersonalSentence: (card: EffectiveCard, sentence: string) => Promise<void>;
   onGoToVocab: () => void;
   onOpenDeckPicker: () => void;
   onAddWordToDeck: (deckId: DeckId) => void;
@@ -113,6 +117,8 @@ export function StudyView({
   onStartPractice,
   onExitPractice,
   onStartParaphrase,
+  onStartLexicalDrill,
+  onSavePersonalSentence,
   onGoToVocab,
   onOpenDeckPicker,
   onAddWordToDeck,
@@ -651,7 +657,7 @@ export function StudyView({
 
       {/* Session Stats, Undo & Quick Actions */}
       <div className="shrink-0 mb-2.5">
-        <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
           <div className="flex items-center gap-2 min-w-0 flex-wrap">
             <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold">
               Học lại: <strong>{scopedCounts.dueLearning}</strong>
@@ -675,6 +681,15 @@ export function StudyView({
             >
               <Shuffle className="w-3 h-3" />
               <span>Paraphrase</span>
+            </button>
+            <button
+              type="button"
+              onClick={onStartLexicalDrill}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 dark:hover:bg-violet-900/60 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/60 font-bold text-[11px] transition active:scale-95"
+              title="Luyện Collocation & Word Form"
+            >
+              <Layers className="w-3 h-3" />
+              <span>Colloc/WF</span>
             </button>
             {canUndo && !practiceMode && (
               <button
@@ -876,6 +891,22 @@ export function StudyView({
                       )}
 
                       <LexicalSection card={currentCard} accent={accent} audioSource={audioSource} onToast={onToast} />
+
+                      <ShadowingBar
+                        card={currentCard}
+                        accent={accent}
+                        audioSource={audioSource}
+                        onToast={onToast}
+                      />
+
+                      <PersonalSentenceBox
+                        card={currentCard}
+                        isLeech={currentIsLeech}
+                        accent={accent}
+                        audioSource={audioSource}
+                        onSave={onSavePersonalSentence}
+                        onToast={onToast}
+                      />
 
                       {currentCard.note && (
                         <div className="mt-3 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40">
@@ -1212,6 +1243,22 @@ export function StudyView({
 
                     <LexicalSection card={currentCard} accent={accent} audioSource={audioSource} onToast={onToast} />
 
+                    <ShadowingBar
+                      card={currentCard}
+                      accent={accent}
+                      audioSource={audioSource}
+                      onToast={onToast}
+                    />
+
+                    <PersonalSentenceBox
+                      card={currentCard}
+                      isLeech={currentIsLeech}
+                      accent={accent}
+                      audioSource={audioSource}
+                      onSave={onSavePersonalSentence}
+                      onToast={onToast}
+                    />
+
                     {currentCard.note && (
                       <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40">
                         <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400">
@@ -1465,6 +1512,13 @@ export function StudyView({
                 className="w-full py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/60 font-semibold text-sm transition active:scale-[0.98]"
               >
                 🔀 Luyện Paraphrase Reading (10 câu)
+              </button>
+              <button
+                type="button"
+                onClick={onStartLexicalDrill}
+                className="w-full py-3 px-4 rounded-2xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/50 dark:hover:bg-violet-900/60 text-violet-800 dark:text-violet-200 border border-violet-200/80 dark:border-violet-800/60 font-semibold text-sm transition active:scale-[0.98]"
+              >
+                🧩 Luyện Collocation & Word Form (10 câu)
               </button>
               <button
                 type="button"

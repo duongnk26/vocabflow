@@ -578,6 +578,11 @@ export function useVocabStore(showToast: (msg: string) => void) {
     await refreshFromRepo();
   }, [refreshFromRepo]);
 
+  const ensureLexicalDrillCatalog = useCallback(async () => {
+    await repository.ensureDecksLoaded(['ielts4to6', 'oxford3000']);
+    await refreshFromRepo();
+  }, [refreshFromRepo]);
+
   const recordParaphrasePass = useCallback(async () => {
     const now = Date.now();
     const { stats: nextStats, milestone } = await repository.recordPracticePass(cards, now);
@@ -755,6 +760,18 @@ export function useVocabStore(showToast: (msg: string) => void) {
       await repository.saveWord(input);
       await refreshFromRepo();
       showToast(input.id ? 'Đã cập nhật từ vựng!' : `Đã thêm "${input.word}" vào kho!`);
+      queueBackgroundSync();
+    },
+    [queueBackgroundSync, refreshFromRepo, showToast]
+  );
+
+  const savePersonalSentence = useCallback(
+    async (card: EffectiveCard, sentence: string) => {
+      setSaveState('saving');
+      await repository.savePersonalSentence(card, sentence);
+      await refreshFromRepo();
+      const trimmed = sentence.trim();
+      showToast(trimmed ? 'Đã lưu câu ví dụ cá nhân' : 'Đã xóa câu ví dụ cá nhân');
       queueBackgroundSync();
     },
     [queueBackgroundSync, refreshFromRepo, showToast]
@@ -1055,6 +1072,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
     selectStudyUnit,
     ensureAllCatalogLoaded,
     ensureParaphraseCatalog,
+    ensureLexicalDrillCatalog,
     recordParaphrasePass,
     completeOnboarding,
     rateCard,
@@ -1067,6 +1085,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
     exitPracticeMode,
     saveCardsToCustomDeck,
     saveWord,
+    savePersonalSentence,
     resetCard,
     deleteCard,
     saveCustomDeck,
