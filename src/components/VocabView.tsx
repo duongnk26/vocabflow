@@ -9,7 +9,14 @@ import { CUSTOM_DECK_COLOR_STYLES, isCustomDeckId } from '../domain/customDecks'
 import { extractCustomDeckTags, inferDeck } from '../domain/deckHelpers';
 import { DEFAULT_LEECH_THRESHOLD, formatIntervalDays, getCardCategory, isLeechCard } from '../domain/sm2';
 import { speakText } from '../domain/tts';
-import type { AccentPreference, CustomDeck, DeckId, EffectiveCard, StatusFilter } from '../types/vocab';
+import type {
+  AccentPreference,
+  AudioSourcePreference,
+  CustomDeck,
+  DeckId,
+  EffectiveCard,
+  StatusFilter
+} from '../types/vocab';
 
 const PAGE_SIZE = 60;
 
@@ -17,6 +24,7 @@ interface VocabViewProps {
   cards: EffectiveCard[];
   customDecks: CustomDeck[];
   accent: AccentPreference;
+  audioSource?: AudioSourcePreference;
   leechThreshold?: number;
   onAddWord: (targetDeck?: DeckId) => void;
   onEditWord: (card: EffectiveCard) => void;
@@ -33,6 +41,7 @@ export function VocabView({
   cards,
   customDecks,
   accent,
+  audioSource,
   leechThreshold = DEFAULT_LEECH_THRESHOLD,
   onAddWord,
   onEditWord,
@@ -514,7 +523,16 @@ export function VocabView({
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
-                        onClick={() => speakText(card.word, accent, 1.0, onToast)}
+                        onClick={() =>
+                          void speakText(card.word, {
+                            accent,
+                            rate: 1.0,
+                            pos: card.pos,
+                            ipa: card.ipa,
+                            audioSource,
+                            onUnsupported: onToast
+                          })
+                        }
                         className="p-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-indigo-600 dark:text-indigo-300 active:scale-90"
                         title="Phát âm"
                       >

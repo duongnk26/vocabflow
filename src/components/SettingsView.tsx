@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Cloud, CloudOff, Download, LogOut, RefreshCw, Upload } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Cloud, CloudOff, Download, LogOut, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { formatCacheBytes, type AudioCacheStats } from '../domain/audioCache';
 import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
 import { computeDeckDueCounts, getDeckLimits } from '../domain/deckHelpers';
 import {
@@ -7,10 +8,15 @@ import {
   DEFAULT_MAX_INTERVAL_DAYS,
   MATURE_INTERVAL_DAYS
 } from '../domain/sm2';
-import { computeFutureDueForecast, computeRetention } from '../domain/stats';
+import { computeFutureDueForecast } from '../domain/stats';
 import { SHIELD_FORGE_DAYS, type StreakEvaluation } from '../domain/streak';
+import { clearAudioCache, getAudioCacheStats } from '../domain/tts';
+import { ReadinessDashboard } from './ReadinessDashboard';
 import type {
+  AudioSourcePreference,
+  BuiltInDeckId,
   CustomDeck,
+  DeckId,
   EffectiveCard,
   MigrationMetaRecord,
   NewCardOrder,
@@ -46,6 +52,10 @@ interface SettingsViewProps {
   onOpenStreak: () => void;
   onSyncNow: () => Promise<void>;
   onSignOut: () => Promise<void>;
+  onJumpToTier: (deckId: BuiltInDeckId, unitFilter: string) => void;
+  onPracticeMistakes: (cardIds: string[]) => void;
+  onSaveMistakesToDeck: (cards: EffectiveCard[], targetDeckId?: DeckId) => Promise<void>;
+  onToast?: (msg: string) => void;
 }
 
 function formatSyncTime(ts: number | null): string {
@@ -83,7 +93,11 @@ export function SettingsView({
   onOpenAuth,
   onOpenStreak,
   onSyncNow,
-  onSignOut
+  onSignOut,
+  onJumpToTier,
+  onPracticeMistakes,
+  onSaveMistakesToDeck,
+  onToast
 }: SettingsViewProps) {
   const now = Date.now();
   const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
@@ -92,8 +106,6 @@ export function SettingsView({
   const mastered = cards.filter((c) => !c.isNew && c.interval >= MATURE_INTERVAL_DAYS).length;
   const due = deckCounts.dueTotal;
 
-  const ret7 = computeRetention(reviewLogs, 7, now);
-  const ret30 = computeRetention(reviewLogs, 30, now);
   const forecast = computeFutureDueForecast(cards, 7, now, rolloverHour);
   const maxForecast = Math.max(1, ...forecast.map((d) => d.count));
 
@@ -115,10 +127,37 @@ export function SettingsView({
     });
   };
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [audioCacheStats, setAudioCacheStats] = useState<AudioCacheStats | null>(null);
+  const [clearingAudioCache, setClearingAudioCache] = useState(false);
+
+  const refreshAudioCacheStats = useCallback(async () => {
+    try {
+      const next = await getAudioCacheStats();
+      setAudioCacheStats(next);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   useEffect(() => {
     setAvatarFailed(false);
   }, [user?.image]);
+
+  useEffect(() => {
+    void refreshAudioCacheStats();
+  }, [refreshAudioCacheStats]);
+
+  const handleClearAudioCache = async () => {
+    if (clearingAudioCache) return;
+    setClearingAudioCache(true);
+    try {
+      await clearAudioCache();
+      await refreshAudioCacheStats();
+      onToast?.('Đã xóa bộ nhớ đệm phát âm!');
+    } finally {
+      setClearingAudioCache(false);
+    }
+  };
 
   return (
     <section className="flex-1 overflow-y-auto p-4 space-y-4 pb-8">
@@ -272,27 +311,8 @@ export function SettingsView({
           </div>
         </button>
 
-        {/* True Retention & 7-day Forecast */}
-        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/70 space-y-3">
-          <div className="grid grid-cols-2 gap-2 text-center">
-            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800">
-              <div className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
-                {ret7.retentionPct === null ? '—' : `${ret7.retentionPct}%`}
-              </div>
-              <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                Tỷ lệ nhớ 7 ngày ({ret7.totalReviews} lượt)
-              </div>
-            </div>
-            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800">
-              <div className="text-lg font-extrabold text-violet-600 dark:text-violet-400">
-                {ret30.retentionPct === null ? '—' : `${ret30.retentionPct}%`}
-              </div>
-              <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                Tỷ lệ nhớ 30 ngày ({ret30.totalReviews} lượt)
-              </div>
-            </div>
-          </div>
-
+        {/* 7-day Forecast */}
+        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/70">
           <div>
             <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">
               Dự báo thẻ cần ôn 7 ngày tới
@@ -335,6 +355,20 @@ export function SettingsView({
           </div>
         )}
       </div>
+
+      {/* IELTS 4.0 -> 6.0 Readiness Dashboard */}
+      <ReadinessDashboard
+        cards={cards}
+        customDecks={customDecks}
+        reviewLogs={reviewLogs}
+        settings={settings}
+        now={now}
+        onUpdateSettings={onUpdateSettings}
+        onJumpToTier={onJumpToTier}
+        onPracticeMistakes={onPracticeMistakes}
+        onSaveMistakesToDeck={onSaveMistakesToDeck}
+        onToast={onToast}
+      />
 
       {/* Backup & Restore Card */}
       <div className="bg-white dark:bg-slate-800/90 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-3">
@@ -397,6 +431,54 @@ export function SettingsView({
             <option value="en-US">🇺🇸 Anh - Mỹ</option>
             <option value="en-GB">🇬🇧 Anh - Anh</option>
           </select>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60">
+          <div className="pr-2">
+            <div className="text-sm font-medium">Nguồn phát âm</div>
+            <div className="text-xs text-slate-400">
+              Audio từ điển tự nhiên khi có mạng, tự chuyển offline khi mất mạng
+            </div>
+          </div>
+          <select
+            value={settings.audioSource ?? 'online_first'}
+            onChange={(e) =>
+              onUpdateSettings({
+                ...settings,
+                audioSource: (e.target.value === 'offline_only'
+                  ? 'offline_only'
+                  : 'online_first') as AudioSourcePreference
+              })
+            }
+            className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold outline-none shrink-0"
+          >
+            <option value="online_first">🌐 Audio tự nhiên</option>
+            <option value="offline_only">📱 Giọng thiết bị</option>
+          </select>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60 gap-2">
+          <div className="min-w-0">
+            <div className="text-sm font-medium">Bộ nhớ đệm phát âm</div>
+            <div className="text-xs text-slate-400">
+              {audioCacheStats && (audioCacheStats.entryCount > 0 || audioCacheStats.metadataCount > 0)
+                ? `Đã lưu ${audioCacheStats.entryCount} file • ${formatCacheBytes(audioCacheStats.totalBytes)} / ${formatCacheBytes(audioCacheStats.maxBytes)}`
+                : 'Chưa lưu file audio nào trên thiết bị'}
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={
+              clearingAudioCache ||
+              !audioCacheStats ||
+              (audioCacheStats.entryCount === 0 && audioCacheStats.metadataCount === 0)
+            }
+            onClick={() => void handleClearAudioCache()}
+            className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-700/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition active:scale-95 shrink-0"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>{clearingAudioCache ? 'Đang xóa...' : 'Xóa cache'}</span>
+          </button>
         </div>
 
         <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60">

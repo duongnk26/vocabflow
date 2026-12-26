@@ -1020,12 +1020,22 @@ export class VocabRepository {
       exampleVi?: string;
       tag: string;
       deck?: DeckId;
+      collocations?: string[];
+      synonyms?: string[];
+      wordFamily?: string[];
+      bandTarget?: IeltsBandTarget | null;
     }>
   ): Promise<number> {
     if (entries.length === 0) return 0;
     const nowMs = Date.now();
     const records: UserCustomCard[] = entries.map((e, idx) => {
       const cleanTag = String(e.tag || 'general').trim().replace(/^#/, '');
+      const lexical = sanitizeLexicalEnrichment({
+        collocations: e.collocations,
+        synonyms: e.synonyms,
+        wordFamily: e.wordFamily,
+        bandTarget: e.bandTarget
+      });
       return {
         cardId: createCustomCardId(e.word) + `_${idx}`,
         deck: e.deck || inferDeck({ tag: cleanTag }),
@@ -1037,6 +1047,7 @@ export class VocabRepository {
         exampleVi: String(e.exampleVi || '').trim(),
         note: '',
         tag: cleanTag,
+        ...lexical,
         isOverride: false,
         isDeleted: false,
         createdAt: nowMs + idx,

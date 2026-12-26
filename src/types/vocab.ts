@@ -27,6 +27,7 @@ export type CardState = 'new' | 'learning' | 'review' | 'relearning';
 export type CardCategory = 'unlearned' | 'learning' | 'mastered';
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type AccentPreference = 'en-US' | 'en-GB';
+export type AudioSourcePreference = 'online_first' | 'offline_only';
 export type TabId = 'study' | 'vocab' | 'settings';
 export type StatusFilter = 'all' | CardCategory | 'suspended' | 'leech';
 export type NewCardOrder = 'reviews_first' | 'new_first' | 'mix';
@@ -190,6 +191,7 @@ export interface UserSettings {
   spellingTolerance?: SpellingTolerance;
   onboardingCompleted?: boolean;
   defaultDeck?: DeckId;
+  audioSource?: AudioSourcePreference;
 }
 
 export interface UserProfileRecord {

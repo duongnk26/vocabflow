@@ -77,6 +77,7 @@ export function App() {
               deckFilter={store.studyDeckFilter}
               unitFilter={store.studyUnitFilter}
               accent={store.settings.accent}
+              audioSource={store.settings.audioSource}
               onRecordPass={store.recordParaphrasePass}
               onClose={() => setParaphraseOpen(false)}
               onToast={showToast}
@@ -94,6 +95,8 @@ export function App() {
               currentCard={store.currentCard}
               queueCounts={store.queueCounts}
               practiceMode={store.practiceMode}
+              practiceLabel={store.practiceLabel}
+              practiceForcedMode={store.practiceForcedMode}
               sessionCompleted={store.sessionCompleted}
               reviewAttemptSeq={store.reviewAttemptSeq}
               canUndo={store.canUndo}
@@ -138,6 +141,7 @@ export function App() {
               cards={store.cards}
               customDecks={store.customDecks}
               accent={store.settings.accent}
+              audioSource={store.settings.audioSource}
               leechThreshold={store.settings.leechThreshold}
               onAddWord={(targetDeck) => {
                 setEditingCard(null);
@@ -209,6 +213,23 @@ export function App() {
               onOpenStreak={() => setStreakModalOpen(true)}
               onSyncNow={store.syncNow}
               onSignOut={store.signOut}
+              onJumpToTier={(deckId, unitFilter) => {
+                store.exitPracticeMode();
+                store.selectStudyDeck(deckId);
+                store.selectStudyUnit(unitFilter);
+                setParaphraseOpen(false);
+                setActiveTab('study');
+              }}
+              onPracticeMistakes={(cardIds) => {
+                store.startTargetedPractice(cardIds, {
+                  label: '🎧 Luyện chính tả (Top từ hay sai)',
+                  forcedMode: 'dictation'
+                });
+                setParaphraseOpen(false);
+                setActiveTab('study');
+              }}
+              onSaveMistakesToDeck={store.saveCardsToCustomDeck}
+              onToast={showToast}
             />
           )}
         </>
@@ -263,11 +284,22 @@ export function App() {
 
       <BulkModal
         open={bulkModalOpen}
+        cards={store.cards}
         customDecks={store.customDecks}
         defaultDeck={bulkModalDefaultDeck ?? store.studyDeckFilter}
         onClose={() => setBulkModalOpen(false)}
-        onSubmit={async (raw, tag, deck) => {
-          await store.bulkAdd(raw, tag, deck);
+        onEnsureCatalogLoaded={store.ensureAllCatalogLoaded}
+        onCreateDeck={async (name) =>
+          store.saveCustomDeck({
+            name,
+            icon: '📖',
+            color: 'indigo',
+            dailyNewLimit: 15,
+            dailyReviewLimit: 100
+          })
+        }
+        onSubmitEntries={async (entries, deck) => {
+          await store.bulkAddStructured(entries, deck);
           setBulkModalOpen(false);
         }}
       />

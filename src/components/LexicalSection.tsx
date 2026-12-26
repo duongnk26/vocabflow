@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, ChevronUp, Volume2 } from 'lucide-react';
 import { hasLexicalEnrichment } from '../domain/lexical';
 import { speakText } from '../domain/tts';
-import type { AccentPreference, EffectiveCard } from '../types/vocab';
+import type { AccentPreference, AudioSourcePreference, EffectiveCard } from '../types/vocab';
 
 const STORAGE_KEY = 'vocabflow_lexical_expanded';
 
@@ -19,10 +19,11 @@ function readInitialExpanded(): boolean {
 interface LexicalSectionProps {
   card: EffectiveCard;
   accent: AccentPreference;
+  audioSource?: AudioSourcePreference;
   onToast: (msg: string) => void;
 }
 
-export function LexicalSection({ card, accent, onToast }: LexicalSectionProps) {
+export function LexicalSection({ card, accent, audioSource, onToast }: LexicalSectionProps) {
   const [expanded, setExpanded] = useState<boolean>(readInitialExpanded);
 
   if (!hasLexicalEnrichment(card)) return null;
@@ -86,7 +87,14 @@ export function LexicalSection({ card, accent, onToast }: LexicalSectionProps) {
                   <button
                     key={item}
                     type="button"
-                    onClick={() => speakText(item, accent, 0.95, onToast)}
+                    onClick={() =>
+                      void speakText(item, {
+                        accent,
+                        rate: 0.95,
+                        audioSource,
+                        onUnsupported: onToast
+                      })
+                    }
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800/90 border border-indigo-200/70 dark:border-indigo-800/60 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 active:scale-95 transition"
                     title="Chạm để nghe phát âm"
                   >
@@ -108,7 +116,14 @@ export function LexicalSection({ card, accent, onToast }: LexicalSectionProps) {
                   <button
                     key={item}
                     type="button"
-                    onClick={() => speakText(item, accent, 0.95, onToast)}
+                    onClick={() =>
+                      void speakText(item, {
+                        accent,
+                        rate: 0.95,
+                        audioSource,
+                        onUnsupported: onToast
+                      })
+                    }
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/60 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/60 active:scale-95 transition"
                     title="Chạm để nghe phát âm"
                   >

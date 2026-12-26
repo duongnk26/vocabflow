@@ -12,8 +12,9 @@ import {
   inferDeck
 } from '../domain/deckHelpers';
 import { isBuiltInDeckId, isCustomDeckId } from '../domain/customDecks';
+import type { ParsedImportRow } from '../domain/importParser';
 import { formatOAuthErrorMessage, parseOAuthRedirect } from '../domain/oauth';
-import { preloadVoices } from '../domain/tts';
+import { configureTts, preloadVoices } from '../domain/tts';
 import { DEFAULT_SETTINGS } from '../storage/migration';
 import {
   LAST_DECK_STORAGE_KEY,
@@ -24,6 +25,7 @@ import {
 import type { OnboardingChoice } from '../components/OnboardingModal';
 import { authClient, fetchServerHealth, syncEngine } from '../storage/syncEngine';
 import type {
+  ConcreteStudyMode,
   CustomDeck,
   DeckId,
   EffectiveCard,
@@ -83,6 +85,9 @@ export function useVocabStore(showToast: (msg: string) => void) {
   const [studyUnitFilter, setStudyUnitFilter] = useState('all');
   const [extraNewCount, setExtraNewCount] = useState(0);
   const [practiceMode, setPracticeMode] = useState(false);
+  const [practiceTargetIds, setPracticeTargetIds] = useState<string[] | null>(null);
+  const [practiceLabel, setPracticeLabel] = useState<string | null>(null);
+  const [practiceForcedMode, setPracticeForcedMode] = useState<ConcreteStudyMode | null>(null);
   const [practiceDismissedIds, setPracticeDismissedIds] = useState<string[]>([]);
   const [sessionCompleted, setSessionCompleted] = useState(0);
   const [reviewAttemptSeq, setReviewAttemptSeq] = useState(0);
@@ -189,6 +194,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
           setStudyDeckFilter(hydrated.settings.defaultDeck);
         }
         applyThemeToDocument(hydrated.settings.theme);
+        configureTts({ audioSource: hydrated.settings.audioSource ?? 'online_first' });
         setReady(true);
 
         if (!hydrated.needsOnboarding) {
@@ -325,15 +331,23 @@ export function useVocabStore(showToast: (msg: string) => void) {
   // Derived study queue (Anki-style intraday learning + review + new)
   const queueResult = useMemo(() => {
     if (practiceMode) {
-      const practiceAll = buildPracticeQueue(
-        cards,
-        studyDeckFilter,
-        studyUnitFilter,
-        35,
-        nowTick,
-        rolloverHour
-      );
       const dismissed = new Set(practiceDismissedIds);
+      let practiceAll: EffectiveCard[];
+      if (practiceTargetIds && practiceTargetIds.length > 0) {
+        const byId = new Map(cards.map((c) => [c.id, c]));
+        practiceAll = practiceTargetIds
+          .map((id) => byId.get(id))
+          .filter((c): c is EffectiveCard => Boolean(c));
+      } else {
+        practiceAll = buildPracticeQueue(
+          cards,
+          studyDeckFilter,
+          studyUnitFilter,
+          35,
+          nowTick,
+          rolloverHour
+        );
+      }
       const remaining = practiceAll.filter((c) => !dismissed.has(c.id));
       return {
         queue: remaining,
@@ -373,6 +387,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
     stats.todayReviewedByDeck,
     extraNewCount,
     practiceMode,
+    practiceTargetIds,
     practiceDismissedIds,
     nowTick
   ]);
@@ -624,18 +639,115 @@ export function useVocabStore(showToast: (msg: string) => void) {
 
   const startPracticeMode = useCallback(() => {
     setPracticeMode(true);
+    setPracticeTargetIds(null);
+    setPracticeLabel(null);
+    setPracticeForcedMode(null);
     setPracticeDismissedIds([]);
     setSessionCompleted(0);
     setNowTick(Date.now());
     showToast('Chế độ Ôn tự do: không làm thay đổi lịch FSRS.');
   }, [showToast]);
 
+  const startTargetedPractice = useCallback(
+    (
+      cardIds: string[],
+      opts?: { label?: string; forcedMode?: ConcreteStudyMode }
+    ) => {
+      const uniqueIds = Array.from(new Set(cardIds)).filter(Boolean);
+      if (uniqueIds.length === 0) return;
+      setPracticeMode(true);
+      setPracticeTargetIds(uniqueIds);
+      setPracticeLabel(opts?.label ?? null);
+      setPracticeForcedMode(opts?.forcedMode ?? null);
+      setPracticeDismissedIds([]);
+      setSessionCompleted(0);
+      setNowTick(Date.now());
+      showToast(`Bắt đầu ôn nhanh ${uniqueIds.length} từ (không đổi lịch FSRS).`);
+    },
+    [showToast]
+  );
+
   const exitPracticeMode = useCallback(() => {
     setPracticeMode(false);
+    setPracticeTargetIds(null);
+    setPracticeLabel(null);
+    setPracticeForcedMode(null);
     setPracticeDismissedIds([]);
     setSessionCompleted(0);
     setNowTick(Date.now());
   }, []);
+
+  const saveCardsToCustomDeck = useCallback(
+    async (targetCards: EffectiveCard[], targetDeckId?: DeckId) => {
+      if (targetCards.length === 0) return;
+      setSaveState('saving');
+
+      let deckId = targetDeckId;
+      let deckName = '';
+
+      if (deckId) {
+        const found = customDecks.find((d) => d.id === deckId && !d.isDeleted);
+        deckName = found?.name ?? 'Bộ từ tùy chỉnh';
+      } else {
+        const existing = customDecks.find(
+          (d) => !d.isDeleted && d.name.trim().toLowerCase() === 'lỗi chính tả ielts'
+        );
+        if (existing) {
+          deckId = existing.id;
+          deckName = existing.name;
+        } else {
+          const created = await repository.saveCustomDeck({
+            name: 'Lỗi chính tả IELTS',
+            icon: '🎧',
+            color: 'rose',
+            description: 'Tổng hợp các từ hay gõ sai từ chế độ Nghe & gõ / Điền từ.',
+            dailyNewLimit: 15,
+            dailyReviewLimit: 100
+          });
+          deckId = created.id;
+          deckName = created.name;
+        }
+      }
+
+      const existingWords = new Set(
+        cards
+          .filter((c) => inferDeck(c) === deckId)
+          .map((c) => c.word.trim().toLowerCase())
+      );
+
+      const toAdd = targetCards.filter(
+        (c) => !existingWords.has(c.word.trim().toLowerCase())
+      );
+
+      if (toAdd.length === 0) {
+        await refreshFromRepo();
+        showToast(`Tất cả ${targetCards.length} từ đã có sẵn trong "${deckName}".`);
+        return;
+      }
+
+      const added = await repository.bulkAddCards(
+        toAdd.map((c) => ({
+          deck: deckId,
+          word: c.word,
+          pos: c.pos,
+          ipa: c.ipa,
+          meaning: c.meaning,
+          exampleEn: c.exampleEn,
+          exampleVi: c.exampleVi,
+          tag: c.tag || 'spelling-mistakes',
+          collocations: c.collocations,
+          synonyms: c.synonyms,
+          wordFamily: c.wordFamily,
+          bandTarget: c.bandTarget
+        }))
+      );
+
+      await refreshFromRepo();
+      showToast(`Đã lưu ${added} từ vào bộ "${deckName}"!`);
+      queueBackgroundSync();
+    },
+    [cards, customDecks, queueBackgroundSync, refreshFromRepo, showToast]
+  );
 
   const saveWord = useCallback(
     async (input: Parameters<typeof repository.saveWord>[0]) => {
@@ -750,11 +862,44 @@ export function useVocabStore(showToast: (msg: string) => void) {
     [queueBackgroundSync, refreshFromRepo, showToast]
   );
 
+  const bulkAddStructured = useCallback(
+    async (rows: ParsedImportRow[], targetDeck: DeckId) => {
+      const valid = rows.filter((r) => r.word.trim().length > 0 && r.meaning.trim().length > 0);
+      if (valid.length === 0) {
+        showToast('Chưa có từ hợp lệ nào được chọn để nhập.');
+        return;
+      }
+
+      setSaveState('saving');
+      const count = await repository.bulkAddCards(
+        valid.map((r) => ({
+          deck: targetDeck,
+          word: r.word.trim(),
+          pos: r.pos || 'noun',
+          ipa: r.ipa || '',
+          meaning: r.meaning.trim(),
+          exampleEn: r.exampleEn || '',
+          exampleVi: r.exampleVi || '',
+          tag: r.tag || 'general',
+          collocations: r.collocations,
+          synonyms: r.synonyms,
+          wordFamily: r.wordFamily,
+          bandTarget: r.bandTarget
+        }))
+      );
+      await refreshFromRepo();
+      showToast(`Đã nhập thành công ${count} từ mới!`);
+      queueBackgroundSync();
+    },
+    [queueBackgroundSync, refreshFromRepo, showToast]
+  );
+
   const updateSettings = useCallback(
     async (next: UserSettings) => {
       setSaveState('saving');
       setSettings(next);
       applyThemeToDocument(next.theme);
+      configureTts({ audioSource: next.audioSource ?? 'online_first' });
       await repository.saveSettings(next);
       showToast('Đã lưu cài đặt.');
       queueBackgroundSync();
@@ -893,6 +1038,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
       nextLearningDueAt: queueResult.nextLearningDueAt
     },
     practiceMode,
+    practiceLabel,
+    practiceForcedMode,
     sessionCompleted,
     reviewAttemptSeq,
     canUndo: undoStack.length > 0,
@@ -916,13 +1063,16 @@ export function useVocabStore(showToast: (msg: string) => void) {
     toggleSuspendCard,
     loadExtraNewCards,
     startPracticeMode,
+    startTargetedPractice,
     exitPracticeMode,
+    saveCardsToCustomDeck,
     saveWord,
     resetCard,
     deleteCard,
     saveCustomDeck,
     deleteCustomDeck,
     bulkAdd,
+    bulkAddStructured,
     updateSettings,
     toggleTheme,
     exportBackup,

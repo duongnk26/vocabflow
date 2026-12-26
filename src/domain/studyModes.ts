@@ -1083,3 +1083,31 @@ export function buildSpellingHint(word: string, level: 0 | 1 | 2): string {
 
   return tokens.map((t) => maskToken(t, level)).join('   ');
 }
+
+/**
+ * Return known US <-> UK spelling variants for a single word (used by offline catalog auto-fill).
+ */
+export function getUsUkVariants(word: string): string[] {
+  const lower = word.trim().toLowerCase();
+  if (!lower) return [];
+  const results = new Set<string>();
+
+  const mapped = US_UK_VARIANT_MAP.get(lower);
+  if (mapped) {
+    for (const v of mapped) results.add(v);
+  }
+
+  if (!ISE_IZE_EXCLUSIONS.has(lower)) {
+    if (lower.endsWith('isation')) results.add(lower.slice(0, -7) + 'ization');
+    else if (lower.endsWith('ization')) results.add(lower.slice(0, -7) + 'isation');
+    else if (lower.endsWith('isations')) results.add(lower.slice(0, -8) + 'izations');
+    else if (lower.endsWith('izations')) results.add(lower.slice(0, -8) + 'isations');
+    else if (lower.endsWith('ise') && lower.length > 4) results.add(lower.slice(0, -3) + 'ize');
+    else if (lower.endsWith('ize') && lower.length > 4) results.add(lower.slice(0, -3) + 'ise');
+    else if (lower.endsWith('yse') && lower.length > 4) results.add(lower.slice(0, -3) + 'yze');
+    else if (lower.endsWith('yze') && lower.length > 4) results.add(lower.slice(0, -3) + 'yse');
+  }
+
+  results.delete(lower);
+  return Array.from(results);
+}

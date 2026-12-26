@@ -10,13 +10,14 @@ import {
   type ParaphraseScope
 } from '../domain/paraphraseMatch';
 import { speakText } from '../domain/tts';
-import type { AccentPreference, DeckId, EffectiveCard } from '../types/vocab';
+import type { AccentPreference, AudioSourcePreference, DeckId, EffectiveCard } from '../types/vocab';
 
 interface ParaphraseMatchViewProps {
   cards: EffectiveCard[];
   deckFilter: DeckId;
   unitFilter: string;
   accent: AccentPreference;
+  audioSource?: AudioSourcePreference;
   onRecordPass: () => Promise<void>;
   onClose: () => void;
   onToast: (msg: string) => void;
@@ -29,6 +30,7 @@ export function ParaphraseMatchView({
   deckFilter,
   unitFilter,
   accent,
+  audioSource,
   onRecordPass,
   onClose,
   onToast
@@ -164,7 +166,14 @@ export function ParaphraseMatchView({
         handleNext();
       } else if (e.key.toLowerCase() === 'r') {
         e.preventDefault();
-        speakText(currentQuestion.card.word, accent, 1.0, onToast);
+        void speakText(currentQuestion.card.word, {
+          accent,
+          rate: 1.0,
+          pos: currentQuestion.card.pos,
+          ipa: currentQuestion.card.ipa,
+          audioSource,
+          onUnsupported: onToast
+        });
       }
     };
 
@@ -360,7 +369,16 @@ export function ParaphraseMatchView({
                       </div>
                       <button
                         type="button"
-                        onClick={() => speakText(c.word, accent, 1.0, onToast)}
+                        onClick={() =>
+                          void speakText(c.word, {
+                            accent,
+                            rate: 1.0,
+                            pos: c.pos,
+                            ipa: c.ipa,
+                            audioSource,
+                            onUnsupported: onToast
+                          })
+                        }
                         className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 shrink-0"
                         title="Nghe phát âm"
                       >
@@ -425,7 +443,16 @@ export function ParaphraseMatchView({
 
               <button
                 type="button"
-                onClick={() => speakText(currentQuestion.promptText, accent, 1.0, onToast)}
+                onClick={() =>
+                  void speakText(currentQuestion.promptText, {
+                    accent,
+                    rate: 1.0,
+                    pos: currentQuestion.card.pos,
+                    ipa: currentQuestion.card.ipa,
+                    audioSource,
+                    onUnsupported: onToast
+                  })
+                }
                 className="p-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-indigo-600 dark:text-indigo-300 active:scale-90 shrink-0"
                 title="Nghe phát âm (Phím R)"
               >
@@ -546,7 +573,16 @@ export function ParaphraseMatchView({
                 </div>
                 <button
                   type="button"
-                  onClick={() => speakText(currentQuestion.card.word, accent, 1.0, onToast)}
+                  onClick={() =>
+                    void speakText(currentQuestion.card.word, {
+                      accent,
+                      rate: 1.0,
+                      pos: currentQuestion.card.pos,
+                      ipa: currentQuestion.card.ipa,
+                      audioSource,
+                      onUnsupported: onToast
+                    })
+                  }
                   className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 shrink-0"
                 >
                   <Volume2 className="w-4 h-4" />
@@ -558,7 +594,14 @@ export function ParaphraseMatchView({
                   <button
                     key={syn}
                     type="button"
-                    onClick={() => speakText(syn, accent, 1.0, onToast)}
+                    onClick={() =>
+                      void speakText(syn, {
+                        accent,
+                        rate: 1.0,
+                        audioSource,
+                        onUnsupported: onToast
+                      })
+                    }
                     className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/50 text-xs font-semibold text-emerald-800 dark:text-emerald-200 hover:brightness-95"
                   >
                     ↔ {syn}

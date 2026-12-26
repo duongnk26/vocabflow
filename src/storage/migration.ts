@@ -27,7 +27,8 @@ export const DEFAULT_SETTINGS: UserSettings = {
   dailyNewLimit: 15,
   theme: 'system',
   studyMode: 'mixed_smart',
-  spellingTolerance: 'us_uk'
+  spellingTolerance: 'us_uk',
+  audioSource: 'online_first'
 };
 
 export interface V2MigrationBundle {

@@ -29,7 +29,7 @@ import {
   resolveSmartStudyMode,
   type SpellingEvaluation
 } from '../domain/studyModes';
-import { speakText } from '../domain/tts';
+import { prefetchPronunciation, speakText, stopSpeaking } from '../domain/tts';
 import type { StreakEvaluation } from '../domain/streak';
 import type {
   AccentPreference,
@@ -57,6 +57,8 @@ interface StudyViewProps {
     nextLearningDueAt: number | null;
   };
   practiceMode: boolean;
+  practiceLabel?: string | null;
+  practiceForcedMode?: ConcreteStudyMode | null;
   sessionCompleted: number;
   reviewAttemptSeq: number;
   canUndo: boolean;
@@ -92,6 +94,8 @@ export function StudyView({
   currentCard,
   queueCounts,
   practiceMode,
+  practiceLabel,
+  practiceForcedMode,
   sessionCompleted,
   reviewAttemptSeq,
   canUndo,
@@ -130,17 +134,50 @@ export function StudyView({
   const leechThreshold = settings.leechThreshold ?? DEFAULT_LEECH_THRESHOLD;
   const spellingTolerance = settings.spellingTolerance ?? DEFAULT_SPELLING_TOLERANCE;
 
-  // Automatically pick the exercise mode for the current card under `mixed_smart`
+  // Automatically pick the exercise mode for the current card under `mixed_smart`,
+  // or honor `practiceForcedMode` when running a targeted drill (e.g. Dictation on misspelled words).
   const resolvedMode = useMemo(
     () => (currentCard ? resolveSmartStudyMode(currentCard, reviewAttemptSeq) : null),
     [currentCard, reviewAttemptSeq]
   );
-  const activeMode: ConcreteStudyMode = resolvedMode?.mode ?? 'flashcard';
+  const activeMode: ConcreteStudyMode =
+    practiceMode && practiceForcedMode ? practiceForcedMode : (resolvedMode?.mode ?? 'flashcard');
   const isTypingMode = activeMode !== 'flashcard';
   const modeMeta = CONCRETE_MODE_META[activeMode];
 
+  const audioSource = settings.audioSource ?? 'online_first';
+
+  const speakCurrentWord = useCallback(
+    (rate = 1.0) => {
+      if (!currentCard) return;
+      void speakText(currentCard.word, {
+        accent,
+        rate,
+        pos: currentCard.pos,
+        ipa: currentCard.ipa,
+        audioSource,
+        onUnsupported: onToast
+      });
+    },
+    [accent, audioSource, currentCard, onToast]
+  );
+
+  const speakExampleSentence = useCallback(
+    (text: string, rate = 0.95) => {
+      if (!text) return;
+      void speakText(text, {
+        accent,
+        rate,
+        audioSource: 'offline_only',
+        onUnsupported: onToast
+      });
+    },
+    [accent, onToast]
+  );
+
   // Reset flip & active-recall input state on every card change OR every review attempt
   useEffect(() => {
+    stopSpeaking();
     setIsFlipped(false);
     setTypedAnswer('');
     setHintLevel(0);
@@ -149,6 +186,28 @@ export function StudyView({
     setEvaluation(null);
     cardShownAtRef.current = Date.now();
   }, [currentCard?.id, reviewAttemptSeq]);
+
+  // Quietly prefetch natural audio for the current and next card in queue
+  useEffect(() => {
+    if (audioSource === 'offline_only') return;
+    if (currentCard) {
+      void prefetchPronunciation(currentCard.word, {
+        accent,
+        pos: currentCard.pos,
+        ipa: currentCard.ipa,
+        audioSource
+      });
+    }
+    const nextCard = studyQueue[1];
+    if (nextCard && nextCard.id !== currentCard?.id) {
+      void prefetchPronunciation(nextCard.word, {
+        accent,
+        pos: nextCard.pos,
+        ipa: nextCard.ipa,
+        audioSource
+      });
+    }
+  }, [accent, audioSource, currentCard?.id, studyQueue]);
 
   // Auto-play TTS rules:
   // - `dictation`: always auto-play when entering card so learner can listen & type immediately
@@ -159,9 +218,9 @@ export function StudyView({
     const shouldPlayOnFront =
       activeMode === 'dictation' || (activeMode === 'flashcard' && autoPlay);
     if (!shouldPlayOnFront) return;
-    const t = setTimeout(() => speakText(currentCard.word, accent, 1.0, onToast), 220);
+    const t = setTimeout(() => speakCurrentWord(1.0), 220);
     return () => clearTimeout(t);
-  }, [currentCard?.id, reviewAttemptSeq, activeMode, autoPlay, accent]);
+  }, [currentCard?.id, reviewAttemptSeq, activeMode, autoPlay, speakCurrentWord]);
 
   const getActiveTargets = useCallback((): string[] => {
     if (!currentCard) return [];
@@ -174,9 +233,9 @@ export function StudyView({
   const maybeSpeakOnReveal = useCallback(() => {
     if (!currentCard || !autoPlay) return;
     if (activeMode === 'cloze' || activeMode === 'vi_to_en') {
-      speakText(currentCard.word, accent, 1.0, onToast);
+      speakCurrentWord(1.0);
     }
-  }, [accent, activeMode, autoPlay, currentCard, onToast]);
+  }, [activeMode, autoPlay, currentCard, speakCurrentWord]);
 
   const handleSubmitTyping = useCallback(
     (e?: FormEvent) => {
@@ -295,10 +354,10 @@ export function StudyView({
         handleRate(Number(e.key) as Rating);
       } else if (e.key.toLowerCase() === 'r' && canSpeakNow) {
         e.preventDefault();
-        speakText(currentCard.word, accent, 1.0, onToast);
+        speakCurrentWord(1.0);
       } else if (e.key.toLowerCase() === 's' && canSpeakNow) {
         e.preventDefault();
-        speakText(currentCard.word, accent, 0.7, onToast);
+        speakCurrentWord(0.7);
       }
     };
 
@@ -574,12 +633,16 @@ export function StudyView({
 
       {/* Practice Mode Banner */}
       {practiceMode && (
-        <div className="shrink-0 mb-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between text-xs text-amber-800 dark:text-amber-200">
-          <span className="font-semibold">🔄 Ôn tự do (không đổi lịch FSRS • có tính chuỗi)</span>
+        <div className="shrink-0 mb-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between text-xs text-amber-800 dark:text-amber-200 gap-2">
+          <span className="font-semibold truncate">
+            {practiceLabel
+              ? `${practiceLabel} • không đổi lịch FSRS`
+              : '🔄 Ôn tự do (không đổi lịch FSRS • có tính chuỗi)'}
+          </span>
           <button
             type="button"
             onClick={onExitPractice}
-            className="font-extrabold underline hover:opacity-80"
+            className="font-extrabold underline hover:opacity-80 shrink-0"
           >
             Thoát
           </button>
@@ -712,7 +775,7 @@ export function StudyView({
                       >
                         <button
                           type="button"
-                          onClick={() => speakText(currentCard.word, accent, 1.0, onToast)}
+                          onClick={() => speakCurrentWord(1.0)}
                           className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 font-semibold text-sm border border-indigo-200/70 dark:border-indigo-800/60 transition active:scale-95"
                         >
                           <Volume2 className="w-4 h-4" />
@@ -720,7 +783,7 @@ export function StudyView({
                         </button>
                         <button
                           type="button"
-                          onClick={() => speakText(currentCard.word, accent, 0.7, onToast)}
+                          onClick={() => speakCurrentWord(0.7)}
                           className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm transition active:scale-95"
                           title="Đọc chậm để nghe rõ âm tiết (Phím S)"
                         >
@@ -765,7 +828,7 @@ export function StudyView({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            speakText(currentCard.word, accent, 1.0, onToast);
+                            speakCurrentWord(1.0);
                           }}
                           className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 active:scale-95 shrink-0"
                           title="Nghe lại từ (Phím R)"
@@ -793,7 +856,7 @@ export function StudyView({
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                speakText(currentCard.exampleEn, accent, 0.95, onToast);
+                                speakExampleSentence(currentCard.exampleEn, 0.95);
                               }}
                               className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/60 active:scale-95"
                             >
@@ -812,7 +875,7 @@ export function StudyView({
                         </div>
                       )}
 
-                      <LexicalSection card={currentCard} accent={accent} onToast={onToast} />
+                      <LexicalSection card={currentCard} accent={accent} audioSource={audioSource} onToast={onToast} />
 
                       {currentCard.note && (
                         <div className="mt-3 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40">
@@ -900,7 +963,7 @@ export function StudyView({
                           <div className="flex items-center justify-center gap-2.5">
                             <button
                               type="button"
-                              onClick={() => speakText(currentCard.word, accent, 1.0, onToast)}
+                              onClick={() => speakCurrentWord(1.0)}
                               className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 font-bold text-sm border border-indigo-200/70 dark:border-indigo-800/60 transition active:scale-95"
                             >
                               <Volume2 className="w-4 h-4" />
@@ -908,7 +971,7 @@ export function StudyView({
                             </button>
                             <button
                               type="button"
-                              onClick={() => speakText(currentCard.word, accent, 0.7, onToast)}
+                              onClick={() => speakCurrentWord(0.7)}
                               className="flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition active:scale-95"
                               title="Đọc chậm 0.7× (Phím S)"
                             >
@@ -1104,7 +1167,7 @@ export function StudyView({
                       </div>
                       <button
                         type="button"
-                        onClick={() => speakText(currentCard.word, accent, 1.0, onToast)}
+                        onClick={() => speakCurrentWord(1.0)}
                         className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 active:scale-95 shrink-0"
                         title="Nghe lại từ (Phím R)"
                       >
@@ -1129,7 +1192,7 @@ export function StudyView({
                           </span>
                           <button
                             type="button"
-                            onClick={() => speakText(currentCard.exampleEn, accent, 0.95, onToast)}
+                            onClick={() => speakExampleSentence(currentCard.exampleEn, 0.95)}
                             className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/60 active:scale-95"
                           >
                             <Volume2 className="w-3.5 h-3.5" />
@@ -1147,7 +1210,7 @@ export function StudyView({
                       </div>
                     )}
 
-                    <LexicalSection card={currentCard} accent={accent} onToast={onToast} />
+                    <LexicalSection card={currentCard} accent={accent} audioSource={audioSource} onToast={onToast} />
 
                     {currentCard.note && (
                       <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40">
