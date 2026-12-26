@@ -409,6 +409,26 @@ export function SettingsView({
 
         <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60">
           <div>
+            <div className="text-sm font-medium">Chấm chính tả Anh-Mỹ / Anh-Anh</div>
+            <div className="text-xs text-slate-400">Khi gõ từ ở bài Nghe & Điền từ</div>
+          </div>
+          <select
+            value={settings.spellingTolerance ?? 'us_uk'}
+            onChange={(e) =>
+              onUpdateSettings({
+                ...settings,
+                spellingTolerance: e.target.value === 'strict' ? 'strict' : 'us_uk'
+              })
+            }
+            className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold outline-none"
+          >
+            <option value="us_uk">Linh hoạt US & UK</option>
+            <option value="strict">Chính xác tuyệt đối</option>
+          </select>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/60">
+          <div>
             <div className="text-sm font-medium">Giờ sang ngày học mới</div>
             <div className="text-xs text-slate-400">Mặc định 04:00 sáng như Anki</div>
           </div>

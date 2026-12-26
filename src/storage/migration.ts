@@ -24,7 +24,9 @@ export const DEFAULT_SETTINGS: UserSettings = {
   accent: 'en-US',
   autoPlay: false,
   dailyNewLimit: 15,
-  theme: 'system'
+  theme: 'system',
+  studyMode: 'mixed_smart',
+  spellingTolerance: 'us_uk'
 };
 
 export interface V2MigrationBundle {

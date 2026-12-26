@@ -20,6 +20,7 @@ import type {
   EffectiveCard,
   MigrationMetaRecord,
   Rating,
+  ReviewAttemptMeta,
   ReviewLog,
   UserSettings,
   UserStats
@@ -344,7 +345,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
   );
 
   const rateCard = useCallback(
-    async (rating: Rating) => {
+    async (rating: Rating, meta?: ReviewAttemptMeta) => {
       if (!currentCard) return;
       setReviewAttemptSeq((prev) => prev + 1);
 
@@ -368,7 +369,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
       setSaveState('saving');
       const now = Date.now();
       const { progress, stats: nextStats, reviewLog, becameLeech, milestone, undoSnapshot } =
-        await repository.recordReview(currentCard, rating, now, cards);
+        await repository.recordReview(currentCard, rating, now, cards, meta);
 
       setCards((prev) =>
         prev.map((c) =>

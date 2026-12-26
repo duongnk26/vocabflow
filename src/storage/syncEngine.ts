@@ -158,7 +158,27 @@ export class SyncEngine {
           }
 
           if (data.reviewLogs.length > 0) {
-            await this.db.reviewLogs.bulkPut(data.reviewLogs);
+            const existingLogs = await this.db.reviewLogs.bulkGet(
+              data.reviewLogs.map((l) => l.id)
+            );
+            const mergedLogs = data.reviewLogs.map((incoming, i) => {
+              const prev = existingLogs[i];
+              if (!prev) return incoming;
+              return {
+                ...incoming,
+                ...(incoming.mode !== undefined
+                  ? { mode: incoming.mode }
+                  : prev.mode !== undefined
+                    ? { mode: prev.mode }
+                    : {}),
+                ...(incoming.spellingCorrect !== undefined
+                  ? { spellingCorrect: incoming.spellingCorrect }
+                  : prev.spellingCorrect !== undefined
+                    ? { spellingCorrect: prev.spellingCorrect }
+                    : {})
+              };
+            });
+            await this.db.reviewLogs.bulkPut(mergedLogs);
           }
 
           if (data.profile) {

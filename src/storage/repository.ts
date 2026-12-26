@@ -21,6 +21,7 @@ import type {
   EffectiveCard,
   MigrationMetaRecord,
   Rating,
+  ReviewAttemptMeta,
   ReviewLog,
   SyncMetaRecord,
   UserCustomCard,
@@ -472,7 +473,8 @@ export class VocabRepository {
     card: EffectiveCard,
     rating: Rating,
     nowMs: number = Date.now(),
-    currentCards?: EffectiveCard[]
+    currentCards?: EffectiveCard[],
+    meta?: ReviewAttemptMeta
   ): Promise<{
     progress: CardProgress;
     stats: UserStats;
@@ -525,7 +527,11 @@ export class VocabRepository {
       rating,
       intervalAfter: scheduled.interval,
       easeAfter: scheduled.easeFactor,
-      reviewedAt: nowMs
+      reviewedAt: nowMs,
+      ...(meta?.mode ? { mode: meta.mode } : {}),
+      ...(typeof meta?.spellingCorrect === 'boolean'
+        ? { spellingCorrect: meta.spellingCorrect }
+        : {})
     };
 
     let updatedStats!: UserStats;

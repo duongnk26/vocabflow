@@ -8,6 +8,14 @@ export type TabId = 'study' | 'vocab' | 'settings';
 export type StatusFilter = 'all' | CardCategory | 'suspended' | 'leech';
 export type NewCardOrder = 'reviews_first' | 'new_first' | 'mix';
 export type ReviewOrder = 'due_asc' | 'interval_asc';
+export type ConcreteStudyMode = 'flashcard' | 'dictation' | 'cloze' | 'vi_to_en';
+export type StudyMode = ConcreteStudyMode | 'mixed_smart';
+export type SpellingTolerance = 'us_uk' | 'strict';
+
+export interface ReviewAttemptMeta {
+  mode?: ConcreteStudyMode;
+  spellingCorrect?: boolean;
+}
 
 export interface DeckLimitConfig {
   dailyNewLimit: number;
@@ -105,6 +113,8 @@ export interface ReviewLog {
   intervalAfter: number;
   easeAfter: number;
   reviewedAt: number;
+  mode?: ConcreteStudyMode;
+  spellingCorrect?: boolean;
 }
 
 export interface UserStats {
@@ -143,6 +153,8 @@ export interface UserSettings {
   newCardOrder?: NewCardOrder;
   reviewOrder?: ReviewOrder;
   deckLimits?: Partial<Record<DeckId, DeckLimitConfig>>;
+  studyMode?: StudyMode;
+  spellingTolerance?: SpellingTolerance;
 }
 
 export interface UserProfileRecord {
