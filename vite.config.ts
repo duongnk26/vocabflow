@@ -13,7 +13,10 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('src/data/oxford3000.json')) {
+          if (
+            id.includes('src/data/oxford3000.json') ||
+            id.includes('src/data/oxford3000Enrichment.json')
+          ) {
             return 'oxford3000-data';
           }
           if (id.includes('src/data/ielts4to6.json')) {

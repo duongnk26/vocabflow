@@ -81,6 +81,15 @@ describe('Cloud sync conflict resolution', () => {
     };
     expect(mergeCustomCard(live, deletedLater).isDeleted).toBe(true);
     expect(mergeCustomCard(deletedLater, live).isDeleted).toBe(true);
+
+    // Same timestamp tie-break prefers card carrying lexical enrichment
+    const enrichedSameTs: UserCustomCard = {
+      ...live,
+      collocations: ['run a test', 'pass a test'],
+      bandTarget: '5.5'
+    };
+    expect(mergeCustomCard(live, enrichedSameTs).collocations).toEqual(['run a test', 'pass a test']);
+    expect(mergeCustomCard(enrichedSameTs, live).collocations).toEqual(['run a test', 'pass a test']);
   });
 
   it('preserves the higher streak across adjacent or identical study dates', () => {

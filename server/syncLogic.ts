@@ -7,6 +7,7 @@ import type {
   UserStats
 } from '../src/types/vocab.js';
 import { diffCalendarDays } from '../src/domain/date.js';
+import { hasLexicalEnrichment } from '../src/domain/lexical.js';
 import { MAX_STREAK_SHIELDS, normalizeUserStats } from '../src/domain/streak.js';
 
 export interface ProfileSnapshot {
@@ -37,6 +38,10 @@ export function mergeCustomCard(a: UserCustomCard, b: UserCustomCard): UserCusto
   if (a.updatedAt !== b.updatedAt) return b.updatedAt > a.updatedAt ? b : a;
   // Tie-break deterministically: prefer non-deleted if timestamps match identically
   if (a.isDeleted !== b.isDeleted) return a.isDeleted ? b : a;
+  // If both live at the same timestamp, prefer the one carrying lexical enrichment
+  const aHasMeta = hasLexicalEnrichment(a) || a.bandTarget !== undefined;
+  const bHasMeta = hasLexicalEnrichment(b) || b.bandTarget !== undefined;
+  if (aHasMeta !== bHasMeta) return bHasMeta ? b : a;
   return a;
 }
 

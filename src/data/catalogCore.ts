@@ -37,7 +37,11 @@ function toCatalogCard(
     exampleVi: String(raw.exampleVi || '').trim(),
     note: '',
     tag: String(raw.tag || 'general').trim().replace(/^#/, ''),
-    defaultOrder
+    defaultOrder,
+    ...(raw.collocations && raw.collocations.length > 0 ? { collocations: raw.collocations } : {}),
+    ...(raw.synonyms && raw.synonyms.length > 0 ? { synonyms: raw.synonyms } : {}),
+    ...(raw.wordFamily && raw.wordFamily.length > 0 ? { wordFamily: raw.wordFamily } : {}),
+    ...(raw.bandTarget ? { bandTarget: raw.bandTarget } : {})
   };
 }
 

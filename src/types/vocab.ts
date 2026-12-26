@@ -11,6 +11,14 @@ export type ReviewOrder = 'due_asc' | 'interval_asc';
 export type ConcreteStudyMode = 'flashcard' | 'dictation' | 'cloze' | 'vi_to_en';
 export type StudyMode = ConcreteStudyMode | 'mixed_smart';
 export type SpellingTolerance = 'us_uk' | 'strict';
+export type IeltsBandTarget = '4.5' | '5.0' | '5.5' | '6.0';
+
+export interface LexicalEnrichment {
+  collocations?: string[];
+  synonyms?: string[];
+  wordFamily?: string[];
+  bandTarget?: IeltsBandTarget | null;
+}
 
 export interface ReviewAttemptMeta {
   mode?: ConcreteStudyMode;
@@ -22,7 +30,7 @@ export interface DeckLimitConfig {
   dailyReviewLimit: number;
 }
 
-export interface CatalogCard {
+export interface CatalogCard extends LexicalEnrichment {
   cardId: string;
   deck: DeckId;
   word: string;
@@ -34,6 +42,7 @@ export interface CatalogCard {
   note: string;
   tag: string;
   defaultOrder: number;
+  bandTarget?: IeltsBandTarget;
 }
 
 export interface CardProgress {
@@ -56,7 +65,7 @@ export interface CardProgress {
   resetAt?: number | null;
 }
 
-export interface UserCustomCard {
+export interface UserCustomCard extends LexicalEnrichment {
   cardId: string;
   deck: DeckId;
   word: string;
@@ -74,7 +83,7 @@ export interface UserCustomCard {
   updatedAt: number;
 }
 
-export interface EffectiveCard {
+export interface EffectiveCard extends LexicalEnrichment {
   id: string;
   deck: DeckId;
   word: string;
@@ -85,6 +94,7 @@ export interface EffectiveCard {
   exampleVi: string;
   note: string;
   tag: string;
+  bandTarget?: IeltsBandTarget;
   repetitions: number;
   interval: number;
   easeFactor: number;

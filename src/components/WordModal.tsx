@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import type { EffectiveCard } from '../types/vocab';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  formatLexicalListInput,
+  hasLexicalEnrichment,
+  parseLexicalListInput,
+  VALID_BAND_TARGETS
+} from '../domain/lexical';
+import type { EffectiveCard, IeltsBandTarget } from '../types/vocab';
 
 interface WordModalProps {
   open: boolean;
@@ -15,6 +22,10 @@ interface WordModalProps {
     exampleEn: string;
     exampleVi: string;
     note: string;
+    collocations?: string[];
+    synonyms?: string[];
+    wordFamily?: string[];
+    bandTarget?: IeltsBandTarget | null;
   }) => Promise<void>;
 }
 
@@ -27,6 +38,11 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
   const [exampleEn, setExampleEn] = useState('');
   const [exampleVi, setExampleVi] = useState('');
   const [note, setNote] = useState('');
+  const [collocationsText, setCollocationsText] = useState('');
+  const [synonymsText, setSynonymsText] = useState('');
+  const [wordFamilyText, setWordFamilyText] = useState('');
+  const [bandTarget, setBandTarget] = useState<IeltsBandTarget | ''>('');
+  const [lexicalOpen, setLexicalOpen] = useState(false);
   const wordInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -40,6 +56,11 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
       setExampleEn(editingCard.exampleEn || '');
       setExampleVi(editingCard.exampleVi || '');
       setNote(editingCard.note || '');
+      setCollocationsText(formatLexicalListInput(editingCard.collocations));
+      setSynonymsText(formatLexicalListInput(editingCard.synonyms));
+      setWordFamilyText(formatLexicalListInput(editingCard.wordFamily));
+      setBandTarget(editingCard.bandTarget || '');
+      setLexicalOpen(hasLexicalEnrichment(editingCard) || Boolean(editingCard.bandTarget));
     } else {
       setWord('');
       setPos('noun');
@@ -49,6 +70,11 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
       setExampleEn('');
       setExampleVi('');
       setNote('');
+      setCollocationsText('');
+      setSynonymsText('');
+      setWordFamilyText('');
+      setBandTarget('');
+      setLexicalOpen(false);
     }
     const t = setTimeout(() => wordInputRef.current?.focus(), 100);
     return () => clearTimeout(t);
@@ -84,6 +110,9 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
           onSubmit={async (e) => {
             e.preventDefault();
             if (!word.trim() || !meaning.trim()) return;
+            const parsedCols = parseLexicalListInput(collocationsText);
+            const parsedSyns = parseLexicalListInput(synonymsText);
+            const parsedWf = parseLexicalListInput(wordFamilyText);
             await onSave({
               id: editingCard?.id,
               word: word.trim(),
@@ -93,7 +122,11 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
               meaning: meaning.trim(),
               exampleEn: exampleEn.trim(),
               exampleVi: exampleVi.trim(),
-              note: note.trim()
+              note: note.trim(),
+              ...(editingCard || parsedCols.length > 0 ? { collocations: parsedCols } : {}),
+              ...(editingCard || parsedSyns.length > 0 ? { synonyms: parsedSyns } : {}),
+              ...(editingCard || parsedWf.length > 0 ? { wordFamily: parsedWf } : {}),
+              ...(editingCard || bandTarget ? { bandTarget: bandTarget || null } : {})
             });
           }}
           className="flex-1 overflow-y-auto space-y-3 py-3 no-scrollbar"
@@ -126,9 +159,14 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
                 <option value="verb">verb (v)</option>
                 <option value="adj">adj</option>
                 <option value="adv">adv</option>
+                <option value="noun phrase">noun phrase</option>
+                <option value="verb phrase">verb phrase</option>
+                <option value="phrasal verb">phrasal verb</option>
+                <option value="adj phrase">adj phrase</option>
                 <option value="phrase">phrase</option>
                 <option value="idiom">idiom</option>
-                <option value="noun phrase">noun phrase</option>
+                <option value="conj">conj</option>
+                <option value="prep">prep</option>
                 <option value="word">word</option>
               </select>
             </div>
@@ -209,9 +247,88 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Collocation, từ đồng nghĩa..."
+              placeholder="Mẹo ghi nhớ cá nhân..."
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
             />
+          </div>
+
+          {/* IELTS Lexical Resource Enrichment (Collapsible) */}
+          <div className="rounded-2xl border border-indigo-200/70 dark:border-indigo-800/60 bg-indigo-50/40 dark:bg-indigo-950/20 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setLexicalOpen((prev) => !prev)}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between text-left"
+            >
+              <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                📚 Mở rộng IELTS (Collocations, Đồng nghĩa, Họ từ, Band)
+              </span>
+              {lexicalOpen ? (
+                <ChevronUp className="w-4 h-4 text-indigo-500 shrink-0" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-indigo-500 shrink-0" />
+              )}
+            </button>
+
+            {lexicalOpen && (
+              <div className="px-3.5 pb-3.5 pt-1 space-y-2.5 border-t border-indigo-100 dark:border-indigo-900/50">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    Mục tiêu Band IELTS
+                  </label>
+                  <select
+                    value={bandTarget}
+                    onChange={(e) => setBandTarget(e.target.value as IeltsBandTarget | '')}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="">Không chọn</option>
+                    {VALID_BAND_TARGETS.map((b) => (
+                      <option key={b} value={b}>
+                        Band {b}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    Collocations (ngăn cách bằng dấu phẩy)
+                  </label>
+                  <input
+                    type="text"
+                    value={collocationsText}
+                    onChange={(e) => setCollocationsText(e.target.value)}
+                    placeholder="pose a threat, tackle a threat"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    Paraphrase / Đồng nghĩa (ngăn cách bằng dấu phẩy)
+                  </label>
+                  <input
+                    type="text"
+                    value={synonymsText}
+                    onChange={(e) => setSynonymsText(e.target.value)}
+                    placeholder="mitigate, alleviate, ease"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    Họ từ / Word Family (ngăn cách bằng dấu phẩy)
+                  </label>
+                  <input
+                    type="text"
+                    value={wordFamilyText}
+                    onChange={(e) => setWordFamilyText(e.target.value)}
+                    placeholder="economy (n), economic (adj), economical (adj)"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="pt-2 flex gap-2.5">

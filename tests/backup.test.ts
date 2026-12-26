@@ -89,7 +89,11 @@ describe('Backup export/import (v1 & v2 compatibility)', () => {
       meaning: 'phù du, ngắn ngủi',
       exampleEn: 'Fame is ephemeral.',
       exampleVi: 'Danh tiếng chỉ là phù du.',
-      note: ''
+      note: '',
+      collocations: ['ephemeral fame', 'ephemeral trend'],
+      synonyms: ['fleeting', 'short-lived'],
+      wordFamily: ['ephemeral (adj)', 'ephemerally (adv)'],
+      bandTarget: '6.0'
     });
 
     const exported = createBackupV2Payload(await repo.exportAll());
@@ -99,7 +103,11 @@ describe('Backup export/import (v1 & v2 compatibility)', () => {
     expect(parsed.version).toBe(2);
     await repo.applyImportedBackup(parsed, 'overwrite');
     const after = await repo.loadHydrated();
-    expect(after.cards.find((c) => c.word === 'ephemeral')?.meaning).toBe('phù du, ngắn ngủi');
+    const restored = after.cards.find((c) => c.word === 'ephemeral');
+    expect(restored?.meaning).toBe('phù du, ngắn ngủi');
+    expect(restored?.collocations).toEqual(['ephemeral fame', 'ephemeral trend']);
+    expect(restored?.synonyms).toEqual(['fleeting', 'short-lived']);
+    expect(restored?.bandTarget).toBe('6.0');
 
     testDb.close();
   });

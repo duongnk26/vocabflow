@@ -86,7 +86,12 @@ export function VocabView({
           if (!cTag.startsWith(tLow) && !cTag.includes(`: ${tLow}`)) return false;
         }
         if (q) {
-          const hay = `${c.word} ${c.meaning} ${c.tag} ${c.note}`.toLowerCase();
+          const lexicalHay = [
+            ...(c.collocations || []),
+            ...(c.synonyms || []),
+            ...(c.wordFamily || [])
+          ].join(' ');
+          const hay = `${c.word} ${c.meaning} ${c.tag} ${c.note} ${lexicalHay}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -374,6 +379,11 @@ export function VocabView({
                         <span className="text-[11px] font-semibold text-violet-600 dark:text-violet-400">
                           {card.pos}
                         </span>
+                        {card.bandTarget && (
+                          <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
+                            Band {card.bandTarget}
+                          </span>
+                        )}
                         {cat === 'unlearned' ? (
                           <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300">
                             Chưa học

@@ -11,6 +11,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 IELTS_PATH = REPO_ROOT / 'src' / 'data' / 'ielts4to6.json'
 OXFORD_PATH = REPO_ROOT / 'src' / 'data' / 'oxford3000.json'
+OXFORD_ENRICH_PATH = REPO_ROOT / 'src' / 'data' / 'oxford3000Enrichment.json'
+
+VALID_BANDS = {'4.5', '5.0', '5.5', '6.0'}
 
 VALID_TOPICS = {
     'education',
@@ -68,14 +71,45 @@ def main() -> None:
     phrase_count = 0
     single_overlap = 0
     single_total = 0
+    band_count = 0
+    col_count = 0
+    syn_count = 0
+    wf_count = 0
 
     for idx, row in enumerate(rows):
-        if not isinstance(row, list) or len(row) != 7:
-            errors.append(f'Row {idx} invalid length: {row}')
+        if not isinstance(row, list) or len(row) != 11:
+            errors.append(f'Row {idx} invalid length (expected 11): {len(row) if isinstance(row, list) else type(row)}')
             continue
-        word, pos, ipa, meaning, ex_en, ex_vi, topic = row
+        word, pos, ipa, meaning, ex_en, ex_vi, topic, band, cols, syns, wf = row
         w_clean = str(word).strip()
         w_key = w_clean.lower()
+
+        if band not in VALID_BANDS:
+            errors.append(f'Invalid bandTarget {band!r} for {w_clean!r}')
+        else:
+            band_count += 1
+
+        if not isinstance(cols, list) or len(cols) < 2:
+            errors.append(f'Missing collocations (min 2) for {w_clean!r}')
+        else:
+            col_count += 1
+            for c in cols:
+                if not isinstance(c, str) or not c.strip() or not c.isascii():
+                    errors.append(f'Invalid collocation {c!r} for {w_clean!r}')
+
+        if isinstance(syns, list) and len(syns) > 0:
+            syn_count += 1
+            for s in syns:
+                if not isinstance(s, str) or not s.strip() or not s.isascii():
+                    errors.append(f'Invalid synonym {s!r} for {w_clean!r}')
+                elif s.lower().strip() == w_key:
+                    errors.append(f'Self-synonym {s!r} for {w_clean!r}')
+
+        if isinstance(wf, list) and len(wf) > 0:
+            wf_count += 1
+            for item in wf:
+                if not isinstance(item, str) or not item.strip() or not item.isascii():
+                    errors.append(f'Invalid wordFamily {item!r} for {w_clean!r}')
 
         if not w_clean:
             errors.append(f'Row {idx} empty word')
@@ -120,8 +154,37 @@ def main() -> None:
     if phrase_ratio < 0.35:
         errors.append(f'Phrase/collocation ratio too low: {phrase_ratio:.1%} (min 35%)')
 
+    syn_ratio = syn_count / max(1, len(rows))
+    wf_ratio = wf_count / max(1, len(rows))
+    if syn_ratio < 0.80:
+        errors.append(f'Synonyms coverage too low: {syn_ratio:.1%} (min 80%)')
+    if wf_ratio < 0.45:
+        errors.append(f'WordFamily coverage too low: {wf_ratio:.1%} (min 45%)')
+
+    # Validate Oxford 3000 B1/B2 sidecar enrichment
+    if not OXFORD_ENRICH_PATH.exists():
+        errors.append(f'Missing {OXFORD_ENRICH_PATH}')
+        ox_enrich_count = 0
+    else:
+        ox_enrich = json.loads(OXFORD_ENRICH_PATH.read_text(encoding='utf-8'))
+        ox_b1b2 = {r[0].lower().strip() for r in oxford_rows if r[6] in ('b1', 'b2')}
+        ox_enrich_count = len(ox_enrich)
+        if ox_enrich_count < 250:
+            errors.append(f'Oxford 3000 enrichment too small: {ox_enrich_count} (min 250)')
+        for k, val in ox_enrich.items():
+            if k not in ox_b1b2:
+                errors.append(f'Oxford enrichment key not in B1/B2: {k!r}')
+            if not isinstance(val, list) or len(val) != 4:
+                errors.append(f'Oxford enrichment invalid tuple for {k!r}')
+                continue
+            b, cs, ss, wfs = val
+            if b not in VALID_BANDS or not isinstance(cs, list) or len(cs) < 2:
+                errors.append(f'Oxford enrichment invalid band/collocations for {k!r}')
+
     print(f'Total entries: {len(rows)}')
     print(f'Phrases/collocations: {phrase_count}/{len(rows)} ({phrase_ratio:.1%})')
+    print(f'Lexical enrichment: band={band_count}/{len(rows)}, collocations={col_count}/{len(rows)}, synonyms={syn_count}/{len(rows)} ({syn_ratio:.1%}), wordFamily={wf_count}/{len(rows)} ({wf_ratio:.1%})')
+    print(f'Oxford 3000 B1/B2 sidecar enrichment: {ox_enrich_count} entries')
     print(f'Single words overlapping Oxford 3000: {single_overlap}/{single_total}')
     print('Topic distribution:', dict(sorted(topic_counts.items())))
 

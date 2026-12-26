@@ -19,12 +19,14 @@ import {
   type StreakMilestone
 } from '../domain/streak';
 import { inferDeck } from '../domain/deckHelpers';
+import { sanitizeLexicalEnrichment } from '../domain/lexical';
 import { inferCardState, scheduleCardFSRS } from '../domain/sm2';
 import { mergeCardProgress, mergeCustomCard, mergeUserProfile } from '../../server/syncLogic';
 import type {
   CardProgress,
   DeckId,
   EffectiveCard,
+  IeltsBandTarget,
   MigrationMetaRecord,
   Rating,
   ReviewAttemptMeta,
@@ -110,6 +112,9 @@ export function composeEffectiveCards(
         })
       : 'new';
 
+    const effectiveBandTarget =
+      override?.bandTarget !== undefined ? (override.bandTarget ?? undefined) : cat.bandTarget;
+
     cards.push({
       id: cat.cardId,
       deck: override?.deck ?? cat.deck,
@@ -121,6 +126,10 @@ export function composeEffectiveCards(
       exampleVi: override ? override.exampleVi : cat.exampleVi,
       note: override ? override.note : cat.note,
       tag: override ? override.tag : cat.tag,
+      collocations: override?.collocations !== undefined ? override.collocations : cat.collocations,
+      synonyms: override?.synonyms !== undefined ? override.synonyms : cat.synonyms,
+      wordFamily: override?.wordFamily !== undefined ? override.wordFamily : cat.wordFamily,
+      ...(effectiveBandTarget ? { bandTarget: effectiveBandTarget } : {}),
       repetitions,
       interval,
       easeFactor,
@@ -178,6 +187,10 @@ export function composeEffectiveCards(
       exampleVi: custom.exampleVi,
       note: custom.note,
       tag: custom.tag,
+      ...(custom.collocations !== undefined ? { collocations: custom.collocations } : {}),
+      ...(custom.synonyms !== undefined ? { synonyms: custom.synonyms } : {}),
+      ...(custom.wordFamily !== undefined ? { wordFamily: custom.wordFamily } : {}),
+      ...(custom.bandTarget ? { bandTarget: custom.bandTarget } : {}),
       repetitions,
       interval,
       easeFactor,
@@ -868,6 +881,10 @@ export class VocabRepository {
     exampleVi: string;
     note: string;
     deck?: DeckId;
+    collocations?: string[];
+    synonyms?: string[];
+    wordFamily?: string[];
+    bandTarget?: IeltsBandTarget | null;
   }): Promise<UserCustomCard> {
     const nowMs = Date.now();
     const cleanTag = String(input.tag || 'general').trim().replace(/^#/, '');
@@ -877,6 +894,12 @@ export class VocabRepository {
     const existingCustom = input.id ? await this.db.userCustomCards.get(input.id) : undefined;
     const cardId = input.id || createCustomCardId(cleanWord);
     const catalogCard = isExistingCatalog ? this.catalog.byId.get(cardId) : undefined;
+    const cleanLexical = sanitizeLexicalEnrichment({
+      collocations: input.collocations !== undefined ? input.collocations : existingCustom?.collocations,
+      synonyms: input.synonyms !== undefined ? input.synonyms : existingCustom?.synonyms,
+      wordFamily: input.wordFamily !== undefined ? input.wordFamily : existingCustom?.wordFamily,
+      bandTarget: input.bandTarget !== undefined ? input.bandTarget : existingCustom?.bandTarget
+    });
 
     const record: UserCustomCard = {
       cardId,
@@ -889,6 +912,7 @@ export class VocabRepository {
       exampleVi: String(input.exampleVi || '').trim(),
       note: String(input.note || '').trim(),
       tag: cleanTag,
+      ...cleanLexical,
       isOverride: isExistingCatalog,
       isDeleted: false,
       createdAt: existingCustom?.createdAt ?? catalogCard?.defaultOrder ?? nowMs,
@@ -933,6 +957,8 @@ export class VocabRepository {
 
   async deleteCard(card: EffectiveCard): Promise<void> {
     const nowMs = Date.now();
+    const existingCustom = await this.db.userCustomCards.get(card.id);
+    const preservedLexical = existingCustom ? sanitizeLexicalEnrichment(existingCustom) : {};
     const softDeleted: UserCustomCard = {
       cardId: card.id,
       deck: card.deck,
@@ -944,6 +970,7 @@ export class VocabRepository {
       exampleVi: card.exampleVi,
       note: card.note,
       tag: card.tag,
+      ...preservedLexical,
       isOverride: card.isCatalog,
       isDeleted: true,
       createdAt: card.createdAt,

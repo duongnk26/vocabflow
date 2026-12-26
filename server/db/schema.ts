@@ -11,7 +11,7 @@ import {
   primaryKey,
   index
 } from 'drizzle-orm/pg-core';
-import type { UserSettings } from '../../src/types/vocab.js';
+import type { LexicalEnrichment, UserSettings } from '../../src/types/vocab.js';
 
 /**
  * Better Auth core tables (PostgreSQL / Drizzle adapter)
@@ -134,6 +134,7 @@ export const userCustomCards = pgTable(
     exampleVi: text('example_vi').notNull().default(''),
     note: text('note').notNull().default(''),
     tag: text('tag').notNull().default('general'),
+    metadata: jsonb('metadata').$type<LexicalEnrichment | null>(),
     isOverride: boolean('is_override').notNull().default(false),
     isDeleted: boolean('is_deleted').notNull().default(false),
     createdAt: bigint('created_at', { mode: 'number' }).notNull(),

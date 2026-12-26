@@ -160,5 +160,22 @@ describe('Static dictionary catalog', () => {
       const matched = ielts.filter((c) => matchesUnitFilter(c, topic.id));
       expect(matched.length, `topic ${topic.id} too small`).toBeGreaterThanOrEqual(45);
     }
+
+    // Phase 3A Lexical Resource enrichment coverage
+    const withBand = ielts.filter((c) => Boolean(c.bandTarget)).length;
+    const withCollocations = ielts.filter((c) => (c.collocations?.length ?? 0) >= 2).length;
+    const withSynonyms = ielts.filter((c) => (c.synonyms?.length ?? 0) >= 1).length;
+    const withWordFamily = ielts.filter((c) => (c.wordFamily?.length ?? 0) >= 1).length;
+
+    expect(withBand).toBe(ielts.length);
+    expect(withCollocations).toBe(ielts.length);
+    expect(withSynonyms / ielts.length).toBeGreaterThanOrEqual(0.8);
+    expect(withWordFamily / ielts.length).toBeGreaterThanOrEqual(0.45);
+
+    // Oxford 3000 B1/B2 sidecar enrichment coverage
+    const oxEnriched = STATIC_CATALOG.oxfordCards.filter(
+      (c) => Boolean(c.bandTarget) && (c.collocations?.length ?? 0) >= 2
+    ).length;
+    expect(oxEnriched).toBeGreaterThanOrEqual(250);
   });
 });

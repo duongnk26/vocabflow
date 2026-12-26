@@ -5,6 +5,11 @@ import { getAuth } from '../server/auth.js';
 import { getDb, isDatabaseConfigured } from '../server/db/index.js';
 import { cardProgress, reviewLogs, userCustomCards, userProfiles } from '../server/db/schema.js';
 import { mergeCardProgress, mergeCustomCard, mergeUserProfile } from '../server/syncLogic.js';
+import {
+  packLexicalMetadata,
+  sanitizeLexicalEnrichment,
+  unpackLexicalMetadata
+} from '../src/domain/lexical.js';
 import type {
   CardProgress,
   DeckId,
@@ -255,6 +260,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
             exampleVi: r.exampleVi,
             note: r.note,
             tag: r.tag,
+            ...unpackLexicalMetadata(r.metadata),
             isOverride: r.isOverride,
             isDeleted: r.isDeleted,
             createdAt: r.createdAt,
@@ -277,6 +283,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
           exampleVi: String(c.exampleVi || ''),
           note: String(c.note || ''),
           tag: String(c.tag || 'general'),
+          ...sanitizeLexicalEnrichment(c),
           isOverride: Boolean(c.isOverride),
           isDeleted: Boolean(c.isDeleted),
           createdAt: isValidNumber(c.createdAt) ? c.createdAt : serverTime,
@@ -290,11 +297,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       }
 
       for (const row of winners) {
+        const metadata = packLexicalMetadata(row);
         await db
           .insert(userCustomCards)
           .values({
             userId,
-            ...row
+            cardId: row.cardId,
+            deck: row.deck,
+            word: row.word,
+            pos: row.pos,
+            ipa: row.ipa,
+            meaning: row.meaning,
+            exampleEn: row.exampleEn,
+            exampleVi: row.exampleVi,
+            note: row.note,
+            tag: row.tag,
+            metadata,
+            isOverride: row.isOverride,
+            isDeleted: row.isDeleted,
+            createdAt: row.createdAt,
+            updatedAt: row.updatedAt
           })
           .onConflictDoUpdate({
             target: [userCustomCards.userId, userCustomCards.cardId],
@@ -308,6 +330,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
               exampleVi: row.exampleVi,
               note: row.note,
               tag: row.tag,
+              metadata,
               isOverride: row.isOverride,
               isDeleted: row.isDeleted,
               createdAt: row.createdAt,
@@ -406,7 +429,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       })),
       customCards: serverCustomRows.map((r) => ({
         cardId: r.cardId,
-        deck: r.deck === 'grade11' ? 'grade11' : 'oxford3000',
+        deck: normalizeDeckId(r.deck),
         word: r.word,
         pos: r.pos,
         ipa: r.ipa,
@@ -415,6 +438,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         exampleVi: r.exampleVi,
         note: r.note,
         tag: r.tag,
+        ...unpackLexicalMetadata(r.metadata),
         isOverride: r.isOverride,
         isDeleted: r.isDeleted,
         createdAt: r.createdAt,

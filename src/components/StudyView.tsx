@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { EyeOff, PauseCircle, RotateCcw, Volume2 } from 'lucide-react';
+import { LexicalSection } from './LexicalSection';
 import { CATALOG_EXPECTED_COUNTS } from '../data/catalogCore';
 import {
   GLOBAL_SUCCESS_11_UNITS,
@@ -672,6 +673,11 @@ export function StudyView({
                             <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-violet-50 dark:bg-violet-950/70 text-violet-600 dark:text-violet-300">
                               {currentCard.pos}
                             </span>
+                            {currentCard.bandTarget && (
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+                                Band {currentCard.bandTarget}
+                              </span>
+                            )}
                           </div>
                           {currentCard.ipa && (
                             <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
@@ -729,6 +735,8 @@ export function StudyView({
                           )}
                         </div>
                       )}
+
+                      <LexicalSection card={currentCard} accent={accent} onToast={onToast} />
 
                       {currentCard.note && (
                         <div className="mt-3 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40">
@@ -1006,6 +1014,11 @@ export function StudyView({
                           <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-violet-50 dark:bg-violet-950/70 text-violet-600 dark:text-violet-300">
                             {currentCard.pos}
                           </span>
+                          {currentCard.bandTarget && (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+                              Band {currentCard.bandTarget}
+                            </span>
+                          )}
                         </div>
                         {currentCard.ipa && (
                           <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1057,6 +1070,8 @@ export function StudyView({
                         )}
                       </div>
                     )}
+
+                    <LexicalSection card={currentCard} accent={accent} onToast={onToast} />
 
                     {currentCard.note && (
                       <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40">

@@ -11,6 +11,7 @@ import type {
   UserStats
 } from '../types/vocab';
 import { getLocalDateStr } from './date';
+import { sanitizeLexicalEnrichment } from './lexical';
 
 export interface ParsedBackup {
   version: 1 | 2;
@@ -101,12 +102,20 @@ export function parseBackupJSON(
     const nonOverrideCustomCount = data.customCards.filter((c) => !c.isOverride && !c.isDeleted).length;
     const totalWordCount = catalog.allCards.length - deletedCatalogIds.size + nonOverrideCustomCount;
 
+    const normalizedCustomCards = data.customCards.map((c) => {
+      const lexical = sanitizeLexicalEnrichment(c);
+      return {
+        ...c,
+        ...lexical
+      };
+    });
+
     return {
       version: 2,
       stats: data.stats,
       settings: data.settings,
       progress: data.progress,
-      customCards: data.customCards,
+      customCards: normalizedCustomCards,
       reviewLogs: Array.isArray(data.reviewLogs) ? data.reviewLogs : [],
       totalWordCount: Math.max(0, totalWordCount),
       exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : undefined

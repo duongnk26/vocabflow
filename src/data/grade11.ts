@@ -1,3 +1,5 @@
+import type { IeltsBandTarget } from '../types/vocab';
+
 export interface RawSeedWord {
   word: string;
   pos: string;
@@ -6,6 +8,10 @@ export interface RawSeedWord {
   exampleEn: string;
   exampleVi: string;
   tag: string;
+  collocations?: string[];
+  synonyms?: string[];
+  wordFamily?: string[];
+  bandTarget?: IeltsBandTarget;
   /** Optional pinned stable cardId when fixing a typo in `word` without breaking user progress. */
   stableId?: string;
   /** Optional legacy word spellings for v1 migration lookup. */

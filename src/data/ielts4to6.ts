@@ -1,3 +1,4 @@
+import type { IeltsBandTarget } from '../types/vocab';
 import type { RawSeedWord } from './grade11';
 import ielts4to6Data from './ielts4to6.json';
 
@@ -16,7 +17,8 @@ export type IeltsTopicId =
   | 'awl';
 
 /**
- * Compact tuple format: [word, pos, ipa, meaning, exampleEn, exampleVi, topicId]
+ * Compact tuple format:
+ * [word, pos, ipa, meaning, exampleEn, exampleVi, topicId, bandTarget?, collocations?, synonyms?, wordFamily?]
  * Validated by scripts/validate-ielts4to6.py.
  */
 export type IeltsWordTuple = [
@@ -26,7 +28,11 @@ export type IeltsWordTuple = [
   meaning: string,
   exampleEn: string,
   exampleVi: string,
-  topicId: IeltsTopicId
+  topicId: IeltsTopicId,
+  bandTarget?: IeltsBandTarget,
+  collocations?: string[],
+  synonyms?: string[],
+  wordFamily?: string[]
 ];
 
 export interface RawIeltsSeedWord extends RawSeedWord {
@@ -50,16 +56,34 @@ export const IELTS_TOPIC_TAG_MAP: Record<IeltsTopicId, string> = {
 
 export function buildIelts4To6Deck(): RawIeltsSeedWord[] {
   const rows = ielts4to6Data as IeltsWordTuple[];
-  return rows.map(([word, pos, ipa, meaning, exampleEn, exampleVi, topicId]) => ({
-    word,
-    pos,
-    ipa,
-    meaning,
-    exampleEn,
-    exampleVi,
-    tag: IELTS_TOPIC_TAG_MAP[topicId] || 'IELTS: AWL Core',
-    topicId
-  }));
+  return rows.map(
+    ([
+      word,
+      pos,
+      ipa,
+      meaning,
+      exampleEn,
+      exampleVi,
+      topicId,
+      bandTarget,
+      collocations,
+      synonyms,
+      wordFamily
+    ]) => ({
+      word,
+      pos,
+      ipa,
+      meaning,
+      exampleEn,
+      exampleVi,
+      tag: IELTS_TOPIC_TAG_MAP[topicId] || 'IELTS: AWL Core',
+      topicId,
+      ...(bandTarget ? { bandTarget } : {}),
+      ...(Array.isArray(collocations) && collocations.length > 0 ? { collocations } : {}),
+      ...(Array.isArray(synonyms) && synonyms.length > 0 ? { synonyms } : {}),
+      ...(Array.isArray(wordFamily) && wordFamily.length > 0 ? { wordFamily } : {})
+    })
+  );
 }
 
 export const IELTS_4_TO_6_WORDS: RawIeltsSeedWord[] = buildIelts4To6Deck();
