@@ -95,6 +95,7 @@ export interface EffectiveCard {
   isSuspended: boolean;
   buriedUntil: string | null;
   resetAt: number | null;
+  progressUpdatedAt?: number | null;
 }
 
 export interface ReviewLog {
@@ -116,6 +117,16 @@ export interface UserStats {
   todayReviewedByDeck?: Partial<Record<DeckId, number>>;
   /** Set during v1 -> v2 migration when streak > 0 to avoid resetting a streak on UTC -> local switch */
   utcMigrationGracePending?: boolean;
+  // Hardcore Discipline Streak fields (optional for backward compatibility)
+  longestStreak?: number;
+  todayQualifyingCount?: number;
+  todayDuePassCount?: number;
+  streakShields?: number;
+  shieldProgressDays?: number;
+  lastDebtRecoveryDate?: string | null;
+  lastShieldUsedDate?: string | null;
+  brokenStreakCount?: number;
+  brokenStreakDate?: string | null;
 }
 
 export interface UserSettings {

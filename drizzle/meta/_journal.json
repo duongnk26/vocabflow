@@ -15,6 +15,13 @@
       "when": 1798224600000,
       "tag": "0001_anki_fsrs",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798258800000,
+      "tag": "0002_hardcore_streak",
+      "breakpoints": true
     }
   ]
 }

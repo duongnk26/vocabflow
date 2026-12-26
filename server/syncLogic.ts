@@ -1,11 +1,13 @@
 import type {
   CardProgress,
+  DeckId,
   ReviewLog,
   UserCustomCard,
   UserSettings,
   UserStats
 } from '../src/types/vocab.js';
 import { diffCalendarDays } from '../src/domain/date.js';
+import { MAX_STREAK_SHIELDS, normalizeUserStats } from '../src/domain/streak.js';
 
 export interface ProfileSnapshot {
   stats: UserStats;
@@ -38,52 +40,171 @@ export function mergeCustomCard(a: UserCustomCard, b: UserCustomCard): UserCusto
   return a;
 }
 
+function pickLatestDate(a: string | null | undefined, b: string | null | undefined): string | null {
+  if (!a && !b) return null;
+  if (!a) return b ?? null;
+  if (!b) return a;
+  return a >= b ? a : b;
+}
+
+function mergeDeckCounters(
+  a: Partial<Record<DeckId, number>> | undefined,
+  b: Partial<Record<DeckId, number>> | undefined
+): Partial<Record<DeckId, number>> {
+  const out: Partial<Record<DeckId, number>> = {};
+  const keys = new Set<DeckId>([
+    ...((Object.keys(a || {}) as DeckId[])),
+    ...((Object.keys(b || {}) as DeckId[]))
+  ]);
+  for (const k of keys) {
+    out[k] = Math.max(Number(a?.[k] || 0), Number(b?.[k] || 0));
+  }
+  return out;
+}
+
 /**
- * Merge user profiles while aggressively preserving multi-day streaks across devices.
+ * Merge user profiles while preserving valid Hardcore Streaks across devices
+ * and respecting explicit expired-streak breaks.
  */
 export function mergeUserProfile(a: ProfileSnapshot, b: ProfileSnapshot): ProfileSnapshot {
-  const newest = b.updatedAt > a.updatedAt ? b : a;
-  const older = b.updatedAt > a.updatedAt ? a : b;
+  const statsA = normalizeUserStats(a.stats);
+  const statsB = normalizeUserStats(b.stats);
+  const newest = b.updatedAt > a.updatedAt ? { ...b, stats: statsB } : { ...a, stats: statsA };
+  const older = b.updatedAt > a.updatedAt ? { ...a, stats: statsA } : { ...b, stats: statsB };
 
-  const dateA = a.stats.lastStudyDate;
-  const dateB = b.stats.lastStudyDate;
+  const dateA = statsA.lastStudyDate;
+  const dateB = statsB.lastStudyDate;
 
-  let streak = Math.max(a.stats.streak || 0, b.stats.streak || 0);
-  let lastStudyDate = newest.stats.lastStudyDate;
+  const lastDebtRecoveryDate = pickLatestDate(
+    statsA.lastDebtRecoveryDate,
+    statsB.lastDebtRecoveryDate
+  );
+  const lastShieldUsedDate = pickLatestDate(statsA.lastShieldUsedDate, statsB.lastShieldUsedDate);
+
+  let streak = 0;
+  let lastStudyDate: string | null = null;
+  let streakShields = 0;
+  let shieldProgressDays = 0;
+  let brokenStreakCount: number | undefined;
+  let brokenStreakDate: string | null = null;
 
   if (dateA && dateB) {
     const diff = diffCalendarDays(dateA, dateB);
     if (diff === 0) {
       lastStudyDate = dateA;
-      streak = Math.max(a.stats.streak || 0, b.stats.streak || 0);
+      streak = Math.max(statsA.streak, statsB.streak);
+      const shieldSpentOnDate = Boolean(lastShieldUsedDate && lastShieldUsedDate === dateA);
+      if (shieldSpentOnDate) {
+        streakShields = 0;
+        shieldProgressDays = 0;
+      } else {
+        streakShields = Math.min(
+          MAX_STREAK_SHIELDS,
+          Math.max(statsA.streakShields ?? 0, statsB.streakShields ?? 0)
+        );
+        shieldProgressDays =
+          streakShields >= MAX_STREAK_SHIELDS
+            ? 0
+            : Math.max(statsA.shieldProgressDays ?? 0, statsB.shieldProgressDays ?? 0);
+      }
     } else if (Number.isFinite(diff) && Math.abs(diff) === 1) {
-      lastStudyDate = diff > 0 ? dateB : dateA;
-      streak = Math.max(a.stats.streak || 0, b.stats.streak || 0);
+      const moreRecent = diff > 0 ? statsB : statsA;
+      lastStudyDate = moreRecent.lastStudyDate;
+      streak = Math.max(statsA.streak, statsB.streak);
+      const shieldSpentOnDate = Boolean(lastShieldUsedDate && lastShieldUsedDate === lastStudyDate);
+      if (shieldSpentOnDate) {
+        streakShields = 0;
+        shieldProgressDays = 0;
+      } else {
+        streakShields = Math.min(MAX_STREAK_SHIELDS, moreRecent.streakShields ?? 0);
+        shieldProgressDays =
+          streakShields >= MAX_STREAK_SHIELDS ? 0 : (moreRecent.shieldProgressDays ?? 0);
+      }
     } else if (Number.isFinite(diff)) {
-      const moreRecent = diff > 0 ? b : a;
-      lastStudyDate = moreRecent.stats.lastStudyDate;
-      streak = moreRecent.stats.streak || 0;
+      const moreRecent = diff > 0 ? statsB : statsA;
+      lastStudyDate = moreRecent.lastStudyDate;
+      streak = moreRecent.streak;
+      streakShields = Math.min(MAX_STREAK_SHIELDS, moreRecent.streakShields ?? 0);
+      shieldProgressDays =
+        streakShields >= MAX_STREAK_SHIELDS ? 0 : (moreRecent.shieldProgressDays ?? 0);
+    }
+  } else if (dateA || dateB) {
+    const active = dateA ? statsA : statsB;
+    const empty = dateA ? statsB : statsA;
+    const explicitBreakOnNewest = Boolean(
+      empty === newest.stats &&
+        empty.streak === 0 &&
+        empty.brokenStreakDate &&
+        active.lastStudyDate &&
+        empty.brokenStreakDate >= active.lastStudyDate
+    );
+
+    if (explicitBreakOnNewest) {
+      streak = 0;
+      lastStudyDate = null;
+      streakShields = 0;
+      shieldProgressDays = 0;
+      brokenStreakCount = empty.brokenStreakCount;
+      brokenStreakDate = empty.brokenStreakDate ?? null;
+    } else {
+      streak = active.streak;
+      lastStudyDate = active.lastStudyDate;
+      streakShields = Math.min(MAX_STREAK_SHIELDS, active.streakShields ?? 0);
+      shieldProgressDays =
+        streakShields >= MAX_STREAK_SHIELDS ? 0 : (active.shieldProgressDays ?? 0);
     }
   } else {
-    lastStudyDate = dateA || dateB || null;
+    brokenStreakCount = newest.stats.brokenStreakCount;
+    brokenStreakDate = newest.stats.brokenStreakDate ?? null;
   }
 
-  const sameToday = a.stats.todayDate === b.stats.todayDate;
+  const longestStreak = Math.max(
+    statsA.longestStreak ?? 0,
+    statsB.longestStreak ?? 0,
+    statsA.streak,
+    statsB.streak,
+    streak
+  );
+
+  const sameToday = statsA.todayDate === statsB.todayDate;
   const todayDate = newest.stats.todayDate;
   const todayNewStudied = sameToday
-    ? Math.max(a.stats.todayNewStudied || 0, b.stats.todayNewStudied || 0)
-    : newest.stats.todayNewStudied || 0;
+    ? Math.max(statsA.todayNewStudied, statsB.todayNewStudied)
+    : newest.stats.todayNewStudied;
   const todayReviewedCount = sameToday
-    ? Math.max(a.stats.todayReviewedCount || 0, b.stats.todayReviewedCount || 0)
-    : newest.stats.todayReviewedCount || 0;
+    ? Math.max(statsA.todayReviewedCount, statsB.todayReviewedCount)
+    : newest.stats.todayReviewedCount;
+  const todayQualifyingCount = sameToday
+    ? Math.max(statsA.todayQualifyingCount ?? 0, statsB.todayQualifyingCount ?? 0)
+    : (newest.stats.todayQualifyingCount ?? 0);
+  const todayDuePassCount = sameToday
+    ? Math.max(statsA.todayDuePassCount ?? 0, statsB.todayDuePassCount ?? 0)
+    : (newest.stats.todayDuePassCount ?? 0);
+  const todayNewByDeck = sameToday
+    ? mergeDeckCounters(statsA.todayNewByDeck, statsB.todayNewByDeck)
+    : { ...(newest.stats.todayNewByDeck || {}) };
+  const todayReviewedByDeck = sameToday
+    ? mergeDeckCounters(statsA.todayReviewedByDeck, statsB.todayReviewedByDeck)
+    : { ...(newest.stats.todayReviewedByDeck || {}) };
 
   return {
     stats: {
       streak,
+      longestStreak,
       lastStudyDate,
       todayDate,
       todayNewStudied,
       todayReviewedCount,
+      todayQualifyingCount,
+      todayDuePassCount,
+      todayNewByDeck,
+      todayReviewedByDeck,
+      streakShields,
+      shieldProgressDays,
+      lastDebtRecoveryDate,
+      lastShieldUsedDate,
+      brokenStreakCount,
+      brokenStreakDate,
       utcMigrationGracePending:
         newest.stats.utcMigrationGracePending ?? older.stats.utcMigrationGracePending ?? false
     },

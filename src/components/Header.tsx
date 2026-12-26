@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Cloud, Moon, Sun } from 'lucide-react';
+import type { StreakEvaluation } from '../domain/streak';
 
 export type SaveIndicatorState = 'saved_local' | 'saving' | 'synced' | 'syncing' | 'offline_pending' | 'error';
 
 interface HeaderProps {
-  streak: number;
+  streakEval: StreakEvaluation;
   status: SaveIndicatorState;
   userEmail: string | null;
   userImage?: string | null;
   onToggleTheme: () => void;
   onOpenAuth: () => void;
+  onOpenStreak: () => void;
 }
 
 const STATUS_CONFIG: Record<SaveIndicatorState, { dot: string; text: string; label: string }> = {
@@ -45,10 +47,50 @@ const STATUS_CONFIG: Record<SaveIndicatorState, { dot: string; text: string; lab
   }
 };
 
-export function Header({ streak, status, userEmail, userImage, onToggleTheme, onOpenAuth }: HeaderProps) {
+export function Header({
+  streakEval,
+  status,
+  userEmail,
+  userImage,
+  onToggleTheme,
+  onOpenAuth,
+  onOpenStreak
+}: HeaderProps) {
   const cfg = STATUS_CONFIG[status];
   const initial = userEmail ? userEmail.charAt(0).toUpperCase() : null;
   const [imgFailed, setImgFailed] = useState(false);
+
+  const { stats, mode, progressCount, targetCount } = streakEval;
+  const hasShield = (stats.streakShields ?? 0) > 0;
+
+  let badgeClass =
+    'bg-slate-100 dark:bg-slate-800 border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+  let badgeTitle = 'Xem chi tiết chuỗi kỷ luật';
+  let badgeLabel = `0 • ${progressCount}/${targetCount}`;
+  let badgeIcon = '🔥';
+
+  if (mode === 'earned_today') {
+    badgeClass =
+      'bg-amber-50 dark:bg-amber-950/60 border-amber-300/80 dark:border-amber-700/70 text-amber-700 dark:text-amber-300 shadow-xs';
+    badgeTitle = `Đã giữ vững chuỗi ${stats.streak} ngày hôm nay!`;
+    badgeLabel = `${stats.streak}`;
+  } else if (mode === 'at_risk_debt') {
+    badgeClass =
+      'bg-rose-50 dark:bg-rose-950/70 border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 animate-pulse';
+    badgeTitle = `Nguy cơ đứt chuỗi! Hoàn thành ${progressCount}/${targetCount} lượt nhớ để trả nợ`;
+    badgeIcon = '⚠️';
+    badgeLabel = `🔥 ${stats.streak} • ${progressCount}/${targetCount}`;
+  } else if (mode === 'pending_today') {
+    badgeClass =
+      'bg-amber-50/40 dark:bg-amber-950/25 border-amber-200/70 dark:border-amber-800/50 text-amber-700/80 dark:text-amber-300/80';
+    badgeTitle = `Chưa thắp lửa hôm nay: ${progressCount}/${targetCount} lượt nhớ`;
+    badgeLabel = `${stats.streak} • ${progressCount}/${targetCount}`;
+  } else if (mode === 'broken_today') {
+    badgeClass =
+      'bg-slate-100 dark:bg-slate-800 border-rose-200 dark:border-rose-900/70 text-slate-600 dark:text-slate-300';
+    badgeTitle = `Chuỗi ${stats.brokenStreakCount ?? 0} ngày đã đứt. Bắt đầu lại hôm nay!`;
+    badgeLabel = `0 • ${progressCount}/${targetCount}`;
+  }
 
   useEffect(() => {
     setImgFailed(false);
@@ -73,13 +115,17 @@ export function Header({ streak, status, userEmail, userImage, onToggleTheme, on
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        <div
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-bold"
-          title="Chuỗi ngày ôn tập liên tiếp"
+        <button
+          type="button"
+          onClick={onOpenStreak}
+          className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition active:scale-95 ${badgeClass}`}
+          title={badgeTitle}
+          aria-label={badgeTitle}
         >
-          <span>🔥</span>
-          <span>{streak}</span>
-        </div>
+          <span>{badgeIcon}</span>
+          <span>{badgeLabel}</span>
+          {hasShield && <span title="Đang có 1 Khiên kỷ luật">🛡️</span>}
+        </button>
 
         <button
           type="button"

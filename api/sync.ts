@@ -66,10 +66,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
               {
                 stats: {
                   streak: existingProfiles[0].streak,
+                  longestStreak: existingProfiles[0].longestStreak,
                   lastStudyDate: existingProfiles[0].lastStudyDate,
                   todayDate: existingProfiles[0].todayDate,
                   todayNewStudied: existingProfiles[0].todayNewStudied,
-                  todayReviewedCount: existingProfiles[0].todayReviewedCount
+                  todayReviewedCount: existingProfiles[0].todayReviewedCount,
+                  todayQualifyingCount: existingProfiles[0].todayQualifyingCount,
+                  todayDuePassCount: existingProfiles[0].todayDuePassCount,
+                  streakShields: existingProfiles[0].streakShields,
+                  shieldProgressDays: existingProfiles[0].shieldProgressDays,
+                  lastDebtRecoveryDate: existingProfiles[0].lastDebtRecoveryDate,
+                  lastShieldUsedDate: existingProfiles[0].lastShieldUsedDate
                 },
                 settings: existingProfiles[0].settings,
                 updatedAt: existingProfiles[0].updatedAt
@@ -83,10 +90,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         .values({
           userId,
           streak: merged.stats.streak,
+          longestStreak: merged.stats.longestStreak ?? merged.stats.streak,
           lastStudyDate: merged.stats.lastStudyDate,
           todayDate: merged.stats.todayDate,
           todayNewStudied: merged.stats.todayNewStudied,
           todayReviewedCount: merged.stats.todayReviewedCount,
+          todayQualifyingCount: merged.stats.todayQualifyingCount ?? 0,
+          todayDuePassCount: merged.stats.todayDuePassCount ?? 0,
+          streakShields: merged.stats.streakShields ?? 0,
+          shieldProgressDays: merged.stats.shieldProgressDays ?? 0,
+          lastDebtRecoveryDate: merged.stats.lastDebtRecoveryDate ?? null,
+          lastShieldUsedDate: merged.stats.lastShieldUsedDate ?? null,
           settings: merged.settings,
           updatedAt: Math.max(merged.updatedAt, serverTime)
         })
@@ -94,10 +108,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
           target: userProfiles.userId,
           set: {
             streak: merged.stats.streak,
+            longestStreak: merged.stats.longestStreak ?? merged.stats.streak,
             lastStudyDate: merged.stats.lastStudyDate,
             todayDate: merged.stats.todayDate,
             todayNewStudied: merged.stats.todayNewStudied,
             todayReviewedCount: merged.stats.todayReviewedCount,
+            todayQualifyingCount: merged.stats.todayQualifyingCount ?? 0,
+            todayDuePassCount: merged.stats.todayDuePassCount ?? 0,
+            streakShields: merged.stats.streakShields ?? 0,
+            shieldProgressDays: merged.stats.shieldProgressDays ?? 0,
+            lastDebtRecoveryDate: merged.stats.lastDebtRecoveryDate ?? null,
+            lastShieldUsedDate: merged.stats.lastShieldUsedDate ?? null,
             settings: merged.settings,
             updatedAt: Math.max(merged.updatedAt, serverTime)
           }
@@ -341,10 +362,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         ? {
             stats: {
               streak: serverProfileRows[0].streak,
+              longestStreak: serverProfileRows[0].longestStreak,
               lastStudyDate: serverProfileRows[0].lastStudyDate,
               todayDate: serverProfileRows[0].todayDate,
               todayNewStudied: serverProfileRows[0].todayNewStudied,
-              todayReviewedCount: serverProfileRows[0].todayReviewedCount
+              todayReviewedCount: serverProfileRows[0].todayReviewedCount,
+              todayQualifyingCount: serverProfileRows[0].todayQualifyingCount,
+              todayDuePassCount: serverProfileRows[0].todayDuePassCount,
+              streakShields: serverProfileRows[0].streakShields,
+              shieldProgressDays: serverProfileRows[0].shieldProgressDays,
+              lastDebtRecoveryDate: serverProfileRows[0].lastDebtRecoveryDate,
+              lastShieldUsedDate: serverProfileRows[0].lastShieldUsedDate
             },
             settings: serverProfileRows[0].settings,
             updatedAt: serverProfileRows[0].updatedAt

@@ -10,10 +10,12 @@ import {
   previewAllRatings
 } from '../domain/sm2';
 import { speakText } from '../domain/tts';
+import type { StreakEvaluation } from '../domain/streak';
 import type { AccentPreference, DeckId, EffectiveCard, Rating, UserSettings } from '../types/vocab';
 
 interface StudyViewProps {
   cards: EffectiveCard[];
+  streakEval: StreakEvaluation;
   studyDeckFilter: DeckId;
   studyUnitFilter: string;
   studyQueue: EffectiveCard[];
@@ -42,11 +44,13 @@ interface StudyViewProps {
   onStartPractice: () => void;
   onExitPractice: () => void;
   onGoToVocab: () => void;
+  onOpenStreak: () => void;
   onToast: (msg: string) => void;
 }
 
 export function StudyView({
   cards,
+  streakEval,
   studyDeckFilter,
   studyUnitFilter,
   studyQueue,
@@ -70,6 +74,7 @@ export function StudyView({
   onStartPractice,
   onExitPractice,
   onGoToVocab,
+  onOpenStreak,
   onToast
 }: StudyViewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
@@ -277,10 +282,38 @@ export function StudyView({
         </div>
       </div>
 
+      {/* Streak Risk / Shield Consumed Banner */}
+      {streakEval.mode === 'at_risk_debt' && (
+        <button
+          type="button"
+          onClick={onOpenStreak}
+          className="shrink-0 mb-2 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 flex items-center justify-between text-xs text-rose-800 dark:text-rose-200 text-left transition active:scale-[0.99]"
+        >
+          <span className="font-semibold">
+            ⚠️ Trả nợ cứu chuỗi {streakEval.stats.streak} ngày: {streakEval.progressCount}/{streakEval.targetCount}
+          </span>
+          <span className="font-extrabold underline shrink-0 ml-2">Chi tiết</span>
+        </button>
+      )}
+      {streakEval.mode !== 'at_risk_debt' &&
+        streakEval.shieldSavedYesterday &&
+        streakEval.mode !== 'earned_today' && (
+          <button
+            type="button"
+            onClick={onOpenStreak}
+            className="shrink-0 mb-2 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/70 flex items-center justify-between text-xs text-sky-900 dark:text-sky-200 text-left transition active:scale-[0.99]"
+          >
+            <span className="font-semibold">
+              🛡️ Khiên đã cứu chuỗi hôm qua! Hôm nay cần {streakEval.remainingCount} lượt nữa
+            </span>
+            <span className="font-extrabold underline shrink-0 ml-2">Xem</span>
+          </button>
+        )}
+
       {/* Practice Mode Banner */}
       {practiceMode && (
         <div className="shrink-0 mb-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between text-xs text-amber-800 dark:text-amber-200">
-          <span className="font-semibold">🔄 Ôn tự do (không đổi lịch FSRS)</span>
+          <span className="font-semibold">🔄 Ôn tự do (không đổi lịch FSRS • có tính chuỗi)</span>
           <button
             type="button"
             onClick={onExitPractice}
@@ -570,17 +603,47 @@ export function StudyView({
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-6 bg-white dark:bg-slate-800/80 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 mb-3">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl mb-4 shadow-sm">
-              {practiceMode ? '✅' : '🎉'}
-            </div>
-            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
-              {practiceMode ? 'Hoàn thành lượt ôn tự do!' : 'Hoàn thành mục tiêu hôm nay!'}
-            </h3>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
-              {nextDueMins
-                ? `Còn thẻ đang chờ học lại sau khoảng ${nextDueMins} phút nữa (hệ thống sẽ tự động hiện khi đến giờ).`
-                : 'Bạn đã hoàn thành các thẻ đến hạn (FSRS). Mọi tiến trình đã được lưu an toàn.'}
-            </p>
+            {(() => {
+              const streakIncomplete =
+                !practiceMode &&
+                streakEval.mode !== 'earned_today' &&
+                streakEval.remainingCount > 0;
+              const isDebt = streakIncomplete && streakEval.mode === 'at_risk_debt';
+
+              return (
+                <>
+                  <div
+                    className={`w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-sm ${
+                      isDebt
+                        ? 'bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400'
+                        : streakIncomplete
+                          ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400'
+                          : 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400'
+                    }`}
+                  >
+                    {practiceMode ? '✅' : isDebt ? '⚠️' : streakIncomplete ? '🔥' : '🎉'}
+                  </div>
+                  <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                    {practiceMode
+                      ? 'Hoàn thành lượt ôn tự do!'
+                      : isDebt
+                        ? `Còn thiếu ${streakEval.remainingCount} lượt để cứu chuỗi!`
+                        : streakIncomplete
+                          ? `Chưa đạt mục tiêu chuỗi (${streakEval.progressCount}/${streakEval.targetCount})`
+                          : 'Hoàn thành mục tiêu hôm nay!'}
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
+                    {nextDueMins
+                      ? `Còn thẻ đang chờ học lại sau khoảng ${nextDueMins} phút nữa (hệ thống sẽ tự động hiện khi đến giờ).`
+                      : isDebt
+                        ? `Bạn đã dọn hết thẻ đến hạn nhưng vẫn cần hoàn thành đủ ${streakEval.targetCount} lượt nhớ đúng (Khó/Tốt/Dễ) hôm nay để cứu chuỗi ${streakEval.stats.streak} ngày.`
+                        : streakIncomplete
+                          ? `Bạn đã hoàn thành thẻ trong bộ lọc này, nhưng chuỗi kỷ luật hôm nay cần thêm ${streakEval.remainingCount} lượt nhớ đúng nữa.`
+                          : 'Bạn đã hoàn thành các thẻ đến hạn (FSRS) và giữ vững chuỗi hôm nay. Mọi tiến trình đã được lưu an toàn.'}
+                  </p>
+                </>
+              );
+            })()}
             <div className="mt-5 flex flex-col w-full max-w-xs gap-2.5">
               {practiceMode ? (
                 <button
@@ -592,20 +655,45 @@ export function StudyView({
                 </button>
               ) : (
                 <>
-                  <button
-                    type="button"
-                    onClick={onLoadExtraNew}
-                    className="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition active:scale-[0.98]"
-                  >
-                    + Học thêm 10 từ mới
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onStartPractice}
-                    className="w-full py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 font-semibold text-sm transition active:scale-[0.98]"
-                  >
-                    🔄 Ôn tự do (không đổi lịch FSRS)
-                  </button>
+                  {streakEval.mode !== 'earned_today' && streakEval.remainingCount > 0 ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={onStartPractice}
+                        className={`w-full py-3 px-4 rounded-2xl font-bold text-sm shadow-md transition active:scale-[0.98] ${
+                          streakEval.mode === 'at_risk_debt'
+                            ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-500/20'
+                            : 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/20'
+                        }`}
+                      >
+                        🔄 Ôn tự do (giữ lịch FSRS • có tính chuỗi)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onLoadExtraNew}
+                        className="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition active:scale-[0.98]"
+                      >
+                        + Học thêm 10 từ mới
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={onLoadExtraNew}
+                        className="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition active:scale-[0.98]"
+                      >
+                        + Học thêm 10 từ mới
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onStartPractice}
+                        className="w-full py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 font-semibold text-sm transition active:scale-[0.98]"
+                      >
+                        🔄 Ôn tự do (không đổi lịch FSRS)
+                      </button>
+                    </>
+                  )}
                 </>
               )}
               <button

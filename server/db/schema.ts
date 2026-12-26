@@ -74,10 +74,17 @@ export const userProfiles = pgTable('user_profiles', {
     .primaryKey()
     .references(() => user.id, { onDelete: 'cascade' }),
   streak: integer('streak').notNull().default(0),
+  longestStreak: integer('longest_streak').notNull().default(0),
   lastStudyDate: text('last_study_date'),
   todayDate: text('today_date').notNull(),
   todayNewStudied: integer('today_new_studied').notNull().default(0),
   todayReviewedCount: integer('today_reviewed_count').notNull().default(0),
+  todayQualifyingCount: integer('today_qualifying_count').notNull().default(0),
+  todayDuePassCount: integer('today_due_pass_count').notNull().default(0),
+  streakShields: integer('streak_shields').notNull().default(0),
+  shieldProgressDays: integer('shield_progress_days').notNull().default(0),
+  lastDebtRecoveryDate: text('last_debt_recovery_date'),
+  lastShieldUsedDate: text('last_shield_used_date'),
   settings: jsonb('settings').$type<UserSettings>().notNull(),
   updatedAt: bigint('updated_at', { mode: 'number' }).notNull()
 });

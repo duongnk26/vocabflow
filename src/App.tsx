@@ -6,6 +6,7 @@ import { ConfirmModal, type ConfirmState } from './components/ConfirmModal';
 import { Header } from './components/Header';
 import { ImportChoiceModal } from './components/ImportChoiceModal';
 import { SettingsView } from './components/SettingsView';
+import { StreakModal } from './components/StreakModal';
 import { StudyView } from './components/StudyView';
 import { Toast } from './components/Toast';
 import { VocabView } from './components/VocabView';
@@ -23,6 +24,7 @@ export function App() {
   const [editingCard, setEditingCard] = useState<EffectiveCard | null>(null);
   const [bulkModalOpen, setBulkModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [pendingBackup, setPendingBackup] = useState<ParsedBackup | null>(null);
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
 
@@ -37,7 +39,7 @@ export function App() {
   return (
     <div className="mx-auto w-full max-w-[480px] h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-900 shadow-2xl relative overflow-hidden border-x border-slate-200/70 dark:border-slate-800/80">
       <Header
-        streak={store.stats.streak}
+        streakEval={store.streakEval}
         status={store.saveState}
         userEmail={store.user?.email ?? null}
         userImage={store.user?.image ?? null}
@@ -49,6 +51,7 @@ export function App() {
             setAuthModalOpen(true);
           }
         }}
+        onOpenStreak={() => setStreakModalOpen(true)}
       />
 
       {!store.ready ? (
@@ -63,6 +66,7 @@ export function App() {
           {activeTab === 'study' && (
             <StudyView
               cards={store.cards}
+              streakEval={store.streakEval}
               studyDeckFilter={store.studyDeckFilter}
               studyUnitFilter={store.studyUnitFilter}
               studyQueue={store.studyQueue}
@@ -86,6 +90,7 @@ export function App() {
               onStartPractice={store.startPracticeMode}
               onExitPractice={store.exitPracticeMode}
               onGoToVocab={() => setActiveTab('vocab')}
+              onOpenStreak={() => setStreakModalOpen(true)}
               onToast={showToast}
             />
           )}
@@ -127,6 +132,7 @@ export function App() {
             <SettingsView
               cards={store.cards}
               reviewLogs={store.reviewLogs}
+              streakEval={store.streakEval}
               settings={store.settings}
               isPersisted={store.isPersisted}
               migrationMeta={store.migrationMeta}
@@ -142,6 +148,7 @@ export function App() {
                 if (parsed) setPendingBackup(parsed);
               }}
               onOpenAuth={() => setAuthModalOpen(true)}
+              onOpenStreak={() => setStreakModalOpen(true)}
               onSyncNow={store.syncNow}
               onSignOut={store.signOut}
             />
@@ -198,6 +205,13 @@ export function App() {
         onSignIn={store.signIn}
         onSignUp={store.signUp}
         onGoogleSignIn={store.signInWithGoogle}
+      />
+
+      <StreakModal
+        open={streakModalOpen}
+        streakEval={store.streakEval}
+        onClose={() => setStreakModalOpen(false)}
+        onGoToStudy={() => setActiveTab('study')}
       />
 
       <ConfirmModal state={confirmState} onCancel={() => setConfirmState(null)} />

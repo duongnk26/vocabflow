@@ -8,6 +8,7 @@ import {
   MATURE_INTERVAL_DAYS
 } from '../domain/sm2';
 import { computeFutureDueForecast, computeRetention } from '../domain/stats';
+import { SHIELD_FORGE_DAYS, type StreakEvaluation } from '../domain/streak';
 import type {
   EffectiveCard,
   MigrationMetaRecord,
@@ -20,6 +21,7 @@ import type {
 interface SettingsViewProps {
   cards: EffectiveCard[];
   reviewLogs: ReviewLog[];
+  streakEval: StreakEvaluation;
   settings: UserSettings;
   isPersisted: boolean;
   migrationMeta: MigrationMetaRecord | null;
@@ -32,6 +34,7 @@ interface SettingsViewProps {
   onExportBackup: () => Promise<void>;
   onImportFile: (file: File) => void;
   onOpenAuth: () => void;
+  onOpenStreak: () => void;
   onSyncNow: () => Promise<void>;
   onSignOut: () => Promise<void>;
 }
@@ -53,6 +56,7 @@ function formatSyncTime(ts: number | null): string {
 export function SettingsView({
   cards,
   reviewLogs,
+  streakEval,
   settings,
   isPersisted,
   migrationMeta,
@@ -65,6 +69,7 @@ export function SettingsView({
   onExportBackup,
   onImportFile,
   onOpenAuth,
+  onOpenStreak,
   onSyncNow,
   onSignOut
 }: SettingsViewProps) {
@@ -219,6 +224,40 @@ export function SettingsView({
             </div>
           </div>
         </div>
+
+        {/* Hardcore Streak Summary */}
+        <button
+          type="button"
+          onClick={onOpenStreak}
+          className="mt-3 w-full p-3 rounded-2xl bg-amber-50/60 hover:bg-amber-50 dark:bg-amber-950/25 dark:hover:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50 text-left transition active:scale-[0.99]"
+        >
+          <div className="flex items-center justify-between text-xs mb-1.5">
+            <span className="font-bold text-amber-900 dark:text-amber-200">
+              🔥 Chuỗi kỷ luật: {streakEval.stats.streak} ngày (Kỷ lục: {streakEval.stats.longestStreak ?? streakEval.stats.streak})
+            </span>
+            <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+              Chi tiết →
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300 gap-2 flex-wrap">
+            <span>
+              🛡️ Khiên:{' '}
+              <strong>
+                {(streakEval.stats.streakShields ?? 0) > 0
+                  ? '1/1 Sẵn sàng'
+                  : `${streakEval.stats.shieldProgressDays ?? 0}/${SHIELD_FORGE_DAYS} ngày`}
+              </strong>
+            </span>
+            <span>
+              ⚡ Trả nợ 2×:{' '}
+              <strong>
+                {streakEval.cooldownRemainingDays > 0
+                  ? `Hồi chiêu ${streakEval.cooldownRemainingDays} ngày`
+                  : 'Sẵn sàng'}
+              </strong>
+            </span>
+          </div>
+        </button>
 
         {/* True Retention & 7-day Forecast */}
         <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/70 space-y-3">

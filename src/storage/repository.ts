@@ -5,9 +5,13 @@ import {
   createDefaultStats,
   DEFAULT_DAY_ROLLOVER_HOUR,
   getStudyDateStr,
-  rollDailyCounters,
-  updateStreakOnStudy
+  getStudyDayStartMs
 } from '../domain/date';
+import {
+  applyStudyActionToStreak,
+  reconcileStreakForDay,
+  type StreakMilestone
+} from '../domain/streak';
 import { inferDeck } from '../domain/deckHelpers';
 import { inferCardState, scheduleCardFSRS } from '../domain/sm2';
 import { mergeCardProgress, mergeCustomCard, mergeUserProfile } from '../../server/syncLogic';
@@ -112,7 +116,8 @@ export function composeEffectiveCards(
       difficulty: progress?.difficulty ?? null,
       isSuspended: Boolean(progress?.isSuspended),
       buriedUntil: progress?.buriedUntil ?? null,
-      resetAt: progress?.resetAt ?? null
+      resetAt: progress?.resetAt ?? null,
+      progressUpdatedAt: progress?.updatedAt ?? null
     });
   }
 
@@ -168,7 +173,8 @@ export function composeEffectiveCards(
       difficulty: progress?.difficulty ?? null,
       isSuspended: Boolean(progress?.isSuspended),
       buriedUntil: progress?.buriedUntil ?? null,
-      resetAt: progress?.resetAt ?? null
+      resetAt: progress?.resetAt ?? null,
+      progressUpdatedAt: progress?.updatedAt ?? null
     });
   }
 
@@ -366,15 +372,21 @@ export class VocabRepository {
     };
 
     const rolloverHour = profile.settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
-    const rolledStats = rollDailyCounters(profile.stats, new Date(), rolloverHour);
+    const reconciled = reconcileStreakForDay(profile.stats, new Date(), rolloverHour);
+    const rolledStats = reconciled.stats;
     let profileUpdatedAt = profile.updatedAt;
-    if (rolledStats !== profile.stats) {
+    if (reconciled.changed) {
       profileUpdatedAt = Date.now();
-      await this.db.meta.put({
-        key: 'profile',
-        stats: rolledStats,
-        settings: profile.settings,
-        updatedAt: profileUpdatedAt
+      await this.db.transaction('rw', [this.db.meta], async () => {
+        await this.db.meta.put({
+          key: 'profile',
+          stats: rolledStats,
+          settings: profile.settings,
+          updatedAt: profileUpdatedAt
+        });
+        if (reconciled.shieldConsumedYesterday || reconciled.streakBroken) {
+          await markDirty(this.db, { profileDirty: true });
+        }
       });
     }
 
@@ -392,15 +404,81 @@ export class VocabRepository {
     };
   }
 
+  async reconcileToday(nowMs: number = Date.now()): Promise<{
+    stats: UserStats;
+    changed: boolean;
+    shieldConsumedYesterday: boolean;
+    streakBroken: boolean;
+  }> {
+    const profileRaw = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
+    const settings = profileRaw?.settings || { ...DEFAULT_SETTINGS };
+    const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+    const reconciled = reconcileStreakForDay(profileRaw?.stats, new Date(nowMs), rolloverHour);
+
+    if (reconciled.changed) {
+      await this.db.transaction('rw', [this.db.meta], async () => {
+        await this.db.meta.put({
+          key: 'profile',
+          stats: reconciled.stats,
+          settings,
+          updatedAt: nowMs
+        });
+        if (reconciled.shieldConsumedYesterday || reconciled.streakBroken) {
+          await markDirty(this.db, { profileDirty: true });
+        }
+      });
+    }
+
+    return reconciled;
+  }
+
+  async recordPracticePass(
+    currentCards: EffectiveCard[],
+    nowMs: number = Date.now()
+  ): Promise<{ stats: UserStats; milestone: StreakMilestone }> {
+    let updatedStats!: UserStats;
+    let milestone: StreakMilestone = 'none';
+
+    await this.db.transaction('rw', [this.db.meta], async () => {
+      const profile = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
+      const baseSettings = profile?.settings || { ...DEFAULT_SETTINGS };
+      const rolloverHour = baseSettings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+      const baseStats = profile?.stats || createDefaultStats(new Date(nowMs), rolloverHour);
+
+      const applied = applyStudyActionToStreak(baseStats, {
+        rating: 3,
+        wasExistingDueCard: false,
+        isPractice: true,
+        cardsAfterAction: currentCards,
+        now: new Date(nowMs),
+        rolloverHour
+      });
+      updatedStats = applied.stats;
+      milestone = applied.milestone;
+
+      await this.db.meta.put({
+        key: 'profile',
+        stats: updatedStats,
+        settings: baseSettings,
+        updatedAt: nowMs
+      });
+      await markDirty(this.db, { profileDirty: true });
+    });
+
+    return { stats: updatedStats, milestone };
+  }
+
   async recordReview(
     card: EffectiveCard,
     rating: Rating,
-    nowMs: number = Date.now()
+    nowMs: number = Date.now(),
+    currentCards?: EffectiveCard[]
   ): Promise<{
     progress: CardProgress;
     stats: UserStats;
     reviewLog: ReviewLog;
     becameLeech: boolean;
+    milestone: StreakMilestone;
     undoSnapshot: ReviewUndoSnapshot;
   }> {
     const profileBefore = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
@@ -417,6 +495,8 @@ export class VocabRepository {
     });
 
     const wasNew = card.isNew || card.state === 'new';
+    const tomorrowStartMs = getStudyDayStartMs(new Date(nowMs), rolloverHour, 1);
+    const wasExistingDueCard = !wasNew && !card.isSuspended && card.nextReview < tomorrowStartMs;
     const deckId = inferDeck(card);
     const previousProgress = (await this.db.cardProgress.get(card.id)) ?? null;
 
@@ -450,49 +530,120 @@ export class VocabRepository {
 
     let updatedStats!: UserStats;
     let previousStats!: UserStats;
+    let milestone: StreakMilestone = 'none';
 
-    await this.db.transaction('rw', [this.db.cardProgress, this.db.reviewLogs, this.db.meta], async () => {
-      const profile = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
-      previousStats = profile?.stats
-        ? JSON.parse(JSON.stringify(profile.stats))
-        : createDefaultStats(new Date(nowMs), rolloverHour);
-      const baseStats = profile?.stats || createDefaultStats(new Date(nowMs), rolloverHour);
+    await this.db.transaction(
+      'rw',
+      [this.db.cardProgress, this.db.userCustomCards, this.db.reviewLogs, this.db.meta],
+      async () => {
+        const profile = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
+        previousStats = profile?.stats
+          ? JSON.parse(JSON.stringify(profile.stats))
+          : createDefaultStats(new Date(nowMs), rolloverHour);
+        const baseStats = profile?.stats || createDefaultStats(new Date(nowMs), rolloverHour);
 
-      updatedStats = updateStreakOnStudy(baseStats, new Date(nowMs), rolloverHour);
-      if (wasNew) {
-        updatedStats.todayNewStudied += 1;
-        updatedStats.todayNewByDeck = {
-          ...(updatedStats.todayNewByDeck || {}),
-          [deckId]: (updatedStats.todayNewByDeck?.[deckId] || 0) + 1
-        };
-      } else if (card.state === 'review') {
-        updatedStats.todayReviewedByDeck = {
-          ...(updatedStats.todayReviewedByDeck || {}),
-          [deckId]: (updatedStats.todayReviewedByDeck?.[deckId] || 0) + 1
-        };
+        let cardsAfterAction: EffectiveCard[];
+        if (currentCards) {
+          let found = false;
+          cardsAfterAction = currentCards.map((c) => {
+            if (c.id !== card.id) return c;
+            found = true;
+            return {
+              ...c,
+              repetitions: progress.repetitions,
+              interval: progress.interval,
+              easeFactor: progress.easeFactor,
+              nextReview: progress.nextReview,
+              isNew: false,
+              lastReviewed: progress.lastReviewed,
+              state: progress.state ?? c.state,
+              stepIndex: progress.stepIndex ?? 0,
+              lapses: progress.lapses ?? c.lapses,
+              stability: progress.stability ?? null,
+              difficulty: progress.difficulty ?? null,
+              isSuspended: Boolean(progress.isSuspended),
+              buriedUntil: null,
+              resetAt: progress.resetAt ?? null,
+              progressUpdatedAt: nowMs
+            };
+          });
+          if (!found) {
+            cardsAfterAction.push({
+              ...card,
+              repetitions: progress.repetitions,
+              interval: progress.interval,
+              easeFactor: progress.easeFactor,
+              nextReview: progress.nextReview,
+              isNew: false,
+              lastReviewed: progress.lastReviewed,
+              state: progress.state ?? card.state,
+              stepIndex: progress.stepIndex ?? 0,
+              lapses: progress.lapses ?? card.lapses,
+              stability: progress.stability ?? null,
+              difficulty: progress.difficulty ?? null,
+              isSuspended: Boolean(progress.isSuspended),
+              buriedUntil: null,
+              resetAt: progress.resetAt ?? null,
+              progressUpdatedAt: nowMs
+            });
+          }
+        } else {
+          const [allProgress, allCustom] = await Promise.all([
+            this.db.cardProgress.toArray(),
+            this.db.userCustomCards.toArray()
+          ]);
+          const replaced = allProgress.some((p) => p.cardId === progress.cardId)
+            ? allProgress.map((p) => (p.cardId === progress.cardId ? progress : p))
+            : [...allProgress, progress];
+          cardsAfterAction = composeEffectiveCards(this.catalog, replaced, allCustom);
+        }
+
+        const applied = applyStudyActionToStreak(baseStats, {
+          rating,
+          wasExistingDueCard,
+          isPractice: false,
+          cardsAfterAction,
+          now: new Date(nowMs),
+          rolloverHour
+        });
+        updatedStats = applied.stats;
+        milestone = applied.milestone;
+
+        if (wasNew) {
+          updatedStats.todayNewStudied += 1;
+          updatedStats.todayNewByDeck = {
+            ...(updatedStats.todayNewByDeck || {}),
+            [deckId]: (updatedStats.todayNewByDeck?.[deckId] || 0) + 1
+          };
+        } else if (card.state === 'review') {
+          updatedStats.todayReviewedByDeck = {
+            ...(updatedStats.todayReviewedByDeck || {}),
+            [deckId]: (updatedStats.todayReviewedByDeck?.[deckId] || 0) + 1
+          };
+        }
+
+        await this.db.cardProgress.put(progress);
+        await this.db.reviewLogs.put(reviewLog);
+        await this.db.meta.put({
+          key: 'profile',
+          stats: updatedStats,
+          settings: baseSettings,
+          updatedAt: nowMs
+        });
+        await markDirty(this.db, {
+          progressIds: [card.id],
+          reviewLogIds: [reviewLog.id],
+          profileDirty: true
+        });
       }
-      updatedStats.todayReviewedCount += 1;
-
-      await this.db.cardProgress.put(progress);
-      await this.db.reviewLogs.put(reviewLog);
-      await this.db.meta.put({
-        key: 'profile',
-        stats: updatedStats,
-        settings: baseSettings,
-        updatedAt: nowMs
-      });
-      await markDirty(this.db, {
-        progressIds: [card.id],
-        reviewLogIds: [reviewLog.id],
-        profileDirty: true
-      });
-    });
+    );
 
     return {
       progress,
       stats: updatedStats,
       reviewLog,
       becameLeech: scheduled.becameLeech,
+      milestone,
       undoSnapshot: {
         cardId: card.id,
         previousProgress,

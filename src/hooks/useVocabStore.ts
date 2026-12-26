@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createBackupV2Payload, exportBackupJSON, parseBackupJSON, type ParsedBackup } from '../domain/backup';
-import { createDefaultStats, DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
+import { createDefaultStats, DEFAULT_DAY_ROLLOVER_HOUR, getStudyDateStr } from '../domain/date';
+import {
+  evaluateStreakStatus,
+  type StreakMilestone
+} from '../domain/streak';
 import {
   buildPracticeQueue,
   buildStudyQueue,
@@ -232,15 +236,39 @@ export function useVocabStore(showToast: (msg: string) => void) {
     });
   }, []);
 
+  // Derived hardcore streak evaluation
+  const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+  const streakEval = useMemo(
+    () => evaluateStreakStatus(stats, cards, new Date(nowTick), rolloverHour),
+    [stats, cards, nowTick, rolloverHour]
+  );
+
+  // Live day-rollover reconciliation (consumes shield / detects debt / resets expired streak)
+  const currentStudyDateStr = getStudyDateStr(new Date(nowTick), rolloverHour);
+  useEffect(() => {
+    if (!ready) return;
+    if (stats.todayDate === currentStudyDateStr) return;
+    let active = true;
+    void repository.reconcileToday(nowTick).then((res) => {
+      if (!active || !res.changed) return;
+      setStats(res.stats);
+      if (res.shieldConsumedYesterday || res.streakBroken) {
+        queueBackgroundSync();
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [ready, currentStudyDateStr, stats.todayDate, nowTick, queueBackgroundSync]);
+
   // Derived study queue (Anki-style intraday learning + review + new)
   const queueResult = useMemo(() => {
-    const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
     if (practiceMode) {
       const practiceAll = buildPracticeQueue(
         cards,
         studyDeckFilter,
         studyUnitFilter,
-        25,
+        35,
         nowTick,
         rolloverHour
       );
@@ -302,26 +330,45 @@ export function useVocabStore(showToast: (msg: string) => void) {
     return () => clearTimeout(timer);
   }, [queueResult.nextLearningDueAt, nowTick]);
 
+  const announceStreakMilestone = useCallback(
+    (milestone: StreakMilestone, nextStreak: number) => {
+      if (milestone === 'earned_daily_and_shield') {
+        showToast(`🔥 Đạt chuỗi ${nextStreak} ngày & 🛡️ rèn thành công Khiên kỷ luật (tối đa 1)!`);
+      } else if (milestone === 'rescued_debt') {
+        showToast(`⚡ Cứu chuỗi thành công! Chuỗi đã lên ${nextStreak} ngày (hồi chiêu trả nợ 14 ngày).`);
+      } else if (milestone === 'earned_daily') {
+        showToast(`🔥 Hoàn thành mục tiêu hôm nay! Chuỗi hiện tại: ${nextStreak} ngày.`);
+      }
+    },
+    [showToast]
+  );
+
   const rateCard = useCallback(
     async (rating: Rating) => {
       if (!currentCard) return;
       setReviewAttemptSeq((prev) => prev + 1);
 
-      // Practice mode reviews ahead WITHOUT mutating FSRS schedules
+      // Practice mode reviews ahead WITHOUT mutating FSRS schedules, but counts passed recalls for Hardcore Streak
       if (practiceMode) {
         if (rating === 1) {
           setPracticeDismissedIds((prev) => prev.filter((id) => id !== currentCard.id));
         } else {
           setPracticeDismissedIds((prev) => [...prev, currentCard.id]);
           setSessionCompleted((prev) => prev + 1);
+          const now = Date.now();
+          const { stats: nextStats, milestone } = await repository.recordPracticePass(cards, now);
+          setStats(nextStats);
+          setNowTick(now);
+          announceStreakMilestone(milestone, nextStats.streak);
+          queueBackgroundSync();
         }
         return;
       }
 
       setSaveState('saving');
       const now = Date.now();
-      const { progress, stats: nextStats, reviewLog, becameLeech, undoSnapshot } =
-        await repository.recordReview(currentCard, rating, now);
+      const { progress, stats: nextStats, reviewLog, becameLeech, milestone, undoSnapshot } =
+        await repository.recordReview(currentCard, rating, now, cards);
 
       setCards((prev) =>
         prev.map((c) =>
@@ -341,7 +388,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
                 difficulty: progress.difficulty ?? null,
                 isSuspended: Boolean(progress.isSuspended),
                 buriedUntil: progress.buriedUntil ?? null,
-                resetAt: progress.resetAt ?? null
+                resetAt: progress.resetAt ?? null,
+                progressUpdatedAt: now
               }
             : c
         )
@@ -355,13 +403,15 @@ export function useVocabStore(showToast: (msg: string) => void) {
         setSessionCompleted((prev) => prev + 1);
       }
 
-      if (becameLeech) {
+      if (milestone !== 'none') {
+        announceStreakMilestone(milestone, nextStats.streak);
+      } else if (becameLeech) {
         showToast(`⚠️ "${currentCard.word}" đã quên ${progress.lapses} lần (Leech). Hãy thêm ghi chú mẹo nhớ!`);
       }
 
       queueBackgroundSync();
     },
-    [currentCard, practiceMode, queueBackgroundSync, showToast]
+    [announceStreakMilestone, cards, currentCard, practiceMode, queueBackgroundSync, showToast]
   );
 
   const undoLastReview = useCallback(async () => {
@@ -653,6 +703,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
     ready,
     cards,
     stats,
+    streakEval,
     settings,
     reviewLogs,
     isPersisted,

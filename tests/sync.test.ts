@@ -119,4 +119,82 @@ describe('Cloud sync conflict resolution', () => {
     expect(union).toHaveLength(2);
     expect(union.map((r) => r.id)).toEqual(['r1', 'r2']);
   });
+
+  it('merges hardcore streak fields, respects cooldown dates and explicit breaks, and preserves cloud streak on empty login', () => {
+    const baseSettings = {
+      accent: 'en-US' as const,
+      autoPlay: false,
+      dailyNewLimit: 15,
+      theme: 'system' as const
+    };
+
+    // 1. Fresh empty device login preserves active cloud streak & shield
+    const cloudActive = {
+      stats: {
+        streak: 18,
+        longestStreak: 25,
+        lastStudyDate: '2026-12-25',
+        todayDate: '2026-12-26',
+        todayNewStudied: 0,
+        todayReviewedCount: 0,
+        todayQualifyingCount: 6,
+        todayDuePassCount: 4,
+        streakShields: 1,
+        shieldProgressDays: 0,
+        lastDebtRecoveryDate: '2026-12-01',
+        lastShieldUsedDate: null
+      },
+      settings: baseSettings,
+      updatedAt: 1000
+    };
+    const emptyFreshDevice = {
+      stats: {
+        streak: 0,
+        longestStreak: 0,
+        lastStudyDate: null,
+        todayDate: '2026-12-26',
+        todayNewStudied: 0,
+        todayReviewedCount: 0,
+        todayQualifyingCount: 0,
+        todayDuePassCount: 0,
+        streakShields: 0,
+        shieldProgressDays: 0,
+        lastDebtRecoveryDate: null,
+        lastShieldUsedDate: null
+      },
+      settings: baseSettings,
+      updatedAt: 2000
+    };
+    const mergedFresh = mergeUserProfile(cloudActive, emptyFreshDevice);
+    expect(mergedFresh.stats.streak).toBe(18);
+    expect(mergedFresh.stats.longestStreak).toBe(25);
+    expect(mergedFresh.stats.streakShields).toBe(1);
+    expect(mergedFresh.stats.todayQualifyingCount).toBe(6);
+    expect(mergedFresh.stats.todayDuePassCount).toBe(4);
+    expect(mergedFresh.stats.lastDebtRecoveryDate).toBe('2026-12-01');
+
+    // 2. Explicit streak break on newer device resets active streak while preserving longestStreak
+    const brokenNewer = {
+      stats: {
+        streak: 0,
+        longestStreak: 25,
+        lastStudyDate: null,
+        todayDate: '2026-12-29',
+        todayNewStudied: 0,
+        todayReviewedCount: 0,
+        streakShields: 0,
+        shieldProgressDays: 0,
+        brokenStreakCount: 18,
+        brokenStreakDate: '2026-12-29'
+      },
+      settings: baseSettings,
+      updatedAt: 5000
+    };
+    const mergedBreak = mergeUserProfile(cloudActive, brokenNewer);
+    expect(mergedBreak.stats.streak).toBe(0);
+    expect(mergedBreak.stats.lastStudyDate).toBeNull();
+    expect(mergedBreak.stats.streakShields).toBe(0);
+    expect(mergedBreak.stats.longestStreak).toBe(25);
+    expect(mergedBreak.stats.brokenStreakCount).toBe(18);
+  });
 });

@@ -118,6 +118,8 @@ export function rollDailyCounters(
     todayDate: todayLocal,
     todayNewStudied: 0,
     todayReviewedCount: 0,
+    todayQualifyingCount: 0,
+    todayDuePassCount: 0,
     todayNewByDeck: {},
     todayReviewedByDeck: {}
   };
@@ -206,12 +208,19 @@ export function createDefaultStats(
 ): UserStats {
   return {
     streak: 0,
+    longestStreak: 0,
     lastStudyDate: null,
     todayDate: getStudyDateStr(now, rolloverHour),
     todayNewStudied: 0,
     todayReviewedCount: 0,
+    todayQualifyingCount: 0,
+    todayDuePassCount: 0,
     todayNewByDeck: {},
     todayReviewedByDeck: {},
+    streakShields: 0,
+    shieldProgressDays: 0,
+    lastDebtRecoveryDate: null,
+    lastShieldUsedDate: null,
     utcMigrationGracePending: false
   };
 }
