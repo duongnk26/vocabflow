@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Cloud, Moon, Sun } from 'lucide-react';
 import type { StreakEvaluation } from '../domain/streak';
+import { KiwiMascot } from './KiwiMascot';
 
 export type SaveIndicatorState = 'saved_local' | 'saving' | 'synced' | 'syncing' | 'offline_pending' | 'error';
 
@@ -102,11 +103,11 @@ export function Header({
       className="px-4 pb-3 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between shrink-0 z-20"
     >
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-base shadow-md shadow-indigo-500/20 shrink-0">
-          VF
+        <div className="w-9 h-9 rounded-xl overflow-hidden shadow-md shadow-violet-500/20 shrink-0">
+          <KiwiMascot size={36} backdrop sticker showGlasses aria-label="KiwiVocab" />
         </div>
         <div className="min-w-0">
-          <h1 className="text-base font-bold tracking-tight leading-none">VocabFlow</h1>
+          <h1 className="text-base font-bold tracking-tight leading-none">KiwiVocab</h1>
           <div className={`flex items-center gap-1.5 mt-1 text-[11px] font-medium ${cfg.text}`}>
             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${cfg.dot}`} />
             <span className="truncate">{cfg.label}</span>

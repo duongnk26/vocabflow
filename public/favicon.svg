@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <clipPath id="fl"><path d="M 38 39 C 26 44, 17 59, 13.5 77 C 11.5 87, 14.5 95, 21.5 95 C 27.5 95, 32 88, 34.5 76 C 36 68, 37.5 54, 38 39 Z"/></clipPath>
+    <clipPath id="fr"><path d="M 90 39 C 102 44, 111 59, 114.5 77 C 116.5 87, 113.5 95, 106.5 95 C 100.5 95, 96 88, 93.5 76 C 92 68, 90.5 54, 90 39 Z"/></clipPath>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#7C3AED"/>
+  <g transform="translate(64 64) scale(0.86) translate(-64 -60)">
+    <g stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M 38 39 C 26 44, 17 59, 13.5 77 C 11.5 87, 14.5 95, 21.5 95 C 27.5 95, 32 88, 34.5 76 C 36 68, 37.5 54, 38 39 Z"/>
+      <path d="M 90 39 C 102 44, 111 59, 114.5 77 C 116.5 87, 113.5 95, 106.5 95 C 100.5 95, 96 88, 93.5 76 C 92 68, 90.5 54, 90 39 Z"/>
+      <path d="M 64 25 C 83 25, 94.5 36.5, 96.5 52 C 98.5 63, 102 70.5, 99.5 79.5 C 96 90, 82 95, 64 95 C 46 95, 32 90, 28.5 79.5 C 26 70.5, 29.5 63, 31.5 52 C 33.5 36.5, 45 25, 64 25 Z"/>
+    </g>
+    <path d="M 38 39 C 26 44, 17 59, 13.5 77 C 11.5 87, 14.5 95, 21.5 95 C 27.5 95, 32 88, 34.5 76 C 36 68, 37.5 54, 38 39 Z" fill="#DDD6FE"/>
+    <path d="M 6 77 Q 22 71, 40 77 L 40 102 L 6 102 Z" fill="#6D28D9" clip-path="url(#fl)"/>
+    <path d="M 38 39 C 26 44, 17 59, 13.5 77 C 11.5 87, 14.5 95, 21.5 95 C 27.5 95, 32 88, 34.5 76 C 36 68, 37.5 54, 38 39 Z" stroke="#0F172A" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 90 39 C 102 44, 111 59, 114.5 77 C 116.5 87, 113.5 95, 106.5 95 C 100.5 95, 96 88, 93.5 76 C 92 68, 90.5 54, 90 39 Z" fill="#DDD6FE"/>
+    <path d="M 88 77 Q 106 71, 122 77 L 122 102 L 88 102 Z" fill="#6D28D9" clip-path="url(#fr)"/>
+    <path d="M 90 39 C 102 44, 111 59, 114.5 77 C 116.5 87, 113.5 95, 106.5 95 C 100.5 95, 96 88, 93.5 76 C 92 68, 90.5 54, 90 39 Z" stroke="#0F172A" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 64 25 C 83 25, 94.5 36.5, 96.5 52 C 98.5 63, 102 70.5, 99.5 79.5 C 96 90, 82 95, 64 95 C 46 95, 32 90, 28.5 79.5 C 26 70.5, 29.5 63, 31.5 52 C 33.5 36.5, 45 25, 64 25 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="49" cy="61" rx="4.2" ry="5.2" fill="#0F172A"/>
+    <ellipse cx="79" cy="61" rx="4.2" ry="5.2" fill="#0F172A"/>
+    <path d="M 60.5 70 L 64 73 L 67.5 70" stroke="#0F172A" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

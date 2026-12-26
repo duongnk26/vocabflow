@@ -1,10 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#7c3aed"/>
-    </linearGradient>
+    <clipPath id="il"><path d="M 38 39 C 26 44, 17 59, 13.5 77 C 11.5 87, 14.5 95, 21.5 95 C 27.5 95, 32 88, 34.5 76 C 36 68, 37.5 54, 38 39 Z"/></clipPath>
+    <clipPath id="ir"><path d="M 90 39 C 102 44, 111 59, 114.5 77 C 116.5 87, 113.5 95, 106.5 95 C 100.5 95, 96 88, 93.5 76 C 92 68, 90.5 54, 90 39 Z"/></clipPath>
+    <clipPath id="ih"><path d="M 64 25 C 83 25, 94.5 36.5, 96.5 52 C 98.5 63, 102 70.5, 99.5 79.5 C 96 90, 82 95, 64 95 C 46 95, 32 90, 28.5 79.5 C 26 70.5, 29.5 63, 31.5 52 C 33.5 36.5, 45 25, 64 25 Z"/></clipPath>
   </defs>
-  <rect width="128" height="128" rx="30" fill="url(#g)"/>
-  <text x="64" y="82" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="56" font-weight="800" fill="#ffffff" letter-spacing="-2">VF</text>
+  <!-- Layer 1: Backdrop (full bleed for maskable + standard) -->
+  <rect width="128" height="128" rx="28" fill="#7C3AED"/>
+  <!-- Centered inside 72% maskable safe zone -->
+  <g transform="translate(64 64) scale(0.76) translate(-64 -62)">
+    <!-- Layer 2: Sticker Halo -->
+    <g stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M 38 39 C 26 44, 17 59, 13.5 77 C 11.5 87, 14.5 95, 21.5 95 C 27.5 95, 32 88, 34.5 76 C 36 68, 37.5 54, 38 39 Z"/>
+      <path d="M 90 39 C 102 44, 111 59, 114.5 77 C 116.5 87, 113.5 95, 106.5 95 C 100.5 95, 96 88, 93.5 76 C 92 68, 90.5 54, 90 39 Z"/>
+      <path d="M 64 25 C 83 25, 94.5 36.5, 96.5 52 C 98.5 63, 102 70.5, 99.5 79.5 C 96 90, 82 95, 64 95 C 46 95, 32 90, 28.5 79.5 C 26 70.5, 29.5 63, 31.5 52 C 33.5 36.5, 45 25, 64 25 Z"/>
+    </g>
+    <!-- Layer 3: Base -->
+    <path d="M 38 39 C 26 44, 17 59, 13.5 77 C 11.5 87, 14.5 95, 21.5 95 C 27.5 95, 32 88, 34.5 76 C 36 68, 37.5 54, 38 39 Z" fill="#DDD6FE"/>
+    <path d="M 6 77 Q 22 71, 40 77 L 40 102 L 6 102 Z" fill="#6D28D9" clip-path="url(#il)"/>
+    <path d="M 38 39 C 26 44, 17 59, 13.5 77 C 11.5 87, 14.5 95, 21.5 95 C 27.5 95, 32 88, 34.5 76 C 36 68, 37.5 54, 38 39 Z" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 90 39 C 102 44, 111 59, 114.5 77 C 116.5 87, 113.5 95, 106.5 95 C 100.5 95, 96 88, 93.5 76 C 92 68, 90.5 54, 90 39 Z" fill="#DDD6FE"/>
+    <path d="M 88 77 Q 106 71, 122 77 L 122 102 L 88 102 Z" fill="#6D28D9" clip-path="url(#ir)"/>
+    <path d="M 90 39 C 102 44, 111 59, 114.5 77 C 116.5 87, 113.5 95, 106.5 95 C 100.5 95, 96 88, 93.5 76 C 92 68, 90.5 54, 90 39 Z" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 64 25 C 83 25, 94.5 36.5, 96.5 52 C 98.5 63, 102 70.5, 99.5 79.5 C 96 90, 82 95, 64 95 C 46 95, 32 90, 28.5 79.5 C 26 70.5, 29.5 63, 31.5 52 C 33.5 36.5, 45 25, 64 25 Z" fill="#FFFFFF"/>
+    <path d="M 24 80 C 36 90.5, 50 92, 64 92 C 78 92, 92 90.5, 104 80 L 104 99 L 24 99 Z" fill="#EDE9FE" clip-path="url(#ih)"/>
+    <path d="M 64 25 C 83 25, 94.5 36.5, 96.5 52 C 98.5 63, 102 70.5, 99.5 79.5 C 96 90, 82 95, 64 95 C 46 95, 32 90, 28.5 79.5 C 26 70.5, 29.5 63, 31.5 52 C 33.5 36.5, 45 25, 64 25 Z" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="42" cy="74" rx="6.2" ry="3.4" fill="#FDA4AF" opacity="0.58"/>
+    <ellipse cx="86" cy="74" rx="6.2" ry="3.4" fill="#FDA4AF" opacity="0.58"/>
+    <!-- Layer 4: Default Expression -->
+    <ellipse cx="49" cy="61" rx="3.4" ry="4.4" fill="#0F172A"/>
+    <ellipse cx="79" cy="61" rx="3.4" ry="4.4" fill="#0F172A"/>
+    <path d="M 61.5 68.5 L 64 70.5 L 66.5 68.5" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 59 74.5 Q 61.5 77, 64 74.5 Q 66.5 77, 69 74.5" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Layer 5: Round Glasses -->
+    <g stroke="#0F172A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <circle cx="49" cy="61" r="10.2" fill="#DDD6FE" fill-opacity="0.18"/>
+      <circle cx="79" cy="61" r="10.2" fill="#DDD6FE" fill-opacity="0.18"/>
+      <path d="M 59.2 61 Q 64 59, 68.8 61"/>
+    </g>
+    <!-- Ambient Sparkle -->
+    <path d="M 109 14 Q 109 21, 116 21 Q 109 21, 109 28 Q 109 21, 102 21 Q 109 21, 109 14 Z" fill="#A78BFA"/>
+  </g>
 </svg>

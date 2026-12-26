@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { KiwiMascot } from './KiwiMascot';
 import type { BuiltInDeckId } from '../types/vocab';
 
 export interface OnboardingChoice {
@@ -73,11 +74,20 @@ export function OnboardingModal({ open, onComplete }: OnboardingModalProps) {
         className="sheet-enter w-full max-w-[460px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 space-y-4"
       >
         <div className="text-center space-y-1.5 pt-1">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-xl font-black shadow-md shadow-indigo-500/25">
-            VF
+          <div className="w-16 h-16 mx-auto rounded-2xl overflow-hidden shadow-md shadow-violet-500/25">
+            <KiwiMascot
+              size={64}
+              expression="happy"
+              backdrop
+              sticker
+              showGlasses
+              showFlashcard
+              animated
+              aria-label="KiwiVocab mascot"
+            />
           </div>
           <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-            Chào mừng đến với VocabFlow
+            Chào mừng đến với KiwiVocab
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             Chọn mục tiêu học chính để bắt đầu ngay. Bạn có thể chuyển đổi qua lại cả 3 kho từ bất cứ lúc nào.

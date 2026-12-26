@@ -1,0 +1,62 @@
+/* Kiwi Brand Kit — Base Tokens & Motion (KiwiVocab Indigo/Violet Colorway) */
+
+.kiwi-mascot-tokens {
+  /* Immutable core tokens */
+  --kiwi-ink: #0F172A;
+  --kiwi-fur: #FFFFFF;
+  --kiwi-blush: #FDA4AF;
+  --kiwi-halo: none;
+  --kiwi-ground: #E2E8F0;
+  --kiwi-card: #FFFFFF;
+  --kiwi-card-border: #CBD5E1;
+  --kiwi-muted: #94A3B8;
+
+  /* KiwiVocab colorway tokens (Indigo/Violet) */
+  --kiwi-ear-top: #DDD6FE;
+  --kiwi-ear-tip: #6D28D9;
+  --kiwi-accent: #A78BFA;
+  --kiwi-primary: #7C3AED;
+  --kiwi-shade: #EDE9FE;
+  --kiwi-soft: #F5F3FF;
+}
+
+.dark .kiwi-mascot-tokens,
+.kiwi-mascot-tokens[data-mascot-theme='dark'] {
+  --kiwi-ink: #0F172A;
+  --kiwi-fur: #F8FAFC;
+  --kiwi-blush: #FB7185;
+  --kiwi-halo: #F8FAFC;
+  --kiwi-ground: #1E293B;
+  --kiwi-card: #1E293B;
+  --kiwi-card-border: #334155;
+  --kiwi-muted: #64748B;
+
+  /* KiwiVocab dark colorway tokens */
+  --kiwi-ear-top: #C4B5FD;
+  --kiwi-ear-tip: #7C3AED;
+  --kiwi-accent: #C4B5FD;
+  --kiwi-primary: #8B5CF6;
+  --kiwi-shade: #CBD5E1;
+  --kiwi-soft: #2E1065;
+}
+
+/* Optional sticker-style white outline */
+.kiwi-mascot-tokens[data-mascot-sticker='true'] {
+  --kiwi-halo: #FFFFFF;
+}
+
+@keyframes kiwi-gentle-breathe {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scaleY(1.015);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kiwi-mascot-animated {
+    animation: kiwi-gentle-breathe 3.6s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+}
