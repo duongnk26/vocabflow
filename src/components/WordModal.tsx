@@ -6,14 +6,17 @@ import {
   parseLexicalListInput,
   VALID_BAND_TARGETS
 } from '../domain/lexical';
-import type { EffectiveCard, IeltsBandTarget } from '../types/vocab';
+import type { CustomDeck, DeckId, EffectiveCard, IeltsBandTarget } from '../types/vocab';
 
 interface WordModalProps {
   open: boolean;
   editingCard: EffectiveCard | null;
+  customDecks: CustomDeck[];
+  defaultDeck?: DeckId;
   onClose: () => void;
   onSave: (input: {
     id?: string;
+    deck?: DeckId;
     word: string;
     pos: string;
     ipa: string;
@@ -29,7 +32,15 @@ interface WordModalProps {
   }) => Promise<void>;
 }
 
-export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps) {
+export function WordModal({
+  open,
+  editingCard,
+  customDecks,
+  defaultDeck,
+  onClose,
+  onSave
+}: WordModalProps) {
+  const [deck, setDeck] = useState<DeckId>('ielts4to6');
   const [word, setWord] = useState('');
   const [pos, setPos] = useState('noun');
   const [ipa, setIpa] = useState('');
@@ -48,6 +59,7 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
   useEffect(() => {
     if (!open) return;
     if (editingCard) {
+      setDeck(editingCard.deck);
       setWord(editingCard.word);
       setPos(editingCard.pos || 'noun');
       setIpa(editingCard.ipa || '');
@@ -62,6 +74,7 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
       setBandTarget(editingCard.bandTarget || '');
       setLexicalOpen(hasLexicalEnrichment(editingCard) || Boolean(editingCard.bandTarget));
     } else {
+      setDeck(defaultDeck || 'ielts4to6');
       setWord('');
       setPos('noun');
       setIpa('');
@@ -78,7 +91,7 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
     }
     const t = setTimeout(() => wordInputRef.current?.focus(), 100);
     return () => clearTimeout(t);
-  }, [open, editingCard]);
+  }, [open, editingCard, defaultDeck]);
 
   if (!open) return null;
 
@@ -115,6 +128,7 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
             const parsedWf = parseLexicalListInput(wordFamilyText);
             await onSave({
               id: editingCard?.id,
+              deck: editingCard?.isCatalog ? editingCard.deck : deck,
               word: word.trim(),
               pos,
               ipa: ipa.trim(),
@@ -131,6 +145,38 @@ export function WordModal({ open, editingCard, onClose, onSave }: WordModalProps
           }}
           className="flex-1 overflow-y-auto space-y-3 py-3 no-scrollbar"
         >
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              Bộ từ (Deck)
+            </label>
+            <select
+              value={deck}
+              disabled={Boolean(editingCard?.isCatalog)}
+              onChange={(e) => setDeck(e.target.value as DeckId)}
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 disabled:opacity-60 text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <optgroup label="Kho từ chuẩn">
+                <option value="ielts4to6">🎯 IELTS 4.0 → 6.0</option>
+                <option value="oxford3000">🌍 Oxford 3000</option>
+                <option value="grade11">📘 Tiếng Anh 11</option>
+              </optgroup>
+              {customDecks.length > 0 && (
+                <optgroup label="Bộ từ của tôi">
+                  {customDecks.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.icon} {d.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+            {editingCard?.isCatalog && (
+              <p className="text-[11px] text-slate-400 mt-1">
+                Từ thuộc kho chuẩn cố định bộ từ gốc.
+              </p>
+            )}
+          </div>
+
           <div className="grid grid-cols-3 gap-2.5">
             <div className="col-span-2">
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">

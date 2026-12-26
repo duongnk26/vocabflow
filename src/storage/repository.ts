@@ -18,12 +18,24 @@ import {
   reconcileStreakForDay,
   type StreakMilestone
 } from '../domain/streak';
+import {
+  createCustomDeckId,
+  isCustomDeckId,
+  normalizeCustomDeckColor
+} from '../domain/customDecks';
 import { inferDeck } from '../domain/deckHelpers';
 import { sanitizeLexicalEnrichment } from '../domain/lexical';
 import { inferCardState, scheduleCardFSRS } from '../domain/sm2';
-import { mergeCardProgress, mergeCustomCard, mergeUserProfile } from '../../server/syncLogic';
+import {
+  mergeCardProgress,
+  mergeCustomCard,
+  mergeCustomDeck,
+  mergeUserProfile
+} from '../../server/syncLogic';
 import type {
   CardProgress,
+  CustomDeck,
+  CustomDeckColor,
   DeckId,
   EffectiveCard,
   IeltsBandTarget,
@@ -54,6 +66,7 @@ function hasLocalOnboardingFlag(): boolean {
 
 export interface HydratedState {
   cards: EffectiveCard[];
+  customDecks: CustomDeck[];
   stats: UserStats;
   settings: UserSettings;
   reviewLogs: ReviewLog[];
@@ -233,6 +246,7 @@ function defaultSyncMeta(): SyncMetaRecord {
     userId: null,
     pendingProgressIds: [],
     pendingCustomCardIds: [],
+    pendingCustomDeckIds: [],
     pendingReviewLogIds: [],
     profileDirty: false,
     lastError: null
@@ -244,12 +258,14 @@ async function markDirty(
   patch: {
     progressIds?: string[];
     customCardIds?: string[];
+    customDeckIds?: string[];
     reviewLogIds?: string[];
     profileDirty?: boolean;
   }
 ): Promise<SyncMetaRecord> {
   const existing = (await db.meta.get('sync')) as SyncMetaRecord | undefined;
   const current = existing || defaultSyncMeta();
+  const prevDeckIds = current.pendingCustomDeckIds ?? [];
 
   const next: SyncMetaRecord = {
     ...current,
@@ -259,6 +275,9 @@ async function markDirty(
     pendingCustomCardIds: patch.customCardIds
       ? Array.from(new Set([...current.pendingCustomCardIds, ...patch.customCardIds]))
       : current.pendingCustomCardIds,
+    pendingCustomDeckIds: patch.customDeckIds
+      ? Array.from(new Set([...prevDeckIds, ...patch.customDeckIds]))
+      : prevDeckIds,
     pendingReviewLogIds: patch.reviewLogIds
       ? Array.from(new Set([...current.pendingReviewLogIds, ...patch.reviewLogIds]))
       : current.pendingReviewLogIds,
@@ -311,9 +330,10 @@ export class VocabRepository {
     await this.autoRestoreCatalogOnce();
 
     // Determine whether user is brand-new (needs 1-step onboarding) and which deck chunks are needed now
-    const [progressRows, customRows, reviewLogs, profile] = await Promise.all([
+    const [progressRows, customRows, customDeckRows, reviewLogs, profile] = await Promise.all([
       this.db.cardProgress.toArray(),
       this.db.userCustomCards.toArray(),
+      this.db.customDecks.toArray(),
       this.db.reviewLogs.toArray(),
       this.db.meta.get('profile') as Promise<UserProfileRecord | undefined>
     ]);
@@ -327,6 +347,7 @@ export class VocabRepository {
       migration.source !== 'fresh' ||
       progressRows.length > 0 ||
       customRows.length > 0 ||
+      customDeckRows.length > 0 ||
       reviewLogs.length > 0 ||
       stats.streak > 0 ||
       stats.lastStudyDate !== null ||
@@ -450,14 +471,16 @@ export class VocabRepository {
     isPersisted = false,
     needsOnboarding = false
   ): Promise<HydratedState> {
-    const [progressRows, customRows, reviewLogs, profileRaw, migrationRaw, syncRaw] = await Promise.all([
-      this.db.cardProgress.toArray(),
-      this.db.userCustomCards.toArray(),
-      this.db.reviewLogs.toArray(),
-      this.db.meta.get('profile'),
-      this.db.meta.get('migration'),
-      this.db.meta.get('sync')
-    ]);
+    const [progressRows, customRows, customDeckRows, reviewLogs, profileRaw, migrationRaw, syncRaw] =
+      await Promise.all([
+        this.db.cardProgress.toArray(),
+        this.db.userCustomCards.toArray(),
+        this.db.customDecks.toArray(),
+        this.db.reviewLogs.toArray(),
+        this.db.meta.get('profile'),
+        this.db.meta.get('migration'),
+        this.db.meta.get('sync')
+      ]);
 
     const profile = (profileRaw as UserProfileRecord | undefined) || {
       key: 'profile' as const,
@@ -486,12 +509,16 @@ export class VocabRepository {
     }
 
     const cards = composeEffectiveCards(this.catalog, progressRows, customRows);
+    const customDecks = customDeckRows
+      .filter((d) => !d.isDeleted)
+      .sort((a, b) => a.createdAt - b.createdAt);
     const loadedDecks: DeckId[] = this.explicitCatalog
       ? ['grade11', 'oxford3000', 'ielts4to6']
       : getLoadedDecks();
 
     return {
       cards,
+      customDecks,
       stats: rolledStats,
       settings: profile.settings,
       reviewLogs,
@@ -1053,6 +1080,102 @@ export class VocabRepository {
     return restored.length;
   }
 
+  async saveCustomDeck(input: {
+    id?: string;
+    name: string;
+    icon?: string;
+    color?: CustomDeckColor;
+    description?: string;
+    dailyNewLimit?: number;
+    dailyReviewLimit?: number;
+  }): Promise<CustomDeck> {
+    const nowMs = Date.now();
+    const cleanName = String(input.name || '').trim().slice(0, 60);
+    if (!cleanName) {
+      throw new Error('Tên bộ từ không được để trống.');
+    }
+
+    const existing = input.id ? await this.db.customDecks.get(input.id) : undefined;
+    const id = existing?.id || (input.id && isCustomDeckId(input.id) ? input.id : createCustomDeckId(cleanName, nowMs));
+    const record: CustomDeck = {
+      id,
+      name: cleanName,
+      icon: String(input.icon || existing?.icon || '📚').trim().slice(0, 8) || '📚',
+      color: normalizeCustomDeckColor(input.color ?? existing?.color),
+      description: String(input.description ?? existing?.description ?? '').trim().slice(0, 200),
+      dailyNewLimit: Math.min(200, Math.max(0, Math.round(Number(input.dailyNewLimit ?? existing?.dailyNewLimit ?? 15)))),
+      dailyReviewLimit: Math.min(9999, Math.max(0, Math.round(Number(input.dailyReviewLimit ?? existing?.dailyReviewLimit ?? 100)))),
+      isDeleted: false,
+      createdAt: existing?.createdAt ?? nowMs,
+      updatedAt: nowMs
+    };
+
+    await this.db.transaction('rw', [this.db.customDecks, this.db.meta], async () => {
+      await this.db.customDecks.put(record);
+      await markDirty(this.db, { customDeckIds: [record.id] });
+    });
+
+    return record;
+  }
+
+  async deleteCustomDeck(
+    deckId: string,
+    options?: { cardAction?: 'delete_cards' | 'move_to_oxford' }
+  ): Promise<{ affectedCards: number }> {
+    const existing = await this.db.customDecks.get(deckId);
+    if (!existing) return { affectedCards: 0 };
+
+    const cardAction = options?.cardAction ?? 'delete_cards';
+    const nowMs = Date.now();
+    let affectedCards = 0;
+
+    await this.db.transaction(
+      'rw',
+      [this.db.customDecks, this.db.userCustomCards, this.db.meta],
+      async () => {
+        await this.db.customDecks.put({
+          ...existing,
+          isDeleted: true,
+          updatedAt: nowMs
+        });
+
+        const deckCards = await this.db.userCustomCards
+          .filter((c) => c.deck === deckId && !c.isDeleted && !c.isOverride)
+          .toArray();
+
+        const updatedCards: UserCustomCard[] = deckCards.map((c) =>
+          cardAction === 'move_to_oxford'
+            ? { ...c, deck: 'oxford3000', updatedAt: nowMs }
+            : { ...c, isDeleted: true, updatedAt: nowMs }
+        );
+
+        affectedCards = updatedCards.length;
+        if (updatedCards.length > 0) {
+          await this.db.userCustomCards.bulkPut(updatedCards);
+        }
+
+        const profile = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
+        let profileDirty = false;
+        if (profile && profile.settings.defaultDeck === deckId) {
+          await this.db.meta.put({
+            ...profile,
+            settings: { ...profile.settings, defaultDeck: 'ielts4to6' },
+            updatedAt: nowMs
+          });
+          profileDirty = true;
+        }
+
+        await markDirty(this.db, {
+          customDeckIds: [deckId],
+          customCardIds: updatedCards.map((c) => c.cardId),
+          profileDirty
+        });
+      }
+    );
+
+    return { affectedCards };
+  }
+
   async saveSettings(settings: UserSettings): Promise<UserSettings> {
     const nowMs = Date.now();
     await this.db.transaction('rw', [this.db.meta], async () => {
@@ -1073,12 +1196,14 @@ export class VocabRepository {
     settings: UserSettings;
     progress: CardProgress[];
     customCards: UserCustomCard[];
+    customDecks: CustomDeck[];
     reviewLogs: ReviewLog[];
   }> {
-    const [profileRaw, progress, customCards, reviewLogs] = await Promise.all([
+    const [profileRaw, progress, customCards, customDecks, reviewLogs] = await Promise.all([
       this.db.meta.get('profile'),
       this.db.cardProgress.toArray(),
       this.db.userCustomCards.toArray(),
+      this.db.customDecks.toArray(),
       this.db.reviewLogs.toArray()
     ]);
     const profile = (profileRaw as UserProfileRecord | undefined) || {
@@ -1092,6 +1217,7 @@ export class VocabRepository {
       settings: profile.settings,
       progress,
       customCards,
+      customDecks,
       reviewLogs
     };
   }
@@ -1103,15 +1229,23 @@ export class VocabRepository {
 
     await this.db.transaction(
       'rw',
-      [this.db.cardProgress, this.db.userCustomCards, this.db.reviewLogs, this.db.meta],
+      [
+        this.db.cardProgress,
+        this.db.userCustomCards,
+        this.db.customDecks,
+        this.db.reviewLogs,
+        this.db.meta
+      ],
       async () => {
         if (mode === 'overwrite') {
           await this.db.cardProgress.clear();
           await this.db.userCustomCards.clear();
+          await this.db.customDecks.clear();
           await this.db.reviewLogs.clear();
 
           if (backup.progress.length > 0) await this.db.cardProgress.bulkPut(backup.progress);
           if (backup.customCards.length > 0) await this.db.userCustomCards.bulkPut(backup.customCards);
+          if (backup.customDecks.length > 0) await this.db.customDecks.bulkPut(backup.customDecks);
           if (backup.reviewLogs.length > 0) await this.db.reviewLogs.bulkPut(backup.reviewLogs);
 
           await this.db.meta.put({
@@ -1127,6 +1261,7 @@ export class VocabRepository {
           await markDirty(this.db, {
             progressIds: backup.progress.map((p) => p.cardId),
             customCardIds: backup.customCards.map((c) => c.cardId),
+            customDeckIds: backup.customDecks.map((d) => d.id),
             reviewLogIds: backup.reviewLogs.map((r) => r.id),
             profileDirty: true
           });
@@ -1134,11 +1269,24 @@ export class VocabRepository {
         }
 
         // Merge mode: preserve existing data and merge safely
-        const [existingProgress, existingCustom, profileRaw] = await Promise.all([
+        const [existingProgress, existingCustom, existingDecks, profileRaw] = await Promise.all([
           this.db.cardProgress.toArray(),
           this.db.userCustomCards.toArray(),
+          this.db.customDecks.toArray(),
           this.db.meta.get('profile')
         ]);
+
+        const deckMap = new Map(existingDecks.map((d) => [d.id, d]));
+        const changedDecks: CustomDeck[] = [];
+        for (const incomingDeck of backup.customDecks) {
+          const prev = deckMap.get(incomingDeck.id);
+          if (!prev) {
+            changedDecks.push(incomingDeck);
+          } else {
+            const winner = mergeCustomDeck(prev, incomingDeck);
+            if (winner !== prev) changedDecks.push(winner);
+          }
+        }
 
         const progressMap = new Map(existingProgress.map((p) => [p.cardId, p]));
         const changedProgress: CardProgress[] = [];
@@ -1160,12 +1308,18 @@ export class VocabRepository {
         const existingWords = new Set(
           this.catalog.allCards.map((c) => c.word.toLowerCase().trim())
         );
+        const existingDeckWordKeys = new Set<string>();
         for (const c of existingCustom) {
-          if (!c.isDeleted) existingWords.add(c.word.toLowerCase().trim());
+          if (!c.isDeleted) {
+            const wLow = c.word.toLowerCase().trim();
+            existingWords.add(wLow);
+            existingDeckWordKeys.add(`${c.deck}::${wLow}`);
+          }
         }
 
         const changedCustom: UserCustomCard[] = [];
         for (const incoming of backup.customCards) {
+          const wLow = incoming.word.toLowerCase().trim();
           if (incoming.isOverride) {
             const prev = customMap.get(incoming.cardId);
             if (!prev) {
@@ -1174,13 +1328,27 @@ export class VocabRepository {
               const winner = mergeCustomCard(prev, incoming);
               if (winner !== prev) changedCustom.push(winner);
             }
-          } else if (!incoming.isDeleted && !existingWords.has(incoming.word.toLowerCase().trim())) {
-            changedCustom.push(incoming);
-            existingWords.add(incoming.word.toLowerCase().trim());
-            addedCustom++;
+          } else if (customMap.has(incoming.cardId)) {
+            const prev = customMap.get(incoming.cardId)!;
+            const winner = mergeCustomCard(prev, incoming);
+            if (winner !== prev) changedCustom.push(winner);
+          } else if (!incoming.isDeleted) {
+            if (isCustomDeckId(incoming.deck)) {
+              const deckWordKey = `${incoming.deck}::${wLow}`;
+              if (!existingDeckWordKeys.has(deckWordKey)) {
+                changedCustom.push(incoming);
+                existingDeckWordKeys.add(deckWordKey);
+                addedCustom++;
+              }
+            } else if (!existingWords.has(wLow)) {
+              changedCustom.push(incoming);
+              existingWords.add(wLow);
+              addedCustom++;
+            }
           }
         }
 
+        if (changedDecks.length > 0) await this.db.customDecks.bulkPut(changedDecks);
         if (changedProgress.length > 0) await this.db.cardProgress.bulkPut(changedProgress);
         if (changedCustom.length > 0) await this.db.userCustomCards.bulkPut(changedCustom);
         if (backup.reviewLogs.length > 0) await this.db.reviewLogs.bulkPut(backup.reviewLogs);
@@ -1205,6 +1373,7 @@ export class VocabRepository {
         await markDirty(this.db, {
           progressIds: changedProgress.map((p) => p.cardId),
           customCardIds: changedCustom.map((c) => c.cardId),
+          customDeckIds: changedDecks.map((d) => d.id),
           reviewLogIds: backup.reviewLogs.map((r) => r.id),
           profileDirty: true
         });

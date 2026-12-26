@@ -17,6 +17,9 @@ export function ImportChoiceModal({ backup, onConfirm, onCancel }: ImportChoiceM
           Tìm thấy <strong>{backup.totalWordCount}</strong> từ vựng (định dạng sao lưu{' '}
           <strong>v{backup.version}</strong>
           {backup.progress.length > 0 ? `, gồm ${backup.progress.length} thẻ có tiến trình ôn tập` : ''}
+          {backup.customDecks.length > 0
+            ? `, ${backup.customDecks.filter((d) => !d.isDeleted).length} bộ từ tùy chỉnh`
+            : ''}
           ). Bạn muốn khôi phục theo cách nào?
         </p>
         <div className="space-y-2">

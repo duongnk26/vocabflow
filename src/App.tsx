@@ -3,9 +3,11 @@ import { AuthModal } from './components/AuthModal';
 import { BottomNav } from './components/BottomNav';
 import { BulkModal } from './components/BulkModal';
 import { ConfirmModal, type ConfirmState } from './components/ConfirmModal';
+import { DeckPickerModal, type DeckPickerInitialMode } from './components/DeckPickerModal';
 import { Header } from './components/Header';
 import { ImportChoiceModal } from './components/ImportChoiceModal';
 import { OnboardingModal } from './components/OnboardingModal';
+import { ParaphraseMatchView } from './components/ParaphraseMatchView';
 import { SettingsView } from './components/SettingsView';
 import { StreakModal } from './components/StreakModal';
 import { StudyView } from './components/StudyView';
@@ -14,7 +16,7 @@ import { VocabView } from './components/VocabView';
 import { WordModal } from './components/WordModal';
 import type { ParsedBackup } from './domain/backup';
 import { useVocabStore } from './hooks/useVocabStore';
-import type { EffectiveCard, TabId } from './types/vocab';
+import type { DeckId, EffectiveCard, TabId } from './types/vocab';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('study');
@@ -22,8 +24,13 @@ export function App() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [wordModalOpen, setWordModalOpen] = useState(false);
+  const [wordModalDefaultDeck, setWordModalDefaultDeck] = useState<DeckId | undefined>(undefined);
   const [editingCard, setEditingCard] = useState<EffectiveCard | null>(null);
   const [bulkModalOpen, setBulkModalOpen] = useState(false);
+  const [bulkModalDefaultDeck, setBulkModalDefaultDeck] = useState<DeckId | undefined>(undefined);
+  const [deckPickerOpen, setDeckPickerOpen] = useState(false);
+  const [deckPickerMode, setDeckPickerMode] = useState<DeckPickerInitialMode>({ type: 'list' });
+  const [paraphraseOpen, setParaphraseOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [pendingBackup, setPendingBackup] = useState<ParsedBackup | null>(null);
@@ -64,9 +71,22 @@ export function App() {
         </div>
       ) : (
         <>
-          {activeTab === 'study' && (
+          {activeTab === 'study' && paraphraseOpen && (
+            <ParaphraseMatchView
+              cards={store.cards}
+              deckFilter={store.studyDeckFilter}
+              unitFilter={store.studyUnitFilter}
+              accent={store.settings.accent}
+              onRecordPass={store.recordParaphrasePass}
+              onClose={() => setParaphraseOpen(false)}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === 'study' && !paraphraseOpen && (
             <StudyView
               cards={store.cards}
+              customDecks={store.customDecks}
               streakEval={store.streakEval}
               studyDeckFilter={store.studyDeckFilter}
               studyUnitFilter={store.studyUnitFilter}
@@ -90,7 +110,24 @@ export function App() {
               onLoadExtraNew={store.loadExtraNewCards}
               onStartPractice={store.startPracticeMode}
               onExitPractice={store.exitPracticeMode}
+              onStartParaphrase={() => {
+                setParaphraseOpen(true);
+                void store.ensureParaphraseCatalog();
+              }}
               onGoToVocab={() => setActiveTab('vocab')}
+              onOpenDeckPicker={() => {
+                setDeckPickerMode({ type: 'list' });
+                setDeckPickerOpen(true);
+              }}
+              onAddWordToDeck={(deckId) => {
+                setEditingCard(null);
+                setWordModalDefaultDeck(deckId);
+                setWordModalOpen(true);
+              }}
+              onBulkAddToDeck={(deckId) => {
+                setBulkModalDefaultDeck(deckId);
+                setBulkModalOpen(true);
+              }}
               onOpenStreak={() => setStreakModalOpen(true)}
               onToast={showToast}
             />
@@ -99,14 +136,17 @@ export function App() {
           {activeTab === 'vocab' && (
             <VocabView
               cards={store.cards}
+              customDecks={store.customDecks}
               accent={store.settings.accent}
               leechThreshold={store.settings.leechThreshold}
-              onAddWord={() => {
+              onAddWord={(targetDeck) => {
                 setEditingCard(null);
+                setWordModalDefaultDeck(targetDeck);
                 setWordModalOpen(true);
               }}
               onEditWord={(card) => {
                 setEditingCard(card);
+                setWordModalDefaultDeck(card.deck);
                 setWordModalOpen(true);
               }}
               onResetWord={(card) =>
@@ -124,7 +164,18 @@ export function App() {
                   onConfirm: () => store.deleteCard(card)
                 })
               }
-              onOpenBulk={() => setBulkModalOpen(true)}
+              onOpenBulk={(targetDeck) => {
+                setBulkModalDefaultDeck(targetDeck);
+                setBulkModalOpen(true);
+              }}
+              onCreateDeck={() => {
+                setDeckPickerMode({ type: 'create' });
+                setDeckPickerOpen(true);
+              }}
+              onEditDeck={(deck) => {
+                setDeckPickerMode({ type: 'edit', deck });
+                setDeckPickerOpen(true);
+              }}
               onToast={showToast}
             />
           )}
@@ -132,6 +183,7 @@ export function App() {
           {activeTab === 'settings' && (
             <SettingsView
               cards={store.cards}
+              customDecks={store.customDecks}
               reviewLogs={store.reviewLogs}
               streakEval={store.streakEval}
               settings={store.settings}
@@ -143,6 +195,11 @@ export function App() {
               syncError={store.syncError}
               cloudConfigured={store.cloudConfigured}
               onUpdateSettings={store.updateSettings}
+              onUpdateCustomDeck={store.saveCustomDeck}
+              onOpenDeckManager={() => {
+                setDeckPickerMode({ type: 'list' });
+                setDeckPickerOpen(true);
+              }}
               onExportBackup={store.exportBackup}
               onImportFile={async (file) => {
                 const parsed = await store.parseImportFile(file);
@@ -161,6 +218,7 @@ export function App() {
         activeTab={activeTab}
         dueBadgeCount={store.studyQueue.length}
         onSelectTab={(tab) => {
+          setParaphraseOpen(false);
           setActiveTab(tab);
           if (tab === 'vocab' || tab === 'settings') {
             void store.ensureAllCatalogLoaded();
@@ -173,9 +231,25 @@ export function App() {
         onComplete={store.completeOnboarding}
       />
 
+      <DeckPickerModal
+        open={deckPickerOpen}
+        initialMode={deckPickerMode}
+        activeDeckId={store.studyDeckFilter}
+        cards={store.cards}
+        customDecks={store.customDecks}
+        rolloverHour={store.settings.dayRolloverHour ?? 4}
+        nowTick={store.nowTick}
+        onClose={() => setDeckPickerOpen(false)}
+        onSelectDeck={store.selectStudyDeck}
+        onSaveDeck={store.saveCustomDeck}
+        onDeleteDeck={store.deleteCustomDeck}
+      />
+
       <WordModal
         open={wordModalOpen}
         editingCard={editingCard}
+        customDecks={store.customDecks}
+        defaultDeck={wordModalDefaultDeck ?? store.studyDeckFilter}
         onClose={() => {
           setWordModalOpen(false);
           setEditingCard(null);
@@ -189,9 +263,11 @@ export function App() {
 
       <BulkModal
         open={bulkModalOpen}
+        customDecks={store.customDecks}
+        defaultDeck={bulkModalDefaultDeck ?? store.studyDeckFilter}
         onClose={() => setBulkModalOpen(false)}
-        onSubmit={async (raw, tag) => {
-          await store.bulkAdd(raw, tag);
+        onSubmit={async (raw, tag, deck) => {
+          await store.bulkAdd(raw, tag, deck);
           setBulkModalOpen(false);
         }}
       />

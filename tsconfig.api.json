@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["api", "server", "src/types", "src/domain/date.ts", "src/domain/streak.ts", "src/domain/lexical.ts"]
+  "include": ["api", "server", "src/types", "src/domain/date.ts", "src/domain/streak.ts", "src/domain/lexical.ts", "src/domain/customDecks.ts"]
 }

@@ -146,6 +146,29 @@ export const userCustomCards = pgTable(
   ]
 );
 
+export const userDecks = pgTable(
+  'user_decks',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    id: text('id').notNull(),
+    name: text('name').notNull(),
+    icon: text('icon').notNull().default('📚'),
+    color: text('color').notNull().default('indigo'),
+    description: text('description').notNull().default(''),
+    dailyNewLimit: integer('daily_new_limit').notNull().default(15),
+    dailyReviewLimit: integer('daily_review_limit').notNull().default(100),
+    isDeleted: boolean('is_deleted').notNull().default(false),
+    createdAt: bigint('created_at', { mode: 'number' }).notNull(),
+    updatedAt: bigint('updated_at', { mode: 'number' }).notNull()
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.id] }),
+    index('user_decks_user_updated_idx').on(table.userId, table.updatedAt)
+  ]
+);
+
 export const reviewLogs = pgTable(
   'review_logs',
   {

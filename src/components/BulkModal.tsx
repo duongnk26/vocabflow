@@ -1,14 +1,39 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { isCustomDeckId } from '../domain/customDecks';
+import type { CustomDeck, DeckId } from '../types/vocab';
 
 interface BulkModalProps {
   open: boolean;
+  customDecks: CustomDeck[];
+  defaultDeck?: DeckId;
   onClose: () => void;
-  onSubmit: (rawText: string, tag: string) => Promise<void>;
+  onSubmit: (rawText: string, tag: string, deck: DeckId) => Promise<void>;
 }
 
-export function BulkModal({ open, onClose, onSubmit }: BulkModalProps) {
+function defaultTagForDeck(deck: DeckId): string {
+  if (deck === 'grade11') return 'Unit 1';
+  if (deck === 'ielts4to6') return 'IELTS: Education';
+  if (isCustomDeckId(deck)) return 'general';
+  return 'Oxford 3000: Core';
+}
+
+export function BulkModal({
+  open,
+  customDecks,
+  defaultDeck,
+  onClose,
+  onSubmit
+}: BulkModalProps) {
   const [text, setText] = useState('');
-  const [tag, setTag] = useState('Oxford 3000: Core');
+  const [deck, setDeck] = useState<DeckId>(defaultDeck || 'ielts4to6');
+  const [tag, setTag] = useState(() => defaultTagForDeck(defaultDeck || 'ielts4to6'));
+
+  useEffect(() => {
+    if (!open) return;
+    const nextDeck = defaultDeck || 'ielts4to6';
+    setDeck(nextDeck);
+    setTag(defaultTagForDeck(nextDeck));
+  }, [open, defaultDeck]);
 
   if (!open) return null;
 
@@ -52,7 +77,37 @@ export function BulkModal({ open, onClose, onSubmit }: BulkModalProps) {
 
           <div>
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-              Gắn kho / chủ đề chung cho đợt này
+              Bộ từ đích (Deck)
+            </label>
+            <select
+              value={deck}
+              onChange={(e) => {
+                const next = e.target.value as DeckId;
+                setDeck(next);
+                setTag(defaultTagForDeck(next));
+              }}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <optgroup label="Kho từ chuẩn">
+                <option value="ielts4to6">🎯 IELTS 4.0 → 6.0</option>
+                <option value="oxford3000">🌍 Oxford 3000</option>
+                <option value="grade11">📘 Tiếng Anh 11</option>
+              </optgroup>
+              {customDecks.length > 0 && (
+                <optgroup label="Bộ từ của tôi">
+                  {customDecks.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.icon} {d.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              Tag chủ đề chung cho đợt này
             </label>
             <input
               type="text"
@@ -74,7 +129,7 @@ export function BulkModal({ open, onClose, onSubmit }: BulkModalProps) {
           <button
             type="button"
             onClick={async () => {
-              await onSubmit(text, tag);
+              await onSubmit(text, tag, deck);
               setText('');
             }}
             className="flex-[2] py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-md shadow-indigo-500/20"

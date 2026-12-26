@@ -1,32 +1,37 @@
 import { useMemo, useState } from 'react';
-import { Pencil, Plus, Search, Volume2 } from 'lucide-react';
+import { FolderPlus, Pencil, Plus, Search, Volume2 } from 'lucide-react';
 import {
   GLOBAL_SUCCESS_11_UNITS,
   IELTS_4_TO_6_TOPICS,
   OXFORD_3000_LEVELS
 } from '../data/decks';
-import { inferDeck } from '../domain/deckHelpers';
+import { CUSTOM_DECK_COLOR_STYLES, isCustomDeckId } from '../domain/customDecks';
+import { extractCustomDeckTags, inferDeck } from '../domain/deckHelpers';
 import { DEFAULT_LEECH_THRESHOLD, formatIntervalDays, getCardCategory, isLeechCard } from '../domain/sm2';
 import { speakText } from '../domain/tts';
-import type { AccentPreference, DeckId, EffectiveCard, StatusFilter } from '../types/vocab';
+import type { AccentPreference, CustomDeck, DeckId, EffectiveCard, StatusFilter } from '../types/vocab';
 
 const PAGE_SIZE = 60;
 
 interface VocabViewProps {
   cards: EffectiveCard[];
+  customDecks: CustomDeck[];
   accent: AccentPreference;
   leechThreshold?: number;
-  onAddWord: () => void;
+  onAddWord: (targetDeck?: DeckId) => void;
   onEditWord: (card: EffectiveCard) => void;
   onResetWord: (card: EffectiveCard) => void;
   onToggleSuspend: (card: EffectiveCard) => void;
   onDeleteWord: (card: EffectiveCard) => void;
-  onOpenBulk: () => void;
+  onOpenBulk: (targetDeck?: DeckId) => void;
+  onCreateDeck: () => void;
+  onEditDeck: (deck: CustomDeck) => void;
   onToast: (msg: string) => void;
 }
 
 export function VocabView({
   cards,
+  customDecks,
   accent,
   leechThreshold = DEFAULT_LEECH_THRESHOLD,
   onAddWord,
@@ -35,6 +40,8 @@ export function VocabView({
   onToggleSuspend,
   onDeleteWord,
   onOpenBulk,
+  onCreateDeck,
+  onEditDeck,
   onToast
 }: VocabViewProps) {
   const [search, setSearch] = useState('');
@@ -47,9 +54,27 @@ export function VocabView({
   const oxTotal = useMemo(() => cards.filter((c) => inferDeck(c) === 'oxford3000').length, [cards]);
   const ieltsTotal = useMemo(() => cards.filter((c) => inferDeck(c) === 'ielts4to6').length, [cards]);
 
+  const customDeckById = useMemo(
+    () => new Map(customDecks.map((d) => [d.id, d])),
+    [customDecks]
+  );
+
+  const activeCustomDeck =
+    deckFilter !== 'all' && isCustomDeckId(deckFilter)
+      ? customDeckById.get(deckFilter) || null
+      : null;
+
+  const effectiveDeckFilter: 'all' | DeckId =
+    deckFilter !== 'all' && isCustomDeckId(deckFilter) && !activeCustomDeck ? 'all' : deckFilter;
+
   const deckScoped = useMemo(
-    () => cards.filter((c) => deckFilter === 'all' || inferDeck(c) === deckFilter),
-    [cards, deckFilter]
+    () => cards.filter((c) => effectiveDeckFilter === 'all' || inferDeck(c) === effectiveDeckFilter),
+    [cards, effectiveDeckFilter]
+  );
+
+  const customDeckTags = useMemo(
+    () => (activeCustomDeck ? extractCustomDeckTags(deckScoped) : []),
+    [activeCustomDeck, deckScoped]
   );
 
   const counts = useMemo(() => {
@@ -129,7 +154,7 @@ export function VocabView({
           </div>
           <button
             type="button"
-            onClick={onOpenBulk}
+            onClick={() => onOpenBulk(effectiveDeckFilter === 'all' ? undefined : effectiveDeckFilter)}
             className="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold shrink-0 transition active:scale-95"
             title="Nhập nhanh nhiều từ cùng lúc"
           >
@@ -260,12 +285,44 @@ export function VocabView({
               setVisibleLimit(PAGE_SIZE);
             }}
             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition ${
-              deckFilter === 'oxford3000'
+              effectiveDeckFilter === 'oxford3000'
                 ? 'bg-indigo-600 text-white'
                 : 'bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300'
             }`}
           >
             🌍 3000 Từ ({oxTotal})
+          </button>
+
+          {customDecks.map((deck) => {
+            const total = cards.filter((c) => inferDeck(c) === deck.id).length;
+            const active = effectiveDeckFilter === deck.id;
+            return (
+              <button
+                key={deck.id}
+                type="button"
+                onClick={() => {
+                  setDeckFilter(deck.id);
+                  setTagFilter('all');
+                  setVisibleLimit(PAGE_SIZE);
+                }}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition ${
+                  active
+                    ? CUSTOM_DECK_COLOR_STYLES[deck.color || 'indigo'].pillActive
+                    : 'bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {deck.icon} {deck.name} ({total})
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={onCreateDeck}
+            className="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 inline-flex items-center gap-1 transition active:scale-95"
+          >
+            <FolderPlus className="w-3 h-3" />
+            <span>Tạo bộ từ</span>
           </button>
 
           {deckFilter === 'grade11' &&
@@ -345,7 +402,46 @@ export function VocabView({
                 </button>
               );
             })}
+          {activeCustomDeck &&
+            customDeckTags.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setTagFilter(tagFilter === t.id ? 'all' : t.id);
+                  setVisibleLimit(PAGE_SIZE);
+                }}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition ${
+                  tagFilter === t.id
+                    ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
+                    : 'bg-slate-100 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                #{t.label}
+              </button>
+            ))}
         </div>
+
+        {activeCustomDeck && (
+          <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs">
+            <div className="min-w-0 flex-1">
+              <div className="font-bold text-slate-800 dark:text-slate-100 truncate">
+                {activeCustomDeck.icon} {activeCustomDeck.name}
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {activeCustomDeck.description ||
+                  `${activeCustomDeck.dailyNewLimit} mới/ngày · ${activeCustomDeck.dailyReviewLimit >= 999 ? '∞' : activeCustomDeck.dailyReviewLimit} ôn/ngày`}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onEditDeck(activeCustomDeck)}
+              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 font-bold text-[11px] border border-slate-200 dark:border-slate-600 shrink-0"
+            >
+              Sửa bộ từ
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Vocabulary List (Paginated for instant 60fps scrolling with 2,200+ words) */}
@@ -436,7 +532,12 @@ export function VocabView({
                   </div>
 
                   <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-[11px] text-slate-400">
-                    <span>
+                    <span className="truncate">
+                      {effectiveDeckFilter === 'all' && customDeckById.has(card.deck) && (
+                        <span className="mr-1.5 px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 font-semibold">
+                          {customDeckById.get(card.deck)!.icon} {customDeckById.get(card.deck)!.name}
+                        </span>
+                      )}
                       #{card.tag || 'general'}
                       {card.isSuspended && ' • Đã tạm dừng'}
                       {isLeechCard(card, leechThreshold) && ` • Quên ${card.lapses} lần`}
@@ -486,7 +587,7 @@ export function VocabView({
       {/* Floating Add Button */}
       <button
         type="button"
-        onClick={onAddWord}
+        onClick={() => onAddWord(effectiveDeckFilter === 'all' ? undefined : effectiveDeckFilter)}
         style={{ bottom: 'calc(76px + var(--sab))' }}
         className="fixed right-4 sm:right-[calc(50%-224px)] z-30 flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-sm shadow-xl shadow-indigo-600/30 hover:brightness-110 transition active:scale-95"
       >

@@ -1,4 +1,4 @@
-import type { CatalogCard, DeckId } from '../types/vocab';
+import type { BuiltInDeckId, CatalogCard } from '../types/vocab';
 import {
   buildGrade11StableId,
   buildIeltsStableId,
@@ -14,7 +14,7 @@ export const GRADE11_BASE_ORDER = 1_000_000;
 export const OXFORD_BASE_ORDER = 2_000_000;
 export const IELTS_BASE_ORDER = 3_000_000;
 
-export const CATALOG_EXPECTED_COUNTS: Record<DeckId, number> = {
+export const CATALOG_EXPECTED_COUNTS: Record<BuiltInDeckId, number> = {
   grade11: SEED_WORDS.length,
   oxford3000: 3446,
   ielts4to6: 682
@@ -23,7 +23,7 @@ export const CATALOG_EXPECTED_COUNTS: Record<DeckId, number> = {
 function toCatalogCard(
   raw: RawSeedWord,
   cardId: string,
-  deck: DeckId,
+  deck: BuiltInDeckId,
   defaultOrder: number
 ): CatalogCard {
   return {

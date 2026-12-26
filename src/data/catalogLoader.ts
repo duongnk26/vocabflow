@@ -1,3 +1,4 @@
+import { isCustomDeckId } from '../domain/customDecks';
 import type { DeckId } from '../types/vocab';
 import { assembleStaticCatalog, type StaticCatalog } from './catalogCore';
 import type { RawSeedWord } from './grade11';
@@ -32,6 +33,7 @@ export function isDeckLoaded(deck: DeckId): boolean {
   if (deck === 'grade11') return true;
   if (deck === 'oxford3000') return oxfordRowsCache !== null;
   if (deck === 'ielts4to6') return ieltsRowsCache !== null;
+  if (isCustomDeckId(deck)) return true;
   return false;
 }
 

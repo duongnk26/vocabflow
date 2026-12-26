@@ -1,4 +1,27 @@
-export type DeckId = 'grade11' | 'oxford3000' | 'ielts4to6';
+export type BuiltInDeckId = 'grade11' | 'oxford3000' | 'ielts4to6';
+export type DeckId = BuiltInDeckId | (string & {});
+export type CustomDeckColor =
+  | 'indigo'
+  | 'emerald'
+  | 'amber'
+  | 'rose'
+  | 'sky'
+  | 'violet'
+  | 'teal'
+  | 'slate';
+
+export interface CustomDeck {
+  id: string;
+  name: string;
+  icon: string;
+  color: CustomDeckColor;
+  description: string;
+  dailyNewLimit: number;
+  dailyReviewLimit: number;
+  isDeleted: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
 export type Rating = 1 | 2 | 3 | 4;
 export type CardState = 'new' | 'learning' | 'review' | 'relearning';
 export type CardCategory = 'unlearned' | 'learning' | 'mastered';
@@ -32,7 +55,7 @@ export interface DeckLimitConfig {
 
 export interface CatalogCard extends LexicalEnrichment {
   cardId: string;
-  deck: DeckId;
+  deck: BuiltInDeckId;
   word: string;
   pos: string;
   ipa: string;
@@ -193,6 +216,7 @@ export interface SyncMetaRecord {
   userId: string | null;
   pendingProgressIds: string[];
   pendingCustomCardIds: string[];
+  pendingCustomDeckIds?: string[];
   pendingReviewLogIds: string[];
   profileDirty: boolean;
   lastError: string | null;
@@ -241,6 +265,7 @@ export interface BackupV2Payload {
     settings: UserSettings;
     progress: CardProgress[];
     customCards: UserCustomCard[];
+    customDecks?: CustomDeck[];
     reviewLogs: ReviewLog[];
   };
 }
@@ -255,6 +280,7 @@ export interface SyncPayload {
   } | null;
   progress: CardProgress[];
   customCards: UserCustomCard[];
+  customDecks?: CustomDeck[];
   reviewLogs: ReviewLog[];
 }
 
@@ -267,5 +293,6 @@ export interface SyncResponse {
   } | null;
   progress: CardProgress[];
   customCards: UserCustomCard[];
+  customDecks?: CustomDeck[];
   reviewLogs: ReviewLog[];
 }

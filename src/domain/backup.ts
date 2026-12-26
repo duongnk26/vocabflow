@@ -4,12 +4,14 @@ import { migrateV1PayloadToV2 } from '../storage/migration';
 import type {
   BackupV2Payload,
   CardProgress,
+  CustomDeck,
   LegacyV1State,
   ReviewLog,
   UserCustomCard,
   UserSettings,
   UserStats
 } from '../types/vocab';
+import { sanitizeCustomDeck } from './customDecks';
 import { getLocalDateStr } from './date';
 import { sanitizeLexicalEnrichment } from './lexical';
 
@@ -19,6 +21,7 @@ export interface ParsedBackup {
   settings: UserSettings;
   progress: CardProgress[];
   customCards: UserCustomCard[];
+  customDecks: CustomDeck[];
   reviewLogs: ReviewLog[];
   totalWordCount: number;
   exportedAt?: string;
@@ -29,6 +32,7 @@ export function createBackupV2Payload(data: {
   settings: UserSettings;
   progress: CardProgress[];
   customCards: UserCustomCard[];
+  customDecks?: CustomDeck[];
   reviewLogs: ReviewLog[];
 }): BackupV2Payload {
   return {
@@ -110,12 +114,19 @@ export function parseBackupJSON(
       };
     });
 
+    const normalizedCustomDecks = Array.isArray(data.customDecks)
+      ? data.customDecks
+          .map((d) => sanitizeCustomDeck(d, now))
+          .filter((d): d is CustomDeck => Boolean(d))
+      : [];
+
     return {
       version: 2,
       stats: data.stats,
       settings: data.settings,
       progress: data.progress,
       customCards: normalizedCustomCards,
+      customDecks: normalizedCustomDecks,
       reviewLogs: Array.isArray(data.reviewLogs) ? data.reviewLogs : [],
       totalWordCount: Math.max(0, totalWordCount),
       exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : undefined
@@ -143,6 +154,7 @@ export function parseBackupJSON(
     settings: migrated.settings,
     progress: migrated.progress,
     customCards: migrated.customCards,
+    customDecks: [],
     reviewLogs: [],
     totalWordCount: v1Data.cards.length,
     exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : undefined

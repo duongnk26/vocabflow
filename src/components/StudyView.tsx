@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import { EyeOff, PauseCircle, RotateCcw, Volume2 } from 'lucide-react';
+import { EyeOff, FolderPlus, Layers, PauseCircle, RotateCcw, Shuffle, Volume2 } from 'lucide-react';
 import { LexicalSection } from './LexicalSection';
 import { CATALOG_EXPECTED_COUNTS } from '../data/catalogCore';
 import {
@@ -7,7 +7,13 @@ import {
   IELTS_4_TO_6_TOPICS,
   OXFORD_3000_LEVELS
 } from '../data/decks';
-import { computeDeckDueCounts, inferDeck, matchesUnitFilter } from '../domain/deckHelpers';
+import { isCustomDeckId } from '../domain/customDecks';
+import {
+  computeDeckDueCounts,
+  extractCustomDeckTags,
+  inferDeck,
+  matchesUnitFilter
+} from '../domain/deckHelpers';
 import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
 import {
   DEFAULT_LEECH_THRESHOLD,
@@ -28,6 +34,7 @@ import type { StreakEvaluation } from '../domain/streak';
 import type {
   AccentPreference,
   ConcreteStudyMode,
+  CustomDeck,
   DeckId,
   EffectiveCard,
   Rating,
@@ -37,6 +44,7 @@ import type {
 
 interface StudyViewProps {
   cards: EffectiveCard[];
+  customDecks: CustomDeck[];
   streakEval: StreakEvaluation;
   studyDeckFilter: DeckId;
   studyUnitFilter: string;
@@ -65,13 +73,18 @@ interface StudyViewProps {
   onLoadExtraNew: () => void;
   onStartPractice: () => void;
   onExitPractice: () => void;
+  onStartParaphrase: () => void;
   onGoToVocab: () => void;
+  onOpenDeckPicker: () => void;
+  onAddWordToDeck: (deckId: DeckId) => void;
+  onBulkAddToDeck: (deckId: DeckId) => void;
   onOpenStreak: () => void;
   onToast: (msg: string) => void;
 }
 
 export function StudyView({
   cards,
+  customDecks,
   streakEval,
   studyDeckFilter,
   studyUnitFilter,
@@ -95,7 +108,11 @@ export function StudyView({
   onLoadExtraNew,
   onStartPractice,
   onExitPractice,
+  onStartParaphrase,
   onGoToVocab,
+  onOpenDeckPicker,
+  onAddWordToDeck,
+  onBulkAddToDeck,
   onOpenStreak,
   onToast
 }: StudyViewProps) {
@@ -309,24 +326,34 @@ export function StudyView({
   const oxCounts = computeDeckDueCounts(oxCards, nowTick, rolloverHour);
   const ieltsCounts = computeDeckDueCounts(ieltsCards, nowTick, rolloverHour);
 
+  const activeCustomDeck = isCustomDeckId(studyDeckFilter)
+    ? customDecks.find((d) => d.id === studyDeckFilter) || null
+    : null;
+
   const deckCards =
     studyDeckFilter === 'grade11'
       ? g11Cards
       : studyDeckFilter === 'ielts4to6'
         ? ieltsCards
-        : oxCards;
+        : studyDeckFilter === 'oxford3000'
+          ? oxCards
+          : cards.filter((c) => inferDeck(c) === studyDeckFilter);
   const deckDueCounts =
     studyDeckFilter === 'grade11'
       ? g11Counts
       : studyDeckFilter === 'ielts4to6'
         ? ieltsCounts
-        : oxCounts;
+        : studyDeckFilter === 'oxford3000'
+          ? oxCounts
+          : computeDeckDueCounts(deckCards, nowTick, rolloverHour);
   const subGroups =
     studyDeckFilter === 'grade11'
       ? GLOBAL_SUCCESS_11_UNITS
       : studyDeckFilter === 'ielts4to6'
         ? IELTS_4_TO_6_TOPICS
-        : OXFORD_3000_LEVELS;
+        : studyDeckFilter === 'oxford3000'
+          ? OXFORD_3000_LEVELS
+          : extractCustomDeckTags(deckCards);
 
   // Fix: filter scopedCards from `deckCards` (not all `cards`) so counts match the active deck
   const scopedCards = deckCards.filter((c) => matchesUnitFilter(c, studyUnitFilter));
@@ -394,50 +421,90 @@ export function StudyView({
 
   return (
     <main className="flex-1 flex flex-col overflow-hidden px-4 pt-3 pb-2">
-      {/* Top 3 Main Deck Selector */}
+      {/* Top Deck Selector Strip (Built-in + Custom Decks + Deck Picker) */}
       <div className="shrink-0 mb-2">
-        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90">
+        <div className="flex items-center gap-1.5">
+          <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90">
+            <button
+              type="button"
+              onClick={() => onSelectDeck('ielts4to6')}
+              className={`py-2 px-2.5 rounded-xl text-[11px] shrink-0 transition flex items-center gap-1 ${
+                studyDeckFilter === 'ielts4to6'
+                  ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                  : 'font-bold text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <span>🎯</span>
+              <span>
+                IELTS ({ieltsCounts.dueTotal}/{ieltsCounts.total || CATALOG_EXPECTED_COUNTS.ielts4to6})
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectDeck('oxford3000')}
+              className={`py-2 px-2.5 rounded-xl text-[11px] shrink-0 transition flex items-center gap-1 ${
+                studyDeckFilter === 'oxford3000'
+                  ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                  : 'font-bold text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <span>🌍</span>
+              <span>
+                3000 ({oxCounts.dueTotal}/{oxCounts.total || CATALOG_EXPECTED_COUNTS.oxford3000})
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectDeck('grade11')}
+              className={`py-2 px-2.5 rounded-xl text-[11px] shrink-0 transition flex items-center gap-1 ${
+                studyDeckFilter === 'grade11'
+                  ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                  : 'font-bold text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <span>📘</span>
+              <span>
+                Anh 11 ({g11Counts.dueTotal}/{g11Counts.total || CATALOG_EXPECTED_COUNTS.grade11})
+              </span>
+            </button>
+
+            {customDecks.map((deck) => {
+              const cCards = cards.filter((c) => inferDeck(c) === deck.id);
+              const cCounts = computeDeckDueCounts(cCards, nowTick, rolloverHour);
+              const active = studyDeckFilter === deck.id;
+              return (
+                <button
+                  key={deck.id}
+                  type="button"
+                  onClick={() => onSelectDeck(deck.id)}
+                  className={`py-2 px-2.5 rounded-xl text-[11px] shrink-0 transition flex items-center gap-1 max-w-[160px] ${
+                    active
+                      ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                      : 'font-bold text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  <span>{deck.icon}</span>
+                  <span className="truncate">{deck.name}</span>
+                  <span className="opacity-75 shrink-0">
+                    ({cCounts.dueTotal}/{cCounts.total})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           <button
             type="button"
-            onClick={() => onSelectDeck('ielts4to6')}
-            className={`py-2 px-1.5 rounded-xl text-[11px] transition flex items-center justify-center gap-1 ${
-              studyDeckFilter === 'ielts4to6'
-                ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                : 'font-bold text-slate-600 dark:text-slate-300'
-            }`}
+            onClick={onOpenDeckPicker}
+            aria-label="Quản lý & Tạo bộ từ"
+            title="Chọn / Tạo bộ từ tùy chỉnh"
+            className="p-2.5 rounded-2xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 shrink-0 transition active:scale-95"
           >
-            <span>🎯</span>
-            <span className="truncate">
-              IELTS ({ieltsCounts.dueTotal}/{ieltsCounts.total || CATALOG_EXPECTED_COUNTS.ielts4to6})
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectDeck('oxford3000')}
-            className={`py-2 px-1.5 rounded-xl text-[11px] transition flex items-center justify-center gap-1 ${
-              studyDeckFilter === 'oxford3000'
-                ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                : 'font-bold text-slate-600 dark:text-slate-300'
-            }`}
-          >
-            <span>🌍</span>
-            <span className="truncate">
-              3000 ({oxCounts.dueTotal}/{oxCounts.total || CATALOG_EXPECTED_COUNTS.oxford3000})
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectDeck('grade11')}
-            className={`py-2 px-1.5 rounded-xl text-[11px] transition flex items-center justify-center gap-1 ${
-              studyDeckFilter === 'grade11'
-                ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                : 'font-bold text-slate-600 dark:text-slate-300'
-            }`}
-          >
-            <span>📘</span>
-            <span className="truncate">
-              Anh 11 ({g11Counts.dueTotal}/{g11Counts.total || CATALOG_EXPECTED_COUNTS.grade11})
-            </span>
+            {customDecks.length > 0 ? (
+              <Layers className="w-4 h-4" />
+            ) : (
+              <FolderPlus className="w-4 h-4" />
+            )}
           </button>
         </div>
 
@@ -537,6 +604,15 @@ export function StudyView({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onStartParaphrase}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 font-bold text-[11px] transition active:scale-95"
+              title="Luyện Reading Paraphrase Match"
+            >
+              <Shuffle className="w-3 h-3" />
+              <span>Paraphrase</span>
+            </button>
             {canUndo && !practiceMode && (
               <button
                 type="button"
@@ -1196,6 +1272,35 @@ export function StudyView({
               )}
             </div>
           </>
+        ) : activeCustomDeck && deckCards.length === 0 ? (
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-6 bg-white dark:bg-slate-800/80 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 mb-3">
+            <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-3xl mb-4 shadow-sm">
+              {activeCustomDeck.icon}
+            </div>
+            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
+              {activeCustomDeck.name}
+            </h3>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
+              {activeCustomDeck.description ||
+                'Bộ từ này chưa có thẻ nào. Hãy thêm từ mới hoặc nhập hàng loạt để bắt đầu học ngay!'}
+            </p>
+            <div className="mt-5 flex flex-col w-full max-w-xs gap-2.5">
+              <button
+                type="button"
+                onClick={() => onAddWordToDeck(activeCustomDeck.id)}
+                className="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-500/20 transition active:scale-[0.98]"
+              >
+                + Thêm từ vào bộ này
+              </button>
+              <button
+                type="button"
+                onClick={() => onBulkAddToDeck(activeCustomDeck.id)}
+                className="w-full py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 font-semibold text-sm transition active:scale-[0.98]"
+              >
+                + Nhập hàng loạt vào bộ này
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-6 bg-white dark:bg-slate-800/80 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 mb-3">
             {(() => {
@@ -1291,6 +1396,13 @@ export function StudyView({
                   )}
                 </>
               )}
+              <button
+                type="button"
+                onClick={onStartParaphrase}
+                className="w-full py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/60 font-semibold text-sm transition active:scale-[0.98]"
+              >
+                🔀 Luyện Paraphrase Reading (10 câu)
+              </button>
               <button
                 type="button"
                 onClick={onGoToVocab}

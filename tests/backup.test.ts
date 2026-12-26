@@ -193,4 +193,53 @@ describe('Backup export/import (v1 & v2 compatibility)', () => {
 
     testDb.close();
   });
+
+  it('round-trips customDecks and custom-deck cards in v2 backup (overwrite & merge)', async () => {
+    const deck = await repo.saveCustomDeck({
+      name: 'Cambridge 16 — Reading',
+      icon: '📖',
+      color: 'emerald',
+      description: 'Test 1-4',
+      dailyNewLimit: 10,
+      dailyReviewLimit: 50
+    });
+
+    // Even if "mitigate" exists in ielts4to6, adding it to a custom deck must survive backup merge
+    await repo.saveWord({
+      deck: deck.id,
+      word: 'mitigate',
+      pos: 'verb',
+      ipa: '/ˈmɪtɪɡeɪt/',
+      tag: 'test 1',
+      meaning: 'làm giảm nhẹ (Cambridge 16)',
+      exampleEn: 'Steps to mitigate climate change.',
+      exampleVi: 'Các bước giảm nhẹ biến đổi khí hậu.',
+      note: ''
+    });
+
+    const exported = createBackupV2Payload(await repo.exportAll());
+    const json = JSON.stringify(exported);
+    const parsed = parseBackupJSON(json, STATIC_CATALOG);
+
+    expect(parsed.customDecks).toHaveLength(1);
+    expect(parsed.customDecks[0].name).toBe('Cambridge 16 — Reading');
+
+    // Import into a fresh DB via merge mode
+    const freshDb = new VocabFlowDB('VocabFlowDB_backup_custom_decks_merge');
+    await freshDb.delete();
+    await freshDb.open();
+    const freshRepo = new VocabRepository(freshDb, STATIC_CATALOG);
+    await freshRepo.init();
+
+    await freshRepo.applyImportedBackup(parsed, 'merge');
+    const hydrated = await freshRepo.loadHydrated();
+    expect(hydrated.customDecks).toHaveLength(1);
+    expect(hydrated.customDecks[0].id).toBe(deck.id);
+    expect(
+      hydrated.cards.some((c) => c.deck === deck.id && c.word === 'mitigate')
+    ).toBe(true);
+
+    freshDb.close();
+    testDb.close();
+  });
 });

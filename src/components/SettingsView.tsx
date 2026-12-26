@@ -10,6 +10,7 @@ import {
 import { computeFutureDueForecast, computeRetention } from '../domain/stats';
 import { SHIELD_FORGE_DAYS, type StreakEvaluation } from '../domain/streak';
 import type {
+  CustomDeck,
   EffectiveCard,
   MigrationMetaRecord,
   NewCardOrder,
@@ -20,6 +21,7 @@ import type {
 
 interface SettingsViewProps {
   cards: EffectiveCard[];
+  customDecks: CustomDeck[];
   reviewLogs: ReviewLog[];
   streakEval: StreakEvaluation;
   settings: UserSettings;
@@ -31,6 +33,13 @@ interface SettingsViewProps {
   syncError: string | null;
   cloudConfigured: boolean | null;
   onUpdateSettings: (next: UserSettings) => Promise<void>;
+  onUpdateCustomDeck: (input: {
+    id: string;
+    name: string;
+    dailyNewLimit: number;
+    dailyReviewLimit: number;
+  }) => Promise<unknown>;
+  onOpenDeckManager: () => void;
   onExportBackup: () => Promise<void>;
   onImportFile: (file: File) => void;
   onOpenAuth: () => void;
@@ -55,6 +64,7 @@ function formatSyncTime(ts: number | null): string {
 
 export function SettingsView({
   cards,
+  customDecks,
   reviewLogs,
   streakEval,
   settings,
@@ -66,6 +76,8 @@ export function SettingsView({
   syncError,
   cloudConfigured,
   onUpdateSettings,
+  onUpdateCustomDeck,
+  onOpenDeckManager,
   onExportBackup,
   onImportFile,
   onOpenAuth,
@@ -630,7 +642,58 @@ export function SettingsView({
                 </select>
               </div>
             </div>
+            {customDecks.map((deck) => (
+              <div key={deck.id} className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold truncate">
+                  {deck.icon} {deck.name}
+                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <select
+                    value={String(deck.dailyNewLimit)}
+                    onChange={(e) =>
+                      void onUpdateCustomDeck({
+                        id: deck.id,
+                        name: deck.name,
+                        dailyNewLimit: Number(e.target.value),
+                        dailyReviewLimit: deck.dailyReviewLimit
+                      })
+                    }
+                    className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold outline-none"
+                  >
+                    <option value="5">5 mới</option>
+                    <option value="10">10 mới</option>
+                    <option value="15">15 mới</option>
+                    <option value="25">25 mới</option>
+                    <option value="50">50 mới</option>
+                  </select>
+                  <select
+                    value={String(deck.dailyReviewLimit)}
+                    onChange={(e) =>
+                      void onUpdateCustomDeck({
+                        id: deck.id,
+                        name: deck.name,
+                        dailyNewLimit: deck.dailyNewLimit,
+                        dailyReviewLimit: Number(e.target.value)
+                      })
+                    }
+                    className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold outline-none"
+                  >
+                    <option value="50">50 ôn</option>
+                    <option value="100">100 ôn</option>
+                    <option value="200">200 ôn</option>
+                    <option value="999">∞ ôn</option>
+                  </select>
+                </div>
+              </div>
+            ))}
           </div>
+          <button
+            type="button"
+            onClick={onOpenDeckManager}
+            className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 text-xs font-bold text-indigo-600 dark:text-indigo-400 transition"
+          >
+            + Quản lý / Tạo bộ từ tùy chỉnh ({customDecks.length})
+          </button>
         </div>
       </div>
 

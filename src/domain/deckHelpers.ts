@@ -1,6 +1,9 @@
+import type { DeckSubFilter } from '../data/decks';
+import { isBuiltInDeckId, isCustomDeckId } from './customDecks';
 import { DEFAULT_DAY_ROLLOVER_HOUR, getStudyDateStr } from './date';
 import { inferCardState } from './sm2';
 import type {
+  CustomDeck,
   DeckId,
   DeckLimitConfig,
   EffectiveCard,
@@ -13,7 +16,7 @@ export const DEFAULT_LEARN_AHEAD_MINUTES = 20;
 export const DEFAULT_DAILY_REVIEW_LIMIT = 100;
 
 export function inferDeck(card: { deck?: string | null; tag?: string | null } | null | undefined): DeckId {
-  if (card && (card.deck === 'grade11' || card.deck === 'oxford3000' || card.deck === 'ielts4to6')) {
+  if (card && (isBuiltInDeckId(card.deck) || isCustomDeckId(card.deck))) {
     return card.deck;
   }
   const tag = String(card?.tag || '').toLowerCase();
@@ -26,6 +29,20 @@ export function inferDeck(card: { deck?: string | null; tag?: string | null } | 
   return 'oxford3000';
 }
 
+export function extractCustomDeckTags(cards: EffectiveCard[]): DeckSubFilter[] {
+  const seen = new Map<string, string>();
+  for (const c of cards) {
+    const raw = String(c.tag || '').trim();
+    if (!raw) continue;
+    const key = raw.toLowerCase();
+    if (!seen.has(key)) {
+      seen.set(key, raw);
+    }
+  }
+  if (seen.size < 2) return [];
+  return Array.from(seen.entries()).map(([id, label]) => ({ id, label }));
+}
+
 export function matchesUnitFilter(card: { tag?: string | null }, unitId: string): boolean {
   if (!unitId || unitId === 'all') return true;
   const tag = String(card?.tag || '').toLowerCase();
@@ -33,7 +50,20 @@ export function matchesUnitFilter(card: { tag?: string | null }, unitId: string)
   return tag.startsWith(target) || tag.includes(`: ${target}`);
 }
 
-export function getDeckLimits(settings: UserSettings, deck: DeckId): DeckLimitConfig {
+export function getDeckLimits(
+  settings: UserSettings,
+  deck: DeckId,
+  customDecks?: ReadonlyArray<CustomDeck>
+): DeckLimitConfig {
+  if (isCustomDeckId(deck) && customDecks) {
+    const found = customDecks.find((d) => d.id === deck && !d.isDeleted);
+    if (found) {
+      return {
+        dailyNewLimit: Math.max(0, Number(found.dailyNewLimit ?? settings.dailyNewLimit ?? 15)),
+        dailyReviewLimit: Math.max(0, Number(found.dailyReviewLimit ?? DEFAULT_DAILY_REVIEW_LIMIT))
+      };
+    }
+  }
   const custom = settings.deckLimits?.[deck];
   return {
     dailyNewLimit: Math.max(0, Number(custom?.dailyNewLimit ?? settings.dailyNewLimit ?? 15)),

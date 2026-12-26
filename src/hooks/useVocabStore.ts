@@ -11,6 +11,7 @@ import {
   getDeckLimits,
   inferDeck
 } from '../domain/deckHelpers';
+import { isBuiltInDeckId, isCustomDeckId } from '../domain/customDecks';
 import { formatOAuthErrorMessage, parseOAuthRedirect } from '../domain/oauth';
 import { preloadVoices } from '../domain/tts';
 import { DEFAULT_SETTINGS } from '../storage/migration';
@@ -23,6 +24,7 @@ import {
 import type { OnboardingChoice } from '../components/OnboardingModal';
 import { authClient, fetchServerHealth, syncEngine } from '../storage/syncEngine';
 import type {
+  CustomDeck,
   DeckId,
   EffectiveCard,
   MigrationMetaRecord,
@@ -44,7 +46,7 @@ export interface AuthUser {
 function readLastDeckFromStorage(): DeckId | null {
   try {
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(LAST_DECK_STORAGE_KEY) : null;
-    if (saved === 'grade11' || saved === 'oxford3000' || saved === 'ielts4to6') {
+    if (isBuiltInDeckId(saved) || isCustomDeckId(saved)) {
       return saved;
     }
   } catch {
@@ -67,6 +69,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
   const [ready, setReady] = useState(false);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [cards, setCards] = useState<EffectiveCard[]>([]);
+  const [customDecks, setCustomDecks] = useState<CustomDeck[]>([]);
   const [stats, setStats] = useState<UserStats>(() => createDefaultStats());
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [reviewLogs, setReviewLogs] = useState<ReviewLog[]>([]);
@@ -113,6 +116,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
   const refreshFromRepo = useCallback(async () => {
     const hydrated = await repository.loadHydrated(undefined, isPersisted);
     setCards(hydrated.cards);
+    setCustomDecks(hydrated.customDecks);
     setStats(hydrated.stats);
     setSettings(hydrated.settings);
     setReviewLogs(hydrated.reviewLogs);
@@ -172,6 +176,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
         const hydrated = await repository.init(storedDeck ?? undefined);
         if (!active) return;
         setCards(hydrated.cards);
+        setCustomDecks(hydrated.customDecks);
         setStats(hydrated.stats);
         setSettings(hydrated.settings);
         setReviewLogs(hydrated.reviewLogs);
@@ -339,7 +344,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
       };
     }
 
-    const deckLimits = getDeckLimits(settings, studyDeckFilter);
+    const deckLimits = getDeckLimits(settings, studyDeckFilter, customDecks);
     const todayNewForDeck = stats.todayNewByDeck?.[studyDeckFilter] ?? 0;
     const todayReviewedForDeck = stats.todayReviewedByDeck?.[studyDeckFilter] ?? 0;
 
@@ -360,6 +365,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
     });
   }, [
     cards,
+    customDecks,
     studyDeckFilter,
     studyUnitFilter,
     settings,
@@ -370,6 +376,22 @@ export function useVocabStore(showToast: (msg: string) => void) {
     practiceDismissedIds,
     nowTick
   ]);
+
+  // Safeguard: if active studyDeckFilter is a custom deck that was deleted (locally or via sync), fall back safely
+  useEffect(() => {
+    if (!ready) return;
+    if (!isCustomDeckId(studyDeckFilter)) return;
+    if (customDecks.some((d) => d.id === studyDeckFilter)) return;
+    const fallback: DeckId =
+      settings.defaultDeck &&
+      (isBuiltInDeckId(settings.defaultDeck) ||
+        customDecks.some((d) => d.id === settings.defaultDeck))
+        ? settings.defaultDeck
+        : 'ielts4to6';
+    writeLastDeckToStorage(fallback);
+    setStudyDeckFilter(fallback);
+    setStudyUnitFilter('all');
+  }, [ready, studyDeckFilter, customDecks, settings.defaultDeck]);
 
   const studyQueue = queueResult.queue;
   const currentCard = studyQueue[0] || null;
@@ -536,6 +558,20 @@ export function useVocabStore(showToast: (msg: string) => void) {
     await refreshFromRepo();
   }, [refreshFromRepo]);
 
+  const ensureParaphraseCatalog = useCallback(async () => {
+    await repository.ensureDecksLoaded(['ielts4to6']);
+    await refreshFromRepo();
+  }, [refreshFromRepo]);
+
+  const recordParaphrasePass = useCallback(async () => {
+    const now = Date.now();
+    const { stats: nextStats, milestone } = await repository.recordPracticePass(cards, now);
+    setStats(nextStats);
+    setNowTick(now);
+    announceStreakMilestone(milestone, nextStats.streak);
+    queueBackgroundSync();
+  }, [announceStreakMilestone, cards, queueBackgroundSync]);
+
   const completeOnboarding = useCallback(
     async (choice: OnboardingChoice) => {
       await repository.ensureDecksLoaded([choice.deck]);
@@ -634,13 +670,48 @@ export function useVocabStore(showToast: (msg: string) => void) {
     [queueBackgroundSync, refreshFromRepo, showToast]
   );
 
+  const saveCustomDeck = useCallback(
+    async (input: Parameters<typeof repository.saveCustomDeck>[0]) => {
+      setSaveState('saving');
+      const saved = await repository.saveCustomDeck(input);
+      await refreshFromRepo();
+      showToast(input.id ? `Đã cập nhật bộ từ "${saved.name}"!` : `Đã tạo bộ từ "${saved.name}"!`);
+      queueBackgroundSync();
+      return saved;
+    },
+    [queueBackgroundSync, refreshFromRepo, showToast]
+  );
+
+  const deleteCustomDeck = useCallback(
+    async (deckId: string, cardAction: 'delete_cards' | 'move_to_oxford' = 'delete_cards') => {
+      setSaveState('saving');
+      const { affectedCards } = await repository.deleteCustomDeck(deckId, { cardAction });
+      await refreshFromRepo();
+      if (studyDeckFilter === deckId) {
+        const fallback: DeckId = 'ielts4to6';
+        writeLastDeckToStorage(fallback);
+        setStudyDeckFilter(fallback);
+        setStudyUnitFilter('all');
+      }
+      if (affectedCards > 0 && cardAction === 'move_to_oxford') {
+        showToast(`Đã xóa bộ từ và chuyển ${affectedCards} từ sang Oxford 3000.`);
+      } else if (affectedCards > 0) {
+        showToast(`Đã xóa bộ từ cùng ${affectedCards} từ bên trong.`);
+      } else {
+        showToast('Đã xóa bộ từ.');
+      }
+      queueBackgroundSync();
+    },
+    [queueBackgroundSync, refreshFromRepo, showToast, studyDeckFilter]
+  );
+
   const bulkAdd = useCallback(
-    async (rawText: string, tag: string) => {
+    async (rawText: string, tag: string, explicitDeck?: DeckId) => {
       const lines = rawText
         .split('\n')
         .map((l) => l.trim())
         .filter(Boolean);
-      const targetDeck: DeckId = inferDeck({ tag });
+      const targetDeck: DeckId = explicitDeck || inferDeck({ tag });
       const entries: Array<{
         word: string;
         ipa?: string;
@@ -804,6 +875,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
     ready,
     needsOnboarding,
     cards,
+    customDecks,
     stats,
     streakEval,
     settings,
@@ -835,6 +907,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
     selectStudyDeck,
     selectStudyUnit,
     ensureAllCatalogLoaded,
+    ensureParaphraseCatalog,
+    recordParaphrasePass,
     completeOnboarding,
     rateCard,
     undoLastReview,
@@ -846,6 +920,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
     saveWord,
     resetCard,
     deleteCard,
+    saveCustomDeck,
+    deleteCustomDeck,
     bulkAdd,
     updateSettings,
     toggleTheme,

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import type { DeckId } from '../types/vocab';
+import type { BuiltInDeckId } from '../types/vocab';
 
 export interface OnboardingChoice {
-  deck: DeckId;
+  deck: BuiltInDeckId;
   initialUnit?: string;
 }
 
@@ -13,7 +13,7 @@ interface OnboardingModalProps {
 
 const GOAL_OPTIONS: Array<{
   id: string;
-  deck: DeckId;
+  deck: BuiltInDeckId;
   initialUnit?: string;
   icon: string;
   title: string;

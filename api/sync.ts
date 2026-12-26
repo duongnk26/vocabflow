@@ -3,8 +3,24 @@ import { fromNodeHeaders } from 'better-auth/node';
 import { and, eq, gt, inArray } from 'drizzle-orm';
 import { getAuth } from '../server/auth.js';
 import { getDb, isDatabaseConfigured } from '../server/db/index.js';
-import { cardProgress, reviewLogs, userCustomCards, userProfiles } from '../server/db/schema.js';
-import { mergeCardProgress, mergeCustomCard, mergeUserProfile } from '../server/syncLogic.js';
+import {
+  cardProgress,
+  reviewLogs,
+  userCustomCards,
+  userDecks,
+  userProfiles
+} from '../server/db/schema.js';
+import {
+  mergeCardProgress,
+  mergeCustomCard,
+  mergeCustomDeck,
+  mergeUserProfile
+} from '../server/syncLogic.js';
+import {
+  normalizeCustomDeckColor,
+  normalizeDeckId,
+  sanitizeCustomDeck
+} from '../src/domain/customDecks.js';
 import {
   packLexicalMetadata,
   sanitizeLexicalEnrichment,
@@ -12,20 +28,13 @@ import {
 } from '../src/domain/lexical.js';
 import type {
   CardProgress,
-  DeckId,
+  CustomDeck,
   Rating,
   ReviewLog,
   SyncPayload,
   SyncResponse,
   UserCustomCard
 } from '../src/types/vocab.js';
-
-function normalizeDeckId(raw: unknown): DeckId {
-  if (raw === 'grade11' || raw === 'oxford3000' || raw === 'ielts4to6') {
-    return raw;
-  }
-  return 'oxford3000';
-}
 
 function isValidNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
@@ -340,6 +349,79 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       }
     }
 
+    // 3b. Merge & persist incoming custom decks
+    const incomingDecks = Array.isArray(body.customDecks) ? body.customDecks : [];
+    if (incomingDecks.length > 0) {
+      const deckIds = incomingDecks.map((d) => d?.id).filter((id): id is string => Boolean(id));
+      const existingDeckRows =
+        deckIds.length > 0
+          ? await db
+              .select()
+              .from(userDecks)
+              .where(and(eq(userDecks.userId, userId), inArray(userDecks.id, deckIds)))
+          : [];
+      const existingDeckMap = new Map<string, CustomDeck>(
+        existingDeckRows.map((r) => [
+          r.id,
+          {
+            id: r.id,
+            name: r.name,
+            icon: r.icon,
+            color: normalizeCustomDeckColor(r.color),
+            description: r.description,
+            dailyNewLimit: r.dailyNewLimit,
+            dailyReviewLimit: r.dailyReviewLimit,
+            isDeleted: r.isDeleted,
+            createdAt: r.createdAt,
+            updatedAt: r.updatedAt
+          }
+        ])
+      );
+
+      const deckWinners: CustomDeck[] = [];
+      for (const rawDeck of incomingDecks) {
+        const sanitized = sanitizeCustomDeck(rawDeck, serverTime);
+        if (!sanitized) continue;
+        const prev = existingDeckMap.get(sanitized.id);
+        const winner = prev ? mergeCustomDeck(prev, sanitized) : sanitized;
+        if (!prev || winner !== prev) {
+          deckWinners.push({ ...winner, updatedAt: Math.max(winner.updatedAt, serverTime) });
+        }
+      }
+
+      for (const row of deckWinners) {
+        await db
+          .insert(userDecks)
+          .values({
+            userId,
+            id: row.id,
+            name: row.name,
+            icon: row.icon,
+            color: row.color,
+            description: row.description,
+            dailyNewLimit: row.dailyNewLimit,
+            dailyReviewLimit: row.dailyReviewLimit,
+            isDeleted: row.isDeleted,
+            createdAt: row.createdAt,
+            updatedAt: row.updatedAt
+          })
+          .onConflictDoUpdate({
+            target: [userDecks.userId, userDecks.id],
+            set: {
+              name: row.name,
+              icon: row.icon,
+              color: row.color,
+              description: row.description,
+              dailyNewLimit: row.dailyNewLimit,
+              dailyReviewLimit: row.dailyReviewLimit,
+              isDeleted: row.isDeleted,
+              createdAt: row.createdAt,
+              updatedAt: row.updatedAt
+            }
+          });
+      }
+    }
+
     // 4. Append-only review logs
     const incomingLogs = Array.isArray(body.reviewLogs) ? body.reviewLogs : [];
     if (incomingLogs.length > 0) {
@@ -361,30 +443,41 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     }
 
     // 5. Pull delta rows (or full user snapshot when lastSyncedAt is null)
-    const [serverProfileRows, serverProgressRows, serverCustomRows, serverLogRows] =
-      await Promise.all([
-        db.select().from(userProfiles).where(eq(userProfiles.userId, userId)),
-        lastSyncedAt === null
-          ? db.select().from(cardProgress).where(eq(cardProgress.userId, userId))
-          : db
-              .select()
-              .from(cardProgress)
-              .where(and(eq(cardProgress.userId, userId), gt(cardProgress.updatedAt, lastSyncedAt))),
-        lastSyncedAt === null
-          ? db.select().from(userCustomCards).where(eq(userCustomCards.userId, userId))
-          : db
-              .select()
-              .from(userCustomCards)
-              .where(
-                and(eq(userCustomCards.userId, userId), gt(userCustomCards.updatedAt, lastSyncedAt))
-              ),
-        lastSyncedAt === null
-          ? db.select().from(reviewLogs).where(eq(reviewLogs.userId, userId))
-          : db
-              .select()
-              .from(reviewLogs)
-              .where(and(eq(reviewLogs.userId, userId), gt(reviewLogs.reviewedAt, lastSyncedAt)))
-      ]);
+    const [
+      serverProfileRows,
+      serverProgressRows,
+      serverCustomRows,
+      serverDeckRows,
+      serverLogRows
+    ] = await Promise.all([
+      db.select().from(userProfiles).where(eq(userProfiles.userId, userId)),
+      lastSyncedAt === null
+        ? db.select().from(cardProgress).where(eq(cardProgress.userId, userId))
+        : db
+            .select()
+            .from(cardProgress)
+            .where(and(eq(cardProgress.userId, userId), gt(cardProgress.updatedAt, lastSyncedAt))),
+      lastSyncedAt === null
+        ? db.select().from(userCustomCards).where(eq(userCustomCards.userId, userId))
+        : db
+            .select()
+            .from(userCustomCards)
+            .where(
+              and(eq(userCustomCards.userId, userId), gt(userCustomCards.updatedAt, lastSyncedAt))
+            ),
+      lastSyncedAt === null
+        ? db.select().from(userDecks).where(eq(userDecks.userId, userId))
+        : db
+            .select()
+            .from(userDecks)
+            .where(and(eq(userDecks.userId, userId), gt(userDecks.updatedAt, lastSyncedAt))),
+      lastSyncedAt === null
+        ? db.select().from(reviewLogs).where(eq(reviewLogs.userId, userId))
+        : db
+            .select()
+            .from(reviewLogs)
+            .where(and(eq(reviewLogs.userId, userId), gt(reviewLogs.reviewedAt, lastSyncedAt)))
+    ]);
 
     const response: SyncResponse = {
       serverTime,
@@ -440,6 +533,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         tag: r.tag,
         ...unpackLexicalMetadata(r.metadata),
         isOverride: r.isOverride,
+        isDeleted: r.isDeleted,
+        createdAt: r.createdAt,
+        updatedAt: r.updatedAt
+      })),
+      customDecks: serverDeckRows.map<CustomDeck>((r) => ({
+        id: r.id,
+        name: r.name,
+        icon: r.icon,
+        color: normalizeCustomDeckColor(r.color),
+        description: r.description,
+        dailyNewLimit: r.dailyNewLimit,
+        dailyReviewLimit: r.dailyReviewLimit,
         isDeleted: r.isDeleted,
         createdAt: r.createdAt,
         updatedAt: r.updatedAt

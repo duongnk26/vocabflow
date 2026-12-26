@@ -1,5 +1,10 @@
 import { createAuthClient } from 'better-auth/react';
-import { mergeCardProgress, mergeCustomCard, mergeUserProfile } from '../../server/syncLogic';
+import {
+  mergeCardProgress,
+  mergeCustomCard,
+  mergeCustomDeck,
+  mergeUserProfile
+} from '../../server/syncLogic';
 import type {
   SyncMetaRecord,
   SyncPayload,
@@ -76,7 +81,9 @@ export class SyncEngine {
 
       const lastSyncedAt = isFullClaim ? null : (syncMeta?.lastSyncedAt ?? null);
 
-      const [progress, customCards, reviewLogs, profileRaw] = await Promise.all([
+      const pendingDeckIds = syncMeta?.pendingCustomDeckIds ?? [];
+
+      const [progress, customCards, customDecks, reviewLogs, profileRaw] = await Promise.all([
         isFullClaim
           ? this.db.cardProgress.toArray()
           : syncMeta && syncMeta.pendingProgressIds.length > 0
@@ -86,6 +93,11 @@ export class SyncEngine {
           ? this.db.userCustomCards.toArray()
           : syncMeta && syncMeta.pendingCustomCardIds.length > 0
             ? this.db.userCustomCards.bulkGet(syncMeta.pendingCustomCardIds).then((rows) => rows.filter((r): r is NonNullable<typeof r> => Boolean(r)))
+            : Promise.resolve([]),
+        isFullClaim
+          ? this.db.customDecks.toArray()
+          : pendingDeckIds.length > 0
+            ? this.db.customDecks.bulkGet(pendingDeckIds).then((rows) => rows.filter((r): r is NonNullable<typeof r> => Boolean(r)))
             : Promise.resolve([]),
         isFullClaim
           ? this.db.reviewLogs.toArray()
@@ -111,6 +123,7 @@ export class SyncEngine {
             : null,
         progress,
         customCards,
+        customDecks,
         reviewLogs
       };
 
@@ -135,7 +148,13 @@ export class SyncEngine {
 
       await this.db.transaction(
         'rw',
-        [this.db.cardProgress, this.db.userCustomCards, this.db.reviewLogs, this.db.meta],
+        [
+          this.db.cardProgress,
+          this.db.userCustomCards,
+          this.db.customDecks,
+          this.db.reviewLogs,
+          this.db.meta
+        ],
         async () => {
           if (data.progress.length > 0) {
             const existing = await this.db.cardProgress.bulkGet(data.progress.map((p) => p.cardId));
@@ -155,6 +174,18 @@ export class SyncEngine {
               return prev ? mergeCustomCard(prev, incoming) : incoming;
             });
             await this.db.userCustomCards.bulkPut(mergedCustom);
+          }
+
+          const incomingDecks = Array.isArray(data.customDecks) ? data.customDecks : [];
+          if (incomingDecks.length > 0) {
+            const existingDecks = await this.db.customDecks.bulkGet(
+              incomingDecks.map((d) => d.id)
+            );
+            const mergedDecks = incomingDecks.map((incoming, i) => {
+              const prev = existingDecks[i];
+              return prev ? mergeCustomDeck(prev, incoming) : incoming;
+            });
+            await this.db.customDecks.bulkPut(mergedDecks);
           }
 
           if (data.reviewLogs.length > 0) {
@@ -208,6 +239,7 @@ export class SyncEngine {
             userId,
             pendingProgressIds: [],
             pendingCustomCardIds: [],
+            pendingCustomDeckIds: [],
             pendingReviewLogIds: [],
             profileDirty: false,
             lastError: null
@@ -235,6 +267,7 @@ export class SyncEngine {
       userId: prev?.userId ?? userId,
       pendingProgressIds: prev?.pendingProgressIds ?? [],
       pendingCustomCardIds: prev?.pendingCustomCardIds ?? [],
+      pendingCustomDeckIds: prev?.pendingCustomDeckIds ?? [],
       pendingReviewLogIds: prev?.pendingReviewLogIds ?? [],
       profileDirty: prev?.profileDirty ?? false,
       lastError: error

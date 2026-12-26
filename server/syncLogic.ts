@@ -1,5 +1,6 @@
 import type {
   CardProgress,
+  CustomDeck,
   DeckId,
   ReviewLog,
   UserCustomCard,
@@ -42,6 +43,15 @@ export function mergeCustomCard(a: UserCustomCard, b: UserCustomCard): UserCusto
   const aHasMeta = hasLexicalEnrichment(a) || a.bandTarget !== undefined;
   const bHasMeta = hasLexicalEnrichment(b) || b.bandTarget !== undefined;
   if (aHasMeta !== bHasMeta) return bHasMeta ? b : a;
+  return a;
+}
+
+/**
+ * Last-write-wins for custom decks (including soft deletes).
+ */
+export function mergeCustomDeck(a: CustomDeck, b: CustomDeck): CustomDeck {
+  if (a.updatedAt !== b.updatedAt) return b.updatedAt > a.updatedAt ? b : a;
+  if (a.isDeleted !== b.isDeleted) return a.isDeleted ? b : a;
   return a;
 }
 

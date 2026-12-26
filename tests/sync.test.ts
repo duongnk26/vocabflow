@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   mergeCardProgress,
   mergeCustomCard,
+  mergeCustomDeck,
   mergeReviewLogs,
   mergeUserProfile
 } from '../server/syncLogic';
-import type { CardProgress, ReviewLog, UserCustomCard } from '../src/types/vocab';
+import type { CardProgress, CustomDeck, ReviewLog, UserCustomCard } from '../src/types/vocab';
 
 describe('Cloud sync conflict resolution', () => {
   it('merges cardProgress using newest lastReviewed timestamp', () => {
@@ -90,6 +91,41 @@ describe('Cloud sync conflict resolution', () => {
     };
     expect(mergeCustomCard(live, enrichedSameTs).collocations).toEqual(['run a test', 'pass a test']);
     expect(mergeCustomCard(enrichedSameTs, live).collocations).toEqual(['run a test', 'pass a test']);
+  });
+
+  it('merges customDecks by updatedAt including soft deletes and deterministic tie-break', () => {
+    const live: CustomDeck = {
+      id: 'deck:cambridge-16',
+      name: 'Cambridge 16',
+      icon: '📖',
+      color: 'emerald',
+      description: 'Reading',
+      dailyNewLimit: 15,
+      dailyReviewLimit: 100,
+      isDeleted: false,
+      createdAt: 100,
+      updatedAt: 200
+    };
+    const renamedLater: CustomDeck = {
+      ...live,
+      name: 'Cambridge 16 — Reading',
+      updatedAt: 300
+    };
+    const deletedLater: CustomDeck = {
+      ...live,
+      isDeleted: true,
+      updatedAt: 400
+    };
+    const deletedSameTs: CustomDeck = {
+      ...live,
+      isDeleted: true,
+      updatedAt: 200
+    };
+
+    expect(mergeCustomDeck(live, renamedLater).name).toBe('Cambridge 16 — Reading');
+    expect(mergeCustomDeck(renamedLater, deletedLater).isDeleted).toBe(true);
+    expect(mergeCustomDeck(live, deletedSameTs).isDeleted).toBe(false);
+    expect(mergeCustomDeck(deletedSameTs, live).isDeleted).toBe(false);
   });
 
   it('preserves the higher streak across adjacent or identical study dates', () => {
