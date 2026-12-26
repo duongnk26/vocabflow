@@ -1,7 +1,7 @@
 {
-  "name": "VocabFlow — Ôn tập từ vựng SM-2",
+  "name": "VocabFlow — Học từ vựng FSRS v6 & IELTS",
   "short_name": "VocabFlow",
-  "description": "Ứng dụng học từ vựng ngắt quãng SM-2, lưu trữ cục bộ an toàn và đồng bộ Cloud tùy chọn.",
+  "description": "Ứng dụng học từ vựng ngắt quãng FSRS v6 & lộ trình IELTS 4.0 → 6.0, hoạt động offline và đồng bộ Cloud tùy chọn.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
