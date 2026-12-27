@@ -58,6 +58,7 @@ export function ExamPlannerCard({
   onToast
 }: ExamPlannerCardProps) {
   const [showAllLeeches, setShowAllLeeches] = useState(false);
+  const examDateInputId = 'exam-planner-date-input';
 
   const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
   const leechThreshold = settings.leechThreshold ?? DEFAULT_LEECH_THRESHOLD;
@@ -200,6 +201,8 @@ export function ExamPlannerCard({
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <input
+              id={examDateInputId}
+              name="examDate"
               type="date"
               aria-label="Chọn ngày thi dự kiến"
               min={minDateStr}

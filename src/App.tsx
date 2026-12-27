@@ -9,6 +9,7 @@ import { ImportChoiceModal } from './components/ImportChoiceModal';
 import { LexicalDrillView } from './components/LexicalDrillView';
 import { OnboardingModal } from './components/OnboardingModal';
 import { ParaphraseMatchView } from './components/ParaphraseMatchView';
+import { ProgressView } from './components/ProgressView';
 import { SettingsView } from './components/SettingsView';
 import { StreakModal } from './components/StreakModal';
 import { StudyView } from './components/StudyView';
@@ -53,7 +54,6 @@ export function App() {
         status={store.saveState}
         userEmail={store.user?.email ?? null}
         userImage={store.user?.image ?? null}
-        onToggleTheme={store.toggleTheme}
         onOpenAuth={() => {
           if (store.user) {
             setActiveTab('settings');
@@ -206,35 +206,16 @@ export function App() {
             />
           )}
 
-          {activeTab === 'settings' && (
-            <SettingsView
+          {activeTab === 'progress' && (
+            <ProgressView
               cards={store.cards}
               customDecks={store.customDecks}
               reviewLogs={store.reviewLogs}
               streakEval={store.streakEval}
               settings={store.settings}
-              isPersisted={store.isPersisted}
-              migrationMeta={store.migrationMeta}
-              user={store.user}
-              lastSyncedAt={store.lastSyncedAt}
-              isSyncing={store.isSyncing}
-              syncError={store.syncError}
-              cloudConfigured={store.cloudConfigured}
+              activeStudyDeck={store.studyDeckFilter}
               onUpdateSettings={store.updateSettings}
-              onUpdateCustomDeck={store.saveCustomDeck}
-              onOpenDeckManager={() => {
-                setDeckPickerMode({ type: 'list' });
-                setDeckPickerOpen(true);
-              }}
-              onExportBackup={store.exportBackup}
-              onImportFile={async (file) => {
-                const parsed = await store.parseImportFile(file);
-                if (parsed) setPendingBackup(parsed);
-              }}
-              onOpenAuth={() => setAuthModalOpen(true)}
               onOpenStreak={() => setStreakModalOpen(true)}
-              onSyncNow={store.syncNow}
-              onSignOut={store.signOut}
               onJumpToTier={(deckId, unitFilter) => {
                 store.exitPracticeMode();
                 store.selectStudyDeck(deckId);
@@ -263,6 +244,35 @@ export function App() {
               onToast={showToast}
             />
           )}
+
+          {activeTab === 'settings' && (
+            <SettingsView
+              customDecks={store.customDecks}
+              settings={store.settings}
+              isPersisted={store.isPersisted}
+              migrationMeta={store.migrationMeta}
+              user={store.user}
+              lastSyncedAt={store.lastSyncedAt}
+              isSyncing={store.isSyncing}
+              syncError={store.syncError}
+              cloudConfigured={store.cloudConfigured}
+              onUpdateSettings={store.updateSettings}
+              onUpdateCustomDeck={store.saveCustomDeck}
+              onOpenDeckManager={() => {
+                setDeckPickerMode({ type: 'list' });
+                setDeckPickerOpen(true);
+              }}
+              onExportBackup={store.exportBackup}
+              onImportFile={async (file) => {
+                const parsed = await store.parseImportFile(file);
+                if (parsed) setPendingBackup(parsed);
+              }}
+              onOpenAuth={() => setAuthModalOpen(true)}
+              onSyncNow={store.syncNow}
+              onSignOut={store.signOut}
+              onToast={showToast}
+            />
+          )}
         </>
       )}
 
@@ -273,7 +283,7 @@ export function App() {
           setParaphraseOpen(false);
           setLexicalDrillOpen(false);
           setActiveTab(tab);
-          if (tab === 'vocab' || tab === 'settings') {
+          if (tab === 'vocab' || tab === 'progress' || tab === 'settings') {
             void store.ensureAllCatalogLoaded();
           }
         }}

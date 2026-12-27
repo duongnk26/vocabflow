@@ -79,6 +79,85 @@ body,
   animation: pulse-dot 2s infinite ease-in-out;
 }
 
+/* Native modal dialog scroll containment & bottom-sheet entrance */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.study-sheet-dialog[open] {
+  animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Typographic polish */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Show keyboard shortcut hints only on fine-pointer hover devices (desktop) */
+.desktop-hint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .desktop-hint {
+    display: inline;
+  }
+}
+
+/* Native <details> accordion styling & progressive-enhancement slide animation */
+.kiwi-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.kiwi-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kiwi-disclosure > summary .disclosure-chevron {
+  transition: transform 0.2s ease;
+}
+
+.kiwi-disclosure[open] > summary .disclosure-chevron {
+  transform: rotate(180deg);
+}
+
+.kiwi-disclosure::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.kiwi-disclosure:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kiwi-disclosure::details-content {
+    transition: block-size 0.24s ease, content-visibility 0.24s ease;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Off-screen list item deferral (applied only below the initial fold) */
+.vocab-card-deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 104px;
+}
+
 @keyframes slideUp {
   from {
     transform: translateY(100%);

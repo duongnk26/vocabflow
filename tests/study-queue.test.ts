@@ -6,7 +6,8 @@ import {
   compareNewCards,
   computeDeckDueCounts,
   countCardWords,
-  getIeltsBandRank
+  getIeltsBandRank,
+  matchesUnitFilter
 } from '../src/domain/deckHelpers';
 import { getStudyDateStr } from '../src/domain/date';
 import { computeFutureDueForecast, computeRetention } from '../src/domain/stats';
@@ -321,6 +322,14 @@ describe('Anki-style study queue', () => {
       'mentor',
       'distance learning'
     ]);
+  });
+
+  it('matches Unit 1 without matching Unit 10', () => {
+    expect(matchesUnitFilter({ tag: 'Unit 1: A long and healthy life' }, 'unit 1')).toBe(true);
+    expect(matchesUnitFilter({ tag: 'Unit 10: The ecosystem' }, 'unit 1')).toBe(false);
+    expect(matchesUnitFilter({ tag: 'Unit 10: The ecosystem' }, 'unit 10')).toBe(true);
+    expect(matchesUnitFilter({ tag: 'Oxford 3000: A1-A2' }, 'a1-a2')).toBe(true);
+    expect(matchesUnitFilter({ tag: 'IELTS: Task 1' }, 'task 1')).toBe(true);
   });
 });
 

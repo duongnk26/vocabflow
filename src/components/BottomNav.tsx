@@ -1,4 +1,4 @@
-import { BookOpen, Layers, Settings } from 'lucide-react';
+import { BarChart3, BookOpen, Layers, Settings } from 'lucide-react';
 import type { TabId } from '../types/vocab';
 
 interface BottomNavProps {
@@ -9,7 +9,7 @@ interface BottomNavProps {
 
 export function BottomNav({ activeTab, dueBadgeCount, onSelectTab }: BottomNavProps) {
   const itemClass = (tab: TabId) =>
-    `flex-1 flex flex-col items-center justify-center py-1.5 rounded-2xl transition ${
+    `flex-1 min-h-[44px] flex flex-col items-center justify-center py-1 rounded-2xl transition ${
       activeTab === tab
         ? 'text-indigo-600 dark:text-indigo-400'
         : 'text-slate-400 dark:text-slate-500'
@@ -17,34 +17,62 @@ export function BottomNav({ activeTab, dueBadgeCount, onSelectTab }: BottomNavPr
 
   return (
     <nav
-      style={{ paddingBottom: 'max(8px, var(--sab))' }}
-      className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-2 pt-2 flex items-center justify-around shrink-0 z-20"
+      aria-label="Điều hướng chính"
+      style={{ paddingBottom: 'max(6px, var(--sab))' }}
+      className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-1.5 pt-1.5 flex items-center justify-around shrink-0 z-20"
     >
-      <button type="button" onClick={() => onSelectTab('study')} className={itemClass('study')}>
+      <button
+        type="button"
+        aria-current={activeTab === 'study' ? 'page' : undefined}
+        onClick={() => onSelectTab('study')}
+        className={itemClass('study')}
+      >
         <div className="relative">
-          <Layers className="w-6 h-6" strokeWidth={2.2} />
+          <Layers className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
           {dueBadgeCount > 0 && (
-            <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">
+            <span className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-indigo-600 dark:bg-indigo-500 text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums">
               {dueBadgeCount > 99 ? '99+' : dueBadgeCount}
             </span>
           )}
         </div>
-        <span className={`text-[11px] mt-1 ${activeTab === 'study' ? 'font-bold' : 'font-semibold'}`}>
+        <span className={`text-[11px] mt-0.5 ${activeTab === 'study' ? 'font-bold' : 'font-semibold'}`}>
           Ôn tập
         </span>
       </button>
 
-      <button type="button" onClick={() => onSelectTab('vocab')} className={itemClass('vocab')}>
-        <BookOpen className="w-6 h-6" strokeWidth={2.2} />
-        <span className={`text-[11px] mt-1 ${activeTab === 'vocab' ? 'font-bold' : 'font-semibold'}`}>
+      <button
+        type="button"
+        aria-current={activeTab === 'vocab' ? 'page' : undefined}
+        onClick={() => onSelectTab('vocab')}
+        className={itemClass('vocab')}
+      >
+        <BookOpen className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
+        <span className={`text-[11px] mt-0.5 ${activeTab === 'vocab' ? 'font-bold' : 'font-semibold'}`}>
           Kho từ
         </span>
       </button>
 
-      <button type="button" onClick={() => onSelectTab('settings')} className={itemClass('settings')}>
-        <Settings className="w-6 h-6" strokeWidth={2.2} />
-        <span className={`text-[11px] mt-1 ${activeTab === 'settings' ? 'font-bold' : 'font-semibold'}`}>
-          Sao lưu & Cài đặt
+      <button
+        type="button"
+        aria-current={activeTab === 'progress' ? 'page' : undefined}
+        onClick={() => onSelectTab('progress')}
+        className={itemClass('progress')}
+      >
+        <BarChart3 className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
+        <span className={`text-[11px] mt-0.5 ${activeTab === 'progress' ? 'font-bold' : 'font-semibold'}`}>
+          Tiến độ
+        </span>
+      </button>
+
+      <button
+        type="button"
+        aria-current={activeTab === 'settings' ? 'page' : undefined}
+        onClick={() => onSelectTab('settings')}
+        className={itemClass('settings')}
+      >
+        <Settings className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
+        <span className={`text-[11px] mt-0.5 ${activeTab === 'settings' ? 'font-bold' : 'font-semibold'}`}>
+          Cài đặt
         </span>
       </button>
     </nav>

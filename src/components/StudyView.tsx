@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import { EyeOff, FolderPlus, Layers, PauseCircle, RotateCcw, Shuffle, Volume2 } from 'lucide-react';
+import {
+  ChevronDown,
+  EyeOff,
+  MoreHorizontal,
+  PauseCircle,
+  RotateCcw,
+  RotateCw,
+  Volume2
+} from 'lucide-react';
 import { LexicalSection } from './LexicalSection';
 import { PersonalSentenceBox } from './PersonalSentenceBox';
 import { ShadowingBar } from './ShadowingBar';
-import { CATALOG_EXPECTED_COUNTS } from '../data/catalogCore';
+import { StudyScopeSheet } from './StudyScopeSheet';
 import {
   GLOBAL_SUCCESS_11_UNITS,
   IELTS_4_TO_6_TOPICS,
@@ -127,14 +135,20 @@ export function StudyView({
   onToast
 }: StudyViewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
+  const [scopeSheetOpen, setScopeSheetOpen] = useState(false);
+  const [cardMenuOpen, setCardMenuOpen] = useState(false);
   const [typedAnswer, setTypedAnswer] = useState('');
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [usedHint, setUsedHint] = useState(false);
   const [showMeaningHint, setShowMeaningHint] = useState(false);
   const [evaluation, setEvaluation] = useState<SpellingEvaluation | null>(null);
   const cardShownAtRef = useRef<number>(Date.now());
+  const cardMenuRef = useRef<HTMLDivElement | null>(null);
   const inputId = useId();
   const formId = useId();
+
+  // Keep prop referenced for callers (streak modal now opened directly from Header pill)
+  void onOpenStreak;
 
   const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
   const leechThreshold = settings.leechThreshold ?? DEFAULT_LEECH_THRESHOLD;
@@ -185,6 +199,7 @@ export function StudyView({
   useEffect(() => {
     stopSpeaking();
     setIsFlipped(false);
+    setCardMenuOpen(false);
     setTypedAnswer('');
     setHintLevel(0);
     setUsedHint(false);
@@ -192,6 +207,25 @@ export function StudyView({
     setEvaluation(null);
     cardShownAtRef.current = Date.now();
   }, [currentCard?.id, reviewAttemptSeq]);
+
+  // Close card overflow menu on outside click or Escape
+  useEffect(() => {
+    if (!cardMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (cardMenuRef.current && !cardMenuRef.current.contains(e.target as Node)) {
+        setCardMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCardMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [cardMenuOpen]);
 
   // Quietly prefetch natural audio for the current and next card in queue
   useEffect(() => {
@@ -384,33 +418,11 @@ export function StudyView({
     practiceMode
   ]);
 
-  const g11Cards = cards.filter((c) => inferDeck(c) === 'grade11');
-  const oxCards = cards.filter((c) => inferDeck(c) === 'oxford3000');
-  const ieltsCards = cards.filter((c) => inferDeck(c) === 'ielts4to6');
-  const g11Counts = computeDeckDueCounts(g11Cards, nowTick, rolloverHour);
-  const oxCounts = computeDeckDueCounts(oxCards, nowTick, rolloverHour);
-  const ieltsCounts = computeDeckDueCounts(ieltsCards, nowTick, rolloverHour);
-
   const activeCustomDeck = isCustomDeckId(studyDeckFilter)
     ? customDecks.find((d) => d.id === studyDeckFilter) || null
     : null;
 
-  const deckCards =
-    studyDeckFilter === 'grade11'
-      ? g11Cards
-      : studyDeckFilter === 'ielts4to6'
-        ? ieltsCards
-        : studyDeckFilter === 'oxford3000'
-          ? oxCards
-          : cards.filter((c) => inferDeck(c) === studyDeckFilter);
-  const deckDueCounts =
-    studyDeckFilter === 'grade11'
-      ? g11Counts
-      : studyDeckFilter === 'ielts4to6'
-        ? ieltsCounts
-        : studyDeckFilter === 'oxford3000'
-          ? oxCounts
-          : computeDeckDueCounts(deckCards, nowTick, rolloverHour);
+  const deckCards = cards.filter((c) => inferDeck(c) === studyDeckFilter);
   const subGroups =
     studyDeckFilter === 'grade11'
       ? GLOBAL_SUCCESS_11_UNITS
@@ -420,7 +432,21 @@ export function StudyView({
           ? OXFORD_3000_LEVELS
           : extractCustomDeckTags(deckCards);
 
-  // Fix: filter scopedCards from `deckCards` (not all `cards`) so counts match the active deck
+  const activeDeckMeta =
+    studyDeckFilter === 'ielts4to6'
+      ? { icon: '🎯', name: 'IELTS' }
+      : studyDeckFilter === 'oxford3000'
+        ? { icon: '🌍', name: 'Oxford 3000' }
+        : studyDeckFilter === 'grade11'
+          ? { icon: '📘', name: 'Anh 11' }
+          : { icon: activeCustomDeck?.icon ?? '📚', name: activeCustomDeck?.name ?? 'Bộ từ' };
+
+  const activeUnitLabel =
+    studyUnitFilter === 'all'
+      ? 'Tất cả'
+      : subGroups.find((u) => u.id === studyUnitFilter)?.label ?? studyUnitFilter;
+
+  // Filter scopedCards from `deckCards` so counts match the active deck
   const scopedCards = deckCards.filter((c) => matchesUnitFilter(c, studyUnitFilter));
   const scopedCounts = computeDeckDueCounts(scopedCards, nowTick, rolloverHour);
 
@@ -484,166 +510,130 @@ export function StudyView({
     );
   };
 
-  return (
-    <main className="flex-1 flex flex-col overflow-hidden px-4 pt-3 pb-2">
-      {/* Top Deck Selector Strip (Built-in + Custom Decks + Deck Picker) */}
-      <div className="shrink-0 mb-2">
-        <div className="flex items-center gap-1.5">
-          <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90">
-            <button
-              type="button"
-              onClick={() => onSelectDeck('ielts4to6')}
-              className={`py-2 px-2.5 rounded-xl text-[11px] shrink-0 transition flex items-center gap-1 ${
-                studyDeckFilter === 'ielts4to6'
-                  ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                  : 'font-bold text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <span>🎯</span>
-              <span>
-                IELTS ({ieltsCounts.dueTotal}/{ieltsCounts.total || CATALOG_EXPECTED_COUNTS.ielts4to6})
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onSelectDeck('oxford3000')}
-              className={`py-2 px-2.5 rounded-xl text-[11px] shrink-0 transition flex items-center gap-1 ${
-                studyDeckFilter === 'oxford3000'
-                  ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                  : 'font-bold text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <span>🌍</span>
-              <span>
-                3000 ({oxCounts.dueTotal}/{oxCounts.total || CATALOG_EXPECTED_COUNTS.oxford3000})
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onSelectDeck('grade11')}
-              className={`py-2 px-2.5 rounded-xl text-[11px] shrink-0 transition flex items-center gap-1 ${
-                studyDeckFilter === 'grade11'
-                  ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                  : 'font-bold text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <span>📘</span>
-              <span>
-                Anh 11 ({g11Counts.dueTotal}/{g11Counts.total || CATALOG_EXPECTED_COUNTS.grade11})
-              </span>
-            </button>
+  const renderCardOverflowMenu = (card: EffectiveCard) => {
+    if (practiceMode) return null;
+    return (
+      <div
+        ref={cardMenuRef}
+        className="relative shrink-0"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={() => setCardMenuOpen((prev) => !prev)}
+          aria-label="Tùy chọn thẻ"
+          aria-expanded={cardMenuOpen}
+          aria-haspopup="menu"
+          className="w-8 h-8 rounded-xl bg-slate-100/90 hover:bg-slate-200/90 dark:bg-slate-700/60 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center transition active:scale-95"
+        >
+          <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
+        </button>
 
-            {customDecks.map((deck) => {
-              const cCards = cards.filter((c) => inferDeck(c) === deck.id);
-              const cCounts = computeDeckDueCounts(cCards, nowTick, rolloverHour);
-              const active = studyDeckFilter === deck.id;
-              return (
-                <button
-                  key={deck.id}
-                  type="button"
-                  onClick={() => onSelectDeck(deck.id)}
-                  className={`py-2 px-2.5 rounded-xl text-[11px] shrink-0 transition flex items-center gap-1 max-w-[160px] ${
-                    active
-                      ? 'font-extrabold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                      : 'font-bold text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  <span>{deck.icon}</span>
-                  <span className="truncate">{deck.name}</span>
-                  <span className="opacity-75 shrink-0">
-                    ({cCounts.dueTotal}/{cCounts.total})
-                  </span>
-                </button>
-              );
-            })}
+        {cardMenuOpen && (
+          <div
+            role="menu"
+            className="absolute right-0 top-9 z-30 w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl p-1.5 space-y-0.5"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setCardMenuOpen(false);
+                void onBury(card);
+              }}
+              className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 transition"
+            >
+              <EyeOff className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+              <span>Ẩn đến ngày mai</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setCardMenuOpen(false);
+                void onToggleSuspend(card);
+              }}
+              className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2 transition"
+            >
+              <PauseCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Ngừng ôn từ này</span>
+            </button>
           </div>
+        )}
+      </div>
+    );
+  };
 
+  return (
+    <main className="flex-1 flex flex-col overflow-hidden px-4 pt-2.5 pb-2">
+      {/* Compact Study Scope & Session Controls (single row, zero layout shift) */}
+      <div className="shrink-0 mb-2 space-y-2">
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={onOpenDeckPicker}
-            aria-label="Quản lý & Tạo bộ từ"
-            title="Chọn / Tạo bộ từ tùy chỉnh"
-            className="p-2.5 rounded-2xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 shrink-0 transition active:scale-95"
+            onClick={() => setScopeSheetOpen(true)}
+            aria-label={`Đang học ${activeDeckMeta.name}, ${activeUnitLabel}. Chạm để đổi bộ từ hoặc chế độ luyện tập`}
+            className="min-w-0 flex-1 max-w-[72%] inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-white dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs font-bold text-slate-800 dark:text-slate-100 shadow-2xs transition active:scale-[0.98]"
           >
-            {customDecks.length > 0 ? (
-              <Layers className="w-4 h-4" />
-            ) : (
-              <FolderPlus className="w-4 h-4" />
-            )}
+            <span className="shrink-0 leading-none" aria-hidden="true">
+              {activeDeckMeta.icon}
+            </span>
+            <span className="truncate">{activeDeckMeta.name}</span>
+            <span className="text-slate-300 dark:text-slate-600 shrink-0" aria-hidden="true">
+              ·
+            </span>
+            <span className="truncate font-semibold text-indigo-600 dark:text-indigo-400">
+              {activeUnitLabel}
+            </span>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-auto" aria-hidden="true" />
           </button>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              disabled={!canUndo || practiceMode}
+              onClick={() => void onUndo()}
+              aria-label="Hoàn tác đánh giá vừa rồi"
+              title={canUndo && !practiceMode ? 'Hoàn tác (Ctrl+Z)' : 'Chưa có lượt để hoàn tác'}
+              className="w-9 h-9 rounded-xl bg-slate-100/90 hover:bg-slate-200/90 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <span className="min-w-[38px] text-right text-xs font-bold tabular-nums text-slate-600 dark:text-slate-300">
+              {sessionCompleted}/{sessionCompleted + studyQueue.length}
+            </span>
+          </div>
         </div>
 
-        {/* Sub-filter Strip */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 pb-0.5">
-          <button
-            type="button"
-            onClick={() => onSelectUnit('all')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${
-              studyUnitFilter === 'all'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80'
-            }`}
+        {/* Slim Progress Bar + Compact Anki Queue Counts */}
+        <div className="flex items-center gap-2.5">
+          <div className="flex-1 h-1.5 bg-slate-200/90 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <div
+            className="flex items-center gap-1 text-[11px] font-bold tabular-nums shrink-0"
+            title={`Học lại: ${scopedCounts.dueLearning} • Cần ôn: ${scopedCounts.dueReview} • Mới: ${queueCounts.newInQueue}`}
+            aria-label={`Học lại ${scopedCounts.dueLearning}, Cần ôn ${scopedCounts.dueReview}, Từ mới ${queueCounts.newInQueue}`}
           >
-            Tất cả ({deckDueCounts.dueTotal}/{deckDueCounts.total})
-          </button>
-          {subGroups.map((u) => {
-            const unitCards = deckCards.filter((c) => matchesUnitFilter(c, u.id));
-            if (unitCards.length === 0) return null;
-            const unitCounts = computeDeckDueCounts(unitCards, nowTick, rolloverHour);
-            const active = studyUnitFilter === u.id;
-            return (
-              <button
-                key={u.id}
-                type="button"
-                onClick={() => onSelectUnit(u.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${
-                  active
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80'
-                }`}
-              >
-                {u.label} ({unitCounts.dueTotal}/{unitCounts.total})
-              </button>
-            );
-          })}
+            <span className="text-rose-500 dark:text-rose-400">{scopedCounts.dueLearning}</span>
+            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+            <span className="text-indigo-500 dark:text-indigo-400">{scopedCounts.dueReview}</span>
+            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+            <span className="text-slate-500 dark:text-slate-400">{queueCounts.newInQueue}</span>
+          </div>
         </div>
       </div>
 
-      {/* Streak Risk / Shield Consumed Banner */}
-      {streakEval.mode === 'at_risk_debt' && (
-        <button
-          type="button"
-          onClick={onOpenStreak}
-          className="shrink-0 mb-2 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 flex items-center justify-between text-xs text-rose-800 dark:text-rose-200 text-left transition active:scale-[0.99]"
-        >
-          <span className="font-semibold">
-            ⚠️ Trả nợ cứu chuỗi {streakEval.stats.streak} ngày: {streakEval.progressCount}/{streakEval.targetCount}
-          </span>
-          <span className="font-extrabold underline shrink-0 ml-2">Chi tiết</span>
-        </button>
-      )}
-      {streakEval.mode !== 'at_risk_debt' &&
-        streakEval.shieldSavedYesterday &&
-        streakEval.mode !== 'earned_today' && (
-          <button
-            type="button"
-            onClick={onOpenStreak}
-            className="shrink-0 mb-2 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/70 flex items-center justify-between text-xs text-sky-900 dark:text-sky-200 text-left transition active:scale-[0.99]"
-          >
-            <span className="font-semibold">
-              🛡️ Khiên đã cứu chuỗi hôm qua! Hôm nay cần {streakEval.remainingCount} lượt nữa
-            </span>
-            <span className="font-extrabold underline shrink-0 ml-2">Xem</span>
-          </button>
-        )}
-
-      {/* Practice Mode Banner */}
+      {/* Practice Mode Banner (only shown when actively in a custom practice session) */}
       {practiceMode && (
         <div className="shrink-0 mb-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between text-xs text-amber-800 dark:text-amber-200 gap-2">
           <span className="font-semibold truncate">
             {practiceLabel
-              ? `${practiceLabel} • không đổi lịch FSRS`
-              : '🔄 Ôn tự do (không đổi lịch FSRS • có tính chuỗi)'}
+              ? `${practiceLabel} · không đổi lịch FSRS`
+              : '🔄 Ôn tự do · không đổi lịch FSRS'}
           </span>
           <button
             type="button"
@@ -655,124 +645,45 @@ export function StudyView({
         </div>
       )}
 
-      {/* Session Stats, Undo & Quick Actions */}
-      <div className="shrink-0 mb-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-          <div className="flex items-center gap-2 min-w-0 flex-wrap">
-            <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold">
-              Học lại: <strong>{scopedCounts.dueLearning}</strong>
-            </span>
-            <span>•</span>
-            <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold">
-              Cần ôn: <strong>{scopedCounts.dueReview}</strong>
-            </span>
-            <span>•</span>
-            <span>
-              Mới: <strong>{queueCounts.newInQueue}</strong>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={onStartParaphrase}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 font-bold text-[11px] transition active:scale-95"
-              title="Luyện Reading Paraphrase Match"
-            >
-              <Shuffle className="w-3 h-3" />
-              <span>Paraphrase</span>
-            </button>
-            <button
-              type="button"
-              onClick={onStartLexicalDrill}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 dark:hover:bg-violet-900/60 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/60 font-bold text-[11px] transition active:scale-95"
-              title="Luyện Collocation & Word Form"
-            >
-              <Layers className="w-3 h-3" />
-              <span>Colloc/WF</span>
-            </button>
-            {canUndo && !practiceMode && (
-              <button
-                type="button"
-                onClick={onUndo}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-200/70 hover:bg-slate-300/70 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[11px] transition active:scale-95"
-                title="Hoàn tác (Ctrl+Z)"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>Hoàn tác</span>
-              </button>
-            )}
-            <span className="font-semibold text-slate-700 dark:text-slate-300">
-              {sessionCompleted}/{sessionCompleted + studyQueue.length}
-            </span>
-          </div>
-        </div>
-        <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      </div>
-
       {/* Card Container */}
       <div className="flex-1 flex flex-col min-h-0">
         {currentCard ? (
           <>
             {!isTypingMode ? (
               <div
-                className="flex-1 perspective-1000 min-h-0 mb-3 cursor-pointer select-none"
-                onClick={() => setIsFlipped((prev) => !prev)}
+                className={`flex-1 perspective-1000 min-h-0 mb-2.5 select-none ${
+                  !isFlipped ? 'cursor-pointer' : ''
+                }`}
+                onClick={() => {
+                  if (!isFlipped) setIsFlipped(true);
+                }}
               >
                 <div className={`card-inner ${isFlipped ? 'is-flipped' : ''}`}>
                   {/* FRONT FACE */}
-                  <div className="card-face bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 shadow-lg shadow-slate-200/50 dark:shadow-black/30 p-5 flex flex-col justify-between">
+                  <div className="card-face bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 shadow-lg shadow-slate-200/40 dark:shadow-black/30 p-5 flex flex-col justify-between">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {renderStateBadge(currentCard)}
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800/60">
-                          {modeMeta.icon} {modeMeta.shortLabel}
-                        </span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="shrink-0">{renderStateBadge(currentCard)}</span>
                         {currentIsLeech && (
                           <span
-                            className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"
+                            className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"
                             title="Từ này bị quên nhiều lần, hãy thêm ghi chú mẹo nhớ"
                           >
-                            ⚠️ Hay quên ({currentCard.lapses})
+                            ⚠️ Hay quên
                           </span>
                         )}
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300">
-                          #{currentCard.tag || 'general'}
-                        </span>
+                        {currentCard.tag && (
+                          <span className="text-xs font-medium text-slate-400 dark:text-slate-500 truncate">
+                            {currentCard.tag}
+                          </span>
+                        )}
                       </div>
 
-                      {!practiceMode && (
-                        <div
-                          className="flex items-center gap-1 shrink-0"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => onBury(currentCard)}
-                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 transition active:scale-90"
-                            title="Tạm ẩn đến ngày mai (Bury)"
-                          >
-                            <EyeOff className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onToggleSuspend(currentCard)}
-                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 transition active:scale-90"
-                            title="Tạm ngừng ôn từ này (Suspend)"
-                          >
-                            <PauseCircle className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      )}
+                      {renderCardOverflowMenu(currentCard)}
                     </div>
 
                     <div className="my-auto text-center px-2">
-                      <span className="inline-block text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400 mb-1.5">
+                      <span className="inline-block text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400 mb-2">
                         {currentCard.pos}
                       </span>
                       <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white break-words leading-tight">
@@ -785,24 +696,24 @@ export function StudyView({
                       )}
 
                       <div
-                        className="mt-5 flex items-center justify-center gap-2.5"
+                        className="mt-6 flex items-center justify-center gap-2.5"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
                           type="button"
                           onClick={() => speakCurrentWord(1.0)}
-                          className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 font-semibold text-sm border border-indigo-200/70 dark:border-indigo-800/60 transition active:scale-95"
+                          className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 font-semibold text-sm border border-indigo-200/70 dark:border-indigo-800/60 transition active:scale-95"
                         >
-                          <Volume2 className="w-4 h-4" />
+                          <Volume2 className="w-4 h-4" aria-hidden="true" />
                           <span>Phát âm</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => speakCurrentWord(0.7)}
-                          className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm transition active:scale-95"
+                          className="flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm transition active:scale-95"
                           title="Đọc chậm để nghe rõ âm tiết (Phím S)"
                         >
-                          <span>🐢</span>
+                          <span aria-hidden="true">🐢</span>
                           <span>Chậm</span>
                         </button>
                       </div>
@@ -810,25 +721,26 @@ export function StudyView({
 
                     <div className="text-center">
                       <p className="text-xs text-slate-400 dark:text-slate-500">
-                        Thử nhớ lại nghĩa trước khi chạm lật thẻ (Space)
+                        Chạm thẻ để lật
+                        <span className="desktop-hint"> · Space</span>
                       </p>
                     </div>
                   </div>
 
                   {/* BACK FACE */}
-                  <div className="card-face card-back bg-white dark:bg-slate-800/95 border border-indigo-200/80 dark:border-indigo-800/60 shadow-lg shadow-slate-200/50 dark:shadow-black/30 p-5 flex flex-col justify-between overflow-y-auto no-scrollbar">
+                  <div className="card-face card-back bg-white dark:bg-slate-800/95 border border-indigo-200/70 dark:border-indigo-800/50 shadow-lg shadow-slate-200/40 dark:shadow-black/30 p-5 flex flex-col justify-between overflow-y-auto no-scrollbar">
                     <div>
-                      <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700/70">
-                        <div>
+                      <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700/60">
+                        <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white leading-snug">
                               {currentCard.word}
                             </h3>
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-violet-50 dark:bg-violet-950/70 text-violet-600 dark:text-violet-300">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-violet-50 dark:bg-violet-950/70 text-violet-600 dark:text-violet-300">
                               {currentCard.pos}
                             </span>
                             {currentCard.bandTarget && (
-                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
                                 Band {currentCard.bandTarget}
                               </span>
                             )}
@@ -839,51 +751,52 @@ export function StudyView({
                             </p>
                           )}
                         </div>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            speakCurrentWord(1.0);
-                          }}
-                          className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 active:scale-95 shrink-0"
-                          title="Nghe lại từ (Phím R)"
-                        >
-                          <Volume2 className="w-4 h-4" />
-                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => speakCurrentWord(1.0)}
+                            aria-label="Nghe lại từ"
+                            className="w-9 h-9 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-600 dark:text-indigo-300 flex items-center justify-center active:scale-95 transition"
+                            title="Nghe lại từ (Phím R)"
+                          >
+                            <Volume2 className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setIsFlipped(false)}
+                            aria-label="Xem lại mặt trước"
+                            className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center active:scale-95 transition"
+                            title="Xem lại mặt trước"
+                          >
+                            <RotateCw className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        </div>
                       </div>
 
                       <div className="mt-3.5">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                          Nghĩa tiếng Việt
-                        </span>
-                        <p className="mt-1 text-xl font-bold text-indigo-600 dark:text-indigo-400 leading-snug">
+                        <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400 leading-snug">
                           {currentCard.meaning}
                         </p>
                       </div>
 
                       {currentCard.exampleEn && (
-                        <div className="mt-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                              Ví dụ thực tế
-                            </span>
+                        <div className="mt-4 pl-3 border-l-2 border-indigo-400/70 dark:border-indigo-500/60 space-y-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+                              {currentCard.exampleEn}
+                            </p>
                             <button
                               type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                speakExampleSentence(currentCard.exampleEn, 0.95);
-                              }}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/60 active:scale-95"
+                              onClick={() => speakExampleSentence(currentCard.exampleEn, 0.95)}
+                              aria-label="Nghe câu ví dụ"
+                              title="Nghe câu ví dụ"
+                              className="w-8 h-8 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 flex items-center justify-center shrink-0 active:scale-95 transition -mt-0.5"
                             >
-                              <Volume2 className="w-3.5 h-3.5" />
-                              Nghe câu
+                              <Volume2 className="w-4 h-4" aria-hidden="true" />
                             </button>
                           </div>
-                          <p className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
-                            {currentCard.exampleEn}
-                          </p>
                           {currentCard.exampleVi && (
-                            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 italic leading-relaxed">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 italic leading-relaxed">
                               {currentCard.exampleVi}
                             </p>
                           )}
@@ -909,20 +822,20 @@ export function StudyView({
                       />
 
                       {currentCard.note && (
-                        <div className="mt-3 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40">
-                          <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400">
-                            📝 Ghi chú cá nhân:
+                        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/60">
+                          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                            📝 Ghi chú:
                           </span>
-                          <p className="text-xs text-amber-900 dark:text-amber-200 mt-0.5 leading-relaxed">
+                          <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed">
                             {currentCard.note}
                           </p>
                         </div>
                       )}
                     </div>
 
-                    <div className="pt-2 text-center">
+                    <div className="desktop-hint pt-3 text-center">
                       <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                        Chạm thẻ để xem lại mặt trước • Phím 1–4 để đánh giá
+                        Phím 1–4 để đánh giá · R nghe lại
                       </span>
                     </div>
                   </div>
@@ -931,52 +844,35 @@ export function StudyView({
             ) : (
               /* ACTIVE RECALL TYPING CARD (single-face for smooth mobile virtual keyboard UX) */
               <div
-                className={`flex-1 min-h-0 mb-3 bg-white dark:bg-slate-800/95 rounded-3xl border shadow-lg shadow-slate-200/50 dark:shadow-black/30 p-5 flex flex-col justify-between overflow-y-auto no-scrollbar ${
+                className={`flex-1 min-h-0 mb-2.5 bg-white dark:bg-slate-800/95 rounded-3xl border shadow-lg shadow-slate-200/40 dark:shadow-black/30 p-5 flex flex-col justify-between overflow-y-auto no-scrollbar ${
                   isFlipped
-                    ? 'border-indigo-200/80 dark:border-indigo-800/60'
+                    ? 'border-indigo-200/70 dark:border-indigo-800/50'
                     : 'border-slate-200/80 dark:border-slate-700/80'
                 }`}
               >
                 {/* Header badges & card actions */}
                 <div className="flex items-center justify-between gap-2 shrink-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {renderStateBadge(currentCard)}
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800/60">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="shrink-0">{renderStateBadge(currentCard)}</span>
+                    <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300">
                       {modeMeta.icon} {modeMeta.shortLabel}
                     </span>
                     {currentIsLeech && (
                       <span
-                        className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"
+                        className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300"
                         title="Từ này bị quên nhiều lần, hãy thêm ghi chú mẹo nhớ"
                       >
-                        ⚠️ Hay quên ({currentCard.lapses})
+                        ⚠️ Hay quên
                       </span>
                     )}
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300">
-                      #{currentCard.tag || 'general'}
-                    </span>
+                    {currentCard.tag && (
+                      <span className="text-xs font-medium text-slate-400 dark:text-slate-500 truncate">
+                        {currentCard.tag}
+                      </span>
+                    )}
                   </div>
 
-                  {!practiceMode && (
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => onBury(currentCard)}
-                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 transition active:scale-90"
-                        title="Tạm ẩn đến ngày mai (Bury)"
-                      >
-                        <EyeOff className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onToggleSuspend(currentCard)}
-                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 transition active:scale-90"
-                        title="Tạm ngừng ôn từ này (Suspend)"
-                      >
-                        <PauseCircle className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  )}
+                  {renderCardOverflowMenu(currentCard)}
                 </div>
 
                 {!isFlipped ? (
@@ -1207,34 +1103,29 @@ export function StudyView({
                     </div>
 
                     <div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                        Nghĩa tiếng Việt
-                      </span>
-                      <p className="mt-1 text-lg font-bold text-indigo-600 dark:text-indigo-400 leading-snug">
+                      <p className="text-lg font-bold text-indigo-600 dark:text-indigo-400 leading-snug">
                         {currentCard.meaning}
                       </p>
                     </div>
 
                     {currentCard.exampleEn && (
-                      <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                            Ví dụ thực tế
-                          </span>
+                      <div className="pl-3 border-l-2 border-indigo-400/70 dark:border-indigo-500/60 space-y-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+                            {currentCard.exampleEn}
+                          </p>
                           <button
                             type="button"
                             onClick={() => speakExampleSentence(currentCard.exampleEn, 0.95)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 px-2 py-1 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/60 active:scale-95"
+                            aria-label="Nghe câu ví dụ"
+                            title="Nghe câu ví dụ"
+                            className="w-8 h-8 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 flex items-center justify-center shrink-0 active:scale-95 transition -mt-0.5"
                           >
-                            <Volume2 className="w-3.5 h-3.5" />
-                            Nghe câu
+                            <Volume2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
-                        <p className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
-                          {currentCard.exampleEn}
-                        </p>
                         {currentCard.exampleVi && (
-                          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 italic leading-relaxed">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 italic leading-relaxed">
                             {currentCard.exampleVi}
                           </p>
                         )}
@@ -1260,11 +1151,11 @@ export function StudyView({
                     />
 
                     {currentCard.note && (
-                      <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40">
-                        <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400">
-                          📝 Ghi chú cá nhân:
+                      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-700/60">
+                        <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                          📝 Ghi chú:
                         </span>
-                        <p className="text-xs text-amber-900 dark:text-amber-200 mt-0.5 leading-relaxed">
+                        <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed">
                           {currentCard.note}
                         </p>
                       </div>
@@ -1272,10 +1163,10 @@ export function StudyView({
                   </div>
                 )}
 
-                <div className="pt-2 text-center shrink-0">
+                <div className="desktop-hint pt-2 text-center shrink-0">
                   <span className="text-[11px] text-slate-400 dark:text-slate-500">
                     {isFlipped
-                      ? 'Phím 1–4 để đánh giá • Space/Enter chọn mức gợi ý'
+                      ? 'Phím 1–4 để đánh giá · Space/Enter chọn mức gợi ý'
                       : 'Nhấn Enter để kiểm tra'}
                   </span>
                 </div>
@@ -1531,6 +1422,24 @@ export function StudyView({
           </div>
         )}
       </div>
+
+      <StudyScopeSheet
+        open={scopeSheetOpen}
+        cards={cards}
+        customDecks={customDecks}
+        activeDeckId={studyDeckFilter}
+        activeUnitFilter={studyUnitFilter}
+        practiceMode={practiceMode}
+        rolloverHour={rolloverHour}
+        nowTick={nowTick}
+        onClose={() => setScopeSheetOpen(false)}
+        onSelectDeck={onSelectDeck}
+        onSelectUnit={onSelectUnit}
+        onOpenDeckPicker={onOpenDeckPicker}
+        onStartParaphrase={onStartParaphrase}
+        onStartLexicalDrill={onStartLexicalDrill}
+        onStartPractice={onStartPractice}
+      />
     </main>
   );
 }

@@ -148,11 +148,11 @@ export function PersonalSentenceBox({
   if (savedSentence) {
     return (
       <div
-        className="mt-3 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/60 p-3 space-y-1"
+        className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-700/60 space-y-1"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold text-teal-800 dark:text-teal-300">
+          <span className="text-xs font-bold text-teal-700 dark:text-teal-300">
             ✍️ Câu của bạn
           </span>
           <div className="flex items-center gap-1">
@@ -166,10 +166,10 @@ export function PersonalSentenceBox({
                   onUnsupported: onToast
                 })
               }
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-100/70 dark:hover:bg-teal-900/50 transition active:scale-95"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition active:scale-95"
               title="Nghe câu của bạn"
             >
-              <Volume2 className="w-3 h-3" />
+              <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Nghe</span>
             </button>
             <button
@@ -178,14 +178,14 @@ export function PersonalSentenceBox({
                 setDraft(savedSentence);
                 setEditing(true);
               }}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-100/70 dark:hover:bg-teal-900/50 transition active:scale-95"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition active:scale-95"
             >
-              <Pencil className="w-3 h-3" />
+              <Pencil className="w-3 h-3" aria-hidden="true" />
               <span>Sửa</span>
             </button>
           </div>
         </div>
-        <p className="text-xs sm:text-sm font-medium text-teal-950 dark:text-teal-100 leading-relaxed">
+        <p className="text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
           {savedSentence}
         </p>
       </div>
@@ -232,16 +232,20 @@ export function PersonalSentenceBox({
   }
 
   return (
-    <div className="mt-3" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="mt-3.5 pt-2.5 border-t border-slate-100 dark:border-slate-700/60"
+      onClick={(e) => e.stopPropagation()}
+    >
       <button
         type="button"
         onClick={() => {
           setDraft('');
           setEditing(true);
         }}
-        className="w-full px-3 py-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-400 dark:hover:border-teal-600 text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-300 hover:bg-teal-50/40 dark:hover:bg-teal-950/20 text-left transition active:scale-[0.99]"
+        className="w-full py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 text-left flex items-center gap-1.5 transition active:scale-[0.99]"
       >
-        + Tự đặt 1 câu với &ldquo;{card.word}&rdquo;
+        <PenLine className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
+        <span>Tự đặt 1 câu với &ldquo;{card.word}&rdquo;</span>
       </button>
     </div>
   );

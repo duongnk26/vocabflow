@@ -52,31 +52,32 @@ export function LexicalSection({ card, accent, audioSource, onToast }: LexicalSe
 
   return (
     <div
-      className="mt-3 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/25 border border-indigo-200/60 dark:border-indigo-800/50 overflow-hidden"
+      className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60"
       onClick={(e) => e.stopPropagation()}
     >
       <button
         type="button"
         onClick={toggle}
-        className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 transition"
+        aria-expanded={expanded}
+        className="w-full py-1 flex items-center justify-between gap-2 text-left transition"
       >
         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-          <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
-            📚 Mở rộng IELTS
+          <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
+            Mở rộng IELTS
           </span>
-          <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">
-            {summaryParts.join(' • ')}
+          <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 truncate">
+            {summaryParts.join(' · ')}
           </span>
         </div>
         {expanded ? (
-          <ChevronUp className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+          <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
         ) : (
-          <ChevronDown className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+          <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
         )}
       </button>
 
       {expanded && (
-        <div className="px-3 pb-3 pt-0.5 space-y-2.5 border-t border-indigo-100/80 dark:border-indigo-900/50">
+        <div className="pt-2 space-y-2.5">
           {collocations.length > 0 && (
             <div>
               <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">

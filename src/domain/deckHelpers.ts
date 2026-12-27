@@ -85,11 +85,24 @@ export function extractCustomDeckTags(cards: EffectiveCard[]): DeckSubFilter[] {
   return Array.from(seen.entries()).map(([id, label]) => ({ id, label }));
 }
 
+function hasBoundaryAfter(str: string, endIndex: number): boolean {
+  if (endIndex >= str.length) return true;
+  return !/[a-z0-9]/i.test(str[endIndex]);
+}
+
 export function matchesUnitFilter(card: { tag?: string | null }, unitId: string): boolean {
   if (!unitId || unitId === 'all') return true;
   const tag = String(card?.tag || '').toLowerCase();
   const target = String(unitId).toLowerCase();
-  return tag.startsWith(target) || tag.includes(`: ${target}`);
+  if (tag.startsWith(target) && hasBoundaryAfter(tag, target.length)) {
+    return true;
+  }
+  const needle = `: ${target}`;
+  const idx = tag.indexOf(needle);
+  if (idx !== -1 && hasBoundaryAfter(tag, idx + needle.length)) {
+    return true;
+  }
+  return false;
 }
 
 export function getDeckLimits(

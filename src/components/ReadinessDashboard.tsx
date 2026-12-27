@@ -37,6 +37,7 @@ interface ReadinessDashboardProps {
   reviewLogs: ReviewLog[];
   settings: UserSettings;
   now: number;
+  embedded?: boolean;
   onUpdateSettings: (next: UserSettings) => Promise<void>;
   onJumpToTier: (deckId: BuiltInDeckId, unitFilter: string) => void;
   onPracticeMistakes: (cardIds: string[]) => void;
@@ -57,6 +58,7 @@ export function ReadinessDashboard({
   reviewLogs,
   settings,
   now,
+  embedded = false,
   onUpdateSettings,
   onJumpToTier,
   onPracticeMistakes,
@@ -123,20 +125,28 @@ export function ReadinessDashboard({
   const visibleMistakes = showAllMistakes ? topMistakes : topMistakes.slice(0, 5);
 
   return (
-    <div className="bg-white dark:bg-slate-800/90 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-4">
+    <div
+      className={
+        embedded
+          ? 'p-3 space-y-4'
+          : 'bg-white dark:bg-slate-800/90 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-4'
+      }
+    >
       {/* Header & Band Milestone Gauge */}
       <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-              Lộ trình IELTS 4.0 → 6.0
-            </h2>
+        {!embedded && (
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+                Lộ trình IELTS 4.0 → 6.0
+              </h2>
+            </div>
+            <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 shrink-0">
+              Band ~{readiness.estimatedBand.toFixed(1)} / 6.0
+            </span>
           </div>
-          <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 shrink-0">
-            Band ~{readiness.estimatedBand.toFixed(1)} / 6.0
-          </span>
-        </div>
+        )}
 
         <div className="p-3 rounded-2xl bg-gradient-to-br from-indigo-50/70 to-violet-50/60 dark:from-indigo-950/35 dark:to-violet-950/25 border border-indigo-100 dark:border-indigo-900/50 space-y-2">
           <div className="flex items-center justify-between text-xs">
@@ -422,6 +432,9 @@ export function ReadinessDashboard({
 
               <div className="flex items-center gap-1.5">
                 <select
+                  id="readiness-mistakes-target-deck"
+                  name="targetDeck"
+                  aria-label="Chọn bộ từ lưu lỗi chính tả"
                   value={selectedTargetDeck}
                   onChange={(e) => setSelectedTargetDeck(e.target.value)}
                   className="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold outline-none truncate"
