@@ -15,6 +15,48 @@ import type {
 export const DEFAULT_LEARN_AHEAD_MINUTES = 20;
 export const DEFAULT_DAILY_REVIEW_LIMIT = 100;
 
+const IELTS_BAND_SORT_RANK: Record<string, number> = {
+  '4.5': 1,
+  '5.0': 2,
+  '5.5': 3,
+  '6.0': 4
+};
+
+export function getIeltsBandRank(bandTarget?: EffectiveCard['bandTarget']): number {
+  if (!bandTarget) return 5;
+  return IELTS_BAND_SORT_RANK[bandTarget] ?? 5;
+}
+
+export function countCardWords(word: string): number {
+  const tokens = String(word || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  return Math.max(1, tokens.length);
+}
+
+/**
+ * Sort unlearned (`new`) cards for the study queue:
+ * - For `ielts4to6`: lower bandTarget first (4.5 -> 5.0 -> 5.5 -> 6.0),
+ *   then single words before multi-word phrases (ascending word count),
+ *   then stable catalog/creation order (`createdAt`).
+ * - For all other decks (`oxford3000`, `grade11`, custom decks): preserve `createdAt` order.
+ */
+export function compareNewCards(
+  a: EffectiveCard,
+  b: EffectiveCard,
+  deckFilter: DeckId
+): number {
+  if (deckFilter === 'ielts4to6') {
+    const bandDiff = getIeltsBandRank(a.bandTarget) - getIeltsBandRank(b.bandTarget);
+    if (bandDiff !== 0) return bandDiff;
+
+    const wordCountDiff = countCardWords(a.word) - countCardWords(b.word);
+    if (wordCountDiff !== 0) return wordCountDiff;
+  }
+  return a.createdAt - b.createdAt;
+}
+
 export function inferDeck(card: { deck?: string | null; tag?: string | null } | null | undefined): DeckId {
   if (card && (isBuiltInDeckId(card.deck) || isCustomDeckId(card.deck))) {
     return card.deck;
@@ -216,7 +258,7 @@ export function buildStudyQueue(options: BuildQueueOptions): {
   const remainingNewQuota = Math.max(0, dailyNewLimit - todayNewStudied) + Math.max(0, extraNewCount);
   const newCards = scoped
     .filter((c) => c.isNew || inferCardState(c) === 'new')
-    .sort((a, b) => a.createdAt - b.createdAt)
+    .sort((a, b) => compareNewCards(a, b, deckFilter))
     .slice(0, remainingNewQuota);
 
   // Combine reviews & new cards according to newCardOrder preference

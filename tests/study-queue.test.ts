@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { STATIC_CATALOG } from '../src/data/catalog';
 import {
   buildPracticeQueue,
   buildStudyQueue,
-  computeDeckDueCounts
+  compareNewCards,
+  computeDeckDueCounts,
+  countCardWords,
+  getIeltsBandRank
 } from '../src/domain/deckHelpers';
 import { getStudyDateStr } from '../src/domain/date';
 import { computeFutureDueForecast, computeRetention } from '../src/domain/stats';
@@ -137,6 +141,186 @@ describe('Anki-style study queue', () => {
     ];
     const practice = buildPracticeQueue(cards, 'oxford3000', 'all', 10, now, 4);
     expect(practice.map((c) => c.id)).toEqual(['r1']);
+  });
+
+  it('sorts ielts4to6 new cards from easy to hard: lower band -> single words -> createdAt', () => {
+    const cards = [
+      makeCard({
+        id: 'pursue',
+        deck: 'ielts4to6',
+        word: 'pursue higher education',
+        tag: 'IELTS: Education & Learning',
+        bandTarget: '5.5',
+        createdAt: 1
+      }),
+      makeCard({
+        id: 'tertiary',
+        deck: 'ielts4to6',
+        word: 'tertiary education',
+        tag: 'IELTS: Education & Learning',
+        bandTarget: '6.0',
+        createdAt: 2
+      }),
+      makeCard({
+        id: 'distance',
+        deck: 'ielts4to6',
+        word: 'distance learning',
+        tag: 'IELTS: Education & Learning',
+        bandTarget: '5.0',
+        createdAt: 3
+      }),
+      makeCard({
+        id: 'tuition',
+        deck: 'ielts4to6',
+        word: 'tuition',
+        tag: 'IELTS: Education & Learning',
+        bandTarget: '5.0',
+        createdAt: 4
+      }),
+      makeCard({
+        id: 'scholarship',
+        deck: 'ielts4to6',
+        word: 'scholarship',
+        tag: 'IELTS: Education & Learning',
+        bandTarget: '5.0',
+        createdAt: 5
+      }),
+      makeCard({
+        id: 'graduate',
+        deck: 'ielts4to6',
+        word: 'graduate',
+        tag: 'IELTS: Education & Learning',
+        bandTarget: '4.5',
+        createdAt: 6
+      }),
+      makeCard({
+        id: 'syllabus',
+        deck: 'ielts4to6',
+        word: 'syllabus',
+        tag: 'IELTS: Education & Learning',
+        bandTarget: '5.5',
+        createdAt: 7
+      }),
+      makeCard({
+        id: 'customNoBand',
+        deck: 'ielts4to6',
+        word: 'customword',
+        tag: 'IELTS: Education & Learning',
+        bandTarget: undefined,
+        createdAt: 0
+      })
+    ];
+
+    const res = buildStudyQueue({
+      cards,
+      deckFilter: 'ielts4to6',
+      unitFilter: 'all',
+      dailyNewLimit: 10,
+      todayNewStudied: 0,
+      now
+    });
+
+    expect(res.queue.map((c) => c.id)).toEqual([
+      'graduate',
+      'tuition',
+      'scholarship',
+      'distance',
+      'syllabus',
+      'pursue',
+      'tertiary',
+      'customNoBand'
+    ]);
+
+    expect(getIeltsBandRank('4.5')).toBe(1);
+    expect(getIeltsBandRank('6.0')).toBe(4);
+    expect(getIeltsBandRank(undefined)).toBe(5);
+    expect(countCardWords('pursue higher education')).toBe(3);
+    expect(countCardWords('long-term')).toBe(1);
+  });
+
+  it('preserves createdAt order for oxford3000 and grade11 even when bandTarget differs', () => {
+    const oxA = makeCard({
+      id: 'ox1',
+      deck: 'oxford3000',
+      word: 'you',
+      bandTarget: undefined,
+      createdAt: 1
+    });
+    const oxB = makeCard({
+      id: 'ox2',
+      deck: 'oxford3000',
+      word: 'environment',
+      bandTarget: '5.0',
+      createdAt: 2
+    });
+    expect(compareNewCards(oxA, oxB, 'oxford3000')).toBeLessThan(0);
+
+    const g11A = makeCard({
+      id: 'g1',
+      deck: 'grade11',
+      word: 'generation gap',
+      tag: 'Unit 1: A Long and Healthy Life',
+      bandTarget: '5.5',
+      createdAt: 1
+    });
+    const g11B = makeCard({
+      id: 'g2',
+      deck: 'grade11',
+      word: 'diet',
+      tag: 'Unit 2: The Generation Gap',
+      bandTarget: '4.5',
+      createdAt: 2
+    });
+    expect(compareNewCards(g11A, g11B, 'grade11')).toBeLessThan(0);
+  });
+
+  it('serves real IELTS catalog cards starting with Band 4.5-5.0 single words', () => {
+    const ieltsEffective: EffectiveCard[] = STATIC_CATALOG.ieltsCards.map((c) =>
+      makeCard({
+        id: c.cardId,
+        deck: 'ielts4to6',
+        word: c.word,
+        tag: c.tag,
+        bandTarget: c.bandTarget,
+        createdAt: c.defaultOrder
+      })
+    );
+
+    const res = buildStudyQueue({
+      cards: ieltsEffective,
+      deckFilter: 'ielts4to6',
+      unitFilter: 'all',
+      dailyNewLimit: 15,
+      todayNewStudied: 0,
+      now
+    });
+
+    expect(res.queue).toHaveLength(15);
+    expect(res.queue[0].word).toBe('graduate');
+    expect(res.queue[0].bandTarget).toBe('4.5');
+    for (const card of res.queue) {
+      expect(['4.5', '5.0']).toContain(card.bandTarget);
+      expect(countCardWords(card.word)).toBe(1);
+    }
+
+    // Topic filter keeps easy-to-hard ordering inside a single topic
+    const eduRes = buildStudyQueue({
+      cards: ieltsEffective,
+      deckFilter: 'ielts4to6',
+      unitFilter: 'IELTS: Education & Learning',
+      dailyNewLimit: 7,
+      todayNewStudied: 0,
+      now
+    });
+    expect(eduRes.queue.map((c) => c.word)).toEqual([
+      'graduate',
+      'tuition',
+      'scholarship',
+      'enroll',
+      'qualify',
+      'mentor',
+      'distance learning'
+    ]);
   });
 });
 
