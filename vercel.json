@@ -1,7 +1,23 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist",
+  "functions": {
+    "api/schedules/push-reminders.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "push-reminders": {
+      "schedule": "*/30 * * * *",
+      "function": "api/schedules/push-reminders"
+    }
+  },
   "headers": [
     {
       "source": "/sw.js",
@@ -28,7 +44,7 @@
       "destination": "/api/auth?__auth_path=$1"
     },
     {
-      "source": "/api/(.*)",
+      "source": "/api/((?!schedules/).*)",
       "destination": "/api/$1"
     },
     {

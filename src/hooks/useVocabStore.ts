@@ -14,6 +14,9 @@ import {
 import { isBuiltInDeckId, isCustomDeckId } from '../domain/customDecks';
 import type { ParsedImportRow } from '../domain/importParser';
 import { formatOAuthErrorMessage, parseOAuthRedirect } from '../domain/oauth';
+import { normalizeNotificationSettings } from '../domain/notificationSchedule';
+import { analyzeStudyHabit, circularMinutesDiff } from '../domain/studyHabit';
+import { syncAppBadge } from '../domain/pushClient';
 import { configureTts, preloadVoices } from '../domain/tts';
 import { DEFAULT_SETTINGS } from '../storage/migration';
 import {
@@ -102,6 +105,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [cloudConfigured, setCloudConfigured] = useState<boolean | null>(null);
   const [googleAuthEnabled, setGoogleAuthEnabled] = useState(false);
+  const [pushConfigured, setPushConfigured] = useState<boolean | null>(null);
+  const [vapidPublicKey, setVapidPublicKey] = useState<string | null>(null);
 
   const userRef = useRef<AuthUser | null>(null);
   userRef.current = user;
@@ -226,6 +231,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
         if (!active || !health) return;
         setCloudConfigured(health.dbConfigured);
         setGoogleAuthEnabled(health.googleAuthEnabled);
+        setPushConfigured(health.pushConfigured ?? false);
+        setVapidPublicKey(health.vapidPublicKey ?? null);
 
         if (health.dbConfigured) {
           const sessionRes = await authClient.getSession();
@@ -327,6 +334,54 @@ export function useVocabStore(showToast: (msg: string) => void) {
       active = false;
     };
   }, [ready, currentStudyDateStr, stats.todayDate, nowTick, queueBackgroundSync]);
+
+  // Sync PWA App Icon Badge with due cards (respecting user preference)
+  const normalizedNotif = useMemo(
+    () => normalizeNotificationSettings(settings.notifications),
+    [settings.notifications]
+  );
+  const appBadgeEnabled = normalizedNotif.appBadgeEnabled;
+  useEffect(() => {
+    if (!ready) return;
+    void syncAppBadge(streakEval.unresolvedDueTodayCount, appBadgeEnabled);
+  }, [ready, streakEval.unresolvedDueTodayCount, appBadgeEnabled]);
+
+  // Auto-adapt daily reminder time when user opts into smartReminderAuto and 14-day habit has high confidence
+  const lastAutoAdjustedTimeRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ready || !normalizedNotif.smartReminderAuto || reviewLogs.length < 15) return;
+    const habit = analyzeStudyHabit(reviewLogs, {
+      timezone: normalizedNotif.timezone,
+      rolloverHour,
+      quietHoursEnabled: normalizedNotif.quietHoursEnabled,
+      quietHoursStart: normalizedNotif.quietHoursStart,
+      quietHoursEnd: normalizedNotif.quietHoursEnd
+    });
+    if (
+      !habit.hasEnoughData ||
+      habit.confidence !== 'high' ||
+      !habit.recommendedReminderTime ||
+      habit.recommendedReminderTime === lastAutoAdjustedTimeRef.current
+    ) {
+      return;
+    }
+    if (circularMinutesDiff(normalizedNotif.dailyReminderTime, habit.recommendedReminderTime) < 30) {
+      return;
+    }
+
+    lastAutoAdjustedTimeRef.current = habit.recommendedReminderTime;
+    const nextSettings: UserSettings = {
+      ...settings,
+      notifications: {
+        ...normalizedNotif,
+        dailyReminderTime: habit.recommendedReminderTime
+      }
+    };
+    setSettings(nextSettings);
+    void repository.saveSettings(nextSettings).then(() => {
+      queueBackgroundSync();
+    });
+  }, [ready, normalizedNotif, reviewLogs, rolloverHour, settings, queueBackgroundSync]);
 
   // Derived study queue (Anki-style intraday learning + review + new)
   const queueResult = useMemo(() => {
@@ -1068,6 +1123,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
     syncError,
     cloudConfigured,
     googleAuthEnabled,
+    pushConfigured,
+    vapidPublicKey,
     selectStudyDeck,
     selectStudyUnit,
     ensureAllCatalogLoaded,

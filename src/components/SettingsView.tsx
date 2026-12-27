@@ -22,12 +22,15 @@ import type {
   CustomDeck,
   MigrationMetaRecord,
   NewCardOrder,
+  ReviewLog,
   ReviewOrder,
   UserSettings
 } from '../types/vocab';
+import { NotificationSettingsCard } from './NotificationSettingsCard';
 
 interface SettingsViewProps {
   customDecks: CustomDeck[];
+  reviewLogs: ReviewLog[];
   settings: UserSettings;
   isPersisted: boolean;
   migrationMeta: MigrationMetaRecord | null;
@@ -36,6 +39,8 @@ interface SettingsViewProps {
   isSyncing: boolean;
   syncError: string | null;
   cloudConfigured: boolean | null;
+  pushConfigured: boolean | null;
+  vapidPublicKey: string | null;
   onUpdateSettings: (next: UserSettings) => Promise<void>;
   onUpdateCustomDeck: (input: {
     id: string;
@@ -68,6 +73,7 @@ function formatSyncTime(ts: number | null): string {
 
 export function SettingsView({
   customDecks,
+  reviewLogs,
   settings,
   isPersisted,
   migrationMeta,
@@ -76,6 +82,8 @@ export function SettingsView({
   isSyncing,
   syncError,
   cloudConfigured,
+  pushConfigured,
+  vapidPublicKey,
   onUpdateSettings,
   onUpdateCustomDeck,
   onOpenDeckManager,
@@ -248,6 +256,18 @@ export function SettingsView({
           </div>
         )}
       </div>
+
+      {/* 1b. Notifications & Smart Reminders */}
+      <NotificationSettingsCard
+        settings={settings}
+        reviewLogs={reviewLogs}
+        user={user}
+        pushConfigured={pushConfigured}
+        vapidPublicKey={vapidPublicKey}
+        onUpdateSettings={onUpdateSettings}
+        onOpenAuth={onOpenAuth}
+        onToast={onToast}
+      />
 
       {/* 2. Everyday Preferences */}
       <div className="bg-white dark:bg-slate-800/90 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-3.5">

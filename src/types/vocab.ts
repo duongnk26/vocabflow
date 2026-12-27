@@ -38,6 +38,24 @@ export type SpellingTolerance = 'us_uk' | 'strict';
 export type IeltsBandTarget = '4.5' | '5.0' | '5.5' | '6.0';
 export type ExamPaceScope = 'ielts_only' | 'ielts_full' | 'all';
 
+export type WeeklyDigestDay = 'sun' | 'mon';
+
+export interface NotificationSettings {
+  enabled: boolean;
+  dailyReminderTime: string;
+  timezone: string;
+  streakRescueEnabled: boolean;
+  examAndLoadAlerts: boolean;
+  leechAlerts: boolean;
+  appBadgeEnabled: boolean;
+  quietHoursStart?: string;
+  quietHoursEnd?: string;
+  quietHoursEnabled?: boolean;
+  smartReminderAuto?: boolean;
+  weeklyRecapEnabled?: boolean;
+  weeklyDigestDay?: WeeklyDigestDay;
+}
+
 export interface LexicalEnrichment {
   collocations?: string[];
   synonyms?: string[];
@@ -196,6 +214,7 @@ export interface UserSettings {
   audioSource?: AudioSourcePreference;
   examDate?: string | null;
   examScope?: ExamPaceScope;
+  notifications?: NotificationSettings;
 }
 
 export interface UserProfileRecord {

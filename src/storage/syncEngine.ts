@@ -21,6 +21,8 @@ export interface HealthInfo {
   ok: boolean;
   dbConfigured: boolean;
   googleAuthEnabled: boolean;
+  pushConfigured?: boolean;
+  vapidPublicKey?: string | null;
 }
 
 export async function fetchServerHealth(): Promise<HealthInfo | null> {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Cloud } from 'lucide-react';
+import { Bell, Cloud } from 'lucide-react';
 import type { StreakEvaluation } from '../domain/streak';
 import { KiwiMascot } from './KiwiMascot';
 
@@ -10,6 +10,9 @@ interface HeaderProps {
   status: SaveIndicatorState;
   userEmail: string | null;
   userImage?: string | null;
+  unreadAlertCount: number;
+  hasUrgentAlert: boolean;
+  onOpenNotifications: () => void;
   onOpenAuth: () => void;
   onOpenStreak: () => void;
 }
@@ -61,6 +64,9 @@ export function Header({
   status,
   userEmail,
   userImage,
+  unreadAlertCount,
+  hasUrgentAlert,
+  onOpenNotifications,
   onOpenAuth,
   onOpenStreak
 }: HeaderProps) {
@@ -152,6 +158,33 @@ export function Header({
           {(hasShield || showShieldSaved) && (
             <span aria-hidden="true" title={showShieldSaved ? 'Khiên đã cứu chuỗi hôm qua' : 'Đang có 1 Khiên kỷ luật'}>
               🛡️
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenNotifications}
+          aria-label={
+            unreadAlertCount > 0
+              ? `Thông báo (${unreadAlertCount} mục mới)`
+              : 'Thông báo thông minh'
+          }
+          title={
+            unreadAlertCount > 0
+              ? `Thông báo (${unreadAlertCount} mục cần chú ý)`
+              : 'Thông báo thông minh'
+          }
+          className="relative w-9 h-9 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95"
+        >
+          <Bell className="w-4 h-4" aria-hidden="true" />
+          {unreadAlertCount > 0 && (
+            <span
+              className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold text-white flex items-center justify-center ring-2 ring-white dark:ring-slate-900 ${
+                hasUrgentAlert ? 'bg-rose-500 animate-save-dot' : 'bg-indigo-600'
+              }`}
+            >
+              {unreadAlertCount > 9 ? '9+' : unreadAlertCount}
             </span>
           )}
         </button>

@@ -36,6 +36,20 @@
       "when": 1798290000000,
       "tag": "0004_custom_decks",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798350000000,
+      "tag": "0005_push_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798400000000,
+      "tag": "0006_weekly_digest",
+      "breakpoints": true
     }
   ]
 }

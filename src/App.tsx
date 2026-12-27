@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AuthModal } from './components/AuthModal';
 import { BottomNav } from './components/BottomNav';
 import { BulkModal } from './components/BulkModal';
@@ -7,6 +7,7 @@ import { DeckPickerModal, type DeckPickerInitialMode } from './components/DeckPi
 import { Header } from './components/Header';
 import { ImportChoiceModal } from './components/ImportChoiceModal';
 import { LexicalDrillView } from './components/LexicalDrillView';
+import { NotificationCenterModal } from './components/NotificationCenterModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { ParaphraseMatchView } from './components/ParaphraseMatchView';
 import { ProgressView } from './components/ProgressView';
@@ -17,6 +18,19 @@ import { Toast } from './components/Toast';
 import { VocabView } from './components/VocabView';
 import { WordModal } from './components/WordModal';
 import type { ParsedBackup } from './domain/backup';
+import { DEFAULT_DAY_ROLLOVER_HOUR, getStudyDateStr } from './domain/date';
+import {
+  computeSmartAlerts,
+  detectUserTimezone,
+  normalizeNotificationSettings,
+  type SmartAlertAction
+} from './domain/notifications';
+import {
+  dismissPushNudge,
+  isPushNudgeDismissed,
+  readDismissedAlertIds,
+  saveDismissedAlertIds
+} from './domain/pushClient';
 import { useVocabStore } from './hooks/useVocabStore';
 import type { DeckId, EffectiveCard, TabId } from './types/vocab';
 
@@ -36,6 +50,9 @@ export function App() {
   const [lexicalDrillOpen, setLexicalDrillOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [weeklyRecapHighlight, setWeeklyRecapHighlight] = useState(false);
+  const [pushNudgeDismissed, setPushNudgeDismissed] = useState(() => isPushNudgeDismissed());
   const [pendingBackup, setPendingBackup] = useState<ParsedBackup | null>(null);
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
 
@@ -47,6 +64,163 @@ export function App() {
 
   const store = useVocabStore(showToast);
 
+  const studyDateStr = getStudyDateStr(
+    new Date(store.nowTick),
+    store.settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR
+  );
+  const [dismissedAlertIds, setDismissedAlertIds] = useState<Set<string>>(() =>
+    readDismissedAlertIds(studyDateStr)
+  );
+
+  useEffect(() => {
+    setDismissedAlertIds(readDismissedAlertIds(studyDateStr));
+  }, [studyDateStr]);
+
+  const ensureAllCatalogLoaded = store.ensureAllCatalogLoaded;
+  const triggerWeeklyRecapFocus = useCallback(() => {
+    setParaphraseOpen(false);
+    setLexicalDrillOpen(false);
+    setActiveTab('progress');
+    void ensureAllCatalogLoaded();
+    setWeeklyRecapHighlight(true);
+    setTimeout(() => setWeeklyRecapHighlight(false), 3200);
+  }, [ensureAllCatalogLoaded]);
+
+  // Handle deep-link query (?tab=study|progress|settings&section=weekly-recap&source=push...) & SW notificationclick messages
+  useEffect(() => {
+    const applyDeepLink = (rawUrl: string) => {
+      try {
+        const parsed = new URL(rawUrl, window.location.origin);
+        const tab = parsed.searchParams.get('tab');
+        const section = parsed.searchParams.get('section');
+        if (section === 'weekly-recap') {
+          triggerWeeklyRecapFocus();
+          return;
+        }
+        if (tab === 'study' || tab === 'vocab' || tab === 'progress' || tab === 'settings') {
+          setParaphraseOpen(false);
+          setLexicalDrillOpen(false);
+          setActiveTab(tab);
+        }
+      } catch {
+        // ignore invalid url
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('tab') || params.has('source') || params.has('section')) {
+      applyDeepLink(window.location.href);
+      params.delete('tab');
+      params.delete('source');
+      params.delete('section');
+      const nextSearch = params.toString();
+      const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+
+    if (!('serviceWorker' in navigator)) return;
+    const onSwMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; url?: string } | null;
+      if (data?.type === 'KIWI_NOTIFICATION_CLICK' && data.url) {
+        applyDeepLink(data.url);
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', onSwMessage);
+    return () => {
+      navigator.serviceWorker.removeEventListener('message', onSwMessage);
+    };
+  }, [triggerWeeklyRecapFocus]);
+
+  const smartAlerts = useMemo(() => {
+    if (!store.ready) return [];
+    return computeSmartAlerts({
+      cards: store.cards,
+      streakEval: store.streakEval,
+      settings: store.settings,
+      reviewLogs: store.reviewLogs,
+      now: store.nowTick
+    });
+  }, [store.ready, store.cards, store.streakEval, store.settings, store.reviewLogs, store.nowTick]);
+
+  const unreadAlerts = useMemo(
+    () => smartAlerts.filter((a) => !a.dismissible || !dismissedAlertIds.has(a.id)),
+    [smartAlerts, dismissedAlertIds]
+  );
+
+  const hasUrgentAlert = useMemo(
+    () => unreadAlerts.some((a) => a.severity === 'urgent'),
+    [unreadAlerts]
+  );
+
+  const handleDismissAlert = useCallback(
+    (id: string) => {
+      setDismissedAlertIds((prev) => {
+        const next = new Set(prev);
+        next.add(id);
+        saveDismissedAlertIds(studyDateStr, next);
+        return next;
+      });
+    },
+    [studyDateStr]
+  );
+
+  const handleDismissAllAlerts = useCallback(() => {
+    setDismissedAlertIds((prev) => {
+      const next = new Set(prev);
+      for (const alert of smartAlerts) {
+        if (alert.dismissible) next.add(alert.id);
+      }
+      saveDismissedAlertIds(studyDateStr, next);
+      return next;
+    });
+  }, [smartAlerts, studyDateStr]);
+
+  const handleSmartAlertAction = useCallback(
+    (action: SmartAlertAction) => {
+      if (action.type === 'study') {
+        setParaphraseOpen(false);
+        setLexicalDrillOpen(false);
+        setActiveTab('study');
+      } else if (action.type === 'streak') {
+        setStreakModalOpen(true);
+      } else if (action.type === 'progress') {
+        setParaphraseOpen(false);
+        setLexicalDrillOpen(false);
+        setActiveTab('progress');
+        void store.ensureAllCatalogLoaded();
+      } else if (action.type === 'open_weekly_recap') {
+        triggerWeeklyRecapFocus();
+      } else if (action.type === 'apply_smart_time') {
+        const currentNotif = normalizeNotificationSettings(
+          store.settings.notifications,
+          detectUserTimezone()
+        );
+        void store
+          .updateSettings({
+            ...store.settings,
+            notifications: {
+              ...currentNotif,
+              dailyReminderTime: action.recommendedTime,
+              timezone: detectUserTimezone()
+            }
+          })
+          .then(() => {
+            showToast(`Đã đổi giờ nhắc sang ${action.recommendedTime}!`);
+          });
+      } else if (action.type === 'settings') {
+        setParaphraseOpen(false);
+        setLexicalDrillOpen(false);
+        setActiveTab('settings');
+      } else if (action.type === 'practice_leeches') {
+        store.startTargetedPractice(action.cardIds, { label: action.label });
+        setParaphraseOpen(false);
+        setLexicalDrillOpen(false);
+        setActiveTab('study');
+      }
+    },
+    [showToast, store, triggerWeeklyRecapFocus]
+  );
+
   return (
     <div className="mx-auto w-full max-w-[480px] h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-900 shadow-2xl relative overflow-hidden border-x border-slate-200/70 dark:border-slate-800/80">
       <Header
@@ -54,6 +228,9 @@ export function App() {
         status={store.saveState}
         userEmail={store.user?.email ?? null}
         userImage={store.user?.image ?? null}
+        unreadAlertCount={unreadAlerts.length}
+        hasUrgentAlert={hasUrgentAlert}
+        onOpenNotifications={() => setNotificationsOpen(true)}
         onOpenAuth={() => {
           if (store.user) {
             setActiveTab('settings');
@@ -214,6 +391,7 @@ export function App() {
               streakEval={store.streakEval}
               settings={store.settings}
               activeStudyDeck={store.studyDeckFilter}
+              highlightWeeklyRecap={weeklyRecapHighlight}
               onUpdateSettings={store.updateSettings}
               onOpenStreak={() => setStreakModalOpen(true)}
               onJumpToTier={(deckId, unitFilter) => {
@@ -248,6 +426,7 @@ export function App() {
           {activeTab === 'settings' && (
             <SettingsView
               customDecks={store.customDecks}
+              reviewLogs={store.reviewLogs}
               settings={store.settings}
               isPersisted={store.isPersisted}
               migrationMeta={store.migrationMeta}
@@ -256,6 +435,8 @@ export function App() {
               isSyncing={store.isSyncing}
               syncError={store.syncError}
               cloudConfigured={store.cloudConfigured}
+              pushConfigured={store.pushConfigured}
+              vapidPublicKey={store.vapidPublicKey}
               onUpdateSettings={store.updateSettings}
               onUpdateCustomDeck={store.saveCustomDeck}
               onOpenDeckManager={() => {
@@ -373,6 +554,30 @@ export function App() {
         streakEval={store.streakEval}
         onClose={() => setStreakModalOpen(false)}
         onGoToStudy={() => setActiveTab('study')}
+      />
+
+      <NotificationCenterModal
+        open={notificationsOpen}
+        alerts={smartAlerts}
+        dismissedIds={dismissedAlertIds}
+        settings={store.settings}
+        isLoggedIn={Boolean(store.user)}
+        pushConfigured={store.pushConfigured}
+        showPushNudge={!pushNudgeDismissed}
+        onClose={() => setNotificationsOpen(false)}
+        onAction={handleSmartAlertAction}
+        onDismissAlert={handleDismissAlert}
+        onDismissAll={handleDismissAllAlerts}
+        onDismissPushNudge={() => {
+          dismissPushNudge();
+          setPushNudgeDismissed(true);
+        }}
+        onOpenSettings={() => {
+          setParaphraseOpen(false);
+          setLexicalDrillOpen(false);
+          setActiveTab('settings');
+        }}
+        onToast={showToast}
       />
 
       <ConfirmModal state={confirmState} onCancel={() => setConfirmState(null)} />

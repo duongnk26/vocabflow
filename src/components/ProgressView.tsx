@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Target } from 'lucide-react';
 import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
 import { computeDeckDueCounts } from '../domain/deckHelpers';
@@ -8,6 +8,7 @@ import { computeIeltsReadinessTiers } from '../domain/stats';
 import { SHIELD_FORGE_DAYS, type StreakEvaluation } from '../domain/streak';
 import { ExamPlannerCard } from './ExamPlannerCard';
 import { ReadinessDashboard } from './ReadinessDashboard';
+import { WeeklyRecapCard } from './WeeklyRecapCard';
 import type {
   BuiltInDeckId,
   CustomDeck,
@@ -24,6 +25,7 @@ interface ProgressViewProps {
   streakEval: StreakEvaluation;
   settings: UserSettings;
   activeStudyDeck: DeckId;
+  highlightWeeklyRecap?: boolean;
   onUpdateSettings: (next: UserSettings) => Promise<void>;
   onOpenStreak: () => void;
   onJumpToTier: (deckId: BuiltInDeckId, unitFilter: string) => void;
@@ -41,6 +43,7 @@ export function ProgressView({
   streakEval,
   settings,
   activeStudyDeck,
+  highlightWeeklyRecap = false,
   onUpdateSettings,
   onOpenStreak,
   onJumpToTier,
@@ -52,6 +55,14 @@ export function ProgressView({
 }: ProgressViewProps) {
   const [forecastWindow, setForecastWindow] = useState<7 | 14>(7);
   const [selectedForecastDate, setSelectedForecastDate] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!highlightWeeklyRecap) return;
+    const el = document.getElementById('weekly-recap-section');
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [highlightWeeklyRecap]);
 
   const now = Date.now();
   const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
@@ -290,6 +301,17 @@ export function ProgressView({
           )}
         </div>
       </div>
+
+      {/* Weekly Personalized Recap (100% offline) */}
+      <WeeklyRecapCard
+        cards={cards}
+        reviewLogs={reviewLogs}
+        streakEval={streakEval}
+        settings={settings}
+        highlighted={highlightWeeklyRecap}
+        onPracticeLeeches={onPracticeLeeches}
+        onToast={onToast}
+      />
 
       {/* Exam Countdown, Pace Calculator & Leech Rescue */}
       <ExamPlannerCard

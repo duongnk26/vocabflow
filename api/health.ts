@@ -1,14 +1,18 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { isDatabaseConfigured } from '../server/db/index.js';
+import { getVapidConfig } from '../server/push.js';
 
 export default function handler(_req: VercelRequest, res: VercelResponse): void {
   const dbConfigured = isDatabaseConfigured();
   const googleAuthEnabled = Boolean(
     process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim()
   );
+  const vapid = getVapidConfig();
   res.status(200).json({
     ok: true,
     dbConfigured,
-    googleAuthEnabled
+    googleAuthEnabled,
+    pushConfigured: vapid !== null,
+    vapidPublicKey: vapid?.publicKey ?? null
   });
 }

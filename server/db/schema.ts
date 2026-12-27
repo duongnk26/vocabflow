@@ -184,3 +184,24 @@ export const reviewLogs = pgTable(
   },
   (table) => [index('review_logs_user_reviewed_idx').on(table.userId, table.reviewedAt)]
 );
+
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    endpoint: text('endpoint').notNull().unique(),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    timezone: text('timezone').notNull().default('Asia/Ho_Chi_Minh'),
+    userAgent: text('user_agent').notNull().default(''),
+    lastDailyNotifiedDate: text('last_daily_notified_date'),
+    lastRescueNotifiedDate: text('last_rescue_notified_date'),
+    lastWeeklyNotifiedWeek: text('last_weekly_notified_week'),
+    createdAt: bigint('created_at', { mode: 'number' }).notNull(),
+    updatedAt: bigint('updated_at', { mode: 'number' }).notNull()
+  },
+  (table) => [index('push_subscriptions_user_idx').on(table.userId)]
+);
