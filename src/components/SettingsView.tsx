@@ -1,16 +1,21 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Cloud, CloudOff, Download, LogOut, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { formatCacheBytes, type AudioCacheStats } from '../domain/audioCache';
 import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
 import { computeDeckDueCounts, getDeckLimits } from '../domain/deckHelpers';
 import {
+  computeWorkloadForecast,
+  formatIsoDateVi,
+  NEW_CARD_LIMIT_STEPS
+} from '../domain/examPlanner';
+import {
   DEFAULT_DESIRED_RETENTION,
   DEFAULT_MAX_INTERVAL_DAYS,
   MATURE_INTERVAL_DAYS
 } from '../domain/sm2';
-import { computeFutureDueForecast } from '../domain/stats';
 import { SHIELD_FORGE_DAYS, type StreakEvaluation } from '../domain/streak';
 import { clearAudioCache, getAudioCacheStats } from '../domain/tts';
+import { ExamPlannerCard } from './ExamPlannerCard';
 import { ReadinessDashboard } from './ReadinessDashboard';
 import type {
   AudioSourcePreference,
@@ -54,6 +59,8 @@ interface SettingsViewProps {
   onSignOut: () => Promise<void>;
   onJumpToTier: (deckId: BuiltInDeckId, unitFilter: string) => void;
   onPracticeMistakes: (cardIds: string[]) => void;
+  onPracticeLeeches: (cardIds: string[], label: string) => void;
+  onToggleSuspend: (card: EffectiveCard) => Promise<void>;
   onSaveMistakesToDeck: (cards: EffectiveCard[], targetDeckId?: DeckId) => Promise<void>;
   onToast?: (msg: string) => void;
 }
@@ -96,9 +103,14 @@ export function SettingsView({
   onSignOut,
   onJumpToTier,
   onPracticeMistakes,
+  onPracticeLeeches,
+  onToggleSuspend,
   onSaveMistakesToDeck,
   onToast
 }: SettingsViewProps) {
+  const [forecastWindow, setForecastWindow] = useState<7 | 14>(14);
+  const [selectedForecastDate, setSelectedForecastDate] = useState<string | null>(null);
+
   const now = Date.now();
   const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
   const deckCounts = computeDeckDueCounts(cards, now, rolloverHour);
@@ -106,8 +118,24 @@ export function SettingsView({
   const mastered = cards.filter((c) => !c.isNew && c.interval >= MATURE_INTERVAL_DAYS).length;
   const due = deckCounts.dueTotal;
 
-  const forecast = computeFutureDueForecast(cards, 7, now, rolloverHour);
-  const maxForecast = Math.max(1, ...forecast.map((d) => d.count));
+  const workload = useMemo(
+    () =>
+      computeWorkloadForecast(cards, {
+        days: forecastWindow,
+        now,
+        rolloverHour,
+        examDate: settings.examDate
+      }),
+    [cards, forecastWindow, now, rolloverHour, settings.examDate]
+  );
+  const maxForecast = Math.max(1, ...workload.days.map((d) => d.count));
+  const selectedForecastDay = useMemo(
+    () =>
+      workload.days.find((d) => d.dateStr === selectedForecastDate) ??
+      workload.days[0] ??
+      null,
+    [workload.days, selectedForecastDate]
+  );
 
   const g11Limits = getDeckLimits(settings, 'grade11');
   const oxLimits = getDeckLimits(settings, 'oxford3000');
@@ -311,34 +339,134 @@ export function SettingsView({
           </div>
         </button>
 
-        {/* 7-day Forecast */}
-        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/70">
-          <div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">
-              Dự báo thẻ cần ôn 7 ngày tới
+        {/* 14-day / 7-day FSRS Workload Forecast */}
+        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/70 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+              Dự báo tải ôn FSRS ({forecastWindow} ngày tới)
             </div>
-            <div className="grid grid-cols-7 gap-1.5 items-end h-16">
-              {forecast.map((d) => {
-                const barHeight = Math.max(d.count > 0 ? 12 : 4, Math.round((d.count / maxForecast) * 100));
-                return (
-                  <div key={d.dateStr} className="flex flex-col items-center justify-end h-full gap-1">
-                    <span className="text-[9px] font-bold text-slate-600 dark:text-slate-300 leading-none">
-                      {d.count}
-                    </span>
-                    <div
-                      className={`w-full rounded-t-md transition-all ${
-                        d.count > 0
-                          ? 'bg-gradient-to-t from-indigo-500 to-violet-400'
-                          : 'bg-slate-200 dark:bg-slate-700'
-                      }`}
-                      style={{ height: `${barHeight}%` }}
-                    />
-                    <span className="text-[9px] text-slate-400 leading-none">{d.label}</span>
-                  </div>
-                );
-              })}
+            <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-900/80 p-0.5">
+              {([7, 14] as const).map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => setForecastWindow(w)}
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition ${
+                    forecastWindow === w
+                      ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {w}N
+                </button>
+              ))}
             </div>
           </div>
+
+          {/* Workload Summary Pills */}
+          <div className="grid grid-cols-3 gap-1.5 text-center">
+            <div className="py-1.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800">
+              <div className="text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                ~{workload.avgPerDay}/ngày
+              </div>
+              <div className="text-[9px] font-medium text-slate-400">TB tải ôn</div>
+            </div>
+            <div className="py-1.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800">
+              <div className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
+                {workload.todayMinutes > 0 ? `~${workload.todayMinutes} phút` : '0 phút'}
+              </div>
+              <div className="text-[9px] font-medium text-slate-400">Ước tính hôm nay</div>
+            </div>
+            <div className="py-1.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800">
+              <div
+                className={`text-xs font-extrabold ${
+                  workload.peakDay && workload.peakDay.severity === 'heavy'
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : workload.peakDay && workload.peakDay.severity === 'moderate'
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : 'text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                {workload.peakDay ? `${workload.peakDay.count} (${workload.peakDay.label})` : '0'}
+              </div>
+              <div className="text-[9px] font-medium text-slate-400">Ngày cao điểm</div>
+            </div>
+          </div>
+
+          {/* Interactive Bar Chart */}
+          <div
+            className={`grid gap-1 items-end h-20 pt-1 ${
+              forecastWindow === 14 ? 'grid-cols-14' : 'grid-cols-7'
+            }`}
+          >
+            {workload.days.map((d, idx) => {
+              const barHeight = Math.max(
+                d.count > 0 ? 14 : 4,
+                Math.round((d.count / maxForecast) * 100)
+              );
+              const isSelected = selectedForecastDay?.dateStr === d.dateStr;
+              const barColor =
+                d.count === 0
+                  ? 'bg-slate-200 dark:bg-slate-700'
+                  : d.severity === 'heavy'
+                    ? 'bg-gradient-to-t from-rose-500 to-orange-400'
+                    : d.severity === 'moderate'
+                      ? 'bg-gradient-to-t from-amber-500 to-yellow-400'
+                      : 'bg-gradient-to-t from-indigo-500 to-violet-400';
+
+              const showXLabel =
+                forecastWindow === 7 || idx === 0 || idx === 6 || idx === 13 || d.isExamDay;
+
+              return (
+                <button
+                  key={d.dateStr}
+                  type="button"
+                  onClick={() => setSelectedForecastDate(d.dateStr)}
+                  title={`${d.dayOfWeek} ${formatIsoDateVi(d.dateStr)}: ${d.count} thẻ (~${d.estimatedMinutes} phút)`}
+                  className={`flex flex-col items-center justify-end h-full gap-0.5 rounded-md transition ${
+                    isSelected ? 'ring-1 ring-indigo-500/70 bg-indigo-50/60 dark:bg-indigo-950/40' : ''
+                  }`}
+                >
+                  <span className="text-[8px] font-bold text-slate-500 dark:text-slate-400 leading-none">
+                    {d.isExamDay ? '🎯' : forecastWindow === 7 || d.count > 0 ? d.count : ''}
+                  </span>
+                  <div className="w-full flex-1 flex items-end px-0.5">
+                    <div
+                      className={`w-full rounded-t-sm transition-all ${barColor}`}
+                      style={{ height: `${barHeight}%` }}
+                    />
+                  </div>
+                  <span className="text-[8px] text-slate-400 leading-none truncate max-w-full">
+                    {showXLabel ? d.label : ''}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Selected Day Detail */}
+          {selectedForecastDay && (
+            <div className="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300">
+              <span>
+                <strong>
+                  {selectedForecastDay.isToday
+                    ? 'Hôm nay'
+                    : `${selectedForecastDay.dayOfWeek} ${formatIsoDateVi(selectedForecastDay.dateStr)}`}
+                </strong>
+                {selectedForecastDay.isExamDay && ' • 🎯 Ngày thi'}
+              </span>
+              <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                {selectedForecastDay.count} thẻ
+                {selectedForecastDay.estimatedMinutes > 0 && ` (~${selectedForecastDay.estimatedMinutes}p)`}
+              </span>
+            </div>
+          )}
+
+          {workload.overloadedDays > 0 && (
+            <div className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 rounded-xl px-2.5 py-1.5 leading-relaxed">
+              Có <strong>{workload.overloadedDays} ngày tải cao</strong> (≥80 thẻ ôn) trong {forecastWindow} ngày tới. Nên tạm giảm từ mới nếu thấy mệt.
+            </div>
+          )}
         </div>
 
         <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between text-xs gap-2">
@@ -355,6 +483,17 @@ export function SettingsView({
           </div>
         )}
       </div>
+
+      {/* Exam Countdown, Pace Calculator & Leech Rescue */}
+      <ExamPlannerCard
+        cards={cards}
+        settings={settings}
+        now={now}
+        onUpdateSettings={onUpdateSettings}
+        onPracticeLeeches={onPracticeLeeches}
+        onToggleSuspend={onToggleSuspend}
+        onToast={onToast}
+      />
 
       {/* IELTS 4.0 -> 6.0 Readiness Dashboard */}
       <ReadinessDashboard
@@ -644,11 +783,11 @@ export function SettingsView({
                   }
                   className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold outline-none"
                 >
-                  <option value="5">5 mới</option>
-                  <option value="10">10 mới</option>
-                  <option value="15">15 mới</option>
-                  <option value="25">25 mới</option>
-                  <option value="50">50 mới</option>
+                  {NEW_CARD_LIMIT_STEPS.map((n) => (
+                    <option key={n} value={String(n)}>
+                      {n} mới
+                    </option>
+                  ))}
                 </select>
                 <select
                   value={String(ieltsLimits.dailyReviewLimit)}
@@ -674,11 +813,11 @@ export function SettingsView({
                   }
                   className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold outline-none"
                 >
-                  <option value="5">5 mới</option>
-                  <option value="10">10 mới</option>
-                  <option value="15">15 mới</option>
-                  <option value="25">25 mới</option>
-                  <option value="50">50 mới</option>
+                  {NEW_CARD_LIMIT_STEPS.map((n) => (
+                    <option key={n} value={String(n)}>
+                      {n} mới
+                    </option>
+                  ))}
                 </select>
                 <select
                   value={String(g11Limits.dailyReviewLimit)}
@@ -704,11 +843,11 @@ export function SettingsView({
                   }
                   className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold outline-none"
                 >
-                  <option value="5">5 mới</option>
-                  <option value="10">10 mới</option>
-                  <option value="15">15 mới</option>
-                  <option value="25">25 mới</option>
-                  <option value="50">50 mới</option>
+                  {NEW_CARD_LIMIT_STEPS.map((n) => (
+                    <option key={n} value={String(n)}>
+                      {n} mới
+                    </option>
+                  ))}
                 </select>
                 <select
                   value={String(oxLimits.dailyReviewLimit)}

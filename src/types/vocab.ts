@@ -36,6 +36,7 @@ export type ConcreteStudyMode = 'flashcard' | 'dictation' | 'cloze' | 'vi_to_en'
 export type StudyMode = ConcreteStudyMode | 'mixed_smart';
 export type SpellingTolerance = 'us_uk' | 'strict';
 export type IeltsBandTarget = '4.5' | '5.0' | '5.5' | '6.0';
+export type ExamPaceScope = 'ielts_only' | 'ielts_full' | 'all';
 
 export interface LexicalEnrichment {
   collocations?: string[];
@@ -193,6 +194,8 @@ export interface UserSettings {
   onboardingCompleted?: boolean;
   defaultDeck?: DeckId;
   audioSource?: AudioSourcePreference;
+  examDate?: string | null;
+  examScope?: ExamPaceScope;
 }
 
 export interface UserProfileRecord {

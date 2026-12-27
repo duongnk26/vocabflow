@@ -252,6 +252,13 @@ export function App() {
                 setLexicalDrillOpen(false);
                 setActiveTab('study');
               }}
+              onPracticeLeeches={(cardIds, label) => {
+                store.startTargetedPractice(cardIds, { label });
+                setParaphraseOpen(false);
+                setLexicalDrillOpen(false);
+                setActiveTab('study');
+              }}
+              onToggleSuspend={store.toggleSuspendCard}
               onSaveMistakesToDeck={store.saveCardsToCustomDeck}
               onToast={showToast}
             />
