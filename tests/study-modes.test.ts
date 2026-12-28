@@ -6,6 +6,7 @@ import {
   areUsUkVariants,
   buildClozeSentence,
   buildSpellingHint,
+  buildSpellingHintTokens,
   evaluateSpelling,
   resolveSmartStudyMode,
   suggestRatingFromAttempt
@@ -168,18 +169,26 @@ describe('buildClozeSentence', () => {
   });
 
   it('masks multi-word phrases and hyphenated words', () => {
-    expect(
-      buildClozeSentence('balanced diet', 'A balanced diet improves health.')?.maskedSentence
-    ).toBe('A _____ improves health.');
+    const multiWord = buildClozeSentence('balanced diet', 'A balanced diet improves health.');
+    expect(multiWord?.maskedSentence).toBe('A _____ _____ improves health.');
+    expect(multiWord?.wordCount).toBe(2);
+
+    const singleWord = buildClozeSentence('achieve', 'They achieved great results.');
+    expect(singleWord?.wordCount).toBe(1);
+
     expect(
       buildClozeSentence('greenhouse gas', 'Factories release greenhouse gases.')?.matchedText
     ).toBe('greenhouse gases');
     expect(
       buildClozeSentence('smart city', 'Future smart cities use sensors.')?.matchedText
     ).toBe('smart cities');
-    expect(
-      buildClozeSentence('eco-friendly', 'Electric buses are eco friendly choices.')?.maskedSentence
-    ).toBe('Electric buses are _____ choices.');
+
+    const spacedHyphen = buildClozeSentence('eco-friendly', 'Electric buses are eco friendly choices.');
+    expect(spacedHyphen?.maskedSentence).toBe('Electric buses are _____ _____ choices.');
+    expect(spacedHyphen?.wordCount).toBe(2);
+
+    const inSentenceHyphen = buildClozeSentence('eco-friendly', 'Electric buses are eco-friendly choices.');
+    expect(inSentenceHyphen?.wordCount).toBe(1);
   });
 
   it('returns null when empty, unmatched, or only present as substring inside another word', () => {
@@ -277,6 +286,9 @@ describe('evaluateSpelling & US/UK tolerance', () => {
     expect(buildSpellingHint('balanced diet', 0)).toBe('2 từ (8 + 4 ký tự)');
     expect(buildSpellingHint('balanced diet', 1)).toBe('b _ _ _ _ _ _ _   d _ _ _');
     expect(buildSpellingHint('balanced diet', 2)).toBe('b _ _ _ _ _ _ d   d _ _ t');
+    expect(buildSpellingHintTokens('environment', 1)).toEqual(['e _ _ _ _ _ _ _ _ _ _']);
+    expect(buildSpellingHintTokens('balanced diet', 1)).toEqual(['b _ _ _ _ _ _ _', 'd _ _ _']);
+    expect(buildSpellingHintTokens('balanced diet', 2)).toEqual(['b _ _ _ _ _ _ d', 'd _ _ t']);
   });
 });
 

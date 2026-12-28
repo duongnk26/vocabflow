@@ -43,6 +43,7 @@ export interface ClozeResult {
   after: string;
   matchedText: string;
   maskedSentence: string;
+  wordCount: number;
 }
 
 export interface ResolvedStudyMode {
@@ -767,11 +768,15 @@ export function buildClozeSentence(word: string, exampleEn: string): ClozeResult
   const before = cleanSentence.slice(0, startIndex);
   const after = cleanSentence.slice(endIndex);
 
+  const wordCount = Math.max(1, matchedText.trim().split(/\s+/).filter(Boolean).length);
+  const blankMask = Array.from({ length: wordCount }, () => '_____').join(' ');
+
   return {
     before,
     after,
     matchedText,
-    maskedSentence: `${before}_____${after}`
+    maskedSentence: `${before}${blankMask}${after}`,
+    wordCount
   };
 }
 
@@ -1066,6 +1071,16 @@ function maskToken(token: string, level: 1 | 2): string {
       return '_';
     })
     .join(' ');
+}
+
+export function buildSpellingHintTokens(word: string, level: 1 | 2): string[] {
+  const clean = String(word || '').trim();
+  if (!clean) return [];
+
+  return clean
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((t) => maskToken(t, level));
 }
 
 export function buildSpellingHint(word: string, level: 0 | 1 | 2): string {

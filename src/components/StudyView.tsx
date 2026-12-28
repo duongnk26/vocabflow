@@ -33,6 +33,7 @@ import {
 } from '../domain/sm2';
 import {
   buildSpellingHint,
+  buildSpellingHintTokens,
   CONCRETE_MODE_META,
   DEFAULT_SPELLING_TOLERANCE,
   evaluateSpelling,
@@ -474,6 +475,30 @@ export function StudyView({
 
   const currentIsLeech = currentCard ? isLeechCard(currentCard, leechThreshold) : false;
 
+  const renderSpellingHint = (word: string, level: 0 | 1 | 2) => {
+    if (level === 0) {
+      return (
+        <div className="inline-block px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70 font-mono text-sm font-semibold tracking-wider text-slate-700 dark:text-slate-200">
+          {buildSpellingHint(word, 0)}
+        </div>
+      );
+    }
+
+    const tokenHints = buildSpellingHintTokens(word, level);
+    return (
+      <div className="inline-flex flex-wrap items-center justify-center gap-2">
+        {tokenHints.map((tokenHint, idx) => (
+          <span
+            key={idx}
+            className="inline-block whitespace-nowrap px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70 font-mono text-sm font-semibold tracking-wider text-slate-700 dark:text-slate-200"
+          >
+            {tokenHint}
+          </span>
+        ))}
+      </div>
+    );
+  };
+
   const renderStateBadge = (card: EffectiveCard) => {
     if (card.isNew || card.state === 'new') {
       return (
@@ -906,9 +931,7 @@ export function StudyView({
                               <span>Chậm</span>
                             </button>
                           </div>
-                          <div className="inline-block px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70 font-mono text-sm font-semibold tracking-wider text-slate-700 dark:text-slate-200">
-                            {buildSpellingHint(currentCard.word, hintLevel)}
-                          </div>
+                          {renderSpellingHint(currentCard.word, hintLevel)}
                         </div>
                       )}
 
@@ -916,8 +939,15 @@ export function StudyView({
                         <div className="pt-1 space-y-2.5 text-left">
                           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70 text-base font-medium text-slate-800 dark:text-slate-100 leading-relaxed text-center">
                             <span>{resolvedMode.cloze.before}</span>
-                            <span className="inline-block mx-1 px-3 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono font-bold border-b-2 border-indigo-500">
-                              _____
+                            <span className="inline-flex flex-wrap items-center justify-center gap-1.5 mx-1 align-baseline">
+                              {Array.from({ length: resolvedMode.cloze.wordCount }).map((_, idx) => (
+                                <span
+                                  key={idx}
+                                  className="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono font-bold border-b-2 border-indigo-500"
+                                >
+                                  _____
+                                </span>
+                              ))}
                             </span>
                             <span>{resolvedMode.cloze.after}</span>
                           </div>
@@ -949,12 +979,10 @@ export function StudyView({
 
                           {hintLevel > 0 && (
                             <div className="text-center">
-                              <span className="inline-block px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70 font-mono text-sm font-semibold tracking-wider text-slate-700 dark:text-slate-200">
-                                {buildSpellingHint(
-                                  resolvedMode.cloze.matchedText || currentCard.word,
-                                  hintLevel
-                                )}
-                              </span>
+                              {renderSpellingHint(
+                                resolvedMode.cloze.matchedText || currentCard.word,
+                                hintLevel
+                              )}
                             </div>
                           )}
                         </div>
@@ -965,11 +993,7 @@ export function StudyView({
                           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-indigo-600 dark:text-indigo-400 leading-snug px-2">
                             {currentCard.meaning}
                           </h2>
-                          {hintLevel > 0 && (
-                            <div className="inline-block px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70 font-mono text-sm font-semibold tracking-wider text-slate-700 dark:text-slate-200">
-                              {buildSpellingHint(currentCard.word, hintLevel)}
-                            </div>
-                          )}
+                          {hintLevel > 0 && renderSpellingHint(currentCard.word, hintLevel)}
                         </div>
                       )}
                     </div>

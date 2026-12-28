@@ -606,17 +606,37 @@ export function LexicalDrillView({
                   } text-slate-900 dark:text-white leading-relaxed`}
                 >
                   <span>{currentQuestion.before}</span>
-                  <span
-                    className={`inline-block px-2 py-0.5 mx-0.5 rounded-lg border font-extrabold align-baseline ${
+                  {(() => {
+                    const blankCount = !isAnswered
+                      ? Math.max(
+                          1,
+                          currentQuestion.correctAnswer.trim().split(/\s+/).filter(Boolean).length
+                        )
+                      : 1;
+                    const chipCls = `inline-block px-2 py-0.5 rounded-lg border font-extrabold align-baseline ${
                       !isAnswered
                         ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
                         : isCurrentCorrect
                           ? 'bg-emerald-100 dark:bg-emerald-950/70 border-emerald-400 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200'
                           : 'bg-rose-100 dark:bg-rose-950/70 border-rose-400 dark:border-rose-700 text-rose-800 dark:text-rose-200'
-                    }`}
-                  >
-                    {isAnswered ? currentQuestion.correctAnswer : '_____'}
-                  </span>
+                    }`;
+                    if (!isAnswered && blankCount > 1) {
+                      return (
+                        <span className="inline-flex flex-wrap items-center gap-1.5 mx-0.5 align-baseline">
+                          {Array.from({ length: blankCount }).map((_, idx) => (
+                            <span key={idx} className={chipCls}>
+                              _____
+                            </span>
+                          ))}
+                        </span>
+                      );
+                    }
+                    return (
+                      <span className={`${chipCls} mx-0.5`}>
+                        {isAnswered ? currentQuestion.correctAnswer : '_____'}
+                      </span>
+                    );
+                  })()}
                   {currentQuestion.mode === 'word_form' && currentQuestion.rootCue && (
                     <span className="inline-block ml-1 px-1.5 py-0.5 rounded-md bg-violet-100 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 text-xs font-extrabold tracking-wide">
                       ({currentQuestion.rootCue})
