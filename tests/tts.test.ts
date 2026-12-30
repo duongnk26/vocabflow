@@ -20,7 +20,9 @@ import {
   configureTts,
   getAudioCacheStats,
   prefetchPronunciation,
-  speakText
+  speakSequence,
+  speakText,
+  stopSpeaking
 } from '../src/domain/tts';
 
 class MemoryStorage implements Storage {
@@ -417,5 +419,69 @@ describe('speakText orchestration (online, cache, offline fallback, cancellation
     // Prefetch caches audio without triggering playback
     await prefetchPronunciation('fast', { accent: 'en-US', pos: 'adj' });
     expect(played).toHaveLength(1);
+  });
+
+  it('plays dialogue turns sequentially with speakSequence and cancels cleanly on stopSpeaking', async () => {
+    const events: string[] = [];
+    const turnedIndices: number[] = [];
+
+    __setTtsRuntimeForTests({
+      speakWebSpeechAsync: async (text, accent, _rate, _pitch, signal) => {
+        events.push(`start:${accent}:${text}`);
+        if (signal.aborted) return 'cancelled';
+        return 'completed';
+      }
+    });
+
+    const okRes = await speakSequence(
+      [
+        { text: 'First turn', accent: 'en-GB', pitch: 1.0 },
+        { text: 'Second turn', accent: 'en-US', pitch: 1.06 }
+      ],
+      {
+        rate: 1.0,
+        pauseMs: 0,
+        onTurnStart: (idx) => turnedIndices.push(idx)
+      }
+    );
+
+    expect(okRes).toBe('completed');
+    expect(turnedIndices).toEqual([0, 1]);
+    expect(events).toEqual([
+      'start:en-GB:First turn',
+      'start:en-US:Second turn'
+    ]);
+
+    // Cancellation mid-sequence
+    const cancelEvents: string[] = [];
+    __setTtsRuntimeForTests({
+      speakWebSpeechAsync: async (text, _accent, _rate, _pitch, signal) => {
+        cancelEvents.push(text);
+        return new Promise((resolve) => {
+          signal.addEventListener('abort', () => resolve('cancelled'), { once: true });
+        });
+      }
+    });
+
+    const pending = speakSequence(
+      [
+        { text: 'Turn one', accent: 'en-GB' },
+        { text: 'Turn two', accent: 'en-US' }
+      ],
+      { pauseMs: 10 }
+    );
+    await Promise.resolve();
+    stopSpeaking();
+
+    const cancelRes = await pending;
+    expect(cancelRes).toBe('cancelled');
+    expect(cancelEvents).toEqual(['Turn one']);
+
+    // Unsupported Web Speech
+    __setTtsRuntimeForTests({
+      speakWebSpeechAsync: async () => 'unsupported'
+    });
+    const unsupportedRes = await speakSequence([{ text: 'Hello' }]);
+    expect(unsupportedRes).toBe('unsupported');
   });
 });

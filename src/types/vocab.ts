@@ -35,6 +35,7 @@ export type ReviewOrder = 'due_asc' | 'interval_asc';
 export type ConcreteStudyMode = 'flashcard' | 'dictation' | 'cloze' | 'vi_to_en';
 export type StudyMode = ConcreteStudyMode | 'mixed_smart';
 export type SpellingTolerance = 'us_uk' | 'strict';
+export type DictationStyle = 'word' | 'sentence';
 export type IeltsBandTarget = '4.5' | '5.0' | '5.5' | '6.0';
 export type ExamPaceScope = 'ielts_only' | 'ielts_full' | 'all';
 
@@ -208,6 +209,7 @@ export interface UserSettings {
   reviewOrder?: ReviewOrder;
   deckLimits?: Partial<Record<DeckId, DeckLimitConfig>>;
   studyMode?: StudyMode;
+  dictationStyle?: DictationStyle;
   spellingTolerance?: SpellingTolerance;
   onboardingCompleted?: boolean;
   defaultDeck?: DeckId;

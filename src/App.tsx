@@ -7,6 +7,7 @@ import { DeckPickerModal, type DeckPickerInitialMode } from './components/DeckPi
 import { Header } from './components/Header';
 import { ImportChoiceModal } from './components/ImportChoiceModal';
 import { LexicalDrillView } from './components/LexicalDrillView';
+import { ListeningDistractorView } from './components/ListeningDistractorView';
 import { NotificationCenterModal } from './components/NotificationCenterModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { ParaphraseMatchView } from './components/ParaphraseMatchView';
@@ -48,6 +49,7 @@ export function App() {
   const [deckPickerMode, setDeckPickerMode] = useState<DeckPickerInitialMode>({ type: 'list' });
   const [paraphraseOpen, setParaphraseOpen] = useState(false);
   const [lexicalDrillOpen, setLexicalDrillOpen] = useState(false);
+  const [listeningDrillOpen, setListeningDrillOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -80,6 +82,7 @@ export function App() {
   const triggerWeeklyRecapFocus = useCallback(() => {
     setParaphraseOpen(false);
     setLexicalDrillOpen(false);
+    setListeningDrillOpen(false);
     setActiveTab('progress');
     void ensureAllCatalogLoaded();
     setWeeklyRecapHighlight(true);
@@ -100,6 +103,7 @@ export function App() {
         if (tab === 'study' || tab === 'vocab' || tab === 'progress' || tab === 'settings') {
           setParaphraseOpen(false);
           setLexicalDrillOpen(false);
+          setListeningDrillOpen(false);
           setActiveTab(tab);
         }
       } catch {
@@ -180,12 +184,14 @@ export function App() {
       if (action.type === 'study') {
         setParaphraseOpen(false);
         setLexicalDrillOpen(false);
+        setListeningDrillOpen(false);
         setActiveTab('study');
       } else if (action.type === 'streak') {
         setStreakModalOpen(true);
       } else if (action.type === 'progress') {
         setParaphraseOpen(false);
         setLexicalDrillOpen(false);
+        setListeningDrillOpen(false);
         setActiveTab('progress');
         void store.ensureAllCatalogLoaded();
       } else if (action.type === 'open_weekly_recap') {
@@ -210,11 +216,13 @@ export function App() {
       } else if (action.type === 'settings') {
         setParaphraseOpen(false);
         setLexicalDrillOpen(false);
+        setListeningDrillOpen(false);
         setActiveTab('settings');
       } else if (action.type === 'practice_leeches') {
         store.startTargetedPractice(action.cardIds, { label: action.label });
         setParaphraseOpen(false);
         setLexicalDrillOpen(false);
+        setListeningDrillOpen(false);
         setActiveTab('study');
       }
     },
@@ -276,7 +284,15 @@ export function App() {
             />
           )}
 
-          {activeTab === 'study' && !paraphraseOpen && !lexicalDrillOpen && (
+          {activeTab === 'study' && listeningDrillOpen && (
+            <ListeningDistractorView
+              onRecordPass={store.recordParaphrasePass}
+              onClose={() => setListeningDrillOpen(false)}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === 'study' && !paraphraseOpen && !lexicalDrillOpen && !listeningDrillOpen && (
             <StudyView
               cards={store.cards}
               customDecks={store.customDecks}
@@ -307,13 +323,23 @@ export function App() {
               onExitPractice={store.exitPracticeMode}
               onStartParaphrase={() => {
                 setLexicalDrillOpen(false);
+                setListeningDrillOpen(false);
                 setParaphraseOpen(true);
                 void store.ensureParaphraseCatalog();
               }}
               onStartLexicalDrill={() => {
                 setParaphraseOpen(false);
+                setListeningDrillOpen(false);
                 setLexicalDrillOpen(true);
                 void store.ensureLexicalDrillCatalog();
+              }}
+              onStartListeningDrill={() => {
+                setParaphraseOpen(false);
+                setLexicalDrillOpen(false);
+                setListeningDrillOpen(true);
+              }}
+              onUpdateDictationStyle={(dictationStyle) => {
+                void store.updateSettings({ ...store.settings, dictationStyle });
               }}
               onSavePersonalSentence={store.savePersonalSentence}
               onGoToVocab={() => setActiveTab('vocab')}
@@ -400,6 +426,7 @@ export function App() {
                 store.selectStudyUnit(unitFilter);
                 setParaphraseOpen(false);
                 setLexicalDrillOpen(false);
+                setListeningDrillOpen(false);
                 setActiveTab('study');
               }}
               onPracticeMistakes={(cardIds) => {
@@ -409,12 +436,14 @@ export function App() {
                 });
                 setParaphraseOpen(false);
                 setLexicalDrillOpen(false);
+                setListeningDrillOpen(false);
                 setActiveTab('study');
               }}
               onPracticeLeeches={(cardIds, label) => {
                 store.startTargetedPractice(cardIds, { label });
                 setParaphraseOpen(false);
                 setLexicalDrillOpen(false);
+                setListeningDrillOpen(false);
                 setActiveTab('study');
               }}
               onToggleSuspend={store.toggleSuspendCard}
@@ -463,6 +492,7 @@ export function App() {
         onSelectTab={(tab) => {
           setParaphraseOpen(false);
           setLexicalDrillOpen(false);
+          setListeningDrillOpen(false);
           setActiveTab(tab);
           if (tab === 'vocab' || tab === 'progress' || tab === 'settings') {
             void store.ensureAllCatalogLoaded();
@@ -575,6 +605,7 @@ export function App() {
         onOpenSettings={() => {
           setParaphraseOpen(false);
           setLexicalDrillOpen(false);
+          setListeningDrillOpen(false);
           setActiveTab('settings');
         }}
         onToast={showToast}

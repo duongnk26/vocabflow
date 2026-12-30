@@ -31,6 +31,21 @@ export interface SpeakResult {
   audioUrl?: string | null;
 }
 
+export interface SpeechTurn {
+  text: string;
+  accent?: AccentPreference;
+  pitch?: number;
+}
+
+export interface SpeakSequenceOptions {
+  rate?: number;
+  pauseMs?: number;
+  onTurnStart?: (index: number) => void;
+  onUnsupported?: (msg: string) => void;
+}
+
+export type SpeakSequenceResult = 'completed' | 'cancelled' | 'unsupported';
+
 export interface TtsRuntimeOverrides {
   fetchFn?: typeof fetch;
   cache?: AudioCacheManager;
@@ -42,6 +57,14 @@ export interface TtsRuntimeOverrides {
     rate: number,
     onUnsupported?: (msg: string) => void
   ) => boolean;
+  speakWebSpeechAsync?: (
+    text: string,
+    accent: AccentPreference,
+    rate: number,
+    pitch: number,
+    signal: AbortSignal,
+    onUnsupported?: (msg: string) => void
+  ) => Promise<SpeakSequenceResult>;
   lookupTimeoutMs?: number;
   audioFetchTimeoutMs?: number;
 }
@@ -57,6 +80,14 @@ interface ActiveRuntime {
     rate: number,
     onUnsupported?: (msg: string) => void
   ) => boolean;
+  speakWebSpeechAsync: (
+    text: string,
+    accent: AccentPreference,
+    rate: number,
+    pitch: number,
+    signal: AbortSignal,
+    onUnsupported?: (msg: string) => void
+  ) => Promise<SpeakSequenceResult>;
   lookupTimeoutMs: number;
   audioFetchTimeoutMs: number;
 }
@@ -221,6 +252,82 @@ function defaultSpeakWebSpeech(
   }
 }
 
+function defaultSpeakWebSpeechAsync(
+  text: string,
+  accent: AccentPreference = 'en-US',
+  rate = 1.0,
+  pitch = 1.0,
+  signal: AbortSignal,
+  onUnsupported?: (msg: string) => void
+): Promise<SpeakSequenceResult> {
+  return new Promise<SpeakSequenceResult>((resolve) => {
+    if (signal.aborted) {
+      resolve('cancelled');
+      return;
+    }
+    if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      onUnsupported?.('Trình duyệt không hỗ trợ đọc giọng nói.');
+      resolve('unsupported');
+      return;
+    }
+
+    let settled = false;
+    let safetyTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const cleanup = () => {
+      if (safetyTimer !== null) {
+        clearTimeout(safetyTimer);
+        safetyTimer = null;
+      }
+      signal.removeEventListener('abort', onAbort);
+    };
+
+    const finish = (result: SpeakSequenceResult) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(result);
+    };
+
+    const onAbort = () => {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+      finish('cancelled');
+    };
+
+    signal.addEventListener('abort', onAbort, { once: true });
+
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = accent;
+      utterance.rate = clampRate(rate);
+      utterance.pitch = clampRate(pitch);
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferred =
+        voices.find((v) => v.lang === accent && !v.localService) ||
+        voices.find((v) => v.lang === accent) ||
+        voices.find((v) => v.lang.startsWith('en'));
+      if (preferred) utterance.voice = preferred;
+
+      utterance.onend = () => finish('completed');
+      utterance.onerror = () => finish(signal.aborted ? 'cancelled' : 'completed');
+
+      const timeoutMs = Math.max(4000, text.length * 140);
+      safetyTimer = setTimeout(() => finish('completed'), timeoutMs);
+
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {
+      console.warn('TTS sequence error:', e);
+      finish(signal.aborted ? 'cancelled' : 'unsupported');
+    }
+  });
+}
+
 function createDefaultRuntime(): ActiveRuntime {
   return {
     fetchFn: typeof fetch === 'function' ? fetch.bind(globalThis) : null,
@@ -228,6 +335,7 @@ function createDefaultRuntime(): ActiveRuntime {
     isOnline: defaultIsOnline,
     playAudio: defaultPlayAudio,
     speakWebSpeech: defaultSpeakWebSpeech,
+    speakWebSpeechAsync: defaultSpeakWebSpeechAsync,
     lookupTimeoutMs: LOOKUP_TIMEOUT_MS,
     audioFetchTimeoutMs: AUDIO_FETCH_TIMEOUT_MS
   };
@@ -588,6 +696,80 @@ export async function prefetchPronunciation(
   } catch {
     // prefetch is best-effort; never surface errors
   }
+}
+
+function waitWithAbort(ms: number, signal: AbortSignal): Promise<boolean> {
+  if (ms <= 0) return Promise.resolve(!signal.aborted);
+  return new Promise<boolean>((resolve) => {
+    if (signal.aborted) {
+      resolve(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve(true);
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+/**
+ * Speak a sequence of dialogue turns consecutively using Web Speech API,
+ * supporting per-turn accent & pitch to separate speakers (e.g. IELTS Part 3).
+ * Calling `stopSpeaking()` cancels playback cleanly.
+ */
+export async function speakSequence(
+  turns: SpeechTurn[],
+  options: SpeakSequenceOptions = {}
+): Promise<SpeakSequenceResult> {
+  const validTurns = turns.filter((t) => (t.text ?? '').trim().length > 0);
+  if (validTurns.length === 0) {
+    return 'unsupported';
+  }
+
+  stopSpeaking();
+  const sessionId = activeSessionId;
+  const controller = new AbortController();
+  activeAbortController = controller;
+
+  const rate = clampRate(options.rate ?? 1.0);
+  const pauseMs = options.pauseMs ?? 320;
+
+  for (let idx = 0; idx < validTurns.length; idx++) {
+    if (sessionId !== activeSessionId || controller.signal.aborted) {
+      return 'cancelled';
+    }
+    const turn = validTurns[idx];
+    options.onTurnStart?.(idx);
+    const result = await runtime.speakWebSpeechAsync(
+      turn.text.trim(),
+      turn.accent ?? 'en-US',
+      rate,
+      clampRate(turn.pitch ?? 1.0),
+      controller.signal,
+      options.onUnsupported
+    );
+
+    if (sessionId !== activeSessionId || controller.signal.aborted || result === 'cancelled') {
+      return 'cancelled';
+    }
+    if (result === 'unsupported') {
+      return 'unsupported';
+    }
+
+    if (idx < validTurns.length - 1) {
+      const ok = await waitWithAbort(pauseMs, controller.signal);
+      if (!ok || sessionId !== activeSessionId) {
+        return 'cancelled';
+      }
+    }
+  }
+
+  return 'completed';
 }
 
 export async function getAudioCacheStats(): Promise<AudioCacheStats> {

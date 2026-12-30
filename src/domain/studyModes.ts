@@ -780,6 +780,16 @@ export function buildClozeSentence(word: string, exampleEn: string): ClozeResult
   };
 }
 
+/**
+ * Resolves a cloze gap inside `exampleEn` for sentence-level dictation (Part 4 style).
+ * Returns `null` when the example sentence does not cleanly match `card.word`.
+ */
+export function resolveDictationContext(
+  card: Pick<EffectiveCard, 'word' | 'exampleEn'>
+): ClozeResult | null {
+  return buildClozeSentence(card.word, card.exampleEn);
+}
+
 function hashStringToBit(input: string): 0 | 1 {
   let hash = 2166136261;
   for (let i = 0; i < input.length; i++) {

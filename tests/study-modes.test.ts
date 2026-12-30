@@ -8,6 +8,7 @@ import {
   buildSpellingHint,
   buildSpellingHintTokens,
   evaluateSpelling,
+  resolveDictationContext,
   resolveSmartStudyMode,
   suggestRatingFromAttempt
 } from '../src/domain/studyModes';
@@ -289,6 +290,33 @@ describe('evaluateSpelling & US/UK tolerance', () => {
     expect(buildSpellingHintTokens('environment', 1)).toEqual(['e _ _ _ _ _ _ _ _ _ _']);
     expect(buildSpellingHintTokens('balanced diet', 1)).toEqual(['b _ _ _ _ _ _ _', 'd _ _ _']);
     expect(buildSpellingHintTokens('balanced diet', 2)).toEqual(['b _ _ _ _ _ _ d', 'd _ _ t']);
+  });
+
+  it('resolves sentence dictation contexts for single words, collocations, inflections, and missing examples', () => {
+    const single = resolveDictationContext({
+      word: 'sustainable',
+      exampleEn: 'Cities need sustainable transport systems.'
+    });
+    expect(single?.matchedText).toBe('sustainable');
+    expect(single?.wordCount).toBe(1);
+
+    const phrase = resolveDictationContext({
+      word: 'bridge the gap',
+      exampleEn: 'Vocational training helps bridge the gap between school and work.'
+    });
+    expect(phrase?.matchedText).toBe('bridge the gap');
+    expect(phrase?.wordCount).toBe(3);
+
+    const inflected = resolveDictationContext({
+      word: 'reduce',
+      exampleEn: 'Solar power reduces carbon emissions sharply.'
+    });
+    expect(inflected?.matchedText).toBe('reduces');
+
+    expect(resolveDictationContext({ word: 'abstract', exampleEn: '' })).toBeNull();
+    expect(
+      resolveDictationContext({ word: 'abstract', exampleEn: 'This sentence omits the target.' })
+    ).toBeNull();
   });
 });
 

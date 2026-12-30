@@ -37,6 +37,7 @@ import {
   CONCRETE_MODE_META,
   DEFAULT_SPELLING_TOLERANCE,
   evaluateSpelling,
+  resolveDictationContext,
   resolveSmartStudyMode,
   type SpellingEvaluation
 } from '../domain/studyModes';
@@ -47,6 +48,7 @@ import type {
   ConcreteStudyMode,
   CustomDeck,
   DeckId,
+  DictationStyle,
   EffectiveCard,
   Rating,
   ReviewAttemptMeta,
@@ -88,6 +90,8 @@ interface StudyViewProps {
   onExitPractice: () => void;
   onStartParaphrase: () => void;
   onStartLexicalDrill: () => void;
+  onStartListeningDrill: () => void;
+  onUpdateDictationStyle?: (style: DictationStyle) => void;
   onSavePersonalSentence: (card: EffectiveCard, sentence: string) => Promise<void>;
   onGoToVocab: () => void;
   onOpenDeckPicker: () => void;
@@ -127,6 +131,8 @@ export function StudyView({
   onExitPractice,
   onStartParaphrase,
   onStartLexicalDrill,
+  onStartListeningDrill,
+  onUpdateDictationStyle,
   onSavePersonalSentence,
   onGoToVocab,
   onOpenDeckPicker,
@@ -166,6 +172,14 @@ export function StudyView({
   const isTypingMode = activeMode !== 'flashcard';
   const modeMeta = CONCRETE_MODE_META[activeMode];
 
+  const dictationCloze = useMemo(
+    () => (currentCard ? resolveDictationContext(currentCard) : null),
+    [currentCard]
+  );
+  const preferredDictationStyle: DictationStyle = settings.dictationStyle ?? 'word';
+  const effectiveDictationStyle: DictationStyle =
+    preferredDictationStyle === 'sentence' && dictationCloze !== null ? 'sentence' : 'word';
+
   const audioSource = settings.audioSource ?? 'online_first';
 
   const speakCurrentWord = useCallback(
@@ -194,6 +208,18 @@ export function StudyView({
       });
     },
     [accent, onToast]
+  );
+
+  const speakActiveDictation = useCallback(
+    (rate = 1.0) => {
+      if (!currentCard) return;
+      if (effectiveDictationStyle === 'sentence' && currentCard.exampleEn) {
+        speakExampleSentence(currentCard.exampleEn, rate);
+        return;
+      }
+      speakCurrentWord(rate);
+    },
+    [currentCard, effectiveDictationStyle, speakCurrentWord, speakExampleSentence]
   );
 
   // Reset flip & active-recall input state on every card change OR every review attempt
@@ -259,17 +285,26 @@ export function StudyView({
     const shouldPlayOnFront =
       activeMode === 'dictation' || (activeMode === 'flashcard' && autoPlay);
     if (!shouldPlayOnFront) return;
-    const t = setTimeout(() => speakCurrentWord(1.0), 220);
+    const t = setTimeout(() => {
+      if (activeMode === 'dictation') {
+        speakActiveDictation(1.0);
+      } else {
+        speakCurrentWord(1.0);
+      }
+    }, 220);
     return () => clearTimeout(t);
-  }, [currentCard?.id, reviewAttemptSeq, activeMode, autoPlay, speakCurrentWord]);
+  }, [currentCard?.id, reviewAttemptSeq, activeMode, autoPlay, speakCurrentWord, speakActiveDictation]);
 
   const getActiveTargets = useCallback((): string[] => {
     if (!currentCard) return [];
     if (activeMode === 'cloze' && resolvedMode?.cloze) {
       return [resolvedMode.cloze.matchedText, currentCard.word];
     }
+    if (activeMode === 'dictation' && effectiveDictationStyle === 'sentence' && dictationCloze) {
+      return [dictationCloze.matchedText, currentCard.word];
+    }
     return [currentCard.word];
-  }, [activeMode, currentCard, resolvedMode]);
+  }, [activeMode, currentCard, dictationCloze, effectiveDictationStyle, resolvedMode]);
 
   const maybeSpeakOnReveal = useCallback(() => {
     if (!currentCard || !autoPlay) return;
@@ -395,10 +430,18 @@ export function StudyView({
         handleRate(Number(e.key) as Rating);
       } else if (e.key.toLowerCase() === 'r' && canSpeakNow) {
         e.preventDefault();
-        speakCurrentWord(1.0);
+        if (activeMode === 'dictation' && !isFlipped) {
+          speakActiveDictation(1.0);
+        } else {
+          speakCurrentWord(1.0);
+        }
       } else if (e.key.toLowerCase() === 's' && canSpeakNow) {
         e.preventDefault();
-        speakCurrentWord(0.7);
+        if (activeMode === 'dictation' && !isFlipped) {
+          speakActiveDictation(effectiveDictationStyle === 'sentence' ? 0.75 : 0.7);
+        } else {
+          speakCurrentWord(0.7);
+        }
       }
     };
 
@@ -409,6 +452,7 @@ export function StudyView({
     activeMode,
     canUndo,
     currentCard,
+    effectiveDictationStyle,
     evaluation?.suggestedRating,
     handleRate,
     handleRevealAnswer,
@@ -416,7 +460,9 @@ export function StudyView({
     isTypingMode,
     onToast,
     onUndo,
-    practiceMode
+    practiceMode,
+    speakActiveDictation,
+    speakCurrentWord
   ]);
 
   const activeCustomDeck = isCustomDeckId(studyDeckFilter)
@@ -912,26 +958,115 @@ export function StudyView({
 
                       {activeMode === 'dictation' && (
                         <div className="pt-1 space-y-3">
-                          <div className="flex items-center justify-center gap-2.5">
-                            <button
-                              type="button"
-                              onClick={() => speakCurrentWord(1.0)}
-                              className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 font-bold text-sm border border-indigo-200/70 dark:border-indigo-800/60 transition active:scale-95"
-                            >
-                              <Volume2 className="w-4 h-4" />
-                              <span>Phát âm</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => speakCurrentWord(0.7)}
-                              className="flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition active:scale-95"
-                              title="Đọc chậm 0.7× (Phím S)"
-                            >
-                              <span>🐢</span>
-                              <span>Chậm</span>
-                            </button>
-                          </div>
-                          {renderSpellingHint(currentCard.word, hintLevel)}
+                          {dictationCloze && (
+                            <div className="inline-flex items-center p-1 rounded-2xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onUpdateDictationStyle?.('word');
+                                  stopSpeaking();
+                                  speakCurrentWord(1.0);
+                                }}
+                                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${
+                                  effectiveDictationStyle === 'word'
+                                    ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                                }`}
+                              >
+                                🎧 Từ đơn
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onUpdateDictationStyle?.('sentence');
+                                  stopSpeaking();
+                                  speakExampleSentence(currentCard.exampleEn, 1.0);
+                                }}
+                                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${
+                                  effectiveDictationStyle === 'sentence'
+                                    ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                                }`}
+                              >
+                                🎙️ Nghe câu (Part 4)
+                              </button>
+                            </div>
+                          )}
+
+                          {effectiveDictationStyle === 'sentence' && dictationCloze ? (
+                            <div className="space-y-3">
+                              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70 text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-relaxed text-center">
+                                <span>{dictationCloze.before}</span>
+                                <span className="inline-flex flex-wrap items-center justify-center gap-1.5 mx-1 align-baseline">
+                                  {Array.from({ length: dictationCloze.wordCount }).map((_, idx) => (
+                                    <span
+                                      key={idx}
+                                      className="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono font-bold border-b-2 border-indigo-500"
+                                    >
+                                      _____
+                                    </span>
+                                  ))}
+                                </span>
+                                <span>{dictationCloze.after}</span>
+                              </div>
+
+                              <div className="flex items-center justify-center gap-2 flex-wrap">
+                                <button
+                                  type="button"
+                                  onClick={() => speakExampleSentence(currentCard.exampleEn, 1.0)}
+                                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 font-bold text-xs sm:text-sm border border-indigo-200/70 dark:border-indigo-800/60 transition active:scale-95"
+                                >
+                                  <Volume2 className="w-4 h-4" />
+                                  <span>Phát câu</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => speakExampleSentence(currentCard.exampleEn, 1.15)}
+                                  className="px-3.5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-200/70 dark:border-amber-800/60 font-semibold text-xs sm:text-sm transition active:scale-95"
+                                  title="Nghe tốc độ nhanh 1.15× sát Part 4"
+                                >
+                                  Nhanh 1.15×
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => speakExampleSentence(currentCard.exampleEn, 0.75)}
+                                  className="flex items-center gap-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition active:scale-95"
+                                  title="Đọc chậm 0.75× (Phím S)"
+                                >
+                                  <span>🐢</span>
+                                  <span>Chậm</span>
+                                </button>
+                              </div>
+
+                              {renderSpellingHint(
+                                dictationCloze.matchedText || currentCard.word,
+                                hintLevel
+                              )}
+                            </div>
+                          ) : (
+                            <>
+                              <div className="flex items-center justify-center gap-2.5">
+                                <button
+                                  type="button"
+                                  onClick={() => speakCurrentWord(1.0)}
+                                  className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 font-bold text-sm border border-indigo-200/70 dark:border-indigo-800/60 transition active:scale-95"
+                                >
+                                  <Volume2 className="w-4 h-4" />
+                                  <span>Phát âm</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => speakCurrentWord(0.7)}
+                                  className="flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition active:scale-95"
+                                  title="Đọc chậm 0.7× (Phím S)"
+                                >
+                                  <span>🐢</span>
+                                  <span>Chậm</span>
+                                </button>
+                              </div>
+                              {renderSpellingHint(currentCard.word, hintLevel)}
+                            </>
+                          )}
                         </div>
                       )}
 
@@ -1462,6 +1597,7 @@ export function StudyView({
         onOpenDeckPicker={onOpenDeckPicker}
         onStartParaphrase={onStartParaphrase}
         onStartLexicalDrill={onStartLexicalDrill}
+        onStartListeningDrill={onStartListeningDrill}
         onStartPractice={onStartPractice}
       />
     </main>

@@ -1,0 +1,1277 @@
+[
+  {
+    "id": "ld:sc:01",
+    "part": "part4",
+    "topic": "education",
+    "band": "5.0",
+    "trapType": "self_correction",
+    "question": "When is the final research presentation scheduled?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Lecturer",
+        "text": "Your final research presentations will take place on Thursday afternoon in Room 204. Actually, wait a second—the main hall is booked for exams then, so we are moving them to Friday morning instead."
+      }
+    ],
+    "options": [
+      "Thursday afternoon",
+      "Friday morning",
+      "Wednesday morning",
+      "Monday afternoon"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Actually, wait a second",
+    "explanationVi": "Giảng viên nhắc tới chiều thứ Năm trước, nhưng tự sửa lại sau cụm \"Actually, wait a second\" vì phòng bận thi — đáp án đúng là sáng thứ Sáu."
+  },
+  {
+    "id": "ld:sc:02",
+    "part": "part4",
+    "topic": "environment",
+    "band": "5.5",
+    "trapType": "self_correction",
+    "question": "What percentage of the city's plastic waste was recycled last year?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Lecturer",
+        "text": "According to the earlier draft report, the city recycled around thirty-two percent of its plastic waste last year. Sorry, let me correct that figure—the updated data shows it was actually nineteen percent."
+      }
+    ],
+    "options": [
+      "32%",
+      "29%",
+      "19%",
+      "41%"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "Sorry, let me correct that",
+    "explanationVi": "Số 32% chỉ là báo cáo nháp cũ. Sau cụm \"Sorry, let me correct that\", giảng viên đính chính số liệu mới là 19%."
+  },
+  {
+    "id": "ld:sc:03",
+    "part": "part3",
+    "topic": "education",
+    "band": "5.0",
+    "trapType": "self_correction",
+    "question": "How many words should the students write for their literature review?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "Just to confirm, our literature review needs to be two thousand words long, right?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Tutor",
+        "text": "Yes, that was the limit last semester. On second thought, I changed the guideline this term, so aim for fifteen hundred words rather than two thousand."
+      }
+    ],
+    "options": [
+      "2,000 words",
+      "1,500 words",
+      "1,000 words",
+      "2,500 words"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "On second thought",
+    "explanationVi": "Mức 2.000 từ là của kỳ trước. Sau \"On second thought\", giảng viên đổi yêu cầu học kỳ này xuống còn 1.500 từ."
+  },
+  {
+    "id": "ld:sc:04",
+    "part": "part4",
+    "topic": "health",
+    "band": "5.5",
+    "trapType": "self_correction",
+    "question": "Which group showed the biggest improvement in sleep quality?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Speaker",
+        "text": "Initially, we expected the teenagers to show the strongest improvement in sleep quality. However, looking closer at the final chart, it was clearly the older adults who benefited most from the evening routine."
+      }
+    ],
+    "options": [
+      "Teenagers",
+      "University students",
+      "Older adults",
+      "Shift workers"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "However, looking closer",
+    "explanationVi": "Nhóm thanh thiếu niên chỉ là dự đoán ban đầu. Sau \"However, looking closer\", kết quả thực tế cho thấy người lớn tuổi cải thiện nhiều nhất."
+  },
+  {
+    "id": "ld:sc:05",
+    "part": "part4",
+    "topic": "cities",
+    "band": "5.0",
+    "trapType": "self_correction",
+    "question": "Where will the new bike-sharing station be installed first?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Planner",
+        "text": "Phase one of the bike-sharing project was planned outside the central library. Wait, no, let me double-check my notes—because of roadworks there, the very first station will open beside the train station."
+      }
+    ],
+    "options": [
+      "Outside the central library",
+      "Inside the main park",
+      "Beside the train station",
+      "Near the sports centre"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "Wait, no",
+    "explanationVi": "Vị trí trước thư viện trung tâm bị hoãn do sửa đường. Sau cụm \"Wait, no\", trạm đầu tiên được chốt đặt cạnh ga tàu."
+  },
+  {
+    "id": "ld:sc:06",
+    "part": "part3",
+    "topic": "technology",
+    "band": "5.5",
+    "trapType": "self_correction",
+    "question": "Which software tool will the group use to build their prototype?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "I wrote down in my email that we would design the prototype using Sketch. I meant to say Figma, since Sketch only works on Mac and two of us use Windows laptops."
+      }
+    ],
+    "options": [
+      "Sketch",
+      "Figma",
+      "Photoshop",
+      "Canva"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "I meant to say",
+    "explanationVi": "Sketch là phần mềm viết nhầm trong email. Cụm \"I meant to say\" sửa lại đáp án chính xác là Figma."
+  },
+  {
+    "id": "ld:sc:07",
+    "part": "part4",
+    "topic": "work",
+    "band": "5.5",
+    "trapType": "self_correction",
+    "question": "How long did the average employee stay at the firm before the new policy?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Lecturer",
+        "text": "Before introducing flexible working hours, staff stayed with the company for an average of three years. Oh, I should clarify—that figure is for senior managers; for all employees combined, it was just eighteen months."
+      }
+    ],
+    "options": [
+      "Three years",
+      "Two years",
+      "Eighteen months",
+      "Six months"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "Oh, I should clarify",
+    "explanationVi": "3 năm chỉ là số liệu của quản lý cấp cao. Sau \"Oh, I should clarify\", con số trung bình của toàn bộ nhân viên là 18 tháng."
+  },
+  {
+    "id": "ld:sc:08",
+    "part": "part4",
+    "topic": "culture",
+    "band": "5.0",
+    "trapType": "self_correction",
+    "question": "What year did the museum move to its current building?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Guide",
+        "text": "The national art collection was first founded in 1962, and the museum moved into this riverside building in 1984. Or rather, 1984 was when construction began; the doors actually opened to visitors in 1987."
+      }
+    ],
+    "options": [
+      "1962",
+      "1984",
+      "1987",
+      "1991"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 1,
+    "pivotPhrase": "Or rather",
+    "explanationVi": "1984 là năm bắt đầu xây dựng. Sau \"Or rather\", người nói sửa lại thời điểm bảo tàng thực sự mở cửa/chuyển vào là năm 1987."
+  },
+  {
+    "id": "ld:sc:09",
+    "part": "part4",
+    "topic": "economy",
+    "band": "6.0",
+    "trapType": "self_correction",
+    "question": "What is the main driver of the recent rise in local food prices?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Economist",
+        "text": "Many headlines blamed poor weather conditions for this season's rise in vegetable prices. Yet when we adjust for farm yields, it becomes clear that higher fuel costs for delivery trucks played the primary role."
+      }
+    ],
+    "options": [
+      "Poor weather conditions",
+      "Higher fuel costs",
+      "Labour shortages",
+      "Lower consumer demand"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Yet when we adjust",
+    "explanationVi": "Thời tiết xấu chỉ là cách báo chí quy chụp. Sau \"Yet when we adjust\", nguyên nhân chính thực ra là chi phí nhiên liệu vận chuyển tăng."
+  },
+  {
+    "id": "ld:sc:10",
+    "part": "part3",
+    "topic": "society",
+    "band": "5.0",
+    "trapType": "self_correction",
+    "question": "What time will the volunteer briefing start tomorrow?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Coordinator",
+        "text": "Please arrive at the community hall for nine thirty tomorrow morning. Actually, scratch that—the bus arrives a little late, so we will kick off at ten fifteen so nobody misses the safety talk."
+      }
+    ],
+    "options": [
+      "9:00 a.m.",
+      "9:30 a.m.",
+      "10:15 a.m.",
+      "11:00 a.m."
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 1,
+    "pivotPhrase": "Actually, scratch that",
+    "explanationVi": "9:30 là lịch ban đầu. Cụm \"Actually, scratch that\" hủy bỏ giờ cũ và đổi sang 10:15 sáng."
+  },
+  {
+    "id": "ld:sc:11",
+    "part": "part4",
+    "topic": "environment",
+    "band": "5.5",
+    "trapType": "self_correction",
+    "question": "How deep was the coral reef surveyed during the second dive?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Marine Biologist",
+        "text": "During our first dive we stayed at twelve metres, and I noted down twenty-five metres for the second one. Hang on, looking at the dive log again, the second survey stopped at eighteen metres due to strong currents."
+      }
+    ],
+    "options": [
+      "12 metres",
+      "18 metres",
+      "25 metres",
+      "30 metres"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 2,
+    "pivotPhrase": "Hang on",
+    "explanationVi": "25 mét là số ghi nhầm ban đầu. Sau \"Hang on\", nhật ký lặn xác nhận lần hai chỉ dừng ở 18 mét."
+  },
+  {
+    "id": "ld:sc:12",
+    "part": "part4",
+    "topic": "education",
+    "band": "5.5",
+    "trapType": "self_correction",
+    "question": "What format should students use to submit the appendix?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Lecturer",
+        "text": "Upload your main essay as a Word document and your appendix as a spreadsheet. No, wait—the online portal rejects spreadsheets now, so export the appendix as a PDF file before uploading."
+      }
+    ],
+    "options": [
+      "A Word document",
+      "A spreadsheet",
+      "A PDF file",
+      "A slide deck"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 1,
+    "pivotPhrase": "No, wait",
+    "explanationVi": "Hệ thống nộp bài không nhận bảng tính (spreadsheet). Sau \"No, wait\", giảng viên yêu cầu xuất phần phụ lục sang PDF."
+  },
+  {
+    "id": "ld:sc:13",
+    "part": "part4",
+    "topic": "health",
+    "band": "5.5",
+    "trapType": "self_correction",
+    "question": "How often did participants attend the walking club?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Researcher",
+        "text": "We originally designed the programme for daily sessions of twenty minutes. In practice, that proved too demanding for busy parents, so the final trial ran three times a week instead."
+      }
+    ],
+    "options": [
+      "Every day",
+      "Once a week",
+      "Three times a week",
+      "Twice a month"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "In practice",
+    "explanationVi": "Lịch mỗi ngày chỉ là thiết kế ban đầu. Sau \"In practice\", thử nghiệm thực tế chỉ diễn ra 3 lần một tuần."
+  },
+  {
+    "id": "ld:sc:14",
+    "part": "part4",
+    "topic": "technology",
+    "band": "6.0",
+    "trapType": "self_correction",
+    "question": "Which country produced the highest number of solar patents in the sample?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Speaker",
+        "text": "Many people assume Germany leads our sample in total solar patents filed since 2018. In fact, when you count private startups alongside universities, Japan takes the top position by a small margin."
+      }
+    ],
+    "options": [
+      "Germany",
+      "Japan",
+      "Australia",
+      "Canada"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "In fact",
+    "explanationVi": "Đức chỉ là nhận định phổ biến ban đầu. Sau \"In fact\", khi tính đủ cả startup và đại học, Nhật Bản mới đứng đầu."
+  },
+  {
+    "id": "ld:sc:15",
+    "part": "part3",
+    "topic": "work",
+    "band": "5.0",
+    "trapType": "self_correction",
+    "question": "What email address should applicants use to send their CV?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student Advisor",
+        "text": "You can send your CV directly to the general office email listed on the poster. Oh, actually, they stopped checking that inbox yesterday—please forward it to the careers team instead."
+      }
+    ],
+    "options": [
+      "The general office email",
+      "The careers team email",
+      "The library desk email",
+      "The department head email"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Oh, actually",
+    "explanationVi": "Hộp thư văn phòng chung đã ngừng kiểm tra. Sau \"Oh, actually\", ứng viên phải gửi CV cho nhóm hỗ trợ nghề nghiệp (careers team)."
+  },
+  {
+    "id": "ld:sd:01",
+    "part": "part3",
+    "topic": "education",
+    "band": "5.5",
+    "trapType": "speaker_disagreement",
+    "question": "Which research method do the students agree to use?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "I was thinking of running a huge online survey because it is quick to send out to everyone on campus."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Tutor",
+        "text": "I see why that sounds convenient, but surveys rarely explain why students feel stressed. Wouldn't short face-to-face interviews give you richer data?"
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "That is a fair point. Let's go with interviews then."
+      }
+    ],
+    "options": [
+      "An online survey",
+      "Face-to-face interviews",
+      "A diary study",
+      "Classroom observations"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "I see why that sounds convenient, but",
+    "explanationVi": "Sinh viên đề xuất khảo sát online trước, nhưng giảng viên bác bỏ vì thiếu chiều sâu và hai người chốt dùng phỏng vấn trực tiếp."
+  },
+  {
+    "id": "ld:sd:02",
+    "part": "part3",
+    "topic": "environment",
+    "band": "5.0",
+    "trapType": "speaker_disagreement",
+    "question": "What topic will the pair focus on for their geography talk?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Maya",
+        "text": "How about we cover plastic pollution in the oceans? There are tons of photos we could show."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Ben",
+        "text": "Honestly, two other groups are already doing ocean plastic. What about urban heat islands instead? It feels much fresher."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Maya",
+        "text": "True, we don't want to repeat everyone else. Urban heat islands it is."
+      }
+    ],
+    "options": [
+      "Ocean plastic pollution",
+      "Urban heat islands",
+      "Deforestation in Asia",
+      "Renewable wind farms"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "What about",
+    "explanationVi": "Ô nhiễm nhựa biển bị trùng với hai nhóm khác nên Ben gợi ý sang đảo nhiệt đô thị (urban heat islands) và Maya đồng ý."
+  },
+  {
+    "id": "ld:sd:03",
+    "part": "part3",
+    "topic": "cities",
+    "band": "5.5",
+    "trapType": "speaker_disagreement",
+    "question": "Which part of the transport proposal should they cut first?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Our report is way over the page limit. Maybe we should remove the section on bicycle lanes."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Student B",
+        "text": "Actually, our tutor specifically asked to keep the cycling data. It makes far more sense to drop the long historical timeline at the start."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Oh, right, I forgot she mentioned that. Let's cut the timeline."
+      }
+    ],
+    "options": [
+      "The bicycle lanes section",
+      "The historical timeline",
+      "The bus fare table",
+      "The conclusion summary"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Actually, our tutor specifically asked",
+    "explanationVi": "Phần làn xe đạp được giảng viên yêu cầu giữ lại. Hai sinh viên thống nhất cắt bỏ phần dòng thời gian lịch sử."
+  },
+  {
+    "id": "ld:sd:04",
+    "part": "part3",
+    "topic": "work",
+    "band": "5.5",
+    "trapType": "speaker_disagreement",
+    "question": "How should they divide the presentation slides?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Liam",
+        "text": "You can present all the background theory while I handle the charts and conclusions."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Nadia",
+        "text": "I'd rather not just do theory—I actually built the survey charts, so wouldn't it be better if we alternate every two slides?"
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Liam",
+        "text": "Good idea, that keeps the audience awake too."
+      }
+    ],
+    "options": [
+      "One does theory and the other does charts",
+      "They alternate every two slides",
+      "Liam presents the entire deck alone",
+      "They read the handout together"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "I'd rather not",
+    "explanationVi": "Nadia từ chối chia kiểu lý thuyết/biểu đồ qua cụm \"I'd rather not\" và đề xuất đổi lượt mỗi 2 slide."
+  },
+  {
+    "id": "ld:sd:05",
+    "part": "part3",
+    "topic": "technology",
+    "band": "5.5",
+    "trapType": "speaker_disagreement",
+    "question": "What do the students decide to test in their usability study?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Let's test how fast people can change their password and account settings."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Student B",
+        "text": "The thing is, users rarely touch settings. What really frustrates them is the checkout screen, so we should focus on that task instead."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Okay, you're right—checkout matters much more."
+      }
+    ],
+    "options": [
+      "Account settings and passwords",
+      "The checkout screen",
+      "The help chat popup",
+      "The email newsletter signup"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "The thing is",
+    "explanationVi": "Student B phản biện sau \"The thing is\" rằng màn hình thanh toán (checkout screen) mới gây khó chịu nhất, và Student A đồng ý."
+  },
+  {
+    "id": "ld:sd:06",
+    "part": "part3",
+    "topic": "health",
+    "band": "5.0",
+    "trapType": "speaker_disagreement",
+    "question": "Which age group do they decide to interview?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "Should we recruit first-year undergraduates because they live right here in the halls?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Tutor",
+        "text": "I wouldn't recommend that—their eating habits are still unsettled. Try interviewing final-year students who cook for themselves."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "That makes sense. I'll look for final-year volunteers."
+      }
+    ],
+    "options": [
+      "First-year undergraduates",
+      "Final-year students",
+      "High school pupils",
+      "Campus canteen staff"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "I wouldn't recommend that",
+    "explanationVi": "Giảng viên không khuyên chọn sinh viên năm nhất (\"I wouldn't recommend that\"), mà đề xuất phỏng vấn sinh viên năm cuối."
+  },
+  {
+    "id": "ld:sd:07",
+    "part": "part3",
+    "topic": "culture",
+    "band": "5.5",
+    "trapType": "speaker_disagreement",
+    "question": "What visual aid will they include in their poster?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "A huge bar chart comparing all twenty festivals would look impressive in the centre."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Student B",
+        "text": "People walking past a poster won't read twenty tiny bars. A simple colour-coded map would get the point across in two seconds."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Fair enough, let's draw the map instead."
+      }
+    ],
+    "options": [
+      "A bar chart of twenty festivals",
+      "A colour-coded map",
+      "A dense bulleted table",
+      "A black-and-white timeline"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "won't read twenty tiny bars",
+    "explanationVi": "Biểu đồ cột quá dày chữ bị bác bỏ; cả hai thống nhất vẽ bản đồ phân màu cho dễ nhìn."
+  },
+  {
+    "id": "ld:sd:08",
+    "part": "part3",
+    "topic": "society",
+    "band": "5.5",
+    "trapType": "speaker_disagreement",
+    "question": "What should the students add to improve their introduction?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "My draft starts with a long dictionary definition of community volunteering. Does that work?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Tutor",
+        "text": "To be honest, dictionary definitions feel quite dry and cliché. Opening with a surprising local statistic will hook your reader much faster."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "Right, I'll replace the definition with that city council figure."
+      }
+    ],
+    "options": [
+      "A dictionary definition",
+      "A surprising local statistic",
+      "A personal childhood story",
+      "A list of reference books"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "To be honest",
+    "explanationVi": "Định nghĩa từ điển bị đánh giá là khô khan sau cụm \"To be honest\". Sinh viên chốt thay bằng số liệu địa phương gây bất ngờ."
+  },
+  {
+    "id": "ld:sd:09",
+    "part": "part3",
+    "topic": "economy",
+    "band": "6.0",
+    "trapType": "speaker_disagreement",
+    "question": "Which case study company do they choose to analyse?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Everyone writes about Amazon, so maybe we should analyse them too because there's loads of public data."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Student B",
+        "text": "But that makes it hard to stand out. Look at the local coffee roaster we visited—they publish full annual figures and offer a fresh angle."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Okay, I'm convinced. Let's focus on the coffee roaster."
+      }
+    ],
+    "options": [
+      "Amazon",
+      "A local coffee roaster",
+      "An airline carrier",
+      "A major supermarket chain"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "But that makes it hard",
+    "explanationVi": "Amazon quá quen thuộc khó tạo điểm nhấn; hai bạn thống nhất phân tích xưởng rang cà phê địa phương."
+  },
+  {
+    "id": "ld:sd:10",
+    "part": "part3",
+    "topic": "education",
+    "band": "5.0",
+    "trapType": "speaker_disagreement",
+    "question": "When do the partners decide to meet to rehearse?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Are you free on Saturday evening to run through our slides?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Student B",
+        "text": "I'm working my café shift then. Could we do Sunday afternoon instead? The library study rooms are quiet then."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Perfect, Sunday afternoon works for me."
+      }
+    ],
+    "options": [
+      "Saturday evening",
+      "Sunday afternoon",
+      "Friday night",
+      "Monday morning"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Could we do Sunday afternoon instead",
+    "explanationVi": "Tối thứ Bảy bạn B bận đi làm thêm ở quán cà phê nên hai người dời sang chiều Chủ nhật."
+  },
+  {
+    "id": "ld:sd:11",
+    "part": "part3",
+    "topic": "environment",
+    "band": "5.5",
+    "trapType": "speaker_disagreement",
+    "question": "Where will they collect the water samples?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "I thought collecting samples right outside the factory gate would show the clearest pollution level."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Supervisor",
+        "text": "Careful—that area is private property and requires a permit we don't have. Take your readings two hundred metres downstream from the public bridge."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "Ah, good catch. I'll use the public bridge spot."
+      }
+    ],
+    "options": [
+      "Outside the factory gate",
+      "Downstream from the public bridge",
+      "Inside the campus pond",
+      "At the river mouth"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Careful—that area is private property",
+    "explanationVi": "Cổng nhà máy là khu vực tư nhân không có giấy phép. Người hướng dẫn đổi vị trí lấy mẫu sang hạ lưu cầu công cộng."
+  },
+  {
+    "id": "ld:sd:12",
+    "part": "part3",
+    "topic": "work",
+    "band": "6.0",
+    "trapType": "speaker_disagreement",
+    "question": "What weakness does the tutor point out in the draft questionnaire?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "I worried that having twenty questions might be too long for busy managers."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Tutor",
+        "text": "Actually, the length is fine because they're quick tick-boxes. The real issue is that several questions use leading wording that pushes people to say yes."
+      }
+    ],
+    "options": [
+      "It has too many questions",
+      "It uses leading wording",
+      "It lacks demographic fields",
+      "It is printed in tiny text"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "The real issue is",
+    "explanationVi": "Sinh viên lo độ dài 20 câu, nhưng giảng viên bác bỏ mối lo đó và chỉ ra lỗi thật sự là câu hỏi dẫn dắt (leading wording)."
+  },
+  {
+    "id": "ld:sd:13",
+    "part": "part3",
+    "topic": "technology",
+    "band": "5.5",
+    "trapType": "speaker_disagreement",
+    "question": "How will they share the final audio recording with participants?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Let's burn the interviews onto USB drives and hand them back after class."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Student B",
+        "text": "USB drives get lost easily and aren't very secure. Uploading them to a password-protected university folder is much safer."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Good call—I'll set up the shared folder tonight."
+      }
+    ],
+    "options": [
+      "On USB drives",
+      "In a password-protected folder",
+      "By public social media link",
+      "Via printed transcripts only"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "aren't very secure",
+    "explanationVi": "USB dễ thất lạc và kém bảo mật nên hai người chọn tải lên thư mục có mật khẩu của trường."
+  },
+  {
+    "id": "ld:sd:14",
+    "part": "part3",
+    "topic": "health",
+    "band": "5.5",
+    "trapType": "speaker_disagreement",
+    "question": "Which reading source should the student prioritise?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "I've been citing a lot of popular nutrition blogs because they are easy to follow."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Tutor",
+        "text": "They're fine for brainstorming ideas, sure, but you won't earn academic marks from blogs. Focus on peer-reviewed journal articles instead."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "Understood, I'll switch to the journal database."
+      }
+    ],
+    "options": [
+      "Popular nutrition blogs",
+      "Peer-reviewed journal articles",
+      "Fitness magazine adverts",
+      "Podcast interview summaries"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "but you won't earn academic marks",
+    "explanationVi": "Blog dinh dưỡng chỉ hợp lấy ý tưởng, không được điểm học thuật; giảng viên yêu cầu ưu tiên bài báo tạp chí bình duyệt."
+  },
+  {
+    "id": "ld:sd:15",
+    "part": "part3",
+    "topic": "cities",
+    "band": "5.5",
+    "trapType": "speaker_disagreement",
+    "question": "Which recommendation will they highlight at the end of their talk?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Should we finish by calling for wider motorways around the city edge?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Student B",
+        "text": "No, every study we read said wider roads only attract more cars. Highlighting cheaper late-night buses directly solves the problem we measured."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Yes, that matches our survey findings far better."
+      }
+    ],
+    "options": [
+      "Wider motorways",
+      "Cheaper late-night buses",
+      "Higher parking fines",
+      "More underground car parks"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "No, every study we read said",
+    "explanationVi": "Mở rộng đường cao tốc phản tác dụng (kéo thêm xe). Hai người chốt nhấn mạnh xe buýt đêm giá rẻ."
+  },
+  {
+    "id": "ld:ce:01",
+    "part": "part3",
+    "topic": "education",
+    "band": "5.5",
+    "trapType": "criteria_elimination",
+    "question": "Which textbook do the students decide to buy for the course?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "There are three recommended textbooks: the blue handbook is super cheap, though it is ten years out of date. The red edition has new case studies, but it costs over ninety pounds. The green manual is moderately priced and covers every topic on this year's syllabus, so that's the one we need."
+      }
+    ],
+    "options": [
+      "The blue handbook",
+      "The red edition",
+      "The green manual",
+      "The online workbook"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "though it is ten years out of date",
+    "explanationVi": "Cuốn xanh dương lỗi thời, cuốn đỏ quá đắt; chỉ cuốn xanh lá vừa túi tiền và bám sát đề cương năm nay."
+  },
+  {
+    "id": "ld:ce:02",
+    "part": "part3",
+    "topic": "cities",
+    "band": "5.5",
+    "trapType": "criteria_elimination",
+    "question": "Which room is selected for the Friday workshop?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Organiser",
+        "text": "We looked at three venues for Friday. Room 101 fits forty people easily, yet it has no projector. Studio B has great screens, but it only holds fifteen seats and we already have twenty-eight sign-ups. Lecture Room 302 has both enough chairs and a working projector, so let's book that one."
+      }
+    ],
+    "options": [
+      "Room 101",
+      "Studio B",
+      "Lecture Room 302",
+      "The courtyard tent"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "yet it has no projector",
+    "explanationVi": "Room 101 thiếu máy chiếu, Studio B thiếu chỗ ngồi (15 < 28). Chỉ Room 302 đáp ứng đủ cả hai tiêu chí."
+  },
+  {
+    "id": "ld:ce:03",
+    "part": "part4",
+    "topic": "environment",
+    "band": "6.0",
+    "trapType": "criteria_elimination",
+    "question": "Which energy option did the island finally adopt?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Lecturer",
+        "text": "The island council assessed three clean-energy plans. Tidal turbines promised steady power, yet installation exceeded the total budget. Diesel hybrids were affordable immediately, however they violated the zero-emission target. Small rooftop solar panels met both the cost limit and the carbon rules, winning final approval."
+      }
+    ],
+    "options": [
+      "Tidal turbines",
+      "Diesel hybrids",
+      "Rooftop solar panels",
+      "Imported coal power"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "exceeded the total budget",
+    "explanationVi": "Điện thủy triều vượt ngân sách, hybrid dầu vi phạm mục tiêu phát thải bằng 0; chỉ pin mặt trời mái nhà đạt cả chi phí lẫn tiêu chuẩn xanh."
+  },
+  {
+    "id": "ld:ce:04",
+    "part": "part3",
+    "topic": "work",
+    "band": "5.5",
+    "trapType": "criteria_elimination",
+    "question": "Which internship programme meets all of Sam's requirements?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Advisor",
+        "text": "Let's check your shortlist. The bank scheme pays well, although it requires full-time work during exam week. The start-up offers flexible hours, but it is completely unpaid. Only the charity internship provides a modest stipend while letting you take exam leave."
+      }
+    ],
+    "options": [
+      "The bank scheme",
+      "The tech start-up",
+      "The charity internship",
+      "The retail placement"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "requires full-time work during exam week",
+    "explanationVi": "Ngân hàng trùng tuần thi, startup không lương; chỉ thực tập tại tổ chức từ thiện vừa có phụ cấp vừa cho nghỉ thi."
+  },
+  {
+    "id": "ld:ce:05",
+    "part": "part4",
+    "topic": "health",
+    "band": "5.5",
+    "trapType": "criteria_elimination",
+    "question": "Which exercise plan had the highest completion rate after six months?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Researcher",
+        "text": "Three groups followed different routines. High-intensity gym classes burned the most calories, yet over half dropped out due to injuries. Outdoor cycling was popular in summer, but attendance collapsed in winter rain. Brisk lunchtime walking needed no special gear or weather, so eighty percent stuck with it."
+      }
+    ],
+    "options": [
+      "High-intensity gym classes",
+      "Outdoor cycling",
+      "Brisk lunchtime walking",
+      "Evening swimming"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "over half dropped out",
+    "explanationVi": "Gym cường độ cao nhiều chấn thương, đạp xe bỏ cuộc khi trời mưa; đi bộ nhanh giờ trưa không phụ thuộc thời tiết nên 80% theo đến cuối."
+  },
+  {
+    "id": "ld:ce:06",
+    "part": "part4",
+    "topic": "technology",
+    "band": "5.5",
+    "trapType": "criteria_elimination",
+    "question": "Which data storage method was chosen for the rural clinic?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Engineer",
+        "text": "We ruled out cloud-only servers because the village frequently loses internet signal. Paper folders were reliable offline, except they took too long to search during emergencies. A local encrypted laptop that syncs automatically when signal returns gave us both speed and offline safety."
+      }
+    ],
+    "options": [
+      "Cloud-only servers",
+      "Paper folders",
+      "A local encrypted laptop",
+      "A remote call centre"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "We ruled out cloud-only servers",
+    "explanationVi": "Cloud phụ thuộc mạng yếu, hồ sơ giấy tra cứu chậm; laptop mã hóa cục bộ đáp ứng cả tốc độ lẫn dùng offline."
+  },
+  {
+    "id": "ld:ce:07",
+    "part": "part3",
+    "topic": "culture",
+    "band": "5.0",
+    "trapType": "criteria_elimination",
+    "question": "Which museum exhibition will the class visit?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Teacher",
+        "text": "The ancient pottery show is free, though it closes for cleaning on Tuesdays. The photography wing is open daily, yet tickets exceed our student allowance. The modern architecture display is free on Tuesdays and welcomes large groups without extra fees."
+      }
+    ],
+    "options": [
+      "Ancient pottery",
+      "Modern architecture",
+      "Documentary photography",
+      "Classical sculpture"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "closes for cleaning on Tuesdays",
+    "explanationVi": "Triển lãm gốm đóng cửa thứ Ba, khu nhiếp ảnh quá đắt; chỉ khu kiến trúc hiện đại miễn phí và mở cho đoàn đông."
+  },
+  {
+    "id": "ld:ce:08",
+    "part": "part4",
+    "topic": "economy",
+    "band": "6.0",
+    "trapType": "criteria_elimination",
+    "question": "Which market segment grew fastest while remaining profitable?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Analyst",
+        "text": "Discount electronics expanded rapidly in sales volume, but razor-thin margins left the sector unprofitable. Luxury watches kept high margins, yet overall demand shrank slightly. Mid-range smart home devices combined steady double-digit growth with healthy profit margins."
+      }
+    ],
+    "options": [
+      "Discount electronics",
+      "Luxury watches",
+      "Mid-range smart home devices",
+      "Second-hand books"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "left the sector unprofitable",
+    "explanationVi": "Điện tử giá rẻ bán mạnh nhưng lỗ/lãi mỏng, đồng hồ xa xỉ giảm cầu; chỉ thiết bị nhà thông minh tầm trung vừa tăng nhanh vừa có lãi."
+  },
+  {
+    "id": "ld:ce:09",
+    "part": "part3",
+    "topic": "society",
+    "band": "5.5",
+    "trapType": "criteria_elimination",
+    "question": "Which volunteering shift fits Ava's weekly schedule?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Coordinator",
+        "text": "The soup kitchen needs help on weekday mornings, which clashes with your lectures. The animal shelter runs Sunday nights, when no buses reach that side of town. Our afternoon reading club meets right near campus after four o'clock, so that fits best."
+      }
+    ],
+    "options": [
+      "The weekday soup kitchen",
+      "The Sunday night animal shelter",
+      "The afternoon reading club",
+      "The weekend beach clean-up"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "clashes with your lectures",
+    "explanationVi": "Bếp ăn trùng giờ học, trạm cứu hộ động vật không có xe buýt về; câu lạc bộ đọc sách buổi chiều gần trường phù hợp nhất."
+  },
+  {
+    "id": "ld:ce:10",
+    "part": "part4",
+    "topic": "environment",
+    "band": "5.5",
+    "trapType": "criteria_elimination",
+    "question": "Which tree species was selected for the coastal park?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Botanist",
+        "text": "Maple trees offer lovely shade, however they cannot tolerate salty sea winds. Tall palm trees handle salt easily, yet they provide very little shade for benches. Coastal oak resists strong salt spray and forms a wide canopy, making it the winning choice."
+      }
+    ],
+    "options": [
+      "Maple trees",
+      "Tall palm trees",
+      "Coastal oak",
+      "Mountain pine"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "cannot tolerate salty sea winds",
+    "explanationVi": "Cây phong không chịu được gió mặn, cây cọ ít bóng mát; chỉ sồi ven biển (coastal oak) vừa chịu mặn vừa che nắng tốt."
+  },
+  {
+    "id": "ld:ce:11",
+    "part": "part3",
+    "topic": "education",
+    "band": "5.0",
+    "trapType": "criteria_elimination",
+    "question": "Which accommodation option does Ben select?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Housing Officer",
+        "text": "North Hall is the closest to the science labs, but it has no private kitchen. River Flats include a modern kitchen, yet the rent is way above your budget. Park House is a ten-minute walk, charges fair rent, and has shared cooking spaces on every floor."
+      }
+    ],
+    "options": [
+      "North Hall",
+      "River Flats",
+      "Park House",
+      "City Centre Lofts"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "no private kitchen",
+    "explanationVi": "North Hall không có bếp, River Flats vượt ngân sách; Park House cân bằng cả khoảng cách, giá thuê lẫn bếp chung."
+  },
+  {
+    "id": "ld:ce:12",
+    "part": "part4",
+    "topic": "technology",
+    "band": "6.0",
+    "trapType": "criteria_elimination",
+    "question": "Which translation approach performed best in the medical trial?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Speaker",
+        "text": "Fully automated apps responded instantly, yet they missed critical dosage nuances. Human-only translation achieved near-perfect accuracy, but patients waited too long for evening calls. Combining an AI draft checked quickly by a trained nurse delivered both safety and speed."
+      }
+    ],
+    "options": [
+      "Fully automated apps",
+      "Human-only translation",
+      "AI draft checked by a nurse",
+      "Printed phrasebooks"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "missed critical dosage nuances",
+    "explanationVi": "App tự động dễ sai liều thuốc, người dịch hoàn toàn thì chờ lâu; kết hợp bản nháp AI do điều dưỡng rà lại tối ưu nhất."
+  },
+  {
+    "id": "ld:ce:13",
+    "part": "part3",
+    "topic": "work",
+    "band": "5.5",
+    "trapType": "criteria_elimination",
+    "question": "Which software package did the small team purchase?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Manager",
+        "text": "The enterprise suite included every analytics feature, although we'd pay for twenty unused licences. The free starter tier didn't allow team file sharing. The mid-tier plan covers five users with full sharing and stays under our monthly cap."
+      }
+    ],
+    "options": [
+      "The enterprise suite",
+      "The free starter tier",
+      "The mid-tier plan",
+      "A custom-built tool"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "pay for twenty unused licences",
+    "explanationVi": "Gói doanh nghiệp thừa 20 tài khoản lãng phí, gói miễn phí thiếu chia sẻ nhóm; gói tầm trung (mid-tier) đáp ứng đúng nhu cầu."
+  },
+  {
+    "id": "ld:ce:14",
+    "part": "part4",
+    "topic": "cities",
+    "band": "5.5",
+    "trapType": "criteria_elimination",
+    "question": "Which street lighting upgrade satisfied both residents and astronomers?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Engineer",
+        "text": "Bright white floodlights made pavements very clear, except they caused severe glare for bedroom windows and night skies. Dim orange bulbs protected the dark sky, but walkers complained they felt unsafe. Shielded warm LED lamps directed light strictly downward, keeping paths bright without sky glow."
+      }
+    ],
+    "options": [
+      "Bright white floodlights",
+      "Dim orange bulbs",
+      "Shielded warm LED lamps",
+      "Solar pathway stickers"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "caused severe glare",
+    "explanationVi": "Đèn pha trắng gây chói mắt, bóng cam mờ khiến người đi bộ bất an; đèn LED ấm có chụp chắn chiều sáng đáp ứng cả hai bên."
+  },
+  {
+    "id": "ld:ce:15",
+    "part": "part3",
+    "topic": "health",
+    "band": "5.5",
+    "trapType": "criteria_elimination",
+    "question": "Which research design avoided the main bias in the sleep study?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Tutor",
+        "text": "Self-reported diaries are easy to collect, yet participants often forget exact bedtimes. Lab sleep rooms record precise brainwaves, but people sleep strangely in unfamiliar beds. Wrist motion trackers worn at home gave objective timing inside the participants' normal environment."
+      }
+    ],
+    "options": [
+      "Self-reported diaries",
+      "Lab sleep rooms",
+      "Wrist motion trackers at home",
+      "Weekly phone interviews"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "often forget exact bedtimes",
+    "explanationVi": "Nhật ký dễ nhớ nhầm, phòng lab khiến người ngủ không tự nhiên; vòng theo dõi chuyển động ở nhà đảm bảo vừa khách quan vừa quen thuộc."
+  }
+]

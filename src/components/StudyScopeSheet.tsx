@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import { Check, FolderPlus, Layers, RefreshCw, Shuffle, X } from 'lucide-react';
+import { Check, FolderPlus, Headphones, Layers, RefreshCw, Shuffle, X } from 'lucide-react';
 import { CATALOG_EXPECTED_COUNTS } from '../data/catalogCore';
 import {
   GLOBAL_SUCCESS_11_UNITS,
@@ -29,6 +29,7 @@ interface StudyScopeSheetProps {
   onOpenDeckPicker: () => void;
   onStartParaphrase: () => void;
   onStartLexicalDrill: () => void;
+  onStartListeningDrill: () => void;
   onStartPractice: () => void;
 }
 
@@ -57,6 +58,7 @@ export function StudyScopeSheet({
   onOpenDeckPicker,
   onStartParaphrase,
   onStartLexicalDrill,
+  onStartListeningDrill,
   onStartPractice
 }: StudyScopeSheetProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -345,6 +347,28 @@ export function StudyScopeSheet({
                   </p>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onStartListeningDrill();
+                }}
+                className="w-full p-3 rounded-2xl bg-sky-50/80 hover:bg-sky-100/80 dark:bg-sky-950/35 dark:hover:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/50 text-left flex items-center justify-between gap-2 transition active:scale-[0.99]"
+              >
+                <div>
+                  <div className="flex items-center gap-1.5 text-sky-700 dark:text-sky-300 font-bold text-xs">
+                    <Headphones className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Bắt bẫy Nghe (Part 3–4)</span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    Hội thoại 2 giọng & nhận diện bẫy đổi ý
+                  </p>
+                </div>
+                <span className="text-[11px] font-bold text-sky-600 dark:text-sky-400 shrink-0">
+                  45 câu →
+                </span>
+              </button>
 
               {!practiceMode && (
                 <button
