@@ -1,0 +1,448 @@
+[
+  {
+    "id": "w-para-01",
+    "taskType": "task2_peel",
+    "topicId": "education",
+    "topic": "Education",
+    "band": "4.5",
+    "promptEn": "Write one body paragraph explaining why practical skills should be taught in high schools.",
+    "promptVi": "Viết 1 đoạn thân bài giải thích vì sao các trường cấp 3 nên dạy kỹ năng thực tế.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Nêu ý chính: trường học nên dạy kỹ năng thực tế như quản lý tiền hoặc giao tiếp.",
+      "explain": "Giải thích vì sao kiến thức sách vở thôi là chưa đủ khi ra đời.",
+      "example": "Cho 1 ví dụ cụ thể về sinh viên mới tốt nghiệp hoặc học sinh thực hành.",
+      "link": "Chốt lại lợi ích của kỹ năng này đối với tương lai học sinh."
+    },
+    "fallbackTargets": ["practical skills", "daily life", "job interviews"],
+    "sampleBand6En": "First, high schools should teach practical skills because academic theory alone does not prepare teenagers for daily life. Although exams test memory, graduates often struggle to manage a budget or communicate clearly at work. For example, a teenager who learns basic cooking and teamwork in class will handle job interviews with greater confidence. Therefore, adding real-world lessons helps young learners adapt smoothly after graduation.",
+    "sampleNotesVi": "Đoạn văn có đủ 4 bước P–E–E–L, dùng 3 liên từ không lặp (First, For example, Therefore), câu phức với Although/who và lồng ghép đủ 3 cụm mục tiêu."
+  },
+  {
+    "id": "w-para-02",
+    "taskType": "task2_peel",
+    "topicId": "environment",
+    "topic": "Environment",
+    "band": "4.5",
+    "promptEn": "Write one body paragraph explaining how public transport helps reduce air pollution.",
+    "promptVi": "Viết 1 đoạn thân bài giải thích giao thông công cộng giúp giảm ô nhiễm không khí thế nào.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Nêu luận điểm: mở rộng xe buýt và tàu điện giúp không khí thành phố sạch hơn.",
+      "explain": "Giải thích cơ chế: ít xe cá nhân thì ít khói bụi và khí thải CO2 hơn.",
+      "example": "Ví dụ một chuyến tàu có thể chở hàng trăm hành khách thay cho nhiều ô tô.",
+      "link": "Kết nối lại với sức khỏe cộng đồng hoặc chất lượng sống đô thị."
+    },
+    "fallbackTargets": ["public transport", "carbon emissions", "private cars"],
+    "sampleBand6En": "Expanding public transport is an effective way to protect urban air quality. When residents choose buses or metro lines instead of private cars, far fewer vehicles release smoke during rush hour. For instance, one full train can carry hundreds of commuters, which lowers carbon emissions dramatically compared to individual driving. As a result, modern cities become cleaner, quieter, and much healthier places for everyone to live.",
+    "sampleNotesVi": "Mạch ý nhân quả rõ ràng nhờ When, which, For instance, As a result và từ vựng chủ đề môi trường tự nhiên."
+  },
+  {
+    "id": "w-para-03",
+    "taskType": "task2_peel",
+    "topicId": "health",
+    "topic": "Health",
+    "band": "4.5",
+    "promptEn": "Write one body paragraph about why regular exercise is important for office workers.",
+    "promptVi": "Viết 1 đoạn thân bài nêu lý do nhân viên văn phòng cần tập thể dục đều đặn.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Khẳng định tập thể dục thường xuyên rất cần thiết với người làm văn phòng.",
+      "explain": "Giải thích tác hại của việc ngồi lâu cả ngày trước màn hình.",
+      "example": "Ví dụ đi bộ nhanh 30 phút sau giờ làm giúp giảm đau lưng và căng thẳng.",
+      "link": "Kết luận việc vận động cải thiện cả sức khỏe lẫn năng suất làm việc."
+    },
+    "fallbackTargets": ["regular exercise", "back pain", "mental stress"],
+    "sampleBand6En": "Regular exercise plays a vital role in keeping office workers healthy and productive. Because desk jobs force employees to sit for long hours, many adults develop back pain and feel exhausted every afternoon. For example, taking a brisk thirty-minute walk after shifts not only relieves mental stress but also improves sleep quality. Therefore, staying physically active helps staff maintain strong energy levels throughout the working week.",
+    "sampleNotesVi": "Dùng Because và cấu trúc not only ... but also để nâng cấp Band 4.5 lên 5.5–6.0 mà câu vẫn gọn dễ hiểu."
+  },
+  {
+    "id": "w-para-04",
+    "taskType": "task2_peel",
+    "topicId": "technology",
+    "topic": "Technology",
+    "band": "4.5",
+    "promptEn": "Write one body paragraph explaining one drawback of children spending too much time on smartphones.",
+    "promptVi": "Viết 1 đoạn thân bài nêu một tác hại khi trẻ em dùng điện thoại thông minh quá nhiều.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Nêu mặt trái: dùng điện thoại quá lâu làm giảm khả năng tập trung và giao tiếp của trẻ.",
+      "explain": "Giải thích vì sao video ngắn và trò chơi khiến trẻ mất hứng thú với việc đọc hoặc chơi ngoài trời.",
+      "example": "Ví dụ một đứa trẻ lướt màn hình hàng giờ mỗi tối rồi ngủ muộn và mệt mỏi ở lớp.",
+      "link": "Chốt lại: phụ huynh cần giới hạn thời gian dùng màn hình hợp lý."
+    },
+    "fallbackTargets": ["screen time", "attention span", "face-to-face"],
+    "sampleBand6En": "Excessive screen time can harm children's development in several noticeable ways. Since fast-moving games and short videos reward instant pleasure, young users gradually lose a healthy attention span and prefer isolation over face-to-face play. For instance, pupils who scroll on phones late at night frequently feel sleepy during morning lessons and struggle to finish homework. Consequently, parents should set clear daily limits to protect their kids' overall growth.",
+    "sampleNotesVi": "Dùng biến thể từ (children / young users / pupils / kids) tránh lặp từ và nối nguyên nhân bằng Since, Consequently."
+  },
+  {
+    "id": "w-para-05",
+    "taskType": "task2_peel",
+    "topicId": "work",
+    "topic": "Work",
+    "band": "5.5",
+    "promptEn": "Write one body paragraph discussing why flexible working hours benefit employees.",
+    "promptVi": "Viết 1 đoạn thân bài phân tích lợi ích của giờ làm việc linh hoạt đối với nhân viên.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Nêu ý chính: giờ làm linh hoạt cải thiện sự cân bằng giữa công việc và cuộc sống.",
+      "explain": "Giải thích nhân viên chủ động sắp xếp lịch chăm con hoặc tránh giờ cao điểm.",
+      "example": "Ví dụ người làm việc từ 7 giờ sáng đến 3 giờ chiều có thêm thời gian buổi tối cho gia đình.",
+      "link": "Kết nối lại: nhân viên hài lòng sẽ gắn bó lâu dài và làm việc hiệu quả hơn."
+    },
+    "fallbackTargets": ["flexible hours", "work-life balance", "rush hour"],
+    "sampleBand6En": "One major advantage of flexible hours is that staff achieve a healthier work-life balance. When companies allow employees to adjust start and finish times, workers can avoid stressful rush hour traffic and handle personal errands smoothly. For instance, parents who finish at three in the afternoon can collect their children from school without feeling pressured. Overall, this autonomy boosts morale and reduces costly turnover for employers.",
+    "sampleNotesVi": "Cụm từ ăn điểm như achieve a healthier work-life balance, boosts morale, reduces costly turnover nâng hẳn điểm LR."
+  },
+  {
+    "id": "w-para-06",
+    "taskType": "task2_peel",
+    "topicId": "cities",
+    "topic": "Cities",
+    "band": "5.5",
+    "promptEn": "Write one body paragraph explaining why governments should invest in urban green spaces.",
+    "promptVi": "Viết 1 đoạn thân bài giải thích vì sao chính phủ nên đầu tư vào không gian xanh đô thị.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Luận điểm: công viên và cây xanh là hạ tầng thiết yếu của thành phố hiện đại.",
+      "explain": "Giải thích tác dụng hạ nhiệt mùa hè, lọc bụi mịn và tạo nơi gặp gỡ cộng đồng.",
+      "example": "Ví dụ gia đình cuối tuần ra công viên chạy bộ thay vì ngồi trong trung tâm thương mại kín.",
+      "link": "Khẳng định không gian xanh tạo nên đô thị đáng sống bền vững."
+    },
+    "fallbackTargets": ["green spaces", "urban heat", "community ties"],
+    "sampleBand6En": "Investing in green spaces provides essential benefits for crowded metropolitan areas. Although concrete buildings dominate city centers, trees naturally cool urban heat and filter harmful dust from busy avenues. Moreover, public parks give residents free venues to exercise, which strengthens community ties across different age groups. On weekends, families often gather outdoors rather than staying inside shopping malls. Therefore, prioritizing vegetation makes rapidly growing cities far more liveable.",
+    "sampleNotesVi": "Kết hợp đối lập (Although) và bổ sung (Moreover) rất tự nhiên, độ dài ~75 từ đúng chuẩn 1 đoạn thân bài gọn."
+  },
+  {
+    "id": "w-para-07",
+    "taskType": "task2_peel",
+    "topicId": "society",
+    "topic": "Society",
+    "band": "5.5",
+    "promptEn": "Write one body paragraph explaining why volunteering benefits young adults.",
+    "promptVi": "Viết 1 đoạn thân bài giải thích vì sao hoạt động tình nguyện có lợi cho người trẻ.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Nêu luận điểm: tình nguyện giúp người trẻ trưởng thành về nhân cách và kỹ năng xã hội.",
+      "explain": "Giải thích việc tiếp xúc với nhiều hoàn cảnh giúp tăng sự đồng cảm và tinh thần trách nhiệm.",
+      "example": "Ví dụ sinh viên tham gia dạy kèm miễn phí học được cách kiên nhẫn và giải quyết vấn đề.",
+      "link": "Chốt lại: đây là bước chuẩn bị quý giá cho cả sự nghiệp lẫn đời sống công dân."
+    },
+    "fallbackTargets": ["voluntary work", "sense of responsibility", "real-world empathy"],
+    "sampleBand6En": "Participating in voluntary work shapes young adults into compassionate and capable citizens. While classroom assignments focus mainly on individual grades, charity projects teach youths how to cooperate with diverse groups and build a strong sense of responsibility. For example, university students who tutor disadvantaged children quickly develop patience alongside real-world empathy. Consequently, unpaid community service prepares emerging generations far better for both future careers and civic life.",
+    "sampleNotesVi": "Tạo tương phản giữa classroom assignments và charity projects giúp phần Explain cực kỳ thuyết phục ở Band 6.0."
+  },
+  {
+    "id": "w-para-08",
+    "taskType": "task2_peel",
+    "topicId": "economy",
+    "topic": "Economy",
+    "band": "5.5",
+    "promptEn": "Write one body paragraph explaining how tourism can create economic pressure on local residents.",
+    "promptVi": "Viết 1 đoạn thân bài giải thích du lịch có thể gây áp lực kinh tế lên người dân địa phương ra sao.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Nêu ý chính: du lịch phát triển quá nhanh dễ đẩy chi phí sinh hoạt của dân bản địa lên cao.",
+      "explain": "Giải thích khi chủ nhà ưu tiên cho khách thuê ngắn hạn thì giá thuê dài hạn tăng vọt.",
+      "example": "Ví dụ các quán ăn và cửa hàng ở khu trung tâm tăng giá theo túi tiền du khách nước ngoài.",
+      "link": "Chốt lại: nếu không điều tiết tốt, cư dân gốc có thể buộc phải dời ra vùng ngoại ô."
+    },
+    "fallbackTargets": ["cost of living", "short-term rentals", "local residents"],
+    "sampleBand6En": "However, booming tourism can gradually increase the cost of living for local residents. Because property owners earn higher profits from short-term rentals, affordable housing becomes scarce for ordinary families working nearby. Furthermore, restaurants and markets near popular landmarks often raise prices to match foreign visitors' budgets. As a result, long-standing citizens may be priced out of their own neighborhoods unless councils introduce sensible regulations.",
+    "sampleNotesVi": "Mở đầu bằng However phù hợp đoạn thân bài thứ 2 nêu mặt trái, thêm cấu trúc unless chuẩn Band 6.0–6.5."
+  },
+  {
+    "id": "w-para-09",
+    "taskType": "task2_peel",
+    "topicId": "culture",
+    "topic": "Culture",
+    "band": "6.0",
+    "promptEn": "Write one body paragraph explaining why preserving traditional festivals matters in a globalized world.",
+    "promptVi": "Viết 1 đoạn thân bài giải thích vì sao bảo tồn lễ hội truyền thống quan trọng trong thời toàn cầu hóa.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Khẳng định lễ hội truyền thống giúp giữ gìn bản sắc dân tộc trước làn sóng toàn cầu hóa.",
+      "explain": "Giải thích đây là dịp thế hệ trẻ học lịch sử, phong tục và gắn kết với ông bà cha mẹ.",
+      "example": "Ví dụ các lễ hội đầu năm khuyến khích mặc trang phục dân tộc và thưởng thức ẩm thực xưa.",
+      "link": "Kết nối lại: mất đi lễ hội là đánh mất sự đa dạng văn hóa độc đáo của mỗi quốc gia."
+    },
+    "fallbackTargets": ["cultural identity", "younger generations", "traditional customs"],
+    "sampleBand6En": "Preserving historic festivals is crucial for safeguarding cultural identity in an increasingly globalized society. Since international media and commercial trends often make lifestyles look identical worldwide, annual celebrations remind younger generations where their heritage began. For instance, Lunar New Year gatherings encourage youths to honor traditional customs through folk music, regional cuisine, and family stories. Therefore, protecting these meaningful rituals ensures that distinct national values endure for decades to come.",
+    "sampleNotesVi": "Từ vựng chính xác (safeguarding cultural identity, identical, heritage, rituals) mà không bị gượng ép hay rườm rà."
+  },
+  {
+    "id": "w-para-10",
+    "taskType": "task2_peel",
+    "topicId": "education",
+    "topic": "Education",
+    "band": "6.0",
+    "promptEn": "Write one body paragraph arguing why university education should not be free for every student.",
+    "promptVi": "Viết 1 đoạn thân bài nêu lý do đại học không nhất thiết phải miễn phí cho tất cả mọi người.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Nêu luận điểm: miễn học phí toàn bộ có thể tạo gánh nặng ngân sách quốc gia.",
+      "explain": "Giải thích thuế thu vào sẽ phải chia cho cả gia đình khá giả vốn đủ khả năng chi trả.",
+      "example": "Ví dụ thay vì miễn hết, học bổng nhắm đúng sinh viên khó khăn sẽ công bằng hơn.",
+      "link": "Chốt lại: nguồn lực công nên ưu tiên cho y tế và giáo dục phổ thông."
+    },
+    "fallbackTargets": ["tuition fees", "public funding", "financial aid"],
+    "sampleBand6En": "Abolishing tuition fees for every undergraduate could place an unsustainable burden on national taxpayers. While free degrees sound appealing, public funding is limited and would end up subsidizing wealthy households that can comfortably pay. In contrast, offering targeted financial aid and merit scholarships supports low-income learners who genuinely need assistance without inflating deficits. Hence, governments should allocate scarce budgets wisely rather than funding universal tertiary education.",
+    "sampleNotesVi": "Cách lập luận chặt chẽ: đưa giải pháp thay thế bằng In contrast để câu văn có chiều sâu phản biện Band 6.0+."
+  },
+  {
+    "id": "w-para-11",
+    "taskType": "task2_peel",
+    "topicId": "environment",
+    "topic": "Environment",
+    "band": "6.0",
+    "promptEn": "Write one body paragraph evaluating why individual recycling alone cannot solve the plastic crisis.",
+    "promptVi": "Viết 1 đoạn thân bài phân tích vì sao chỉ riêng việc tái chế cá nhân chưa đủ giải quyết khủng hoảng rác nhựa.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Nhấn mạnh rác nhựa vượt ngoài tầm kiểm soát của từng cá nhân đơn lẻ.",
+      "explain": "Giải thích phần lớn bao bì dùng một lần do tập đoàn sản xuất quyết định, và nhiều loại nhựa khó tái chế.",
+      "example": "Ví dụ một người tiêu dùng muốn mua rau sạch vẫn khó tránh lớp màng bọc nhựa tại siêu thị.",
+      "link": "Chốt lại: cần kết hợp luật hạn chế sản xuất nhựa ở cấp chính phủ và doanh nghiệp."
+    },
+    "fallbackTargets": ["single-use plastic", "strict regulations", "corporate responsibility"],
+    "sampleBand6En": "Although household sorting helps raise awareness, individual recycling alone cannot resolve the escalating waste crisis. Much of today's single-use plastic comes from industrial packaging, which leaves shoppers with very few eco-friendly choices inside supermarkets. For example, conscientious buyers who carry cloth bags still encounter fresh produce wrapped tightly in disposable film. Therefore, meaningful progress demands strict regulations and genuine corporate responsibility rather than blaming everyday consumers entirely.",
+    "sampleNotesVi": "Cấu trúc nhượng bộ Although ... alone cannot ... rất chuẩn cho dạng bài Evaluate/To what extent."
+  },
+  {
+    "id": "w-para-12",
+    "taskType": "task2_peel",
+    "topicId": "technology",
+    "topic": "Technology",
+    "band": "6.0",
+    "promptEn": "Write one body paragraph discussing how artificial intelligence can support language learners.",
+    "promptVi": "Viết 1 đoạn thân bài bàn về cách trí tuệ nhân tạo có thể hỗ trợ người học ngoại ngữ.",
+    "minWords": 60,
+    "maxWords": 95,
+    "minSentences": 3,
+    "peelHintsVi": {
+      "point": "Luận điểm: AI mở ra khả năng luyện tập cá nhân hóa và phản hồi tức thì cho người học.",
+      "explain": "Giải thích người học ở vùng xa hoặc ít điều kiện không cần đợi gia sư mới sửa được lỗi viết.",
+      "example": "Ví dụ ứng dụng AI gợi ý cách sửa ngữ pháp và giải thích từ vựng ngay sau khi gõ bài.",
+      "link": "Kết luận: khi kết hợp kỷ luật cá nhân, AI rút ngắn rõ rệt lộ trình thành thạo ngôn ngữ."
+    },
+    "fallbackTargets": ["instant feedback", "language learners", "personalized practice"],
+    "sampleBand6En": "Artificial intelligence significantly enhances self-study by offering personalized practice and instant feedback around the clock. Unlike traditional textbooks that provide static answers, smart digital tools analyze each error and suggest clearer phrasing immediately. For instance, language learners who lack access to private tutors can draft short essays online and receive tailored vocabulary guidance within seconds. Provided that students verify suggestions thoughtfully, modern software greatly accelerates steady progress.",
+    "sampleNotesVi": "Dùng Unlike và Provided that tạo độ linh hoạt ngữ pháp (GRA) tốt, không lặp từ khóa chính."
+  },
+  {
+    "id": "w-para-13",
+    "taskType": "task1_overview",
+    "topic": "Energy",
+    "band": "4.5",
+    "focus": "overview",
+    "visual": {
+      "type": "line",
+      "title": "Solar Power Share in Electricity (%)",
+      "unit": "%",
+      "points": [
+        { "label": "2010", "value": 8 },
+        { "label": "2015", "value": 20 },
+        { "label": "2020", "value": 36 },
+        { "label": "2025", "value": 48 }
+      ]
+    },
+    "promptEn": "Write a short Task 1 paragraph giving an overview and key trend figures from the line chart.",
+    "promptVi": "Viết 1 đoạn Task 1 ngắn gồm câu Overview và số liệu xu hướng chính từ biểu đồ đường.",
+    "minWords": 50,
+    "maxWords": 85,
+    "minSentences": 2,
+    "peelHintsVi": {
+      "point": "Overview: tỷ trọng điện mặt trời tăng đều mạnh xuyên suốt giai đoạn 2010–2025.",
+      "explain": "Nêu mốc khởi đầu năm 2010 (8%) và tốc độ tăng lên 20% vào năm 2015.",
+      "example": "Chỉ ra mức bứt phá đạt 36% năm 2020 và đỉnh 48% năm 2025.",
+      "link": "So sánh nhanh: tăng tổng cộng 40 điểm phần trăm (gấp 6 lần)."
+    },
+    "fallbackTargets": ["overall", "rose steadily", "percentage points"],
+    "sampleBand6En": "Overall, the proportion of electricity generated from solar power rose steadily throughout the fifteen-year period. In 2010, solar energy accounted for only 8% of total supply before climbing to 20% five years later. Growth accelerated afterwards, reaching 36% in 2020 and peaking at 48% by 2025, which marked a sixfold expansion. Thus, this renewable source increased dramatically by 40 percentage points over the span.",
+    "sampleNotesVi": "Đủ Overview + mốc đầu + mốc giữa + mốc cuối + mức tăng ròng (40 percentage points) chuẩn xác theo biểu đồ."
+  },
+  {
+    "id": "w-para-14",
+    "taskType": "task1_overview",
+    "topic": "Transport",
+    "band": "4.5",
+    "focus": "comparison",
+    "visual": {
+      "type": "bar",
+      "title": "Main Commuting Mode in Two Cities (%)",
+      "unit": "%",
+      "seriesLabels": ["City A", "City B"],
+      "points": [
+        { "label": "Bus", "value": 45, "secondaryValue": 20 },
+        { "label": "Car", "value": 25, "secondaryValue": 55 },
+        { "label": "Bike", "value": 30, "secondaryValue": 25 }
+      ]
+    },
+    "promptEn": "Write a short Task 1 paragraph summarizing the main differences between City A and City B.",
+    "promptVi": "Viết 1 đoạn Task 1 ngắn tóm tắt sự khác biệt chính trong cách đi làm giữa City A và City B.",
+    "minWords": 50,
+    "maxWords": 85,
+    "minSentences": 2,
+    "peelHintsVi": {
+      "point": "Overview: dân City A chuộng xe buýt nhất, còn City B phụ thuộc mạnh vào ô tô.",
+      "explain": "So sánh số liệu xe buýt: 45% ở City A cao hơn nhiều so với 20% ở City B.",
+      "example": "Đối chiếu ô tô: 55% tại City B so với chỉ 25% tại City A.",
+      "link": "Ghi nhận xe đạp ở hai thành phố khá gần nhau (30% và 25%)."
+    },
+    "fallbackTargets": ["overall", "in contrast", "accounted for"],
+    "sampleBand6En": "Overall, residents of City A favored buses, whereas drivers dominated commuting in City B. Specifically, bus travel accounted for 45% of journeys in the former location, more than double the 20% recorded in the latter. In contrast, car usage stood at 55% there, which was notably higher than the 25% seen in the first urban area. Cycling remained fairly similar across both places, at 30% and 25% respectively.",
+    "sampleNotesVi": "Dùng whereas, Specifically, In contrast, respectively để đối chiếu 2 thành phố mạch lạc và tránh lặp số vụn vặt."
+  },
+  {
+    "id": "w-para-15",
+    "taskType": "task1_overview",
+    "topic": "Education",
+    "band": "5.5",
+    "focus": "comparison",
+    "visual": {
+      "type": "table",
+      "title": "Average Weekly Study Hours by Age Group",
+      "unit": "h",
+      "seriesLabels": ["2015", "2024"],
+      "points": [
+        { "label": "15-18", "value": 14, "secondaryValue": 18 },
+        { "label": "19-24", "value": 22, "secondaryValue": 25 },
+        { "label": "25-35", "value": 9, "secondaryValue": 12 }
+      ]
+    },
+    "promptEn": "Write a short Task 1 paragraph comparing study hours across the three age groups between 2015 and 2024.",
+    "promptVi": "Viết 1 đoạn Task 1 ngắn so sánh giờ học mỗi tuần của 3 nhóm tuổi giữa năm 2015 và 2024.",
+    "minWords": 50,
+    "maxWords": 85,
+    "minSentences": 2,
+    "peelHintsVi": {
+      "point": "Overview: cả 3 nhóm đều tăng thời gian học; nhóm 19–24 luôn cao nhất.",
+      "explain": "Nêu số liệu nhóm 19–24: từ 22h tăng lên 25h mỗi tuần.",
+      "example": "So sánh nhóm 15–18 (14h lên 18h) và nhóm 25–35 thấp nhất (9h lên 12h).",
+      "link": "Ghi chú thêm: mức tăng tuyệt đối mạnh nhất thuộc về học sinh 15–18 tuổi (+4h)."
+    },
+    "fallbackTargets": ["overall", "highest figure", "experienced an increase"],
+    "sampleBand6En": "Overall, all three age brackets experienced an increase in weekly study time between 2015 and 2024. Young adults aged 19 to 24 consistently recorded the highest figure, rising from 22 to 25 hours. Meanwhile, teenagers aged 15 to 18 saw the largest jump of four extra hours, moving from 14 to 18. Although older learners between 25 and 35 studied the least, their average still climbed from 9 to 12 per week.",
+    "sampleNotesVi": "Đọc đúng ý bảng số liệu (nhóm cao nhất, nhóm tăng mạnh nhất, nhóm thấp nhất) với Meanwhile và Although."
+  },
+  {
+    "id": "w-para-16",
+    "taskType": "task1_overview",
+    "topic": "Technology",
+    "band": "5.5",
+    "focus": "trend_prep",
+    "visual": {
+      "type": "line",
+      "title": "Online vs In-Store Retail Share (%)",
+      "unit": "%",
+      "seriesLabels": ["Online", "In-store"],
+      "points": [
+        { "label": "2018", "value": 15, "secondaryValue": 85 },
+        { "label": "2020", "value": 32, "secondaryValue": 68 },
+        { "label": "2022", "value": 42, "secondaryValue": 58 },
+        { "label": "2024", "value": 50, "secondaryValue": 50 }
+      ]
+    },
+    "promptEn": "Write a short Task 1 paragraph describing the opposing trends of online and in-store shopping.",
+    "promptVi": "Viết 1 đoạn Task 1 ngắn mô tả hai xu hướng trái ngược giữa mua sắm trực tuyến và tại cửa hàng.",
+    "minWords": 50,
+    "maxWords": 85,
+    "minSentences": 2,
+    "peelHintsVi": {
+      "point": "Overview: hai đường đi ngược chiều nhau và gặp nhau ở mức bằng nhau 50% năm 2024.",
+      "explain": "Nêu điểm xuất phát 2018: Online chỉ 15%, còn cửa hàng truyền thống chiếm tới 85%.",
+      "example": "Mô tả giai đoạn tăng tốc 2020 (32% vs 68%) và 2022 (42% vs 58%).",
+      "link": "Chốt lại sự cân bằng hoàn toàn vào năm 2024 (50% mỗi kênh)."
+    },
+    "fallbackTargets": ["overall", "opposite trends", "equal share"],
+    "sampleBand6En": "Overall, online and physical retail followed opposite trends between 2018 and 2024, eventually reaching an equal share. In 2018, traditional stores held a dominant 85% of total sales, while digital purchases stood at merely 15%. By 2020, however, e-commerce more than doubled to 32% as shopfront demand slipped to 68%. Both channels continued converging through 2022 before finishing identically at 50% each in 2024.",
+    "sampleNotesVi": "Dùng từ vựng mô tả 2 đường giao nhau (opposite trends, converging, identically at 50%) cực hợp Task 1 Band 6.0."
+  },
+  {
+    "id": "w-para-17",
+    "taskType": "task1_overview",
+    "topic": "Environment",
+    "band": "6.0",
+    "focus": "proportion",
+    "visual": {
+      "type": "bar",
+      "title": "Household Waste Breakdown in 2023 (%)",
+      "unit": "%",
+      "points": [
+        { "label": "Food", "value": 38 },
+        { "label": "Plastic", "value": 24 },
+        { "label": "Paper", "value": 21 },
+        { "label": "Glass", "value": 10 },
+        { "label": "Other", "value": 7 }
+      ]
+    },
+    "promptEn": "Write a short Task 1 paragraph grouping and summarizing the largest and smallest waste categories.",
+    "promptVi": "Viết 1 đoạn Task 1 ngắn biết nhóm số liệu để tóm tắt các loại rác lớn nhất và nhỏ nhất.",
+    "minWords": 50,
+    "maxWords": 85,
+    "minSentences": 2,
+    "peelHintsVi": {
+      "point": "Overview: rác thực phẩm chiếm tỷ lệ lớn nhất, còn thủy tinh và loại khác chỉ chiếm phần nhỏ.",
+      "explain": "Nêu nhóm lớn: Food (38%), theo sau là Plastic (24%) và Paper (21%).",
+      "example": "Gộp nhanh ba nhóm đầu đã chiếm hơn 4/5 (83%) tổng lượng rác.",
+      "link": "So sánh với nhóm nhỏ: Glass (10%) và Other (7%)."
+    },
+    "fallbackTargets": ["overall", "largest share", "combined"],
+    "sampleBand6En": "Overall, organic kitchen waste represented the largest share of household rubbish in 2023, whereas glass and miscellaneous items remained minimal. Food scraps alone generated 38% of total output, followed closely by plastic at 24% and paper at 21%. Combined, these three primary categories accounted for 83% of domestic trash. By contrast, glass made up just 10%, while all other materials constituted the remaining 7%.",
+    "sampleNotesVi": "Biết nhóm số liệu (38% + 24% + 21% = 83%) là kỹ năng ăn điểm Task Achievement Band 6.0–6.5."
+  },
+  {
+    "id": "w-para-18",
+    "taskType": "task1_overview",
+    "topic": "Culture",
+    "band": "6.0",
+    "focus": "overview",
+    "visual": {
+      "type": "table",
+      "title": "Museum Visitors (thousands per year)",
+      "unit": "k",
+      "seriesLabels": ["2019", "2023"],
+      "points": [
+        { "label": "History", "value": 420, "secondaryValue": 480 },
+        { "label": "Science", "value": 310, "secondaryValue": 390 },
+        { "label": "Art", "value": 260, "secondaryValue": 210 }
+      ]
+    },
+    "promptEn": "Write a short Task 1 paragraph highlighting the contrasting visitor changes across the three museums.",
+    "promptVi": "Viết 1 đoạn Task 1 ngắn làm nổi bật biến động lượng khách trái chiều tại 3 bảo tàng.",
+    "minWords": 50,
+    "maxWords": 85,
+    "minSentences": 2,
+    "peelHintsVi": {
+      "point": "Overview: bảo tàng Lịch sử và Khoa học đón thêm khách, riêng bảo tàng Nghệ thuật lại giảm.",
+      "explain": "Nêu điểm nổi bật: History vẫn đông nhất, tăng từ 420k lên 480k lượt.",
+      "example": "Chỉ ra mức tăng mạnh ở Science (+80k, từ 310k lên 390k).",
+      "link": "Đối chiếu xu hướng giảm của Art từ 260k xuống 210k."
+    },
+    "fallbackTargets": ["overall", "remained the most popular", "by contrast"],
+    "sampleBand6En": "Overall, attendance rose noticeably at the History and Science venues, whereas the Art gallery experienced a decline. The History exhibition remained the most popular choice, growing from 420,000 visitors in 2019 to 480,000 four years later. Science attracted the biggest gain of 80,000 guests, climbing from 310,000 to 390,000. By contrast, annual interest in Art fell from 260,000 down to 210,000 entries over the same span.",
+    "sampleNotesVi": "Đổi diễn đạt tránh lặp từ 'visitors' (attendance / visitors / guests / entries) và nêu chênh lệch rõ ràng."
+  }
+]
