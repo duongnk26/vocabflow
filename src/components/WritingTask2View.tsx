@@ -1,0 +1,702 @@
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  HelpCircle,
+  RotateCcw,
+  Volume2,
+  X,
+  XCircle
+} from 'lucide-react';
+import { speakText, stopSpeaking } from '../domain/tts';
+import {
+  buildWritingRetrySession,
+  buildWritingSession,
+  computeWritingSummary,
+  evaluateSentenceBuild,
+  evaluateWritingChoice,
+  WRITING_MODE_META,
+  WRITING_TASK2_ITEMS,
+  type WritingAnswerRecord,
+  type WritingBuildQuestion,
+  type WritingItem,
+  type WritingModeFilter,
+  type WritingQuestion
+} from '../domain/writingTask2';
+import type { AccentPreference, AudioSourcePreference } from '../types/vocab';
+
+interface WritingTask2ViewProps {
+  accent: AccentPreference;
+  audioSource?: AudioSourcePreference;
+  onRecordPass: () => Promise<void>;
+  onCompleteSession?: () => void;
+  onClose: () => void;
+  onToast: (msg: string) => void;
+}
+
+const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
+const MODE_TABS: Array<{ id: WritingModeFilter; label: string }> = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'connector', label: 'Từ nối' },
+  { id: 'avoid_repeat', label: 'Tránh lặp' },
+  { id: 'sentence_build', label: 'Ghép câu' }
+];
+const QUESTION_COUNTS = [5, 10, 15] as const;
+
+function WritingHelpDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  // Safari fallback for light-dismiss when closedby="any" is unavailable
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+
+    const isOutside = (e: PointerEvent) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      );
+    };
+
+    let pressedOutside = false;
+    const onPointerDown = (e: PointerEvent) => {
+      pressedOutside = isOutside(e);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (pressedOutside && isOutside(e)) {
+        dialog.close();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener('pointerdown', onPointerDown);
+    dialog.addEventListener('pointerup', onPointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', onPointerDown);
+      dialog.removeEventListener('pointerup', onPointerUp);
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClose={() => {
+        if (dialogRef.current) dialogRef.current.returnValue = '';
+        if (open) onClose();
+      }}
+      {...({ closedby: 'any' } as Record<string, string>)}
+      className="study-sheet-dialog m-0 mt-auto sm:m-auto w-full max-w-[480px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl p-0 overflow-hidden"
+    >
+      {open && (
+        <div style={{ paddingBottom: 'max(16px, var(--sab))' }} className="flex flex-col">
+          <div className="pt-2.5 pb-1 flex justify-center sm:hidden">
+            <span className="w-9 h-1 rounded-full bg-slate-300 dark:bg-slate-700" aria-hidden="true" />
+          </div>
+          <div className="px-5 pt-2 sm:pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <h3 id={titleId} className="text-base font-extrabold text-slate-900 dark:text-white">
+              Cách làm bài Viết
+            </h3>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Đóng"
+              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 transition active:scale-95"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="px-5 py-4 space-y-3.5">
+            {[
+              {
+                title: 'Từ nối',
+                desc: 'Đọc nghĩa 2 câu để chọn từ nối đúng quan hệ (kết quả, trái ngược, thêm ý, ví dụ).'
+              },
+              {
+                title: 'Tránh lặp',
+                desc: 'Chọn từ đồng nghĩa hoặc đại từ phù hợp thay cho phần trong ngoặc vuông […].'
+              },
+              {
+                title: 'Ghép câu',
+                desc: 'Chạm các mảnh câu theo đúng thứ tự, bấm Kiểm tra rồi nghe lại câu chuẩn.'
+              }
+            ].map((row) => (
+              <div key={row.title} className="space-y-0.5">
+                <div className="text-sm font-bold text-slate-900 dark:text-white">
+                  {row.title}
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  {row.desc}
+                </p>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full mt-1 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition active:scale-[0.99]"
+            >
+              Đã hiểu
+            </button>
+          </div>
+        </div>
+      )}
+    </dialog>
+  );
+}
+
+export function WritingTask2View({
+  accent,
+  audioSource,
+  onRecordPass,
+  onCompleteSession,
+  onClose,
+  onToast
+}: WritingTask2ViewProps) {
+  const [modeFilter, setModeFilter] = useState<WritingModeFilter>('all');
+  const [questionCount, setQuestionCount] = useState<5 | 10 | 15>(10);
+  const [sessionSeed, setSessionSeed] = useState(0);
+  const [retryQuestions, setRetryQuestions] = useState<WritingQuestion[] | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedChoiceIdx, setSelectedChoiceIdx] = useState<number | null>(null);
+  const [pickedChunkIndices, setPickedChunkIndices] = useState<number[]>([]);
+  const [buildChecked, setBuildChecked] = useState(false);
+  const [isCurrentCorrect, setIsCurrentCorrect] = useState<boolean | null>(null);
+
+  const [records, setRecords] = useState<WritingAnswerRecord[]>([]);
+  const [missedItems, setMissedItems] = useState<WritingItem[]>([]);
+  const [finished, setFinished] = useState(false);
+
+  const generated = useMemo(
+    () =>
+      buildWritingSession({
+        items: WRITING_TASK2_ITEMS,
+        modeFilter,
+        count: questionCount
+      }),
+    [modeFilter, questionCount, sessionSeed]
+  );
+
+  const questions = retryQuestions ?? generated;
+  const currentQuestion = questions[currentIndex] ?? null;
+  const isAnswered = isCurrentCorrect !== null;
+  const summary = useMemo(() => computeWritingSummary(records), [records]);
+
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+    };
+  }, []);
+
+  const resetProgress = useCallback(() => {
+    stopSpeaking();
+    setCurrentIndex(0);
+    setSelectedChoiceIdx(null);
+    setPickedChunkIndices([]);
+    setBuildChecked(false);
+    setIsCurrentCorrect(null);
+    setRecords([]);
+    setMissedItems([]);
+    setFinished(false);
+  }, []);
+
+  const startFreshSession = useCallback(() => {
+    setRetryQuestions(null);
+    setSessionSeed((s) => s + 1);
+    resetProgress();
+  }, [resetProgress]);
+
+  const startRetryMissed = useCallback(() => {
+    if (missedItems.length === 0) {
+      startFreshSession();
+      return;
+    }
+    setRetryQuestions(buildWritingRetrySession(missedItems));
+    resetProgress();
+  }, [missedItems, resetProgress, startFreshSession]);
+
+  const recordOutcome = useCallback(
+    (item: WritingItem, correct: boolean) => {
+      setIsCurrentCorrect(correct);
+      setRecords((prev) => [...prev, { itemId: item.id, mode: item.mode, isCorrect: correct }]);
+      if (correct) {
+        void onRecordPass();
+      } else {
+        setMissedItems((prev) =>
+          prev.some((m) => m.id === item.id) ? prev : [...prev, item]
+        );
+      }
+    },
+    [onRecordPass]
+  );
+
+  const handleSelectChoice = useCallback(
+    (optionIdx: number) => {
+      if (!currentQuestion || currentQuestion.item.mode === 'sentence_build' || isAnswered) return;
+      setSelectedChoiceIdx(optionIdx);
+      const correct = evaluateWritingChoice(currentQuestion.item, optionIdx);
+      recordOutcome(currentQuestion.item, correct);
+    },
+    [currentQuestion, isAnswered, recordOutcome]
+  );
+
+  const handleToggleChunk = useCallback(
+    (chunkIdx: number) => {
+      if (!currentQuestion || currentQuestion.item.mode !== 'sentence_build' || isAnswered) return;
+      setPickedChunkIndices((prev) =>
+        prev.includes(chunkIdx) ? prev.filter((i) => i !== chunkIdx) : [...prev, chunkIdx]
+      );
+    },
+    [currentQuestion, isAnswered]
+  );
+
+  const handleCheckBuild = useCallback(() => {
+    if (!currentQuestion || currentQuestion.item.mode !== 'sentence_build' || isAnswered) return;
+    if (pickedChunkIndices.length !== currentQuestion.item.chunks.length) return;
+    setBuildChecked(true);
+    const correct = evaluateSentenceBuild(currentQuestion.item, pickedChunkIndices);
+    recordOutcome(currentQuestion.item, correct);
+  }, [currentQuestion, isAnswered, pickedChunkIndices, recordOutcome]);
+
+  const handleSpeakSentence = useCallback(
+    (text: string) => {
+      void speakText(text, {
+        accent,
+        rate: 0.95,
+        audioSource,
+        onUnsupported: onToast
+      });
+    },
+    [accent, audioSource, onToast]
+  );
+
+  const handleNext = useCallback(() => {
+    if (!isAnswered) return;
+    stopSpeaking();
+    if (currentIndex + 1 >= questions.length) {
+      setFinished(true);
+      onCompleteSession?.();
+    } else {
+      setCurrentIndex((prev) => prev + 1);
+      setSelectedChoiceIdx(null);
+      setPickedChunkIndices([]);
+      setBuildChecked(false);
+      setIsCurrentCorrect(null);
+    }
+  }, [currentIndex, isAnswered, onCompleteSession, questions.length]);
+
+  const renderPromptWithHighlight = (text: string) => {
+    const parts = text.split(/(\[[^\]]+\]|______)/g);
+    return parts.map((part, idx) => {
+      if (part === '______') {
+        return (
+          <span
+            key={idx}
+            className="inline-block min-w-[64px] px-2 py-0.5 mx-0.5 rounded-lg bg-amber-100/80 dark:bg-amber-950/60 border-b-2 border-amber-500 text-amber-800 dark:text-amber-300 font-bold text-center"
+          >
+            {isAnswered && currentQuestion && currentQuestion.item.mode !== 'sentence_build'
+              ? currentQuestion.item.options[currentQuestion.item.correctIndex]
+              : '______'}
+          </span>
+        );
+      }
+      if (part.startsWith('[') && part.endsWith(']')) {
+        const inner = part.slice(1, -1);
+        return (
+          <span
+            key={idx}
+            className="inline-block px-1.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold underline decoration-amber-500/70 underline-offset-2"
+          >
+            {inner}
+          </span>
+        );
+      }
+      return <span key={idx}>{part}</span>;
+    });
+  };
+
+  const progressPct =
+    questions.length === 0
+      ? 0
+      : Math.round(((currentIndex + (isAnswered ? 1 : 0)) / questions.length) * 100);
+
+  return (
+    <main className="flex-1 flex flex-col min-h-0 overflow-hidden bg-slate-50 dark:bg-slate-900">
+      {/* Compact Header */}
+      <div className="shrink-0 px-4 pt-3 pb-2 bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => {
+              stopSpeaking();
+              onClose();
+            }}
+            aria-label="Quay lại Luyện thi"
+            className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition active:scale-95"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <h2 className="text-base font-extrabold text-slate-900 dark:text-white truncate">
+            Viết
+          </h2>
+          {!finished && questions.length > 0 && (
+            <span className="text-xs font-bold text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
+              {currentIndex + 1}/{questions.length}
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setHelpOpen(true)}
+          aria-label="Cách làm bài Viết"
+          className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center shrink-0 transition active:scale-95"
+        >
+          <HelpCircle className="w-4 h-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Mode Filter & Count Row */}
+      {!finished && (
+        <div className="shrink-0 px-4 pt-2.5 pb-2 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">
+              {MODE_TABS.map((tab) => {
+                const active = !retryQuestions && modeFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setModeFilter(tab.id);
+                      setRetryQuestions(null);
+                      resetProgress();
+                    }}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition active:scale-95 ${
+                      active
+                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
+                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              {QUESTION_COUNTS.map((cnt) => {
+                const active = !retryQuestions && questionCount === cnt;
+                return (
+                  <button
+                    key={cnt}
+                    type="button"
+                    onClick={() => {
+                      setQuestionCount(cnt);
+                      setRetryQuestions(null);
+                      resetProgress();
+                    }}
+                    className={`w-7 h-7 rounded-lg text-[11px] font-bold tabular-nums transition ${
+                      active
+                        ? 'bg-amber-500 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {cnt}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-amber-500 transition-all duration-300"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-3 flex flex-col">
+        {finished ? (
+          <div className="flex-1 flex flex-col items-center justify-center text-center bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 p-6 space-y-4">
+            <div className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl">
+              ✅
+            </div>
+            <div>
+              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                Hoàn thành lượt luyện!
+              </h3>
+              <p className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                Đúng {summary.correct}/{summary.total} câu ({summary.accuracyPct}%)
+              </p>
+            </div>
+            <div className="w-full max-w-xs flex flex-col gap-2.5 pt-2">
+              {missedItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={startRetryMissed}
+                  className="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold flex items-center justify-center gap-2 transition active:scale-[0.98]"
+                >
+                  <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                  <span>Làm lại {missedItems.length} câu sai</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={startFreshSession}
+                className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition active:scale-[0.98]"
+              >
+                Luyện lượt mới
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  stopSpeaking();
+                  onClose();
+                }}
+                className="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 text-sm font-semibold transition active:scale-[0.98]"
+              >
+                Quay lại Luyện thi
+              </button>
+            </div>
+          </div>
+        ) : currentQuestion ? (
+          <div className="flex-1 flex flex-col gap-3.5 pb-4">
+            {/* Prompt Card */}
+            <div className="p-4 rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-xs space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 text-[11px] font-bold">
+                  {WRITING_MODE_META[currentQuestion.item.mode].label}
+                </span>
+                <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                  {currentQuestion.item.topic}
+                </span>
+              </div>
+
+              <p className="text-[15px] font-bold text-slate-900 dark:text-white leading-relaxed">
+                {renderPromptWithHighlight(currentQuestion.item.promptEn)}
+              </p>
+
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                {currentQuestion.item.promptVi}
+              </p>
+            </div>
+
+            {/* Answer Interaction */}
+            {currentQuestion.item.mode !== 'sentence_build' ? (() => {
+              const choiceItem = currentQuestion.item;
+              return (
+              <div className="space-y-2">
+                {choiceItem.options.map((opt, idx) => {
+                  const isCorrectOpt = idx === choiceItem.correctIndex;
+                  const isSelected = selectedChoiceIdx === idx;
+                  let cls =
+                    'bg-white dark:bg-slate-800/90 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-amber-400';
+                  if (isAnswered) {
+                    if (isCorrectOpt) {
+                      cls =
+                        'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200';
+                    } else if (isSelected && !isCorrectOpt) {
+                      cls =
+                        'bg-rose-50 dark:bg-rose-950/50 border-rose-400 dark:border-rose-700 text-rose-800 dark:text-rose-200';
+                    } else {
+                      cls =
+                        'bg-white/60 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800 text-slate-400 dark:text-slate-500';
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      disabled={isAnswered}
+                      onClick={() => handleSelectChoice(idx)}
+                      className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between gap-2.5 transition active:scale-[0.99] ${cls}`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 text-xs font-extrabold flex items-center justify-center shrink-0">
+                          {OPTION_LABELS[idx]}
+                        </span>
+                        <span className="text-sm font-bold leading-snug">{opt}</span>
+                      </div>
+                      {isAnswered && isCorrectOpt && (
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                      )}
+                      {isAnswered && isSelected && !isCorrectOpt && (
+                        <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" aria-hidden="true" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              );
+            })() : (
+              <SentenceBuildArea
+                question={currentQuestion as WritingBuildQuestion}
+                pickedIndices={pickedChunkIndices}
+                isAnswered={isAnswered}
+                buildChecked={buildChecked}
+                onToggleChunk={handleToggleChunk}
+                onResetChunks={() => setPickedChunkIndices([])}
+                onCheck={handleCheckBuild}
+              />
+            )}
+
+            {/* Instant Feedback */}
+            {isAnswered && (
+              <div
+                className={`p-4 rounded-2xl border space-y-2.5 ${
+                  isCurrentCorrect
+                    ? 'bg-emerald-50/80 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/60'
+                    : 'bg-rose-50/80 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/60'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`text-xs font-extrabold ${
+                      isCurrentCorrect
+                        ? 'text-emerald-700 dark:text-emerald-300'
+                        : 'text-rose-700 dark:text-rose-300'
+                    }`}
+                  >
+                    {isCurrentCorrect ? 'Chính xác!' : 'Chưa đúng — xem câu chuẩn:'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleSpeakSentence(currentQuestion.item.fullSentenceEn)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-95"
+                  >
+                    <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Nghe câu</span>
+                  </button>
+                </div>
+
+                <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
+                  {currentQuestion.item.fullSentenceEn}
+                </p>
+
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {currentQuestion.item.explainVi}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition active:scale-[0.99]"
+                >
+                  {currentIndex + 1 >= questions.length ? 'Xem kết quả' : 'Câu tiếp theo →'}
+                </button>
+              </div>
+            )}
+          </div>
+        ) : null}
+      </div>
+
+      <WritingHelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+    </main>
+  );
+}
+
+interface SentenceBuildAreaProps {
+  question: WritingBuildQuestion;
+  pickedIndices: number[];
+  isAnswered: boolean;
+  buildChecked: boolean;
+  onToggleChunk: (chunkIdx: number) => void;
+  onResetChunks: () => void;
+  onCheck: () => void;
+}
+
+function SentenceBuildArea({
+  question,
+  pickedIndices,
+  isAnswered,
+  buildChecked,
+  onToggleChunk,
+  onResetChunks,
+  onCheck
+}: SentenceBuildAreaProps) {
+  const { item, shuffledChunkIndices } = question;
+  const remainingIndices = shuffledChunkIndices.filter((idx) => !pickedIndices.includes(idx));
+  const readyToCheck = pickedIndices.length === item.chunks.length;
+
+  return (
+    <div className="space-y-3">
+      {/* Assembled Sentence Drop Area */}
+      <div className="min-h-[82px] p-3 rounded-2xl bg-white dark:bg-slate-800/90 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-wrap content-start gap-2">
+        {pickedIndices.length === 0 ? (
+          <span className="text-xs text-slate-400 dark:text-slate-500 self-center mx-auto">
+            Chạm các mảnh bên dưới để ghép câu
+          </span>
+        ) : (
+          pickedIndices.map((idx) => (
+            <button
+              key={idx}
+              type="button"
+              disabled={isAnswered}
+              onClick={() => onToggleChunk(idx)}
+              className="px-3 py-2 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-sm font-bold transition active:scale-95"
+            >
+              {item.chunks[idx]}
+            </button>
+          ))
+        )}
+      </div>
+
+      {/* Bank of Chunks */}
+      <div className="flex flex-wrap gap-2">
+        {remainingIndices.map((idx) => (
+          <button
+            key={idx}
+            type="button"
+            disabled={isAnswered}
+            onClick={() => onToggleChunk(idx)}
+            className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-bold shadow-2xs hover:border-amber-400 transition active:scale-95"
+          >
+            {item.chunks[idx]}
+          </button>
+        ))}
+      </div>
+
+      {/* Actions */}
+      {!buildChecked && (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={pickedIndices.length === 0}
+            onClick={onResetChunks}
+            className="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold disabled:opacity-40 transition active:scale-95"
+          >
+            Xóa lại
+          </button>
+          <button
+            type="button"
+            disabled={!readyToCheck}
+            onClick={onCheck}
+            className="flex-1 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white text-sm font-bold transition active:scale-[0.98]"
+          >
+            Kiểm tra
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

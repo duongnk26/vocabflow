@@ -20,6 +20,7 @@ import { StudyView } from './components/StudyView';
 import { Toast } from './components/Toast';
 import { VocabView } from './components/VocabView';
 import { WordModal } from './components/WordModal';
+import { WritingTask2View } from './components/WritingTask2View';
 import type { ParsedBackup } from './domain/backup';
 import { DEFAULT_DAY_ROLLOVER_HOUR, getStudyDateStr } from './domain/date';
 import {
@@ -89,7 +90,7 @@ export function App() {
   }, [studyDateStr]);
 
   const availablePracticeSkills = useMemo<PracticeSkillId[]>(
-    () => ['listening', 'speaking', 'reading', 'colloc'],
+    () => ['listening', 'speaking', 'reading', 'writing', 'colloc'],
     []
   );
 
@@ -361,7 +362,7 @@ export function App() {
             <PracticeHubView
               history={practiceHistory}
               studyDateStr={studyDateStr}
-              writingEnabled={false}
+              writingEnabled={true}
               onSelectSkill={openPracticeSkill}
             />
           )}
@@ -410,6 +411,17 @@ export function App() {
               audioSource={store.settings.audioSource}
               onRecordPass={store.recordParaphrasePass}
               onCompleteSession={() => handlePracticeComplete('speaking')}
+              onClose={() => setActivePracticeDrill(null)}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === 'practice' && activePracticeDrill === 'writing' && (
+            <WritingTask2View
+              accent={store.settings.accent}
+              audioSource={store.settings.audioSource}
+              onRecordPass={store.recordParaphrasePass}
+              onCompleteSession={() => handlePracticeComplete('writing')}
               onClose={() => setActivePracticeDrill(null)}
               onToast={showToast}
             />
