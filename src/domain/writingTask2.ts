@@ -1,12 +1,16 @@
 import rawItems from '../data/writingTask2.json';
+import type { WritingHistoryMap } from './writingProgress';
 
 export type WritingMode = 'connector' | 'avoid_repeat' | 'sentence_build';
 export type WritingModeFilter = 'all' | WritingMode;
+export type WritingBand = '4.5' | '5.5' | '6.0';
+export type WritingBandFilter = 'all' | WritingBand;
 
 export interface WritingChoiceItem {
   id: string;
   mode: 'connector' | 'avoid_repeat';
   topic: string;
+  band?: WritingBand;
   promptEn: string;
   promptVi: string;
   options: string[];
@@ -19,6 +23,7 @@ export interface WritingBuildItem {
   id: string;
   mode: 'sentence_build';
   topic: string;
+  band?: WritingBand;
   promptEn: string;
   promptVi: string;
   chunks: string[];
@@ -125,16 +130,63 @@ function toQuestion(item: WritingItem, rng: () => number = Math.random): Writing
   return buildShuffledChoiceQuestion(item, rng);
 }
 
+export function filterWritingItems(params: {
+  items?: readonly WritingItem[];
+  modeFilter: WritingModeFilter;
+  bandFilter?: WritingBandFilter;
+}): WritingItem[] {
+  const { items = WRITING_TASK2_ITEMS, modeFilter, bandFilter = 'all' } = params;
+  return items.filter((item) => {
+    if (modeFilter !== 'all' && item.mode !== modeFilter) return false;
+    if (bandFilter !== 'all' && (item.band ?? '5.5') !== bandFilter) return false;
+    return true;
+  });
+}
+
 export function buildWritingSession(params: {
   items?: readonly WritingItem[];
   modeFilter: WritingModeFilter;
+  bandFilter?: WritingBandFilter;
+  history?: WritingHistoryMap;
   count: number;
   rng?: () => number;
 }): WritingQuestion[] {
-  const { items = WRITING_TASK2_ITEMS, modeFilter, count, rng = Math.random } = params;
-  const pool =
-    modeFilter === 'all' ? items : items.filter((item) => item.mode === modeFilter);
-  const picked = seededShuffle(pool, rng).slice(0, Math.max(0, count));
+  const {
+    items = WRITING_TASK2_ITEMS,
+    modeFilter,
+    bandFilter = 'all',
+    history,
+    count,
+    rng = Math.random
+  } = params;
+  const pool = filterWritingItems({ items, modeFilter, bandFilter });
+  const targetCount = Math.max(0, count);
+
+  let picked: WritingItem[];
+  if (!history || Object.keys(history).length === 0) {
+    picked = seededShuffle(pool, rng).slice(0, targetCount);
+  } else {
+    const missed: WritingItem[] = [];
+    const unseen: WritingItem[] = [];
+    const mastered: WritingItem[] = [];
+    for (const item of pool) {
+      const entry = history[item.id];
+      if (!entry) {
+        unseen.push(item);
+      } else if (entry.lastResult === 'wrong') {
+        missed.push(item);
+      } else {
+        mastered.push(item);
+      }
+    }
+    const missedOrdered = seededShuffle(missed, rng);
+    const unseenOrdered = seededShuffle(unseen, rng);
+    const masteredOrdered = seededShuffle(mastered, rng).sort(
+      (a, b) => (history[a.id]?.lastSeenAt ?? 0) - (history[b.id]?.lastSeenAt ?? 0)
+    );
+    picked = [...missedOrdered, ...unseenOrdered, ...masteredOrdered].slice(0, targetCount);
+  }
+
   return picked.map((item) => toQuestion(item, rng));
 }
 

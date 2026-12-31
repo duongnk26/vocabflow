@@ -15,15 +15,23 @@ import {
   computeWritingSummary,
   evaluateSentenceBuild,
   evaluateWritingChoice,
+  filterWritingItems,
   formatChunkForDisplay,
   WRITING_MODE_META,
   WRITING_TASK2_ITEMS,
   type WritingAnswerRecord,
+  type WritingBandFilter,
   type WritingBuildQuestion,
   type WritingItem,
   type WritingModeFilter,
   type WritingQuestion
 } from '../domain/writingTask2';
+import {
+  computeWritingProgressStats,
+  readWritingHistory,
+  recordWritingItemResult,
+  type WritingHistoryMap
+} from '../domain/writingProgress';
 import type {
   PracticeSessionInput,
   PracticeSessionRewardDelta
@@ -49,6 +57,12 @@ const MODE_TABS: Array<{ id: WritingModeFilter; label: string }> = [
   { id: 'sentence_build', label: 'Ghép câu' }
 ];
 const QUESTION_COUNTS = [5, 10, 15] as const;
+const BAND_TABS: Array<{ id: WritingBandFilter; label: string }> = [
+  { id: 'all', label: 'Tất cả' },
+  { id: '4.5', label: '4.5' },
+  { id: '5.5', label: '5.5' },
+  { id: '6.0', label: '6.0' }
+];
 
 function WritingHelpDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -173,8 +187,15 @@ export function WritingTask2View({
   onToast
 }: WritingTask2ViewProps) {
   const [modeFilter, setModeFilter] = useState<WritingModeFilter>('all');
+  const [bandFilter, setBandFilter] = useState<WritingBandFilter>('all');
   const [questionCount, setQuestionCount] = useState<5 | 10 | 15>(10);
   const [sessionSeed, setSessionSeed] = useState(0);
+  const [writingHistory, setWritingHistory] = useState<WritingHistoryMap>(() =>
+    readWritingHistory()
+  );
+  const [sessionHistorySnapshot, setSessionHistorySnapshot] = useState<WritingHistoryMap>(() =>
+    readWritingHistory()
+  );
   const [retryQuestions, setRetryQuestions] = useState<WritingQuestion[] | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -191,14 +212,31 @@ export function WritingTask2View({
   const sessionStartMsRef = useRef<number>(Date.now());
   const recordedSessionRef = useRef<boolean>(false);
 
+  const filteredPool = useMemo(
+    () =>
+      filterWritingItems({
+        items: WRITING_TASK2_ITEMS,
+        modeFilter,
+        bandFilter
+      }),
+    [modeFilter, bandFilter]
+  );
+
+  const progressStats = useMemo(
+    () => computeWritingProgressStats(filteredPool, writingHistory),
+    [filteredPool, writingHistory]
+  );
+
   const generated = useMemo(
     () =>
       buildWritingSession({
         items: WRITING_TASK2_ITEMS,
         modeFilter,
+        bandFilter,
+        history: sessionHistorySnapshot,
         count: questionCount
       }),
-    [modeFilter, questionCount, sessionSeed]
+    [modeFilter, bandFilter, questionCount, sessionSeed, sessionHistorySnapshot]
   );
 
   const questions = retryQuestions ?? generated;
@@ -230,9 +268,10 @@ export function WritingTask2View({
 
   const startFreshSession = useCallback(() => {
     setRetryQuestions(null);
+    setSessionHistorySnapshot(writingHistory);
     setSessionSeed((s) => s + 1);
     resetProgress();
-  }, [resetProgress]);
+  }, [resetProgress, writingHistory]);
 
   const startRetryMissed = useCallback(() => {
     if (missedItems.length === 0) {
@@ -247,6 +286,8 @@ export function WritingTask2View({
     (item: WritingItem, correct: boolean) => {
       setIsCurrentCorrect(correct);
       setRecords((prev) => [...prev, { itemId: item.id, mode: item.mode, isCorrect: correct }]);
+      const nextHistory = recordWritingItemResult(item.id, correct);
+      setWritingHistory(nextHistory);
       if (!correct) {
         setMissedItems((prev) =>
           prev.some((m) => m.id === item.id) ? prev : [...prev, item]
@@ -408,6 +449,7 @@ export function WritingTask2View({
                     type="button"
                     onClick={() => {
                       setModeFilter(tab.id);
+                      setSessionHistorySnapshot(writingHistory);
                       setRetryQuestions(null);
                       resetProgress();
                     }}
@@ -432,6 +474,7 @@ export function WritingTask2View({
                     type="button"
                     onClick={() => {
                       setQuestionCount(cnt);
+                      setSessionHistorySnapshot(writingHistory);
                       setRetryQuestions(null);
                       resetProgress();
                     }}
@@ -446,6 +489,42 @@ export function WritingTask2View({
                 );
               })}
             </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
+              {BAND_TABS.map((tab) => {
+                const active = !retryQuestions && bandFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setBandFilter(tab.id);
+                      setSessionHistorySnapshot(writingHistory);
+                      setRetryQuestions(null);
+                      resetProgress();
+                    }}
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
+                      active
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {tab.id === 'all' ? tab.label : `Band ${tab.label}`}
+                  </button>
+                );
+              })}
+            </div>
+
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0 tabular-nums">
+              Đã thuộc {progressStats.mastered}/{progressStats.total}
+              {progressStats.missed > 0 && (
+                <span className="text-rose-600 dark:text-rose-400 font-bold">
+                  {' '}· {progressStats.missed} cần ôn
+                </span>
+              )}
+            </span>
           </div>
 
           <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
@@ -516,9 +595,16 @@ export function WritingTask2View({
             {/* Prompt Card */}
             <div className="p-4 rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-xs space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 text-[11px] font-bold">
-                  {WRITING_MODE_META[currentQuestion.item.mode].label}
-                </span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 text-[11px] font-bold">
+                    {WRITING_MODE_META[currentQuestion.item.mode].label}
+                  </span>
+                  {currentQuestion.item.band && (
+                    <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50 text-[11px] font-bold">
+                      Band {currentQuestion.item.band}
+                    </span>
+                  )}
+                </div>
                 <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
                   {currentQuestion.item.topic}
                 </span>

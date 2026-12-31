@@ -1,35 +1,79 @@
 import { describe, expect, it } from 'vitest';
 import {
+  computeWritingProgressStats,
+  readWritingHistory,
+  recordWritingItemResult,
+  WRITING_HISTORY_STORAGE_KEY,
+  type WritingHistoryMap
+} from '../src/domain/writingProgress';
+import {
   buildShuffledChunkIndices,
   buildWritingRetrySession,
   buildWritingSession,
   computeWritingSummary,
   evaluateSentenceBuild,
   evaluateWritingChoice,
+  filterWritingItems,
   formatChunkForDisplay,
   WRITING_TASK2_ITEMS,
+  type WritingBand,
   type WritingBuildItem,
   type WritingChoiceItem,
   type WritingChoiceQuestion
 } from '../src/domain/writingTask2';
 
+function createMemoryStorage(initial: Record<string, string> = {}): Storage {
+  const data = new Map<string, string>(Object.entries(initial));
+  return {
+    get length() {
+      return data.size;
+    },
+    clear() {
+      data.clear();
+    },
+    getItem(key: string) {
+      return data.has(key) ? data.get(key)! : null;
+    },
+    key(index: number) {
+      return [...data.keys()][index] ?? null;
+    },
+    removeItem(key: string) {
+      data.delete(key);
+    },
+    setItem(key: string, value: string) {
+      data.set(key, String(value));
+    }
+  };
+}
+
 describe('writingTask2 data integrity', () => {
-  it('contains 45 unique items split evenly across 3 modes', () => {
-    expect(WRITING_TASK2_ITEMS).toHaveLength(45);
+  it('contains 105 unique items split evenly across 3 modes and keeps all 45 legacy IDs', () => {
+    expect(WRITING_TASK2_ITEMS).toHaveLength(105);
     const ids = new Set(WRITING_TASK2_ITEMS.map((i) => i.id));
-    expect(ids.size).toBe(45);
+    expect(ids.size).toBe(105);
+
+    for (let i = 1; i <= 15; i += 1) {
+      const suffix = String(i).padStart(2, '0');
+      expect(ids.has(`w-con-${suffix}`)).toBe(true);
+      expect(ids.has(`w-rep-${suffix}`)).toBe(true);
+      expect(ids.has(`w-bld-${suffix}`)).toBe(true);
+    }
 
     const connectors = WRITING_TASK2_ITEMS.filter((i) => i.mode === 'connector');
     const avoidRepeat = WRITING_TASK2_ITEMS.filter((i) => i.mode === 'avoid_repeat');
     const sentenceBuild = WRITING_TASK2_ITEMS.filter((i) => i.mode === 'sentence_build');
 
-    expect(connectors).toHaveLength(15);
-    expect(avoidRepeat).toHaveLength(15);
-    expect(sentenceBuild).toHaveLength(15);
+    expect(connectors).toHaveLength(35);
+    expect(avoidRepeat).toHaveLength(35);
+    expect(sentenceBuild).toHaveLength(35);
   });
 
-  it('has valid options/correctIndex for choice items and matching chunks for build items', () => {
+  it('has valid bands, options/placeholders for choice items, and matching chunks for build items', () => {
+    const validBands = new Set<WritingBand>(['4.5', '5.5', '6.0']);
+
     for (const item of WRITING_TASK2_ITEMS) {
+      expect(item.band).toBeDefined();
+      expect(validBands.has(item.band!)).toBe(true);
       expect(item.fullSentenceEn.trim().length).toBeGreaterThan(10);
       expect(item.explainVi.trim().length).toBeGreaterThan(8);
 
@@ -41,8 +85,24 @@ describe('writingTask2 data integrity', () => {
         expect(built).toBe(item.fullSentenceEn);
       } else {
         expect(item.options).toHaveLength(4);
+        expect(new Set(item.options).size).toBe(4);
         expect(item.correctIndex).toBeGreaterThanOrEqual(0);
         expect(item.correctIndex).toBeLessThan(item.options.length);
+
+        if (item.mode === 'connector') {
+          expect(item.promptEn).toContain('______');
+        } else {
+          expect(item.promptEn).toMatch(/\[[^\]]+\]/);
+        }
+      }
+    }
+  });
+
+  it('covers all three band levels with enough items in each mode', () => {
+    for (const mode of ['connector', 'avoid_repeat', 'sentence_build'] as const) {
+      for (const band of ['4.5', '5.5', '6.0'] as const) {
+        const subset = filterWritingItems({ modeFilter: mode, bandFilter: band });
+        expect(subset.length).toBeGreaterThanOrEqual(8);
       }
     }
   });
@@ -55,15 +115,98 @@ describe('writingTask2 data integrity', () => {
   });
 });
 
+describe('writingProgress storage', () => {
+  it('returns empty map for missing or corrupted JSON and skips invalid entries', () => {
+    expect(readWritingHistory(createMemoryStorage())).toEqual({});
+    expect(
+      readWritingHistory(createMemoryStorage({ [WRITING_HISTORY_STORAGE_KEY]: '{bad-json' }))
+    ).toEqual({});
+
+    const mixed = createMemoryStorage({
+      [WRITING_HISTORY_STORAGE_KEY]: JSON.stringify({
+        'w-con-01': { attempts: 3, correct: 5, lastResult: 'correct', lastSeenAt: 100 },
+        'bad-zero': { attempts: 0, correct: 0, lastResult: 'wrong', lastSeenAt: 100 },
+        'bad-result': { attempts: 2, correct: 1, lastResult: 'maybe', lastSeenAt: 100 },
+        'bad-null': null
+      })
+    });
+    expect(readWritingHistory(mixed)).toEqual({
+      'w-con-01': { attempts: 3, correct: 3, lastResult: 'correct', lastSeenAt: 100 }
+    });
+  });
+
+  it('tracks attempts, correct count, and transitions across wrong/correct results', () => {
+    const storage = createMemoryStorage();
+    recordWritingItemResult('w-con-01', true, 1000, storage);
+    let history = recordWritingItemResult('w-con-01', false, 2000, storage);
+    expect(history['w-con-01']).toEqual({
+      attempts: 2,
+      correct: 1,
+      lastResult: 'wrong',
+      lastSeenAt: 2000
+    });
+
+    history = recordWritingItemResult('w-con-01', true, 3000, storage);
+    expect(history['w-con-01']).toEqual({
+      attempts: 3,
+      correct: 2,
+      lastResult: 'correct',
+      lastSeenAt: 3000
+    });
+  });
+
+  it('computes progress stats accurately for a given item pool', () => {
+    const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+    const history: WritingHistoryMap = {
+      a: { attempts: 1, correct: 1, lastResult: 'correct', lastSeenAt: 10 },
+      b: { attempts: 2, correct: 1, lastResult: 'wrong', lastSeenAt: 20 },
+      other: { attempts: 1, correct: 1, lastResult: 'correct', lastSeenAt: 30 }
+    };
+    expect(computeWritingProgressStats(items, history)).toEqual({
+      total: 4,
+      seen: 2,
+      mastered: 1,
+      missed: 1
+    });
+  });
+});
+
 describe('writingTask2 logic', () => {
-  it('filters and caps session count properly', () => {
+  it('filters by mode and band and caps session count properly', () => {
     const session = buildWritingSession({
       modeFilter: 'connector',
+      bandFilter: '6.0',
       count: 5,
       rng: () => 0.42
     });
     expect(session).toHaveLength(5);
-    expect(session.every((q) => q.item.mode === 'connector')).toBe(true);
+    expect(session.every((q) => q.item.mode === 'connector' && q.item.band === '6.0')).toBe(true);
+  });
+
+  it('prioritizes wrong items, then unseen items, then oldest mastered items', () => {
+    const subset = WRITING_TASK2_ITEMS.slice(0, 6);
+    const history: WritingHistoryMap = {
+      [subset[0].id]: { attempts: 2, correct: 2, lastResult: 'correct', lastSeenAt: 300 },
+      [subset[1].id]: { attempts: 1, correct: 1, lastResult: 'correct', lastSeenAt: 100 },
+      [subset[2].id]: { attempts: 1, correct: 0, lastResult: 'wrong', lastSeenAt: 200 },
+      [subset[3].id]: { attempts: 2, correct: 1, lastResult: 'wrong', lastSeenAt: 400 }
+    };
+
+    const session = buildWritingSession({
+      items: subset,
+      modeFilter: 'all',
+      history,
+      count: 6,
+      rng: () => 0.5
+    });
+    const pickedIds = session.map((q) => q.item.id);
+
+    // First 2 must be wrong items
+    expect(new Set(pickedIds.slice(0, 2))).toEqual(new Set([subset[2].id, subset[3].id]));
+    // Next 2 must be unseen items
+    expect(new Set(pickedIds.slice(2, 4))).toEqual(new Set([subset[4].id, subset[5].id]));
+    // Last 2 must be mastered items ordered oldest -> newest
+    expect(pickedIds.slice(4, 6)).toEqual([subset[1].id, subset[0].id]);
   });
 
   it('shuffles sentence_build chunks away from the exact solved order', () => {
@@ -137,7 +280,8 @@ describe('writingTask2 logic', () => {
     ]);
     expect(summary).toEqual({ total: 3, correct: 2, accuracyPct: 67 });
 
-    const retry = buildWritingRetrySession([WRITING_TASK2_ITEMS[0], WRITING_TASK2_ITEMS[30]]);
+    const buildItem = WRITING_TASK2_ITEMS.find((i) => i.mode === 'sentence_build')!;
+    const retry = buildWritingRetrySession([WRITING_TASK2_ITEMS[0], buildItem]);
     expect(retry).toHaveLength(2);
     expect(retry[1].item.mode).toBe('sentence_build');
   });
