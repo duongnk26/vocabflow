@@ -28,6 +28,15 @@ import {
 } from '../domain/writingTask2';
 import { Task1VisualCard } from './Task1VisualCard';
 import {
+  buildDynamicFsrsGuidedPrompts,
+  evaluateGuidedWriting,
+  getLearnedFsrsCards,
+  readGuidedDrafts,
+  saveGuidedDraft,
+  type GuidedDraftMap,
+  type GuidedWritingEvaluation
+} from '../domain/writingGuided';
+import {
   computeWritingProgressStats,
   readWritingHistory,
   recordWritingItemResult,
@@ -37,10 +46,12 @@ import type {
   PracticeSessionInput,
   PracticeSessionRewardDelta
 } from '../domain/practiceMotivation';
-import type { AccentPreference, AudioSourcePreference } from '../types/vocab';
+import type { AccentPreference, AudioSourcePreference, EffectiveCard } from '../types/vocab';
+import { GuidedWriteArea } from './GuidedWriteArea';
 import { PracticeRewardBanner } from './PracticeRewardBanner';
 
 interface WritingTask2ViewProps {
+  cards?: EffectiveCard[];
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
   onCompleteSession?: (
@@ -56,7 +67,8 @@ const MODE_TABS: Array<{ id: WritingModeFilter; label: string }> = [
   { id: 'connector', label: 'Từ nối' },
   { id: 'avoid_repeat', label: 'Tránh lặp' },
   { id: 'sentence_build', label: 'Ghép câu' },
-  { id: 'task1_data', label: 'Task 1' }
+  { id: 'task1_data', label: 'Task 1' },
+  { id: 'guided_write', label: 'Tự viết câu' }
 ];
 const QUESTION_COUNTS = [5, 10, 15] as const;
 const BAND_TABS: Array<{ id: WritingBandFilter; label: string }> = [
@@ -160,6 +172,10 @@ function WritingHelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
               {
                 title: 'Task 1',
                 desc: 'Đọc nhanh biểu đồ hoặc bảng số liệu để chọn đúng động từ xu hướng, giới từ, câu Overview hoặc cách so sánh.'
+              },
+              {
+                title: 'Tự viết câu',
+                desc: 'Tự gõ 1–2 câu hoàn chỉnh có dùng từ mục tiêu (kéo từ thẻ FSRS đã học) hoặc bật chế độ Đề động FSRS để luyện không lặp.'
               }
             ].map((row) => (
               <div key={row.title} className="space-y-0.5">
@@ -186,6 +202,7 @@ function WritingHelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
 }
 
 export function WritingTask2View({
+  cards = [],
   accent,
   audioSource,
   onCompleteSession,
@@ -194,6 +211,7 @@ export function WritingTask2View({
 }: WritingTask2ViewProps) {
   const [modeFilter, setModeFilter] = useState<WritingModeFilter>('all');
   const [bandFilter, setBandFilter] = useState<WritingBandFilter>('all');
+  const [dynamicFsrsMode, setDynamicFsrsMode] = useState(false);
   const [questionCount, setQuestionCount] = useState<5 | 10 | 15>(10);
   const [sessionSeed, setSessionSeed] = useState(0);
   const [writingHistory, setWritingHistory] = useState<WritingHistoryMap>(() =>
@@ -202,6 +220,7 @@ export function WritingTask2View({
   const [sessionHistorySnapshot, setSessionHistorySnapshot] = useState<WritingHistoryMap>(() =>
     readWritingHistory()
   );
+  const [savedDrafts, setSavedDrafts] = useState<GuidedDraftMap>(() => readGuidedDrafts());
   const [retryQuestions, setRetryQuestions] = useState<WritingQuestion[] | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -209,6 +228,8 @@ export function WritingTask2View({
   const [selectedChoiceIdx, setSelectedChoiceIdx] = useState<number | null>(null);
   const [pickedChunkIndices, setPickedChunkIndices] = useState<number[]>([]);
   const [buildChecked, setBuildChecked] = useState(false);
+  const [guidedDraft, setGuidedDraft] = useState('');
+  const [guidedEvaluation, setGuidedEvaluation] = useState<GuidedWritingEvaluation | null>(null);
   const [isCurrentCorrect, setIsCurrentCorrect] = useState<boolean | null>(null);
 
   const [records, setRecords] = useState<WritingAnswerRecord[]>([]);
@@ -217,6 +238,11 @@ export function WritingTask2View({
   const [rewardDelta, setRewardDelta] = useState<PracticeSessionRewardDelta | null>(null);
   const sessionStartMsRef = useRef<number>(Date.now());
   const recordedSessionRef = useRef<boolean>(false);
+
+  const learnedFsrsCount = useMemo(() => getLearnedFsrsCards(cards).length, [cards]);
+  const canUseDynamicFsrs = learnedFsrsCount >= 2;
+  const effectiveDynamicFsrs =
+    modeFilter === 'guided_write' && dynamicFsrsMode && canUseDynamicFsrs;
 
   const filteredPool = useMemo(
     () =>
@@ -233,17 +259,30 @@ export function WritingTask2View({
     [filteredPool, writingHistory]
   );
 
-  const generated = useMemo(
-    () =>
-      buildWritingSession({
-        items: WRITING_ALL_ITEMS,
-        modeFilter,
-        bandFilter,
-        history: sessionHistorySnapshot,
-        count: questionCount
-      }),
-    [modeFilter, bandFilter, questionCount, sessionSeed, sessionHistorySnapshot]
-  );
+  const generated = useMemo<WritingQuestion[]>(() => {
+    if (effectiveDynamicFsrs) {
+      return buildDynamicFsrsGuidedPrompts(cards, questionCount).map((entry) => ({
+        item: entry.item,
+        targets: entry.targets
+      }));
+    }
+    return buildWritingSession({
+      items: WRITING_ALL_ITEMS,
+      modeFilter,
+      bandFilter,
+      history: sessionHistorySnapshot,
+      cards,
+      count: questionCount
+    });
+  }, [
+    cards,
+    effectiveDynamicFsrs,
+    modeFilter,
+    bandFilter,
+    questionCount,
+    sessionSeed,
+    sessionHistorySnapshot
+  ]);
 
   const questions = retryQuestions ?? generated;
   const isRetrySession = retryQuestions !== null;
@@ -263,6 +302,8 @@ export function WritingTask2View({
     setSelectedChoiceIdx(null);
     setPickedChunkIndices([]);
     setBuildChecked(false);
+    setGuidedDraft('');
+    setGuidedEvaluation(null);
     setIsCurrentCorrect(null);
     setRecords([]);
     setMissedItems([]);
@@ -284,9 +325,9 @@ export function WritingTask2View({
       startFreshSession();
       return;
     }
-    setRetryQuestions(buildWritingRetrySession(missedItems));
+    setRetryQuestions(buildWritingRetrySession(missedItems, Math.random, cards));
     resetProgress();
-  }, [missedItems, resetProgress, startFreshSession]);
+  }, [cards, missedItems, resetProgress, startFreshSession]);
 
   const recordOutcome = useCallback(
     (item: WritingItem, correct: boolean) => {
@@ -331,6 +372,20 @@ export function WritingTask2View({
     recordOutcome(currentQuestion.item, correct);
   }, [currentQuestion, isAnswered, pickedChunkIndices, recordOutcome]);
 
+  const handleCheckGuided = useCallback(() => {
+    if (!currentQuestion || !('targets' in currentQuestion) || isAnswered) return;
+    if (!guidedDraft.trim()) return;
+    const evaluation = evaluateGuidedWriting(guidedDraft, currentQuestion.targets);
+    setGuidedEvaluation(evaluation);
+    const nextDrafts = saveGuidedDraft(
+      currentQuestion.item.id,
+      guidedDraft,
+      evaluation.isPassed
+    );
+    setSavedDrafts(nextDrafts);
+    recordOutcome(currentQuestion.item, evaluation.isPassed);
+  }, [currentQuestion, guidedDraft, isAnswered, recordOutcome]);
+
   const handleSpeakSentence = useCallback(
     (text: string) => {
       void speakText(text, {
@@ -367,6 +422,8 @@ export function WritingTask2View({
       setSelectedChoiceIdx(null);
       setPickedChunkIndices([]);
       setBuildChecked(false);
+      setGuidedDraft('');
+      setGuidedEvaluation(null);
       setIsCurrentCorrect(null);
     }
   }, [currentIndex, isAnswered, isRetrySession, onCompleteSession, questions.length, summary.correct, summary.total]);
@@ -499,38 +556,62 @@ export function WritingTask2View({
 
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
-              {BAND_TABS.map((tab) => {
-                const active = !retryQuestions && bandFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setBandFilter(tab.id);
-                      setSessionHistorySnapshot(writingHistory);
-                      setRetryQuestions(null);
-                      resetProgress();
-                    }}
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
-                      active
-                        ? 'bg-indigo-600 text-white border-indigo-600'
-                        : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    {tab.id === 'all' ? tab.label : `Band ${tab.label}`}
-                  </button>
-                );
-              })}
+              {modeFilter === 'guided_write' ? (
+                <button
+                  type="button"
+                  disabled={!canUseDynamicFsrs}
+                  onClick={() => {
+                    setDynamicFsrsMode((v) => !v);
+                    setRetryQuestions(null);
+                    setSessionSeed((s) => s + 1);
+                    resetProgress();
+                  }}
+                  className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap border transition active:scale-95 disabled:opacity-50 ${
+                    effectiveDynamicFsrs
+                      ? 'bg-teal-600 text-white border-teal-600'
+                      : 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800/60'
+                  }`}
+                >
+                  {canUseDynamicFsrs
+                    ? `${effectiveDynamicFsrs ? '✓ ' : ''}Đề động FSRS (${learnedFsrsCount} từ)`
+                    : 'Đề động FSRS (cần học ≥ 2 từ)'}
+                </button>
+              ) : (
+                BAND_TABS.map((tab) => {
+                  const active = !retryQuestions && bandFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setBandFilter(tab.id);
+                        setSessionHistorySnapshot(writingHistory);
+                        setRetryQuestions(null);
+                        resetProgress();
+                      }}
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
+                        active
+                          ? 'bg-indigo-600 text-white border-indigo-600'
+                          : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      {tab.id === 'all' ? tab.label : `Band ${tab.label}`}
+                    </button>
+                  );
+                })
+              )}
             </div>
 
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0 tabular-nums">
-              Đã thuộc {progressStats.mastered}/{progressStats.total}
-              {progressStats.missed > 0 && (
-                <span className="text-rose-600 dark:text-rose-400 font-bold">
-                  {' '}· {progressStats.missed} cần ôn
-                </span>
-              )}
-            </span>
+            {!effectiveDynamicFsrs && (
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0 tabular-nums">
+                Đã thuộc {progressStats.mastered}/{progressStats.total}
+                {progressStats.missed > 0 && (
+                  <span className="text-rose-600 dark:text-rose-400 font-bold">
+                    {' '}· {progressStats.missed} cần ôn
+                  </span>
+                )}
+              </span>
+            )}
           </div>
 
           <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
@@ -679,7 +760,7 @@ export function WritingTask2View({
                 })}
               </div>
               );
-            })() : (
+            })() : 'shuffledChunkIndices' in currentQuestion ? (
               <SentenceBuildArea
                 question={currentQuestion as WritingBuildQuestion}
                 pickedIndices={pickedChunkIndices}
@@ -689,10 +770,25 @@ export function WritingTask2View({
                 onResetChunks={() => setPickedChunkIndices([])}
                 onCheck={handleCheckBuild}
               />
+            ) : (
+              <GuidedWriteArea
+                question={currentQuestion}
+                draft={guidedDraft}
+                previousDraft={savedDrafts[currentQuestion.item.id]}
+                isAnswered={isAnswered}
+                evaluation={guidedEvaluation}
+                onChangeDraft={setGuidedDraft}
+                onCheck={handleCheckGuided}
+              />
             )}
 
             {/* Instant Feedback */}
-            {isAnswered && (
+            {isAnswered && (() => {
+              const sampleText =
+                currentQuestion.item.mode === 'guided_write'
+                  ? currentQuestion.item.sampleAnswerEn
+                  : currentQuestion.item.fullSentenceEn;
+              return (
               <div
                 className={`p-4 rounded-2xl border space-y-2.5 ${
                   isCurrentCorrect
@@ -708,11 +804,17 @@ export function WritingTask2View({
                         : 'text-rose-700 dark:text-rose-300'
                     }`}
                   >
-                    {isCurrentCorrect ? 'Chính xác!' : 'Chưa đúng — xem câu chuẩn:'}
+                    {currentQuestion.item.mode === 'guided_write'
+                      ? isCurrentCorrect
+                        ? 'Đạt yêu cầu! Tham khảo câu mẫu:'
+                        : 'Chưa đủ tiêu chí — tham khảo câu mẫu:'
+                      : isCurrentCorrect
+                        ? 'Chính xác!'
+                        : 'Chưa đúng — xem câu chuẩn:'}
                   </span>
                   <button
                     type="button"
-                    onClick={() => handleSpeakSentence(currentQuestion.item.fullSentenceEn)}
+                    onClick={() => handleSpeakSentence(sampleText)}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-95"
                   >
                     <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -720,8 +822,16 @@ export function WritingTask2View({
                   </button>
                 </div>
 
+                {currentQuestion.item.mode === 'guided_write' && guidedEvaluation && (
+                  <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    {guidedEvaluation.matchedTargets.length > 0
+                      ? `Đã dùng từ mục tiêu: ${guidedEvaluation.matchedTargets.join(', ')}`
+                      : 'Chưa nhận diện được từ mục tiêu trong câu.'}
+                  </p>
+                )}
+
                 <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
-                  {currentQuestion.item.fullSentenceEn}
+                  {sampleText}
                 </p>
 
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -736,7 +846,8 @@ export function WritingTask2View({
                   {currentIndex + 1 >= questions.length ? 'Xem kết quả' : 'Câu tiếp theo →'}
                 </button>
               </div>
-            )}
+              );
+            })()}
           </div>
         ) : null}
       </div>

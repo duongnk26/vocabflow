@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildDynamicFsrsGuidedPrompts,
+  evaluateGuidedWriting,
+  GUIDED_TOPIC_TAG_MAP,
+  readGuidedDrafts,
+  resolveGuidedTargets,
+  saveGuidedDraft,
+  WRITING_DRAFTS_STORAGE_KEY,
+  type GuidedTopicId
+} from '../src/domain/writingGuided';
+import {
   computeWritingProgressStats,
   readWritingHistory,
   recordWritingItemResult,
@@ -16,6 +26,7 @@ import {
   filterWritingItems,
   formatChunkForDisplay,
   WRITING_ALL_ITEMS,
+  WRITING_GUIDED_ITEMS,
   WRITING_TASK1_ITEMS,
   WRITING_TASK2_ITEMS,
   type Task1Focus,
@@ -25,6 +36,7 @@ import {
   type WritingChoiceItem,
   type WritingChoiceQuestion
 } from '../src/domain/writingTask2';
+import type { EffectiveCard } from '../src/types/vocab';
 
 function createMemoryStorage(initial: Record<string, string> = {}): Storage {
   const data = new Map<string, string>(Object.entries(initial));
@@ -78,8 +90,9 @@ describe('writingTask2 data integrity', () => {
     for (const item of WRITING_TASK2_ITEMS) {
       expect(item.band).toBeDefined();
       expect(validBands.has(item.band!)).toBe(true);
-      expect(item.fullSentenceEn.trim().length).toBeGreaterThan(10);
       expect(item.explainVi.trim().length).toBeGreaterThan(8);
+      if (item.mode === 'guided_write') continue;
+      expect(item.fullSentenceEn.trim().length).toBeGreaterThan(10);
 
       if (item.mode === 'sentence_build') {
         expect(item.chunks.length).toBeGreaterThanOrEqual(5);
@@ -129,8 +142,8 @@ describe('writingTask1 data integrity', () => {
       expect(ids.has(`w-t1-${String(i).padStart(2, '0')}`)).toBe(true);
     }
 
-    expect(WRITING_ALL_ITEMS).toHaveLength(135);
-    expect(new Set(WRITING_ALL_ITEMS.map((i) => i.id)).size).toBe(135);
+    expect(WRITING_ALL_ITEMS).toHaveLength(160);
+    expect(new Set(WRITING_ALL_ITEMS.map((i) => i.id)).size).toBe(160);
   });
 
   it('balances bands evenly and covers all focus types and visual types with valid data', () => {
@@ -355,5 +368,157 @@ describe('writingTask2 logic', () => {
     const retry = buildWritingRetrySession([WRITING_TASK2_ITEMS[0], buildItem]);
     expect(retry).toHaveLength(2);
     expect(retry[1].item.mode).toBe('sentence_build');
+  });
+});
+
+function makeMockCard(overrides: Partial<EffectiveCard> & Pick<EffectiveCard, 'id' | 'word' | 'tag'>): EffectiveCard {
+  return {
+    deck: 'ielts4to6',
+    meaning: 'nghĩa mẫu',
+    ipa: '',
+    pos: 'n',
+    exampleEn: '',
+    exampleVi: '',
+    repetitions: 2,
+    interval: 6,
+    easeFactor: 2.5,
+    nextReview: 0,
+    lastReviewed: 1000,
+    lapses: 0,
+    isNew: false,
+    isSuspended: false,
+    ...overrides
+  } as EffectiveCard;
+}
+
+describe('writingGuided data integrity & logic', () => {
+  it('contains 25 unique guided prompts covering all 9 IELTS topics and passing sample answers', () => {
+    expect(WRITING_GUIDED_ITEMS).toHaveLength(25);
+    const ids = new Set(WRITING_GUIDED_ITEMS.map((i) => i.id));
+    expect(ids.size).toBe(25);
+
+    const topics = new Set<GuidedTopicId>();
+    const bandCounts: Record<WritingBand, number> = { '4.5': 0, '5.5': 0, '6.0': 0 };
+
+    for (const item of WRITING_GUIDED_ITEMS) {
+      expect(item.mode).toBe('guided_write');
+      expect(item.fallbackTargets).toHaveLength(3);
+      topics.add(item.topicId);
+      bandCounts[item.band!] += 1;
+
+      const fallbackTargets = item.fallbackTargets.map((text) => ({
+        text,
+        source: 'suggested' as const,
+        matchCandidates: [text]
+      }));
+      const evalResult = evaluateGuidedWriting(item.sampleAnswerEn, fallbackTargets);
+      expect(evalResult.isPassed).toBe(true);
+    }
+
+    expect(topics.size).toBe(9);
+    expect(bandCounts).toEqual({ '4.5': 8, '5.5': 9, '6.0': 8 });
+  });
+
+  it('pulls up to 2 learned FSRS cards for the matching topic and fills with fallback targets', () => {
+    const item = WRITING_GUIDED_ITEMS.find((i) => i.topicId === 'education')!;
+    const cards = [
+      makeMockCard({
+        id: 'c1',
+        word: 'tuition fee',
+        tag: GUIDED_TOPIC_TAG_MAP.education,
+        collocations: ['high tuition fees'],
+        meaning: 'học phí',
+        lapses: 2
+      }),
+      makeMockCard({
+        id: 'c2',
+        word: 'curriculum',
+        tag: GUIDED_TOPIC_TAG_MAP.education,
+        meaning: 'chương trình học',
+        lapses: 1
+      }),
+      makeMockCard({
+        id: 'c3',
+        word: 'solar panel',
+        tag: GUIDED_TOPIC_TAG_MAP.environment,
+        meaning: 'tấm pin mặt trời'
+      })
+    ];
+
+    const targets = resolveGuidedTargets(item, cards, () => 0.2);
+    expect(targets).toHaveLength(3);
+    expect(targets[0].source).toBe('fsrs');
+    expect(targets[1].source).toBe('fsrs');
+    expect(targets[2].source).toBe('suggested');
+    expect(targets.some((t) => t.text === 'high tuition fees' || t.text === 'curriculum')).toBe(true);
+  });
+
+  it('evaluates guided writing with word count, target inflection matching, and punctuation', () => {
+    const targets = [
+      {
+        text: 'reduce waste',
+        source: 'suggested' as const,
+        matchCandidates: ['reduce waste']
+      }
+    ];
+
+    // Too short
+    expect(evaluateGuidedWriting('We reduce waste.', targets).isPassed).toBe(false);
+    // Missing punctuation
+    expect(
+      evaluateGuidedWriting(
+        'Many local families try to reduce waste every single day at home',
+        targets
+      ).isPassed
+    ).toBe(false);
+    // Missing target word
+    expect(
+      evaluateGuidedWriting(
+        'Many local families try to protect nature every single day at home.',
+        targets
+      ).isPassed
+    ).toBe(false);
+    // Inflected target passes ("reduced waste")
+    const passed = evaluateGuidedWriting(
+      'Many local families successfully reduced waste by bringing reusable bags to the market.',
+      targets
+    );
+    expect(passed.isPassed).toBe(true);
+    expect(passed.matchedTargets).toEqual(['reduce waste']);
+  });
+
+  it('generates dynamic FSRS prompts only when at least 2 learned cards exist', () => {
+    expect(buildDynamicFsrsGuidedPrompts([], 5)).toEqual([]);
+    expect(
+      buildDynamicFsrsGuidedPrompts(
+        [makeMockCard({ id: 'only1', word: 'emission', tag: GUIDED_TOPIC_TAG_MAP.environment })],
+        5
+      )
+    ).toEqual([]);
+
+    const cards = [
+      makeMockCard({ id: 'a', word: 'emission', tag: GUIDED_TOPIC_TAG_MAP.environment, lapses: 2 }),
+      makeMockCard({ id: 'b', word: 'commuter', tag: GUIDED_TOPIC_TAG_MAP.cities, lapses: 1 }),
+      makeMockCard({ id: 'c', word: 'curriculum', tag: GUIDED_TOPIC_TAG_MAP.education })
+    ];
+    const dynamic = buildDynamicFsrsGuidedPrompts(cards, 4, () => 0.3);
+    expect(dynamic).toHaveLength(4);
+    expect(dynamic[0].item.isDynamicFsrs).toBe(true);
+    expect(dynamic[0].targets.every((t) => t.source === 'fsrs')).toBe(true);
+  });
+
+  it('saves and reads guided drafts safely', () => {
+    expect(readGuidedDrafts(createMemoryStorage({ [WRITING_DRAFTS_STORAGE_KEY]: '{broken' }))).toEqual(
+      {}
+    );
+    const storage = createMemoryStorage();
+    saveGuidedDraft('w-gde-01', 'Learning English helps students get better jobs abroad.', true, 5000, storage);
+    expect(readGuidedDrafts(storage)).toEqual({
+      'w-gde-01': {
+        text: 'Learning English helps students get better jobs abroad.',
+        updatedAt: 5000,
+        passed: true
+      }
+    });
   });
 });

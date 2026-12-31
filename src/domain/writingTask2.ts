@@ -1,8 +1,20 @@
 import rawItems from '../data/writingTask2.json';
 import rawTask1Items from '../data/writingTask1.json';
+import rawGuidedItems from '../data/writingGuided.json';
+import type { EffectiveCard } from '../types/vocab';
+import {
+  resolveGuidedTargets,
+  type GuidedTargetWord,
+  type WritingGuidedItem
+} from './writingGuided';
 import type { WritingHistoryMap } from './writingProgress';
 
-export type WritingMode = 'connector' | 'avoid_repeat' | 'sentence_build' | 'task1_data';
+export type WritingMode =
+  | 'connector'
+  | 'avoid_repeat'
+  | 'sentence_build'
+  | 'task1_data'
+  | 'guided_write';
 export type WritingModeFilter = 'all' | WritingMode;
 export type WritingBand = '4.5' | '5.5' | '6.0';
 export type WritingBandFilter = 'all' | WritingBand;
@@ -66,7 +78,11 @@ export interface WritingBuildItem {
 }
 
 export type WritingChoiceLikeItem = WritingChoiceItem | WritingTask1Item;
-export type WritingItem = WritingChoiceItem | WritingBuildItem | WritingTask1Item;
+export type WritingItem =
+  | WritingChoiceItem
+  | WritingBuildItem
+  | WritingTask1Item
+  | WritingGuidedItem;
 
 export interface WritingBuildQuestion {
   item: WritingBuildItem;
@@ -79,7 +95,15 @@ export interface WritingChoiceQuestion {
   correctIndex: number;
 }
 
-export type WritingQuestion = WritingChoiceQuestion | WritingBuildQuestion;
+export interface WritingGuidedQuestion {
+  item: WritingGuidedItem;
+  targets: GuidedTargetWord[];
+}
+
+export type WritingQuestion =
+  | WritingChoiceQuestion
+  | WritingBuildQuestion
+  | WritingGuidedQuestion;
 
 export interface WritingAnswerRecord {
   itemId: string;
@@ -97,7 +121,8 @@ export const WRITING_MODE_META: Record<WritingMode, { label: string }> = {
   connector: { label: 'Từ nối' },
   avoid_repeat: { label: 'Tránh lặp' },
   sentence_build: { label: 'Ghép câu' },
-  task1_data: { label: 'Task 1' }
+  task1_data: { label: 'Task 1' },
+  guided_write: { label: 'Tự viết câu' }
 };
 
 export const TASK1_FOCUS_META: Record<Task1Focus, { label: string }> = {
@@ -109,7 +134,12 @@ export const TASK1_FOCUS_META: Record<Task1Focus, { label: string }> = {
 
 export const WRITING_TASK2_ITEMS: WritingItem[] = rawItems as WritingItem[];
 export const WRITING_TASK1_ITEMS: WritingTask1Item[] = rawTask1Items as WritingTask1Item[];
-export const WRITING_ALL_ITEMS: WritingItem[] = [...WRITING_TASK2_ITEMS, ...WRITING_TASK1_ITEMS];
+export const WRITING_GUIDED_ITEMS: WritingGuidedItem[] = rawGuidedItems as WritingGuidedItem[];
+export const WRITING_ALL_ITEMS: WritingItem[] = [
+  ...WRITING_TASK2_ITEMS,
+  ...WRITING_TASK1_ITEMS,
+  ...WRITING_GUIDED_ITEMS
+];
 
 function seededShuffle<T>(arr: readonly T[], rng: () => number = Math.random): T[] {
   const copy = [...arr];
@@ -167,9 +197,16 @@ export function buildShuffledChoiceQuestion(
   };
 }
 
-function toQuestion(item: WritingItem, rng: () => number = Math.random): WritingQuestion {
+function toQuestion(
+  item: WritingItem,
+  rng: () => number = Math.random,
+  cards: readonly EffectiveCard[] = []
+): WritingQuestion {
   if (item.mode === 'sentence_build') {
     return { item, shuffledChunkIndices: buildShuffledChunkIndices(item, rng) };
+  }
+  if (item.mode === 'guided_write') {
+    return { item, targets: resolveGuidedTargets(item, cards, rng) };
   }
   return buildShuffledChoiceQuestion(item, rng);
 }
@@ -192,6 +229,7 @@ export function buildWritingSession(params: {
   modeFilter: WritingModeFilter;
   bandFilter?: WritingBandFilter;
   history?: WritingHistoryMap;
+  cards?: readonly EffectiveCard[];
   count: number;
   rng?: () => number;
 }): WritingQuestion[] {
@@ -200,6 +238,7 @@ export function buildWritingSession(params: {
     modeFilter,
     bandFilter = 'all',
     history,
+    cards = [],
     count,
     rng = Math.random
   } = params;
@@ -231,14 +270,15 @@ export function buildWritingSession(params: {
     picked = [...missedOrdered, ...unseenOrdered, ...masteredOrdered].slice(0, targetCount);
   }
 
-  return picked.map((item) => toQuestion(item, rng));
+  return picked.map((item) => toQuestion(item, rng, cards));
 }
 
 export function buildWritingRetrySession(
   missedItems: readonly WritingItem[],
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  cards: readonly EffectiveCard[] = []
 ): WritingQuestion[] {
-  return missedItems.map((item) => toQuestion(item, rng));
+  return missedItems.map((item) => toQuestion(item, rng, cards));
 }
 
 export function evaluateWritingChoice(

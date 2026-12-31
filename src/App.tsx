@@ -418,6 +418,7 @@ export function App() {
 
           {activeTab === 'practice' && activePracticeDrill === 'writing' && (
             <WritingTask2View
+              cards={store.cards}
               accent={store.settings.accent}
               audioSource={store.settings.audioSource}
               onCompleteSession={(result) => handlePracticeComplete('writing', result)}
