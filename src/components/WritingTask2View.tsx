@@ -598,7 +598,7 @@ export function WritingTask2View({
                       setRetryQuestions(null);
                       resetProgress();
                     }}
-                    className={`w-7 h-7 rounded-lg text-[11px] font-bold tabular-nums transition ${
+                    className={`min-w-[36px] h-9 px-2 rounded-xl text-xs font-bold tabular-nums transition ${
                       active
                         ? 'bg-amber-500 text-white'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
@@ -623,7 +623,7 @@ export function WritingTask2View({
                     setSessionSeed((s) => s + 1);
                     resetProgress();
                   }}
-                  className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap border transition active:scale-95 disabled:opacity-50 ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap border transition active:scale-95 disabled:opacity-50 ${
                     effectiveDynamicFsrs
                       ? 'bg-teal-600 text-white border-teal-600'
                       : 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800/60'
@@ -646,7 +646,7 @@ export function WritingTask2View({
                         setRetryQuestions(null);
                         resetProgress();
                       }}
-                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
                         active
                           ? 'bg-indigo-600 text-white border-indigo-600'
                           : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'

@@ -78,9 +78,20 @@ export interface ParagraphDraftEntry {
 
 export type ParagraphDraftMap = Record<string, ParagraphDraftEntry>;
 
+export interface ParagraphWipEntry {
+  inputMode: 'peel' | 'freeform';
+  slots: PeelSlots;
+  freeformText: string;
+  updatedAt: number;
+}
+
+export type ParagraphWipMap = Record<string, ParagraphWipEntry>;
+
 export const WRITING_PARAGRAPH_ITEMS = rawParagraphs as WritingParagraphItem[];
 export const PARAGRAPH_DRAFTS_STORAGE_KEY = 'vf_writing_paragraph_drafts_v1';
+export const PARAGRAPH_WIP_STORAGE_KEY = 'vf_writing_paragraph_wip_v1';
 export const MAX_PARAGRAPH_DRAFT_LEN = 1500;
+const MAX_PEEL_SLOT_LEN = 400;
 export const TASK1_FSRS_TAG = 'IELTS: Task 1 — Trends & Proportions';
 
 export const EMPTY_PEEL_SLOTS: PeelSlots = {
@@ -614,5 +625,117 @@ export function saveParagraphDraft(
       // Ignore quota errors on restricted storage
     }
   }
+  return next;
+}
+
+export function splitTextIntoPeelSlots(text: string): PeelSlots {
+  const cleaned = text.trim();
+  if (!cleaned) return { ...EMPTY_PEEL_SLOTS };
+
+  const sentences = cleaned
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (sentences.length === 0) return { ...EMPTY_PEEL_SLOTS };
+
+  return {
+    point: sentences[0] ?? '',
+    explain: sentences[1] ?? '',
+    example: sentences[2] ?? '',
+    link: sentences.length >= 4 ? sentences.slice(3).join(' ') : ''
+  };
+}
+
+function normalizePeelSlots(raw: unknown): PeelSlots {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ...EMPTY_PEEL_SLOTS };
+  }
+  const obj = raw as Partial<Record<keyof PeelSlots, unknown>>;
+  return {
+    point: typeof obj.point === 'string' ? obj.point.slice(0, MAX_PEEL_SLOT_LEN) : '',
+    explain: typeof obj.explain === 'string' ? obj.explain.slice(0, MAX_PEEL_SLOT_LEN) : '',
+    example: typeof obj.example === 'string' ? obj.example.slice(0, MAX_PEEL_SLOT_LEN) : '',
+    link: typeof obj.link === 'string' ? obj.link.slice(0, MAX_PEEL_SLOT_LEN) : ''
+  };
+}
+
+function writeParagraphWips(map: ParagraphWipMap): void {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(PARAGRAPH_WIP_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore quota errors on restricted storage
+  }
+}
+
+export function readParagraphWips(): ParagraphWipMap {
+  if (typeof window === 'undefined' || !window.localStorage) return {};
+  try {
+    const raw = window.localStorage.getItem(PARAGRAPH_WIP_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out: ParagraphWipMap = {};
+    for (const [id, entry] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      const rec = entry as Partial<ParagraphWipEntry>;
+      const inputMode = rec.inputMode === 'freeform' ? 'freeform' : 'peel';
+      const slots = normalizePeelSlots(rec.slots);
+      const freeformText =
+        typeof rec.freeformText === 'string'
+          ? rec.freeformText.slice(0, MAX_PARAGRAPH_DRAFT_LEN)
+          : '';
+      out[id] = {
+        inputMode,
+        slots,
+        freeformText,
+        updatedAt: typeof rec.updatedAt === 'number' ? rec.updatedAt : Date.now()
+      };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function saveParagraphWip(
+  itemId: string,
+  entry: Omit<ParagraphWipEntry, 'updatedAt'>,
+  nowMs: number = Date.now()
+): ParagraphWipMap {
+  const current = readParagraphWips();
+  const slots = normalizePeelSlots(entry.slots);
+  const freeformText = entry.freeformText.slice(0, MAX_PARAGRAPH_DRAFT_LEN);
+  const hasContent =
+    composePeelParagraph(slots).length > 0 || freeformText.trim().length > 0;
+
+  if (!hasContent) {
+    if (!(itemId in current)) return current;
+    const next = { ...current };
+    delete next[itemId];
+    writeParagraphWips(next);
+    return next;
+  }
+
+  const next: ParagraphWipMap = {
+    ...current,
+    [itemId]: {
+      inputMode: entry.inputMode === 'freeform' ? 'freeform' : 'peel',
+      slots,
+      freeformText,
+      updatedAt: nowMs
+    }
+  };
+  writeParagraphWips(next);
+  return next;
+}
+
+export function clearParagraphWip(itemId: string): ParagraphWipMap {
+  const current = readParagraphWips();
+  if (!(itemId in current)) return current;
+  const next = { ...current };
+  delete next[itemId];
+  writeParagraphWips(next);
   return next;
 }

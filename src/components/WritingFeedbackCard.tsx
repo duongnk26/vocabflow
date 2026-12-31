@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  ArrowRight,
   CheckCircle2,
   ChevronDown,
   Lightbulb,
@@ -150,14 +149,23 @@ export function WritingFeedbackCard({
             {feedback.sentenceUpgrades.map((up, idx) => (
               <div
                 key={idx}
-                className="rounded-xl bg-white/90 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 p-2.5 space-y-1"
+                className="rounded-xl bg-white/90 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 p-2.5 space-y-1.5"
               >
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 line-through leading-snug">
-                  {up.original}
-                </p>
-                <div className="flex items-start gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 leading-snug">
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{up.upgraded}</span>
+                <div className="flex items-start gap-2">
+                  <span className="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-extrabold text-slate-600 dark:text-slate-300 shrink-0 mt-0.5">
+                    Gốc
+                  </span>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                    {up.original}
+                  </p>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0 mt-0.5">
+                    Nâng cấp
+                  </span>
+                  <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-200 leading-snug">
+                    {up.upgraded}
+                  </p>
                 </div>
                 {up.reasonVi && (
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">

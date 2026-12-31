@@ -26,6 +26,7 @@ import {
 } from '../domain/writingFeedback';
 import {
   analyzeParagraphOffline,
+  clearParagraphWip,
   composePeelParagraph,
   countParagraphSentences,
   countParagraphWords,
@@ -35,8 +36,11 @@ import {
   MAX_PARAGRAPH_DRAFT_LEN,
   PEEL_STEP_META,
   readParagraphDrafts,
+  readParagraphWips,
   resolveParagraphTargets,
   saveParagraphDraft,
+  saveParagraphWip,
+  splitTextIntoPeelSlots,
   WRITING_PARAGRAPH_ITEMS,
   type OfflineParagraphAnalysis,
   type ParagraphDraftMap,
@@ -116,6 +120,7 @@ export function ParagraphWriteView({
   const [showPrevDraft, setShowPrevDraft] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showPortfolio, setShowPortfolio] = useState(false);
+  const [showOfflineDetails, setShowOfflineDetails] = useState(true);
   const [revisingFrom, setRevisingFrom] = useState<ParagraphRevisionSnapshot | null>(null);
   const [drafts, setDrafts] = useState<ParagraphDraftMap>(() => readParagraphDrafts());
   const [portfolio, setPortfolio] = useState<WritingPortfolioMap>(() => readWritingPortfolio());
@@ -125,6 +130,9 @@ export function ParagraphWriteView({
 
   const rewardedIdsRef = useRef<Set<string>>(new Set());
   const promptStartMsRef = useRef<number>(Date.now());
+  const analysisSectionRef = useRef<HTMLElement | null>(null);
+  const aiFeedbackRef = useRef<HTMLDivElement | null>(null);
+  const hydratedItemIdRef = useRef<string | null>(null);
 
   const filteredItems = useMemo(
     () => filterParagraphItems(WRITING_PARAGRAPH_ITEMS, taskFilter, bandFilter),
@@ -182,16 +190,41 @@ export function ParagraphWriteView({
     };
   }, []);
 
+  // Hydrate WIP draft whenever active prompt changes
+  const currentItemId = currentItem?.id ?? null;
+  useEffect(() => {
+    if (!currentItemId) {
+      hydratedItemIdRef.current = null;
+      return;
+    }
+    const wip = readParagraphWips()[currentItemId];
+    if (wip) {
+      setInputMode(wip.inputMode);
+      setSlots(wip.slots);
+      setFreeformText(wip.freeformText);
+    } else {
+      setInputMode('peel');
+      setSlots({ ...EMPTY_PEEL_SLOTS });
+      setFreeformText('');
+    }
+    hydratedItemIdRef.current = currentItemId;
+  }, [currentItemId]);
+
+  // Auto-save WIP draft for the currently hydrated prompt
+  useEffect(() => {
+    if (!currentItemId || hydratedItemIdRef.current !== currentItemId) return;
+    saveParagraphWip(currentItemId, { inputMode, slots, freeformText });
+  }, [currentItemId, inputMode, slots, freeformText]);
+
   const resetEditor = useCallback(() => {
     stopSpeaking();
-    setSlots({ ...EMPTY_PEEL_SLOTS });
-    setFreeformText('');
     setAnalysis(null);
     setAiFeedback(null);
     setAiLoading(false);
     setAiError(null);
     setShowSample(false);
     setShowPrevDraft(false);
+    setShowOfflineDetails(true);
     setRevisingFrom(null);
     setTimerSec(SOFT_TIMER_SEC);
     setTimerRunning(false);
@@ -215,6 +248,8 @@ export function ParagraphWriteView({
       if (nextMode === 'freeform' && !freeformText.trim()) {
         const composed = composePeelParagraph(slots);
         if (composed) setFreeformText(composed);
+      } else if (nextMode === 'peel' && !composePeelParagraph(slots) && freeformText.trim()) {
+        setSlots(splitTextIntoPeelSlots(freeformText));
       }
       setInputMode(nextMode);
     },
@@ -246,6 +281,7 @@ export function ParagraphWriteView({
 
     const result = analyzeParagraphOffline(trimmed, currentItem, targets);
     setAnalysis(result);
+    setShowOfflineDetails(true);
     setAiFeedback(null);
     setAiError(null);
     setTimerRunning(false);
@@ -257,6 +293,7 @@ export function ParagraphWriteView({
       result.passedCount
     );
     setDrafts(nextDrafts);
+    clearParagraphWip(currentItem.id);
 
     const { portfolio: nextPortfolio } = recordParagraphRevision({
       itemId: currentItem.id,
@@ -265,6 +302,10 @@ export function ParagraphWriteView({
     });
     setPortfolio(nextPortfolio);
     setRevisingFrom(null);
+
+    window.requestAnimationFrame(() => {
+      analysisSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     if (result.isPassed && !rewardedIdsRef.current.has(currentItem.id)) {
       rewardedIdsRef.current.add(currentItem.id);
@@ -304,8 +345,12 @@ export function ParagraphWriteView({
         visual: currentItem.visual
       });
       setAiFeedback(result);
+      setShowOfflineDetails(false);
       const nextPortfolio = attachAiFeedbackToLatestRevision(currentItem.id, result);
       setPortfolio(nextPortfolio);
+      window.requestAnimationFrame(() => {
+        aiFeedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     } catch (err) {
       const msg =
         err instanceof WritingFeedbackError
@@ -390,7 +435,7 @@ export function ParagraphWriteView({
               setShowPortfolio(false);
             }}
             aria-expanded={showFilters}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap transition active:scale-95 min-w-0 ${
+            className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap transition active:scale-95 min-w-0 ${
               hasActiveFilter || showFilters
                 ? 'bg-indigo-600 text-white border-indigo-600'
                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
@@ -413,7 +458,7 @@ export function ParagraphWriteView({
                 setShowFilters(false);
               }}
               aria-expanded={showPortfolio}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap transition active:scale-95 ${
+              className={`inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap transition active:scale-95 ${
                 showPortfolio
                   ? 'bg-indigo-600 text-white border-indigo-600'
                   : 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/70'
@@ -429,7 +474,7 @@ export function ParagraphWriteView({
                 type="button"
                 onClick={() => handleSelectPrompt(safeIndex - 1)}
                 aria-label="Đề trước"
-                className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95"
+                className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -440,7 +485,7 @@ export function ParagraphWriteView({
                 type="button"
                 onClick={() => handleSelectPrompt(safeIndex + 1)}
                 aria-label="Đề tiếp"
-                className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95"
+                className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95"
               >
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -624,8 +669,8 @@ export function ParagraphWriteView({
           </div>
 
           {/* Soft 7-minute timer */}
-          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-700">
-            <Clock className="w-3 h-3 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+          <div className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-slate-100 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-700">
+            <Clock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
             <span
               className={`text-[11px] font-bold tabular-nums ${
                 timerSec === 0
@@ -639,12 +684,12 @@ export function ParagraphWriteView({
               type="button"
               onClick={() => setTimerRunning((v) => !v)}
               aria-label={timerRunning ? 'Tạm dừng đồng hồ' : 'Bắt đầu đồng hồ gợi ý'}
-              className="p-0.5 text-slate-500 hover:text-indigo-600 dark:text-slate-400"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-800 transition active:scale-95"
             >
               {timerRunning ? (
-                <Pause className="w-3 h-3" aria-hidden="true" />
+                <Pause className="w-3.5 h-3.5" aria-hidden="true" />
               ) : (
-                <Play className="w-3 h-3" aria-hidden="true" />
+                <Play className="w-3.5 h-3.5" aria-hidden="true" />
               )}
             </button>
             <button
@@ -654,9 +699,9 @@ export function ParagraphWriteView({
                 setTimerSec(SOFT_TIMER_SEC);
               }}
               aria-label="Đặt lại đồng hồ"
-              className="p-0.5 text-slate-500 hover:text-indigo-600 dark:text-slate-400"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-800 transition active:scale-95"
             >
-              <RotateCcw className="w-3 h-3" aria-hidden="true" />
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -950,9 +995,16 @@ export function ParagraphWriteView({
             </span>
           </div>
 
-          <span className="text-slate-400 dark:text-slate-500">
-            {activeText.length}/{MAX_PARAGRAPH_DRAFT_LEN}
-          </span>
+          <div className="flex items-center gap-2">
+            {activeText.trim().length > 0 && !analysis && (
+              <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                Đã lưu nháp
+              </span>
+            )}
+            <span className="text-slate-400 dark:text-slate-500">
+              {activeText.length}/{MAX_PARAGRAPH_DRAFT_LEN}
+            </span>
+          </div>
         </div>
 
         <button
@@ -970,7 +1022,10 @@ export function ParagraphWriteView({
 
       {/* Offline 4-Criteria Analysis Result */}
       {analysis && (
-        <section className="rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-3 shadow-sm">
+        <section
+          ref={analysisSectionRef}
+          className="rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-3 shadow-sm scroll-mt-3"
+        >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               {analysis.isPassed ? (
@@ -1043,49 +1098,68 @@ export function ParagraphWriteView({
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-2">
-            {analysis.criteria.map((criterion) => (
-              <div
-                key={criterion.key}
-                className={`rounded-2xl border p-3 space-y-1 ${
-                  criterion.passed
-                    ? 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-200/80 dark:border-emerald-800/60'
-                    : 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-200/80 dark:border-amber-800/60'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold ${
-                        criterion.passed
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-amber-500 text-white'
-                      }`}
-                    >
-                      {criterion.shortLabel}
-                    </span>
-                    <span className="text-xs font-extrabold text-slate-900 dark:text-white">
-                      {criterion.labelVi}
+          {aiFeedback && (
+            <button
+              type="button"
+              onClick={() => setShowOfflineDetails((v) => !v)}
+              aria-expanded={showOfflineDetails}
+              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300 transition active:scale-[0.99]"
+            >
+              <span>Chi tiết 4 tiêu chí offline ({analysis.passedCount}/4)</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${showOfflineDetails ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+          )}
+
+          {(!aiFeedback || showOfflineDetails) && (
+            <div className="grid grid-cols-1 gap-2">
+              {analysis.criteria.map((criterion) => (
+                <div
+                  key={criterion.key}
+                  className={`rounded-2xl border p-3 space-y-1 ${
+                    criterion.passed
+                      ? 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-200/80 dark:border-emerald-800/60'
+                      : 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-200/80 dark:border-amber-800/60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold ${
+                          criterion.passed
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-amber-500 text-white'
+                        }`}
+                      >
+                        {criterion.shortLabel}
+                      </span>
+                      <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+                        {criterion.labelVi}
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+                      {criterion.summaryVi}
                     </span>
                   </div>
-                  <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 tabular-nums">
-                    {criterion.summaryVi}
-                  </span>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    {criterion.detailVi}
+                  </p>
                 </div>
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                  {criterion.detailVi}
-                </p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           {/* Optional AI Examiner Grading */}
           {aiFeedback ? (
-            <WritingFeedbackCard
-              feedback={aiFeedback}
-              taskType={currentItem.taskType}
-              onSpeak={handleSpeakSample}
-            />
+            <div ref={aiFeedbackRef} className="scroll-mt-3">
+              <WritingFeedbackCard
+                feedback={aiFeedback}
+                taskType={currentItem.taskType}
+                onSpeak={handleSpeakSample}
+              />
+            </div>
           ) : (
             <div className="space-y-2">
               <button

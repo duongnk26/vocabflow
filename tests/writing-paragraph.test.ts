@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   analyzeParagraphOffline,
+  clearParagraphWip,
   composePeelParagraph,
   countParagraphWords,
   filterParagraphItems,
   PARAGRAPH_DRAFTS_STORAGE_KEY,
   readParagraphDrafts,
+  readParagraphWips,
   resolveParagraphTargets,
   saveParagraphDraft,
+  saveParagraphWip,
+  splitTextIntoPeelSlots,
   TASK1_FSRS_TAG,
   WRITING_PARAGRAPH_ITEMS
 } from '../src/domain/writingParagraph';
@@ -197,5 +201,65 @@ describe('writingParagraph dataset & analyzer', () => {
 
     window.localStorage.setItem(PARAGRAPH_DRAFTS_STORAGE_KEY, '{broken-json');
     expect(readParagraphDrafts()).toEqual({});
+  });
+
+  it('auto-saves, clears when empty, and removes paragraph WIP drafts', () => {
+    saveParagraphWip(
+      'w-para-01',
+      {
+        inputMode: 'peel',
+        slots: { point: 'First sentence.', explain: '', example: '', link: '' },
+        freeformText: ''
+      },
+      1700000000001
+    );
+    expect(readParagraphWips()['w-para-01']).toEqual({
+      inputMode: 'peel',
+      slots: { point: 'First sentence.', explain: '', example: '', link: '' },
+      freeformText: '',
+      updatedAt: 1700000000001
+    });
+
+    // Clearing text deletes the entry automatically
+    saveParagraphWip('w-para-01', {
+      inputMode: 'peel',
+      slots: { point: '   ', explain: '', example: '', link: '' },
+      freeformText: ''
+    });
+    expect(readParagraphWips()['w-para-01']).toBeUndefined();
+
+    // Explicit clear removes submitted WIP
+    saveParagraphWip('w-para-02', {
+      inputMode: 'freeform',
+      slots: { point: '', explain: '', example: '', link: '' },
+      freeformText: 'Draft text.'
+    });
+    clearParagraphWip('w-para-02');
+    expect(readParagraphWips()['w-para-02']).toBeUndefined();
+  });
+
+  it('splits freeform text back into PEEL slots and joins extra sentences into link', () => {
+    expect(splitTextIntoPeelSlots('   ')).toEqual({
+      point: '',
+      explain: '',
+      example: '',
+      link: ''
+    });
+
+    expect(splitTextIntoPeelSlots('First sentence. Second sentence!')).toEqual({
+      point: 'First sentence.',
+      explain: 'Second sentence!',
+      example: '',
+      link: ''
+    });
+
+    expect(
+      splitTextIntoPeelSlots('One. Two. Three. Four? Five.')
+    ).toEqual({
+      point: 'One.',
+      explain: 'Two.',
+      example: 'Three.',
+      link: 'Four? Five.'
+    });
   });
 });
