@@ -517,46 +517,27 @@ export function WritingTask2View({
 
   return (
     <main className="flex-1 flex flex-col min-h-0 overflow-hidden bg-slate-50 dark:bg-slate-900">
-      {/* Compact Header */}
-      <div className="shrink-0 px-4 pt-3 pb-2 bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            type="button"
-            onClick={() => {
-              stopSpeaking();
-              onClose();
-            }}
-            aria-label="Quay lại Luyện thi"
-            className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition active:scale-95"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          </button>
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white truncate">
-            Viết
-          </h2>
-          {activeWorkspace === 'drill' && !finished && questions.length > 0 && (
-            <span className="text-xs font-bold text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
-              {currentIndex + 1}/{questions.length}
-            </span>
-          )}
-        </div>
-
+      {/* Unified Single-Bar Focus Header */}
+      <div
+        style={{ paddingTop: 'max(8px, var(--sat))' }}
+        className="shrink-0 px-3.5 pb-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2"
+      >
         <button
           type="button"
-          onClick={() => setHelpOpen(true)}
-          aria-label="Cách làm bài Viết"
-          className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center shrink-0 transition active:scale-95"
+          onClick={() => {
+            stopSpeaking();
+            onClose();
+          }}
+          aria-label="Quay lại Luyện thi"
+          className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition active:scale-95"
         >
-          <HelpCircle className="w-4 h-4" aria-hidden="true" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         </button>
-      </div>
 
-      {/* Top-Level Workspace Segmented Control */}
-      <div className="shrink-0 px-4 pt-2 pb-1.5 bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/60 dark:border-slate-800/80">
         <div
           role="tablist"
           aria-label="Chế độ luyện Viết"
-          className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70"
+          className="flex-1 max-w-[260px] grid grid-cols-2 gap-0.5 p-0.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70"
         >
           <button
             type="button"
@@ -566,7 +547,7 @@ export function WritingTask2View({
               stopSpeaking();
               setActiveWorkspace('drill');
             }}
-            className={`py-2 px-3 rounded-xl text-xs font-extrabold transition active:scale-[0.99] flex items-center justify-center gap-1.5 ${
+            className={`py-1.5 px-2.5 rounded-[13px] text-xs font-extrabold whitespace-nowrap transition active:scale-[0.99] flex items-center justify-center gap-1 ${
               activeWorkspace === 'drill'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -583,7 +564,7 @@ export function WritingTask2View({
               setParagraphVisited(true);
               setActiveWorkspace('paragraph');
             }}
-            className={`py-2 px-3 rounded-xl text-xs font-extrabold transition active:scale-[0.99] flex items-center justify-center gap-1.5 ${
+            className={`py-1.5 px-2.5 rounded-[13px] text-xs font-extrabold whitespace-nowrap transition active:scale-[0.99] flex items-center justify-center gap-1 ${
               activeWorkspace === 'paragraph'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -593,6 +574,15 @@ export function WritingTask2View({
             <span>Viết đoạn · AI</span>
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setHelpOpen(true)}
+          aria-label="Cách làm bài Viết"
+          className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center shrink-0 transition active:scale-95"
+        >
+          <HelpCircle className="w-4 h-4" aria-hidden="true" />
+        </button>
       </div>
 
       {/* Keep-alive Paragraph Workspace */}
@@ -647,14 +637,9 @@ export function WritingTask2View({
               )}
             </button>
 
-            {!effectiveDynamicFsrs && (
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0 tabular-nums">
-                Đã thuộc {progressStats.mastered}/{progressStats.total}
-                {progressStats.missed > 0 && (
-                  <span className="text-rose-600 dark:text-rose-400 font-bold">
-                    {' '}· {progressStats.missed} cần ôn
-                  </span>
-                )}
+            {questions.length > 0 && (
+              <span className="text-xs font-extrabold text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 tabular-nums">
+                {currentIndex + 1}/{questions.length}
               </span>
             )}
           </div>
@@ -662,10 +647,22 @@ export function WritingTask2View({
           {showDrillFilters && (
             <div className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 p-3 space-y-2.5 shadow-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
-                  Dạng bài
-                </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                  <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+                    Dạng bài
+                  </span>
+                  {!effectiveDynamicFsrs && (
+                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                      · Đã thuộc {progressStats.mastered}/{progressStats.total}
+                      {progressStats.missed > 0 && (
+                        <span className="text-rose-600 dark:text-rose-400 font-bold">
+                          {' '}· {progressStats.missed} cần ôn
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
                   {hasDrillFilterChanges && (
                     <button
                       type="button"
@@ -887,21 +884,19 @@ export function WritingTask2View({
             </div>
           </div>
         ) : currentQuestion ? (
-          <div className="flex-1 flex flex-col gap-3.5 pb-4">
+          <div className="flex-1 flex flex-col gap-3.5 pb-6">
             {/* Prompt Card */}
             <div className="p-4 rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-xs space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 text-[11px] font-bold">
-                    {WRITING_MODE_META[currentQuestion.item.mode].label}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 text-[10px] font-extrabold">
+                  {WRITING_MODE_META[currentQuestion.item.mode].label}
+                </span>
+                {currentQuestion.item.band && (
+                  <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50 text-[10px] font-extrabold tabular-nums">
+                    Band {currentQuestion.item.band}
                   </span>
-                  {currentQuestion.item.band && (
-                    <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50 text-[11px] font-bold">
-                      Band {currentQuestion.item.band}
-                    </span>
-                  )}
-                </div>
-                <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                )}
+                <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
                   {currentQuestion.item.topic}
                 </span>
               </div>
@@ -913,13 +908,26 @@ export function WritingTask2View({
                 />
               )}
 
-              <p className="text-[15px] font-bold text-slate-900 dark:text-white leading-relaxed">
-                {renderPromptWithHighlight(currentQuestion.item.promptEn)}
-              </p>
+              {currentQuestion.item.mode === 'sentence_build' ? (
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    {currentQuestion.item.promptEn.replace(/:$/, '')}
+                  </p>
+                  <p className="text-[16px] font-extrabold text-slate-900 dark:text-white leading-snug">
+                    {currentQuestion.item.promptVi}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <p className="text-[15px] font-bold text-slate-900 dark:text-white leading-relaxed">
+                    {renderPromptWithHighlight(currentQuestion.item.promptEn)}
+                  </p>
 
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {currentQuestion.item.promptVi}
-              </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    {currentQuestion.item.promptVi}
+                  </p>
+                </>
+              )}
             </div>
 
             {/* Answer Interaction */}
@@ -1081,9 +1089,11 @@ export function WritingTask2View({
                 type="button"
                 disabled={pickedChunkIndices.length !== currentQuestion.item.chunks.length}
                 onClick={handleCheckBuild}
-                className="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white text-sm font-bold transition active:scale-[0.98]"
+                className="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-100 dark:disabled:bg-slate-800/80 disabled:border disabled:border-slate-200 dark:disabled:border-slate-700/80 disabled:text-slate-400 dark:disabled:text-slate-500 text-white text-sm font-bold tabular-nums transition active:scale-[0.98]"
               >
-                Kiểm tra
+                {pickedChunkIndices.length === currentQuestion.item.chunks.length
+                  ? 'Kiểm tra'
+                  : `Kiểm tra (${pickedChunkIndices.length}/${currentQuestion.item.chunks.length})`}
               </button>
             </div>
           ) : guidedSoftWarn && liveGuidedEval && !liveGuidedEval.isPassed ? (
@@ -1163,19 +1173,25 @@ function SentenceBuildArea({
       </div>
 
       {/* Bank of Chunks */}
-      <div className="flex flex-wrap gap-2">
-        {remainingIndices.map((idx) => (
-          <button
-            key={idx}
-            type="button"
-            disabled={isAnswered}
-            onClick={() => onToggleChunk(idx)}
-            className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-bold shadow-2xs hover:border-amber-400 transition active:scale-95"
-          >
-            {item.chunks[idx] ? formatChunkForDisplay(item.chunks[idx]) : ''}
-          </button>
-        ))}
-      </div>
+      {remainingIndices.length === 0 && !isAnswered ? (
+        <div className="py-3 px-4 rounded-2xl bg-slate-100/70 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+          Đã chọn đủ các mảnh — bấm Kiểm tra bên dưới
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {remainingIndices.map((idx) => (
+            <button
+              key={idx}
+              type="button"
+              disabled={isAnswered}
+              onClick={() => onToggleChunk(idx)}
+              className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-bold shadow-2xs hover:border-amber-400 transition active:scale-95"
+            >
+              {item.chunks[idx] ? formatChunkForDisplay(item.chunks[idx]) : ''}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -273,25 +273,29 @@ export function App() {
     [showToast, store, triggerWeeklyRecapFocus]
   );
 
+  const isPracticeFocusMode = activeTab === 'practice' && activePracticeDrill !== null;
+
   return (
     <div className="mx-auto w-full max-w-[480px] h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-900 shadow-2xl relative overflow-hidden border-x border-slate-200/70 dark:border-slate-800/80">
-      <Header
-        streakEval={store.streakEval}
-        status={store.saveState}
-        userEmail={store.user?.email ?? null}
-        userImage={store.user?.image ?? null}
-        unreadAlertCount={unreadAlerts.length}
-        hasUrgentAlert={hasUrgentAlert}
-        onOpenNotifications={() => setNotificationsOpen(true)}
-        onOpenAuth={() => {
-          if (store.user) {
-            setActiveTab('settings');
-          } else {
-            setAuthModalOpen(true);
-          }
-        }}
-        onOpenStreak={() => setStreakModalOpen(true)}
-      />
+      {!isPracticeFocusMode && (
+        <Header
+          streakEval={store.streakEval}
+          status={store.saveState}
+          userEmail={store.user?.email ?? null}
+          userImage={store.user?.image ?? null}
+          unreadAlertCount={unreadAlerts.length}
+          hasUrgentAlert={hasUrgentAlert}
+          onOpenNotifications={() => setNotificationsOpen(true)}
+          onOpenAuth={() => {
+            if (store.user) {
+              setActiveTab('settings');
+            } else {
+              setAuthModalOpen(true);
+            }
+          }}
+          onOpenStreak={() => setStreakModalOpen(true)}
+        />
+      )}
 
       {!store.ready ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400">
@@ -547,17 +551,19 @@ export function App() {
         </>
       )}
 
-      <BottomNav
-        activeTab={activeTab}
-        dueBadgeCount={store.studyQueue.length}
-        onSelectTab={(tab) => {
-          setActivePracticeDrill(null);
-          setActiveTab(tab);
-          if (tab === 'vocab' || tab === 'progress' || tab === 'settings') {
-            void store.ensureAllCatalogLoaded();
-          }
-        }}
-      />
+      {!isPracticeFocusMode && (
+        <BottomNav
+          activeTab={activeTab}
+          dueBadgeCount={store.studyQueue.length}
+          onSelectTab={(tab) => {
+            setActivePracticeDrill(null);
+            setActiveTab(tab);
+            if (tab === 'vocab' || tab === 'progress' || tab === 'settings') {
+              void store.ensureAllCatalogLoaded();
+            }
+          }}
+        />
+      )}
 
       <OnboardingModal
         open={store.ready && store.needsOnboarding}

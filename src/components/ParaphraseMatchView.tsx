@@ -222,7 +222,10 @@ export function ParaphraseMatchView({
       : 0;
 
   return (
-    <main className="flex-1 flex flex-col overflow-hidden px-4 pt-3 pb-2">
+    <main
+      style={{ paddingTop: 'max(12px, var(--sat))', paddingBottom: 'max(12px, var(--sab))' }}
+      className="flex-1 flex flex-col overflow-hidden px-4"
+    >
       {/* Top Header Bar */}
       <div className="shrink-0 flex items-center justify-between gap-2 mb-2.5">
         <button

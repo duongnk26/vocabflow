@@ -807,7 +807,10 @@ export function SpeakingView({
     return (
       <main className="flex-1 flex flex-col min-h-0 overflow-hidden bg-slate-50 dark:bg-slate-900">
         {/* Compact 1-line Header */}
-        <div className="px-4 pt-3 pb-2 flex items-center justify-between gap-2 shrink-0">
+        <div
+          style={{ paddingTop: 'max(12px, var(--sat))' }}
+          className="px-4 pb-2 flex items-center justify-between gap-2 shrink-0"
+        >
           <div className="flex items-center gap-2 min-w-0">
             {onClose && (
               <button
@@ -888,7 +891,10 @@ export function SpeakingView({
         </div>
 
         {/* Cue Card List */}
-        <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2.5 no-scrollbar">
+        <div
+          style={{ paddingBottom: 'max(24px, var(--sab))' }}
+          className="flex-1 overflow-y-auto px-4 space-y-2.5 no-scrollbar"
+        >
           {filteredCueCards.map((card) => {
             const topic = SPEAKING_TOPIC_META[card.topicId];
             const practiced = history[card.id]?.count ?? 0;
@@ -957,7 +963,10 @@ export function SpeakingView({
   return (
     <main className="flex-1 flex flex-col min-h-0 overflow-hidden bg-slate-50 dark:bg-slate-900">
       {/* Sticky 1-line Top Bar */}
-      <div className="px-3.5 pt-2.5 pb-2 border-b border-slate-200/70 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md flex items-center justify-between gap-2 shrink-0">
+      <div
+        style={{ paddingTop: 'max(10px, var(--sat))' }}
+        className="px-3.5 pb-2 border-b border-slate-200/70 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md flex items-center justify-between gap-2 shrink-0"
+      >
         <button
           type="button"
           onClick={handleBackToLobby}
@@ -1110,7 +1119,10 @@ export function SpeakingView({
           </div>
 
           {/* Bottom Action Dock */}
-          <div className="px-4 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 flex items-center gap-2.5 shrink-0">
+          <div
+            style={{ paddingBottom: 'max(12px, var(--sab))' }}
+            className="px-4 pt-3 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 flex items-center gap-2.5 shrink-0"
+          >
             <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
@@ -1874,7 +1886,10 @@ export function SpeakingView({
             </div>
           </div>
 
-          <div className="px-4 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 flex items-center gap-2.5 shrink-0">
+          <div
+            style={{ paddingBottom: 'max(12px, var(--sab))' }}
+            className="px-4 pt-3 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 flex items-center gap-2.5 shrink-0"
+          >
             <button
               type="button"
               onClick={handleRandomCard}

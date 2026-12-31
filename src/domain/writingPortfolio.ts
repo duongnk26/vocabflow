@@ -1,4 +1,8 @@
-import type { WritingFeedback, WritingRubricScores } from './writingFeedback';
+import type {
+  WritingFeedback,
+  WritingRubricScores,
+  WritingUpgradedSentence
+} from './writingFeedback';
 import {
   MAX_PARAGRAPH_DRAFT_LEN,
   type OfflineParagraphAnalysis
@@ -21,6 +25,7 @@ export interface ParagraphRevisionSnapshot {
   aiBand?: number;
   aiScores?: WritingRubricScores;
   aiImprovementsVi?: string[];
+  aiSentenceUpgrades?: WritingUpgradedSentence[];
 }
 
 export interface ParagraphPortfolioEntry {
@@ -99,6 +104,29 @@ function sanitizeRevision(raw: unknown): ParagraphRevisionSnapshot | null {
     rev.aiImprovementsVi = obj.aiImprovementsVi
       .filter((t): t is string => typeof t === 'string')
       .slice(0, 3);
+  }
+  if (Array.isArray(obj.aiSentenceUpgrades)) {
+    const upgrades = obj.aiSentenceUpgrades
+      .filter((item): item is WritingUpgradedSentence => {
+        if (!item || typeof item !== 'object') return false;
+        const up = item as Record<string, unknown>;
+        return (
+          typeof up.original === 'string' &&
+          up.original.trim().length > 0 &&
+          typeof up.upgraded === 'string' &&
+          up.upgraded.trim().length > 0 &&
+          typeof up.reasonVi === 'string'
+        );
+      })
+      .map((item) => ({
+        original: item.original,
+        upgraded: item.upgraded,
+        reasonVi: item.reasonVi
+      }))
+      .slice(0, 3);
+    if (upgrades.length > 0) {
+      rev.aiSentenceUpgrades = upgrades;
+    }
   }
 
   return rev;
@@ -228,7 +256,8 @@ export function attachAiFeedbackToLatestRevision(
     ...latest,
     aiBand: feedback.estimatedBand,
     aiScores: feedback.scores,
-    aiImprovementsVi: feedback.improvementsVi.slice(0, 3)
+    aiImprovementsVi: feedback.improvementsVi.slice(0, 3),
+    aiSentenceUpgrades: feedback.sentenceUpgrades.slice(0, 3)
   };
 
   const nextPortfolio: WritingPortfolioMap = {

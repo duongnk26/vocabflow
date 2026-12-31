@@ -126,7 +126,7 @@ export const PEEL_STEP_META: Record<
     task1Badge: 'D1',
     labelVi: 'Explain · Giải thích lý do',
     task1LabelVi: 'Số liệu nổi bật nhất',
-    placeholderEn: 'Because ...',
+    placeholderEn: 'This is because ...',
     task1PlaceholderEn: 'Specifically, ...'
   },
   example: {
