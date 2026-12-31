@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   HelpCircle,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   Volume2,
   X,
@@ -48,6 +49,7 @@ import type {
   PracticeSessionRewardDelta
 } from '../domain/practiceMotivation';
 import type { AccentPreference, AudioSourcePreference, EffectiveCard } from '../types/vocab';
+import { ConfirmModal, type ConfirmState } from './ConfirmModal';
 import { GuidedWriteArea } from './GuidedWriteArea';
 import { ParagraphWriteView } from './ParagraphWriteView';
 import { PracticeRewardBanner } from './PracticeRewardBanner';
@@ -216,6 +218,9 @@ export function WritingTask2View({
   onToast
 }: WritingTask2ViewProps) {
   const [activeWorkspace, setActiveWorkspace] = useState<'drill' | 'paragraph'>('drill');
+  const [paragraphVisited, setParagraphVisited] = useState(false);
+  const [showDrillFilters, setShowDrillFilters] = useState(false);
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
   const [modeFilter, setModeFilter] = useState<WritingModeFilter>('all');
   const [bandFilter, setBandFilter] = useState<WritingBandFilter>('all');
   const [dynamicFsrsMode, setDynamicFsrsMode] = useState(false);
@@ -234,9 +239,9 @@ export function WritingTask2View({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedChoiceIdx, setSelectedChoiceIdx] = useState<number | null>(null);
   const [pickedChunkIndices, setPickedChunkIndices] = useState<number[]>([]);
-  const [buildChecked, setBuildChecked] = useState(false);
   const [guidedDraft, setGuidedDraft] = useState('');
   const [guidedEvaluation, setGuidedEvaluation] = useState<GuidedWritingEvaluation | null>(null);
+  const [guidedSoftWarn, setGuidedSoftWarn] = useState(false);
   const [isCurrentCorrect, setIsCurrentCorrect] = useState<boolean | null>(null);
 
   const [records, setRecords] = useState<WritingAnswerRecord[]>([]);
@@ -296,6 +301,10 @@ export function WritingTask2View({
   const currentQuestion = questions[currentIndex] ?? null;
   const isAnswered = isCurrentCorrect !== null;
   const summary = useMemo(() => computeWritingSummary(records), [records]);
+  const liveGuidedEval = useMemo(() => {
+    if (!currentQuestion || !('targets' in currentQuestion)) return null;
+    return guidedEvaluation ?? evaluateGuidedWriting(guidedDraft, currentQuestion.targets);
+  }, [currentQuestion, guidedDraft, guidedEvaluation]);
 
   useEffect(() => {
     return () => {
@@ -308,9 +317,9 @@ export function WritingTask2View({
     setCurrentIndex(0);
     setSelectedChoiceIdx(null);
     setPickedChunkIndices([]);
-    setBuildChecked(false);
     setGuidedDraft('');
     setGuidedEvaluation(null);
+    setGuidedSoftWarn(false);
     setIsCurrentCorrect(null);
     setRecords([]);
     setMissedItems([]);
@@ -319,6 +328,22 @@ export function WritingTask2View({
     sessionStartMsRef.current = Date.now();
     recordedSessionRef.current = false;
   }, []);
+
+  const runWithSessionGuard = useCallback(
+    (action: () => void) => {
+      if (!finished && records.length > 0) {
+        setConfirmState({
+          title: 'Đổi bộ lọc?',
+          message: `Bạn đang làm đến câu ${Math.min(currentIndex + 1, questions.length)}/${questions.length}. Đổi bộ lọc sẽ bắt đầu lượt mới.`,
+          confirmLabel: 'Bắt đầu lượt mới',
+          onConfirm: action
+        });
+        return;
+      }
+      action();
+    },
+    [currentIndex, finished, questions.length, records.length]
+  );
 
   const startFreshSession = useCallback(() => {
     setRetryQuestions(null);
@@ -374,24 +399,31 @@ export function WritingTask2View({
   const handleCheckBuild = useCallback(() => {
     if (!currentQuestion || currentQuestion.item.mode !== 'sentence_build' || isAnswered) return;
     if (pickedChunkIndices.length !== currentQuestion.item.chunks.length) return;
-    setBuildChecked(true);
     const correct = evaluateSentenceBuild(currentQuestion.item, pickedChunkIndices);
     recordOutcome(currentQuestion.item, correct);
   }, [currentQuestion, isAnswered, pickedChunkIndices, recordOutcome]);
 
-  const handleCheckGuided = useCallback(() => {
-    if (!currentQuestion || !('targets' in currentQuestion) || isAnswered) return;
-    if (!guidedDraft.trim()) return;
-    const evaluation = evaluateGuidedWriting(guidedDraft, currentQuestion.targets);
-    setGuidedEvaluation(evaluation);
-    const nextDrafts = saveGuidedDraft(
-      currentQuestion.item.id,
-      guidedDraft,
-      evaluation.isPassed
-    );
-    setSavedDrafts(nextDrafts);
-    recordOutcome(currentQuestion.item, evaluation.isPassed);
-  }, [currentQuestion, guidedDraft, isAnswered, recordOutcome]);
+  const handleCheckGuided = useCallback(
+    (forceSubmit = false) => {
+      if (!currentQuestion || !('targets' in currentQuestion) || isAnswered) return;
+      if (!guidedDraft.trim()) return;
+      const evaluation = evaluateGuidedWriting(guidedDraft, currentQuestion.targets);
+      if (!forceSubmit && !evaluation.isPassed && !guidedSoftWarn) {
+        setGuidedSoftWarn(true);
+        return;
+      }
+      setGuidedSoftWarn(false);
+      setGuidedEvaluation(evaluation);
+      const nextDrafts = saveGuidedDraft(
+        currentQuestion.item.id,
+        guidedDraft,
+        evaluation.isPassed
+      );
+      setSavedDrafts(nextDrafts);
+      recordOutcome(currentQuestion.item, evaluation.isPassed);
+    },
+    [currentQuestion, guidedDraft, guidedSoftWarn, isAnswered, recordOutcome]
+  );
 
   const handleSpeakSentence = useCallback(
     (text: string) => {
@@ -428,9 +460,9 @@ export function WritingTask2View({
       setCurrentIndex((prev) => prev + 1);
       setSelectedChoiceIdx(null);
       setPickedChunkIndices([]);
-      setBuildChecked(false);
       setGuidedDraft('');
       setGuidedEvaluation(null);
+      setGuidedSoftWarn(false);
       setIsCurrentCorrect(null);
     }
   }, [currentIndex, isAnswered, isRetrySession, onCompleteSession, questions.length, summary.correct, summary.total]);
@@ -469,6 +501,19 @@ export function WritingTask2View({
     questions.length === 0
       ? 0
       : Math.round(((currentIndex + (isAnswered ? 1 : 0)) / questions.length) * 100);
+
+  const activeModeLabel =
+    MODE_TABS.find((t) => t.id === modeFilter)?.label ?? 'Tất cả';
+  const hasDrillFilterChanges =
+    modeFilter !== 'all' || bandFilter !== 'all' || effectiveDynamicFsrs;
+  const drillFilterParts: string[] = [activeModeLabel];
+  if (effectiveDynamicFsrs) {
+    drillFilterParts.push('FSRS');
+  } else if (bandFilter !== 'all') {
+    drillFilterParts.push(`Band ${bandFilter}`);
+  }
+  drillFilterParts.push(`${questionCount} câu`);
+  const drillFilterSummary = drillFilterParts.join(' · ');
 
   return (
     <main className="flex-1 flex flex-col min-h-0 overflow-hidden bg-slate-50 dark:bg-slate-900">
@@ -535,6 +580,7 @@ export function WritingTask2View({
             aria-selected={activeWorkspace === 'paragraph'}
             onClick={() => {
               stopSpeaking();
+              setParagraphVisited(true);
               setActiveWorkspace('paragraph');
             }}
             className={`py-2 px-3 rounded-xl text-xs font-extrabold transition active:scale-[0.99] flex items-center justify-center gap-1.5 ${
@@ -549,115 +595,57 @@ export function WritingTask2View({
         </div>
       </div>
 
-      {/* Mode Filter & Count Row (Drill only) */}
-      {activeWorkspace === 'drill' && !finished && (
-        <div className="shrink-0 px-4 pt-2.5 pb-2 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">
-              {MODE_TABS.map((tab) => {
-                const active = !retryQuestions && modeFilter === tab.id;
-                const showFsrsDot = tab.id === 'guided_write' && canUseDynamicFsrs;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setModeFilter(tab.id);
-                      setSessionHistorySnapshot(writingHistory);
-                      setRetryQuestions(null);
-                      resetProgress();
-                    }}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition active:scale-95 ${
-                      active
-                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
-                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    {tab.label}
-                    {showFsrsDot && (
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-teal-500 inline-block ml-1 align-middle"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+      {/* Keep-alive Paragraph Workspace */}
+      {paragraphVisited && (
+        <div
+          className={
+            activeWorkspace === 'paragraph'
+              ? 'flex-1 flex flex-col min-h-0'
+              : 'hidden'
+          }
+        >
+          <ParagraphWriteView
+            cards={cards}
+            accent={accent}
+            audioSource={audioSource}
+            isActive={activeWorkspace === 'paragraph'}
+            onCompleteSession={onCompleteSession}
+            onToast={onToast}
+          />
+        </div>
+      )}
 
-            <div className="flex items-center gap-1 shrink-0">
-              {QUESTION_COUNTS.map((cnt) => {
-                const active = !retryQuestions && questionCount === cnt;
-                return (
-                  <button
-                    key={cnt}
-                    type="button"
-                    onClick={() => {
-                      setQuestionCount(cnt);
-                      setSessionHistorySnapshot(writingHistory);
-                      setRetryQuestions(null);
-                      resetProgress();
-                    }}
-                    className={`min-w-[36px] h-9 px-2 rounded-xl text-xs font-bold tabular-nums transition ${
-                      active
-                        ? 'bg-amber-500 text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-                    }`}
-                  >
-                    {cnt}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
+      {/* Drill Workspace */}
+      <div
+        className={
+          activeWorkspace === 'drill'
+            ? 'flex-1 flex flex-col min-h-0'
+            : 'hidden'
+        }
+      >
+      {/* Compact Single-Row Filter Bar & Progress (Drill only) */}
+      {!finished && (
+        <div className="shrink-0 px-4 pt-2 pb-1.5 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
-              {modeFilter === 'guided_write' ? (
-                <button
-                  type="button"
-                  disabled={!canUseDynamicFsrs}
-                  onClick={() => {
-                    setDynamicFsrsMode((v) => !v);
-                    setRetryQuestions(null);
-                    setSessionSeed((s) => s + 1);
-                    resetProgress();
-                  }}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap border transition active:scale-95 disabled:opacity-50 ${
-                    effectiveDynamicFsrs
-                      ? 'bg-teal-600 text-white border-teal-600'
-                      : 'bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800/60'
-                  }`}
-                >
-                  {canUseDynamicFsrs
-                    ? `${effectiveDynamicFsrs ? '✓ ' : ''}Đề động FSRS (${learnedFsrsCount} từ)`
-                    : 'Đề động FSRS (cần học ≥ 2 từ)'}
-                </button>
-              ) : (
-                BAND_TABS.map((tab) => {
-                  const active = !retryQuestions && bandFilter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => {
-                        setBandFilter(tab.id);
-                        setSessionHistorySnapshot(writingHistory);
-                        setRetryQuestions(null);
-                        resetProgress();
-                      }}
-                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
-                        active
-                          ? 'bg-indigo-600 text-white border-indigo-600'
-                          : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
-                      }`}
-                    >
-                      {tab.id === 'all' ? tab.label : `Band ${tab.label}`}
-                    </button>
-                  );
-                })
+            <button
+              type="button"
+              onClick={() => setShowDrillFilters((v) => !v)}
+              aria-expanded={showDrillFilters}
+              className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap transition active:scale-95 min-w-0 ${
+                hasDrillFilterChanges || showDrillFilters
+                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{drillFilterSummary}</span>
+              {canUseDynamicFsrs && !effectiveDynamicFsrs && modeFilter !== 'guided_write' && (
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"
+                  aria-hidden="true"
+                />
               )}
-            </div>
+            </button>
 
             {!effectiveDynamicFsrs && (
               <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0 tabular-nums">
@@ -671,6 +659,170 @@ export function WritingTask2View({
             )}
           </div>
 
+          {showDrillFilters && (
+            <div className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 p-3 space-y-2.5 shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+                  Dạng bài
+                </span>
+                <div className="flex items-center gap-2">
+                  {hasDrillFilterChanges && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        runWithSessionGuard(() => {
+                          setModeFilter('all');
+                          setBandFilter('all');
+                          setDynamicFsrsMode(false);
+                          setSessionHistorySnapshot(writingHistory);
+                          setRetryQuestions(null);
+                          setShowDrillFilters(false);
+                          resetProgress();
+                        })
+                      }
+                      className="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline"
+                    >
+                      Đặt lại
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowDrillFilters(false)}
+                    aria-label="Đóng bộ lọc"
+                    className="p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {MODE_TABS.map((tab) => {
+                  const active = !retryQuestions && modeFilter === tab.id;
+                  const showFsrsDot = tab.id === 'guided_write' && canUseDynamicFsrs;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        if (tab.id === modeFilter && !retryQuestions) return;
+                        runWithSessionGuard(() => {
+                          setModeFilter(tab.id);
+                          setSessionHistorySnapshot(writingHistory);
+                          setRetryQuestions(null);
+                          resetProgress();
+                        });
+                      }}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
+                        active
+                          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
+                          : 'bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      {tab.label}
+                      {showFsrsDot && (
+                        <span
+                          className="w-1.5 h-1.5 rounded-full bg-teal-500 inline-block ml-1 align-middle"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/60">
+                <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+                  Số câu
+                </span>
+                <div className="flex items-center gap-1 shrink-0">
+                  {QUESTION_COUNTS.map((cnt) => {
+                    const active = !retryQuestions && questionCount === cnt;
+                    return (
+                      <button
+                        key={cnt}
+                        type="button"
+                        onClick={() => {
+                          if (cnt === questionCount && !retryQuestions) return;
+                          runWithSessionGuard(() => {
+                            setQuestionCount(cnt);
+                            setSessionHistorySnapshot(writingHistory);
+                            setRetryQuestions(null);
+                            resetProgress();
+                          });
+                        }}
+                        className={`min-w-[42px] h-8 px-2.5 rounded-lg text-[11px] font-bold tabular-nums transition ${
+                          active
+                            ? 'bg-amber-500 text-white'
+                            : 'bg-slate-100 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        {cnt}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-700/60">
+                <span className="block text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+                  {modeFilter === 'guided_write' ? 'Nguồn đề tự viết' : 'Mức Band'}
+                </span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {modeFilter === 'guided_write' ? (
+                    <button
+                      type="button"
+                      disabled={!canUseDynamicFsrs}
+                      onClick={() =>
+                        runWithSessionGuard(() => {
+                          setDynamicFsrsMode((v) => !v);
+                          setRetryQuestions(null);
+                          setSessionSeed((s) => s + 1);
+                          resetProgress();
+                        })
+                      }
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap border transition active:scale-95 disabled:opacity-50 ${
+                        effectiveDynamicFsrs
+                          ? 'bg-teal-600 text-white border-teal-600'
+                          : 'bg-slate-50 dark:bg-slate-900/60 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800/60'
+                      }`}
+                    >
+                      {canUseDynamicFsrs
+                        ? `${effectiveDynamicFsrs ? '✓ ' : ''}Đề động FSRS (${learnedFsrsCount} từ)`
+                        : 'Đề động FSRS (cần học ≥ 2 từ)'}
+                    </button>
+                  ) : (
+                    BAND_TABS.map((tab) => {
+                      const active = !retryQuestions && bandFilter === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => {
+                            if (tab.id === bandFilter && !retryQuestions) return;
+                            runWithSessionGuard(() => {
+                              setBandFilter(tab.id);
+                              setSessionHistorySnapshot(writingHistory);
+                              setRetryQuestions(null);
+                              resetProgress();
+                            });
+                          }}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
+                            active
+                              ? 'bg-indigo-600 text-white border-indigo-600'
+                              : 'bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          }`}
+                        >
+                          {tab.id === 'all' ? tab.label : `Band ${tab.label}`}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
             <div
               className="h-full rounded-full bg-amber-500 transition-all duration-300"
@@ -680,16 +832,7 @@ export function WritingTask2View({
         </div>
       )}
 
-      {/* Content */}
-      {activeWorkspace === 'paragraph' ? (
-        <ParagraphWriteView
-          cards={cards}
-          accent={accent}
-          audioSource={audioSource}
-          onCompleteSession={onCompleteSession}
-          onToast={onToast}
-        />
-      ) : (
+      {/* Drill Content */}
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-3 flex flex-col">
         {finished ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 p-6 space-y-4">
@@ -831,10 +974,7 @@ export function WritingTask2View({
                 question={currentQuestion as WritingBuildQuestion}
                 pickedIndices={pickedChunkIndices}
                 isAnswered={isAnswered}
-                buildChecked={buildChecked}
                 onToggleChunk={handleToggleChunk}
-                onResetChunks={() => setPickedChunkIndices([])}
-                onCheck={handleCheckBuild}
               />
             ) : (
               <GuidedWriteArea
@@ -843,8 +983,11 @@ export function WritingTask2View({
                 previousDraft={savedDrafts[currentQuestion.item.id]}
                 isAnswered={isAnswered}
                 evaluation={guidedEvaluation}
-                onChangeDraft={setGuidedDraft}
-                onCheck={handleCheckGuided}
+                softWarn={guidedSoftWarn}
+                onChangeDraft={(val) => {
+                  setGuidedDraft(val);
+                  if (guidedSoftWarn) setGuidedSoftWarn(false);
+                }}
               />
             )}
 
@@ -903,23 +1046,79 @@ export function WritingTask2View({
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {currentQuestion.item.explainVi}
                 </p>
-
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition active:scale-[0.99]"
-                >
-                  {currentIndex + 1 >= questions.length ? 'Xem kết quả' : 'Câu tiếp theo →'}
-                </button>
               </div>
               );
             })()}
           </div>
         ) : null}
       </div>
+
+      {/* Unified Sticky Bottom Action Bar */}
+      {!finished && currentQuestion && (isAnswered || !('shuffledOptions' in currentQuestion)) && (
+        <div
+          style={{ paddingBottom: 'max(12px, var(--sab))' }}
+          className="shrink-0 px-4 pt-2.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-t border-slate-200/80 dark:border-slate-800"
+        >
+          {isAnswered ? (
+            <button
+              type="button"
+              onClick={handleNext}
+              className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-xs transition active:scale-[0.99]"
+            >
+              {currentIndex + 1 >= questions.length ? 'Xem kết quả' : 'Câu tiếp theo →'}
+            </button>
+          ) : 'shuffledChunkIndices' in currentQuestion ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={pickedChunkIndices.length === 0}
+                onClick={() => setPickedChunkIndices([])}
+                className="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold disabled:opacity-40 transition active:scale-95"
+              >
+                Xóa lại
+              </button>
+              <button
+                type="button"
+                disabled={pickedChunkIndices.length !== currentQuestion.item.chunks.length}
+                onClick={handleCheckBuild}
+                className="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white text-sm font-bold transition active:scale-[0.98]"
+              >
+                Kiểm tra
+              </button>
+            </div>
+          ) : guidedSoftWarn && liveGuidedEval && !liveGuidedEval.isPassed ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleCheckGuided(true)}
+                className="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition active:scale-95"
+              >
+                Vẫn nộp
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCheckGuided(false)}
+                className="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition active:scale-[0.98]"
+              >
+                Kiểm tra lại
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={guidedDraft.trim().length === 0}
+              onClick={() => handleCheckGuided(false)}
+              className="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white text-sm font-bold transition active:scale-[0.98]"
+            >
+              Kiểm tra câu
+            </button>
+          )}
+        </div>
       )}
+      </div>
 
       <WritingHelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <ConfirmModal state={confirmState} onCancel={() => setConfirmState(null)} />
     </main>
   );
 }
@@ -928,24 +1127,17 @@ interface SentenceBuildAreaProps {
   question: WritingBuildQuestion;
   pickedIndices: number[];
   isAnswered: boolean;
-  buildChecked: boolean;
   onToggleChunk: (chunkIdx: number) => void;
-  onResetChunks: () => void;
-  onCheck: () => void;
 }
 
 function SentenceBuildArea({
   question,
   pickedIndices,
   isAnswered,
-  buildChecked,
-  onToggleChunk,
-  onResetChunks,
-  onCheck
+  onToggleChunk
 }: SentenceBuildAreaProps) {
   const { item, shuffledChunkIndices } = question;
   const remainingIndices = shuffledChunkIndices.filter((idx) => !pickedIndices.includes(idx));
-  const readyToCheck = pickedIndices.length === item.chunks.length;
 
   return (
     <div className="space-y-3">
@@ -984,28 +1176,6 @@ function SentenceBuildArea({
           </button>
         ))}
       </div>
-
-      {/* Actions */}
-      {!buildChecked && (
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={pickedIndices.length === 0}
-            onClick={onResetChunks}
-            className="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold disabled:opacity-40 transition active:scale-95"
-          >
-            Xóa lại
-          </button>
-          <button
-            type="button"
-            disabled={!readyToCheck}
-            onClick={onCheck}
-            className="flex-1 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white text-sm font-bold transition active:scale-[0.98]"
-          >
-            Kiểm tra
-          </button>
-        </div>
-      )}
     </div>
   );
 }

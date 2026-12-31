@@ -40,7 +40,7 @@ export const PRACTICE_SKILL_META: Record<PracticeSkillId, PracticeSkillMeta> = {
   writing: {
     id: 'writing',
     label: 'Viết',
-    durationLabel: '4 phút',
+    durationLabel: '4–7 phút',
     subtitle: 'Câu · Task 1 · Đoạn AI'
   },
   colloc: { id: 'colloc', label: 'Cụm từ & Họ từ', durationLabel: '3 phút' }

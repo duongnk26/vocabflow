@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   BookMarked,
@@ -34,6 +34,7 @@ import {
   filterParagraphItems,
   matchParagraphTargets,
   MAX_PARAGRAPH_DRAFT_LEN,
+  MIN_PARAGRAPH_ANALYZE_WORDS,
   PEEL_STEP_META,
   readParagraphDrafts,
   readParagraphWips,
@@ -45,7 +46,9 @@ import {
   type OfflineParagraphAnalysis,
   type ParagraphDraftMap,
   type ParagraphTaskFilter,
-  type PeelSlots
+  type ParagraphWipMap,
+  type PeelSlots,
+  type WritingParagraphItem
 } from '../domain/writingParagraph';
 import {
   attachAiFeedbackToLatestRevision,
@@ -70,6 +73,7 @@ interface ParagraphWriteViewProps {
   cards?: EffectiveCard[];
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
+  isActive?: boolean;
   onCompleteSession?: (
     result: Omit<PracticeSessionInput, 'skill'>
   ) => Promise<PracticeSessionRewardDelta | null> | void;
@@ -91,6 +95,27 @@ const BAND_TABS: Array<{ id: WritingBandFilter; label: string }> = [
 
 const SOFT_TIMER_SEC = 420; // 7 minutes suggestion (never locks editor)
 const PEEL_KEYS: Array<keyof PeelSlots> = ['point', 'explain', 'example', 'link'];
+const MAX_PEEL_SLOT_LEN = 400;
+
+function insertTextAtCursor(
+  el: HTMLTextAreaElement | null,
+  currentValue: string,
+  snippet: string,
+  maxLen: number
+): { nextValue: string; nextCursor: number } {
+  const start = el ? (el.selectionStart ?? currentValue.length) : currentValue.length;
+  const end = el ? (el.selectionEnd ?? start) : currentValue.length;
+  const before = currentValue.slice(0, start);
+  const after = currentValue.slice(end);
+  const needsLeadingSpace = before.length > 0 && !/\s$/.test(before) && !/[(\["'“‘]$/.test(before);
+  const needsTrailingSpace = after.length > 0 && !/^[\s.,!?;:)\]"'”’]/.test(after);
+  const insert = `${needsLeadingSpace ? ' ' : ''}${snippet}${needsTrailingSpace ? ' ' : ''}`;
+  const candidate = before + insert + after;
+  if (candidate.length > maxLen) {
+    return { nextValue: currentValue, nextCursor: start };
+  }
+  return { nextValue: candidate, nextCursor: before.length + insert.length };
+}
 
 function formatTimer(sec: number): string {
   const clamped = Math.max(0, sec);
@@ -103,6 +128,7 @@ export function ParagraphWriteView({
   cards = [],
   accent,
   audioSource,
+  isActive = true,
   onCompleteSession,
   onToast
 }: ParagraphWriteViewProps) {
@@ -120,7 +146,11 @@ export function ParagraphWriteView({
   const [showPrevDraft, setShowPrevDraft] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showPortfolio, setShowPortfolio] = useState(false);
-  const [showOfflineDetails, setShowOfflineDetails] = useState(true);
+  const [showPromptPicker, setShowPromptPicker] = useState(false);
+  const [showOfflineDetails, setShowOfflineDetails] = useState(false);
+  const [isDirtyAfterCheck, setIsDirtyAfterCheck] = useState(false);
+  const [showStickyRef, setShowStickyRef] = useState(false);
+  const [stickyRefExpanded, setStickyRefExpanded] = useState(false);
   const [revisingFrom, setRevisingFrom] = useState<ParagraphRevisionSnapshot | null>(null);
   const [drafts, setDrafts] = useState<ParagraphDraftMap>(() => readParagraphDrafts());
   const [portfolio, setPortfolio] = useState<WritingPortfolioMap>(() => readWritingPortfolio());
@@ -130,9 +160,15 @@ export function ParagraphWriteView({
 
   const rewardedIdsRef = useRef<Set<string>>(new Set());
   const promptStartMsRef = useRef<number>(Date.now());
+  const timerPausedByUserRef = useRef<boolean>(false);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const promptCardRef = useRef<HTMLElement | null>(null);
   const analysisSectionRef = useRef<HTMLElement | null>(null);
   const aiFeedbackRef = useRef<HTMLDivElement | null>(null);
   const hydratedItemIdRef = useRef<string | null>(null);
+  const activeSlotRef = useRef<keyof PeelSlots>('point');
+  const slotRefs = useRef<Partial<Record<keyof PeelSlots, HTMLTextAreaElement | null>>>({});
+  const freeformRef = useRef<HTMLTextAreaElement | null>(null);
 
   const filteredItems = useMemo(
     () => filterParagraphItems(WRITING_PARAGRAPH_ITEMS, taskFilter, bandFilter),
@@ -165,10 +201,21 @@ export function ParagraphWriteView({
   );
 
   const portfolioEntries = useMemo(() => listPortfolioEntries(portfolio), [portfolio]);
+  const pickerWips = useMemo<ParagraphWipMap>(
+    () => (showPromptPicker ? readParagraphWips() : {}),
+    [showPromptPicker]
+  );
   const itemById = useMemo(
     () => new Map(WRITING_PARAGRAPH_ITEMS.map((it) => [it.id, it])),
     []
   );
+
+  // Auto-pause countdown when switching away from the Paragraph workspace
+  useEffect(() => {
+    if (!isActive && timerRunning) {
+      setTimerRunning(false);
+    }
+  }, [isActive, timerRunning]);
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -216,6 +263,28 @@ export function ParagraphWriteView({
     saveParagraphWip(currentItemId, { inputMode, slots, freeformText });
   }, [currentItemId, inputMode, slots, freeformText]);
 
+  // Observe when the prompt card scrolls out of view to show compact sticky mini-reference
+  useEffect(() => {
+    if (!isActive) return;
+    const root = scrollContainerRef.current;
+    const target = promptCardRef.current;
+    if (!root || !target || typeof IntersectionObserver === 'undefined') {
+      setShowStickyRef(false);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const scrolledPast = !entry.isIntersecting && root.scrollTop > 80;
+        setShowStickyRef(scrolledPast);
+        if (!scrolledPast) setStickyRefExpanded(false);
+      },
+      { root, threshold: 0 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [currentItemId, isActive]);
+
   const resetEditor = useCallback(() => {
     stopSpeaking();
     setAnalysis(null);
@@ -224,13 +293,65 @@ export function ParagraphWriteView({
     setAiError(null);
     setShowSample(false);
     setShowPrevDraft(false);
-    setShowOfflineDetails(true);
+    setShowOfflineDetails(false);
+    setIsDirtyAfterCheck(false);
+    setStickyRefExpanded(false);
     setRevisingFrom(null);
     setTimerSec(SOFT_TIMER_SEC);
     setTimerRunning(false);
+    timerPausedByUserRef.current = false;
     setRewardDelta(null);
     promptStartMsRef.current = Date.now();
   }, []);
+
+  const maybeAutoStartTimer = useCallback(() => {
+    if (!timerRunning && !timerPausedByUserRef.current && timerSec > 0 && !analysis) {
+      setTimerRunning(true);
+    }
+  }, [analysis, timerRunning, timerSec]);
+
+  const handleInsertTarget = useCallback(
+    (snippet: string) => {
+      maybeAutoStartTimer();
+      if (inputMode === 'peel') {
+        const key = activeSlotRef.current;
+        const el = slotRefs.current[key] ?? null;
+        const currentVal = slots[key];
+        const { nextValue, nextCursor } = insertTextAtCursor(
+          el,
+          currentVal,
+          snippet,
+          MAX_PEEL_SLOT_LEN
+        );
+        setSlots((prev) => ({ ...prev, [key]: nextValue }));
+        if (analysis) setIsDirtyAfterCheck(true);
+        window.requestAnimationFrame(() => {
+          const targetEl = slotRefs.current[key];
+          if (targetEl) {
+            targetEl.focus();
+            targetEl.setSelectionRange(nextCursor, nextCursor);
+          }
+        });
+      } else {
+        const el = freeformRef.current;
+        const { nextValue, nextCursor } = insertTextAtCursor(
+          el,
+          freeformText,
+          snippet,
+          MAX_PARAGRAPH_DRAFT_LEN
+        );
+        setFreeformText(nextValue);
+        if (analysis) setIsDirtyAfterCheck(true);
+        window.requestAnimationFrame(() => {
+          if (freeformRef.current) {
+            freeformRef.current.focus();
+            freeformRef.current.setSelectionRange(nextCursor, nextCursor);
+          }
+        });
+      }
+    },
+    [analysis, freeformText, inputMode, maybeAutoStartTimer, slots]
+  );
 
   const handleSelectPrompt = useCallback(
     (nextIdx: number) => {
@@ -277,11 +398,12 @@ export function ParagraphWriteView({
   const handleAnalyze = useCallback(() => {
     if (!currentItem) return;
     const trimmed = activeText.trim();
-    if (countParagraphWords(trimmed) < 15) return;
+    if (countParagraphWords(trimmed) < MIN_PARAGRAPH_ANALYZE_WORDS) return;
 
     const result = analyzeParagraphOffline(trimmed, currentItem, targets);
     setAnalysis(result);
-    setShowOfflineDetails(true);
+    setShowOfflineDetails(false);
+    setIsDirtyAfterCheck(false);
     setAiFeedback(null);
     setAiError(null);
     setTimerRunning(false);
@@ -328,7 +450,7 @@ export function ParagraphWriteView({
   const handleRequestAiFeedback = useCallback(async () => {
     if (!currentItem || !analysis || aiLoading) return;
     const trimmed = activeText.trim();
-    if (countParagraphWords(trimmed) < 20) {
+    if (countParagraphWords(trimmed) < MIN_PARAGRAPH_ANALYZE_WORDS) {
       setAiError(getWritingFeedbackErrorMessage('invalid_input'));
       return;
     }
@@ -421,10 +543,101 @@ export function ParagraphWriteView({
   const filterSummary = filterParts.length > 0 ? filterParts.join(' · ') : 'Bộ lọc';
   const wordCountOk =
     liveWordCount >= currentItem.minWords && liveWordCount <= currentItem.maxWords + 25;
-  const canAnalyze = liveWordCount >= 15;
+  const canAnalyze = liveWordCount >= MIN_PARAGRAPH_ANALYZE_WORDS;
 
   return (
-    <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-8 space-y-3">
+    <div
+      ref={scrollContainerRef}
+      className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-8 space-y-3"
+    >
+      {/* Sticky Mini-Reference Bar when prompt card scrolls away */}
+      {showStickyRef && (
+        <div className="sticky top-0 z-20 -mx-4 px-4 py-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold tabular-nums min-w-0">
+              <span
+                className={`px-2 py-0.5 rounded-full shrink-0 ${
+                  wordCountOk
+                    ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                {liveWordCount}/{currentItem.minWords}–{currentItem.maxWords} từ
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded-full shrink-0 ${
+                  liveMatchedTargets.length >= 1
+                    ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {liveMatchedTargets.length}/{targets.length} từ
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  timerPausedByUserRef.current = timerRunning;
+                  setTimerRunning((v) => !v);
+                }}
+                aria-label={timerRunning ? 'Tạm dừng đồng hồ' : 'Tiếp tục đồng hồ'}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border shrink-0 transition active:scale-95 ${
+                  timerRunning
+                    ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300'
+                    : timerSec === 0
+                      ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
+                      : 'bg-slate-100 dark:bg-slate-800 border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>{formatTimer(timerSec)}</span>
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStickyRefExpanded((v) => !v)}
+              aria-expanded={stickyRefExpanded}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/60 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300 shrink-0 active:scale-95"
+            >
+              <span>{isTask1 ? 'Xem biểu đồ & đề' : 'Xem đề & từ'}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${stickyRefExpanded ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+          {stickyRefExpanded && (
+            <div className="max-h-60 overflow-y-auto no-scrollbar space-y-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+              <p className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
+                {currentItem.promptEn}
+              </p>
+              {isTask1 && currentItem.visual && currentItem.focus && (
+                <Task1VisualCard visual={currentItem.visual} focus={currentItem.focus} />
+              )}
+              <div className="flex flex-wrap gap-1.5">
+                {targets.map((target) => {
+                  const matched = liveMatchedTargets.includes(target.text);
+                  return (
+                    <button
+                      key={target.text}
+                      type="button"
+                      onClick={() => handleInsertTarget(target.text)}
+                      title="Chạm để chèn vào ô đang viết"
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold transition active:scale-95 ${
+                        matched
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-400'
+                      }`}
+                    >
+                      {matched && <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                      <span>{target.text}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       {/* Compact Single-Row Toolbar */}
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
@@ -468,7 +681,7 @@ export function ParagraphWriteView({
               <span className="tabular-nums">Sổ tay ({portfolioEntries.length})</span>
             </button>
 
-            {/* Prompt Stepper */}
+            {/* Prompt Stepper & Picker Trigger */}
             <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
@@ -478,9 +691,21 @@ export function ParagraphWriteView({
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
-              <span className="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 tabular-nums px-0.5">
-                {safeIndex + 1}/{filteredItems.length}
-              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPromptPicker(true);
+                  setShowFilters(false);
+                  setShowPortfolio(false);
+                }}
+                aria-label="Chọn đề viết đoạn"
+                className="h-9 px-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700 text-[11px] font-extrabold text-slate-700 dark:text-slate-200 tabular-nums inline-flex items-center gap-0.5 active:scale-95"
+              >
+                <span>
+                  {safeIndex + 1}/{filteredItems.length}
+                </span>
+                <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 onClick={() => handleSelectPrompt(safeIndex + 1)}
@@ -640,7 +865,10 @@ export function ParagraphWriteView({
       </div>
 
       {/* Prompt Card */}
-      <section className="rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-3 shadow-2xs">
+      <section
+        ref={promptCardRef}
+        className="rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-3 shadow-2xs"
+      >
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">
@@ -682,7 +910,10 @@ export function ParagraphWriteView({
             </span>
             <button
               type="button"
-              onClick={() => setTimerRunning((v) => !v)}
+              onClick={() => {
+                timerPausedByUserRef.current = timerRunning;
+                setTimerRunning((v) => !v);
+              }}
               aria-label={timerRunning ? 'Tạm dừng đồng hồ' : 'Bắt đầu đồng hồ gợi ý'}
               className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-800 transition active:scale-95"
             >
@@ -696,6 +927,7 @@ export function ParagraphWriteView({
               type="button"
               onClick={() => {
                 setTimerRunning(false);
+                timerPausedByUserRef.current = false;
                 setTimerSec(SOFT_TIMER_SEC);
               }}
               aria-label="Đặt lại đồng hồ"
@@ -719,23 +951,28 @@ export function ParagraphWriteView({
           <Task1VisualCard visual={currentItem.visual} focus={currentItem.focus} />
         )}
 
-        {/* Target Vocabulary Pills */}
+        {/* Target Vocabulary Pills (Tap to insert) */}
         <div className="space-y-1.5 pt-0.5">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Từ mục tiêu (dùng ít nhất 1)
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Từ mục tiêu (dùng ít nhất 1 · chạm để chèn)
+            </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {targets.map((target) => {
               const matched = liveMatchedTargets.includes(target.text);
               return (
-                <div
+                <button
                   key={target.text}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-xs font-bold transition ${
+                  type="button"
+                  title={target.meaningVi ? `${target.meaningVi} · Chạm để chèn` : 'Chạm để chèn vào bài viết'}
+                  onClick={() => handleInsertTarget(target.text)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-xs font-bold transition active:scale-95 ${
                     matched
                       ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300'
                       : target.source === 'fsrs'
-                        ? 'bg-teal-50 dark:bg-teal-950/50 border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200'
-                        : 'bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                        ? 'bg-teal-50 dark:bg-teal-950/50 border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200 hover:border-teal-400'
+                        : 'bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-400'
                   }`}
                 >
                   {matched && <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />}
@@ -750,7 +987,7 @@ export function ParagraphWriteView({
                       · {target.meaningVi}
                     </span>
                   )}
-                </div>
+                </button>
               );
             })}
           </div>
@@ -871,7 +1108,7 @@ export function ParagraphWriteView({
                   : 'text-slate-500 dark:text-slate-400'
               }`}
             >
-              Khung PEEL (4 ô)
+              {isTask1 ? 'Khung 4 bước' : 'Khung PEEL (4 ô)'}
             </button>
             <button
               type="button"
@@ -895,13 +1132,15 @@ export function ParagraphWriteView({
           <div className="space-y-2.5">
             {PEEL_KEYS.map((key) => {
               const meta = PEEL_STEP_META[key];
+              const badge = isTask1 ? meta.task1Badge : meta.badge;
               const label = isTask1 ? meta.task1LabelVi : meta.labelVi;
+              const placeholder = isTask1 ? meta.task1PlaceholderEn : meta.placeholderEn;
               const hint = currentItem.peelHintsVi[key];
               return (
                 <label key={key} className="block space-y-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold shrink-0">
-                      {meta.badge}
+                    <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1 rounded-md bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold shrink-0">
+                      {badge}
                     </span>
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
                       {label}
@@ -911,19 +1150,24 @@ export function ParagraphWriteView({
                     {hint}
                   </p>
                   <textarea
+                    ref={(el) => {
+                      slotRefs.current[key] = el;
+                    }}
                     rows={2}
                     value={slots[key]}
-                    maxLength={400}
-                      onChange={(e) => {
+                    maxLength={MAX_PEEL_SLOT_LEN}
+                    onFocus={() => {
+                      activeSlotRef.current = key;
+                    }}
+                    onChange={(e) => {
                       const val = e.target.value;
                       setSlots((prev) => ({ ...prev, [key]: val }));
+                      if (val.trim().length > 0) maybeAutoStartTimer();
                       if (analysis) {
-                        setAnalysis(null);
-                        setAiFeedback(null);
-                        setAiError(null);
+                        setIsDirtyAfterCheck(true);
                       }
                     }}
-                    placeholder={meta.placeholderEn}
+                    placeholder={placeholder}
                     className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
                   />
                 </label>
@@ -943,15 +1187,16 @@ export function ParagraphWriteView({
           </div>
         ) : (
           <textarea
+            ref={freeformRef}
             rows={6}
             value={freeformText}
             maxLength={MAX_PARAGRAPH_DRAFT_LEN}
             onChange={(e) => {
-              setFreeformText(e.target.value);
+              const val = e.target.value;
+              setFreeformText(val);
+              if (val.trim().length > 0) maybeAutoStartTimer();
               if (analysis) {
-                setAnalysis(null);
-                setAiFeedback(null);
-                setAiError(null);
+                setIsDirtyAfterCheck(true);
               }
             }}
             placeholder={
@@ -1015,7 +1260,11 @@ export function ParagraphWriteView({
         >
           <Sparkles className="w-4 h-4" aria-hidden="true" />
           <span>
-            {canAnalyze ? 'Kiểm tra 4 tiêu chí' : 'Viết tối thiểu 15 từ để kiểm tra'}
+            {!canAnalyze
+              ? `Viết tối thiểu ${MIN_PARAGRAPH_ANALYZE_WORDS} từ để kiểm tra`
+              : isDirtyAfterCheck
+                ? 'Kiểm tra lại (đã chỉnh sửa)'
+                : 'Kiểm tra 4 tiêu chí'}
           </span>
         </button>
       </section>
@@ -1026,6 +1275,20 @@ export function ParagraphWriteView({
           ref={analysisSectionRef}
           className="rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-3 shadow-sm scroll-mt-3"
         >
+          {isDirtyAfterCheck && (
+            <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 px-3 py-2 flex items-center justify-between gap-2 text-[11px] font-bold text-amber-800 dark:text-amber-200">
+              <span>Bạn đã chỉnh sửa đoạn văn — kết quả dưới đây là của bản trước.</span>
+              <button
+                type="button"
+                disabled={!canAnalyze}
+                onClick={handleAnalyze}
+                className="shrink-0 underline font-extrabold disabled:opacity-50"
+              >
+                Cập nhật
+              </button>
+            </div>
+          )}
+
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               {analysis.isPassed ? (
@@ -1039,7 +1302,7 @@ export function ParagraphWriteView({
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {analysis.isPassed
-                    ? 'Đoạn văn đạt khung chuẩn! Bạn có thể xem bài mẫu hoặc sang đề tiếp.'
+                    ? 'Đoạn văn đạt khung chuẩn! Bạn có thể chấm AI hoặc xem bài mẫu.'
                     : 'Cần đạt tối thiểu 3/4 tiêu chí và đủ số từ để hoàn thành bài.'}
                 </p>
               </div>
@@ -1053,6 +1316,23 @@ export function ParagraphWriteView({
             >
               {analysis.passedCount}/4
             </span>
+          </div>
+
+          {/* Compact 4-Criterion Status Strip */}
+          <div className="grid grid-cols-4 gap-1.5">
+            {analysis.criteria.map((c) => (
+              <div
+                key={c.key}
+                className={`rounded-xl py-1.5 px-2 text-center border text-[10px] font-extrabold ${
+                  c.passed
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
+                }`}
+              >
+                {c.passed ? '✓ ' : '· '}
+                {c.shortLabel}
+              </div>
+            ))}
           </div>
 
           <PracticeRewardBanner delta={rewardDelta} />
@@ -1098,22 +1378,64 @@ export function ParagraphWriteView({
             </div>
           )}
 
-          {aiFeedback && (
-            <button
-              type="button"
-              onClick={() => setShowOfflineDetails((v) => !v)}
-              aria-expanded={showOfflineDetails}
-              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300 transition active:scale-[0.99]"
-            >
-              <span>Chi tiết 4 tiêu chí offline ({analysis.passedCount}/4)</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform ${showOfflineDetails ? 'rotate-180' : ''}`}
-                aria-hidden="true"
+          {/* Prominent AI Examiner Grading Card / CTA */}
+          {aiFeedback ? (
+            <div ref={aiFeedbackRef} className="scroll-mt-3">
+              <WritingFeedbackCard
+                feedback={aiFeedback}
+                taskType={currentItem.taskType}
+                onSpeak={handleSpeakSample}
               />
-            </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled={aiLoading || analysis.wordCount < MIN_PARAGRAPH_ANALYZE_WORDS || isDirtyAfterCheck}
+                onClick={() => void handleRequestAiFeedback()}
+                className="w-full py-3 px-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 disabled:from-slate-200 disabled:to-slate-200 dark:disabled:from-slate-700 dark:disabled:to-slate-700 disabled:text-slate-400 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.99]"
+              >
+                {aiLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Đang chấm theo 4 tiêu chí IELTS...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4" aria-hidden="true" />
+                    <span>
+                      {isDirtyAfterCheck
+                        ? 'Bấm Kiểm tra lại trước khi chấm AI'
+                        : analysis.wordCount < MIN_PARAGRAPH_ANALYZE_WORDS
+                          ? `Cần ≥ ${MIN_PARAGRAPH_ANALYZE_WORDS} từ để chấm AI Giám khảo`
+                          : 'Chấm AI Giám khảo (Band 4.0–7.0)'}
+                    </span>
+                  </>
+                )}
+              </button>
+              {aiError && (
+                <div className="rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 px-3 py-2 text-[11px] font-medium text-amber-800 dark:text-amber-200 leading-relaxed">
+                  {aiError}
+                </div>
+              )}
+            </div>
           )}
 
-          {(!aiFeedback || showOfflineDetails) && (
+          {/* Collapsible Offline 4-Criteria Details */}
+          <button
+            type="button"
+            onClick={() => setShowOfflineDetails((v) => !v)}
+            aria-expanded={showOfflineDetails}
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300 transition active:scale-[0.99]"
+          >
+            <span>Chi tiết 4 tiêu chí offline ({analysis.passedCount}/4)</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform ${showOfflineDetails ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {showOfflineDetails && (
             <div className="grid grid-cols-1 gap-2">
               {analysis.criteria.map((criterion) => (
                 <div
@@ -1148,47 +1470,6 @@ export function ParagraphWriteView({
                   </p>
                 </div>
               ))}
-            </div>
-          )}
-
-          {/* Optional AI Examiner Grading */}
-          {aiFeedback ? (
-            <div ref={aiFeedbackRef} className="scroll-mt-3">
-              <WritingFeedbackCard
-                feedback={aiFeedback}
-                taskType={currentItem.taskType}
-                onSpeak={handleSpeakSample}
-              />
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <button
-                type="button"
-                disabled={aiLoading || analysis.wordCount < 20}
-                onClick={() => void handleRequestAiFeedback()}
-                className="w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 disabled:from-slate-200 disabled:to-slate-200 dark:disabled:from-slate-700 dark:disabled:to-slate-700 disabled:text-slate-400 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.99]"
-              >
-                {aiLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    <span>Đang chấm theo 4 tiêu chí IELTS...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4" aria-hidden="true" />
-                    <span>
-                      {analysis.wordCount < 20
-                        ? 'Cần ≥ 20 từ để chấm AI Giám khảo'
-                        : 'Chấm AI Giám khảo (Band 4.0–7.0)'}
-                    </span>
-                  </>
-                )}
-              </button>
-              {aiError && (
-                <div className="rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 px-3 py-2 text-[11px] font-medium text-amber-800 dark:text-amber-200 leading-relaxed">
-                  {aiError}
-                </div>
-              )}
             </div>
           )}
 
@@ -1239,6 +1520,7 @@ export function ParagraphWriteView({
                 setAnalysis(null);
                 setAiFeedback(null);
                 setAiError(null);
+                setIsDirtyAfterCheck(false);
               }}
               className="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-extrabold transition active:scale-[0.98]"
             >
@@ -1254,6 +1536,262 @@ export function ParagraphWriteView({
           </div>
         </section>
       )}
+
+      <ParagraphPromptPickerDialog
+        open={showPromptPicker}
+        items={filteredItems}
+        currentItemId={currentItem.id}
+        drafts={drafts}
+        portfolio={portfolio}
+        wips={pickerWips}
+        onSelectIndex={(idx) => {
+          handleSelectPrompt(idx);
+          setShowPromptPicker(false);
+        }}
+        onClose={() => setShowPromptPicker(false)}
+      />
     </div>
+  );
+}
+
+type PromptPickerStatusFilter = 'all' | 'todo' | 'passed' | 'ai';
+
+interface ParagraphPromptPickerDialogProps {
+  open: boolean;
+  items: WritingParagraphItem[];
+  currentItemId: string;
+  drafts: ParagraphDraftMap;
+  portfolio: WritingPortfolioMap;
+  wips: ParagraphWipMap;
+  onSelectIndex: (idx: number) => void;
+  onClose: () => void;
+}
+
+function ParagraphPromptPickerDialog({
+  open,
+  items,
+  currentItemId,
+  drafts,
+  portfolio,
+  wips,
+  onSelectIndex,
+  onClose
+}: ParagraphPromptPickerDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const titleId = useId();
+  const [statusFilter, setStatusFilter] = useState<PromptPickerStatusFilter>('all');
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  // Safari fallback for light-dismiss when closedby="any" is unavailable
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+
+    const isOutside = (e: PointerEvent) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      );
+    };
+
+    let pressedOutside = false;
+    const onPointerDown = (e: PointerEvent) => {
+      pressedOutside = isOutside(e);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (pressedOutside && isOutside(e)) {
+        dialog.close();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener('pointerdown', onPointerDown);
+    dialog.addEventListener('pointerup', onPointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', onPointerDown);
+      dialog.removeEventListener('pointerup', onPointerUp);
+    };
+  }, []);
+
+  const enriched = useMemo(() => {
+    return items.map((item, origIdx) => {
+      const draft = drafts[item.id];
+      const revisions = portfolio[item.id]?.revisions ?? [];
+      const latestRev = revisions[revisions.length - 1] ?? null;
+      const aiBand = typeof latestRev?.aiBand === 'number' ? latestRev.aiBand : null;
+      const passed = Boolean(draft?.passed);
+      const hasWip = Boolean(wips[item.id]);
+      return { item, origIdx, passed, aiBand, hasWip };
+    });
+  }, [drafts, items, portfolio, wips]);
+
+  const counts = useMemo(
+    () => ({
+      all: enriched.length,
+      todo: enriched.filter((e) => !e.passed && e.aiBand === null).length,
+      passed: enriched.filter((e) => e.passed).length,
+      ai: enriched.filter((e) => e.aiBand !== null).length
+    }),
+    [enriched]
+  );
+
+  const visibleEntries = useMemo(() => {
+    switch (statusFilter) {
+      case 'todo':
+        return enriched.filter((e) => !e.passed && e.aiBand === null);
+      case 'passed':
+        return enriched.filter((e) => e.passed);
+      case 'ai':
+        return enriched.filter((e) => e.aiBand !== null);
+      default:
+        return enriched;
+    }
+  }, [enriched, statusFilter]);
+
+  const filterChips: Array<{ id: PromptPickerStatusFilter; label: string }> = [
+    { id: 'all', label: `Tất cả (${counts.all})` },
+    { id: 'todo', label: `Chưa làm (${counts.todo})` },
+    { id: 'passed', label: `Đã đạt (${counts.passed})` },
+    { id: 'ai', label: `Đã chấm AI (${counts.ai})` }
+  ];
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClose={() => {
+        if (dialogRef.current) dialogRef.current.returnValue = '';
+        if (open) onClose();
+      }}
+      {...({ closedby: 'any' } as Record<string, string>)}
+      className="study-sheet-dialog m-0 mt-auto sm:m-auto w-full max-w-[500px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl p-0 overflow-hidden"
+    >
+      {open && (
+        <div
+          style={{ paddingBottom: 'max(16px, var(--sab))' }}
+          className="flex flex-col max-h-[82vh]"
+        >
+          <div className="pt-2.5 pb-1 flex justify-center sm:hidden shrink-0">
+            <span className="w-9 h-1 rounded-full bg-slate-300 dark:bg-slate-700" aria-hidden="true" />
+          </div>
+          <div className="px-5 pt-2 sm:pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+            <div>
+              <h3 id={titleId} className="text-base font-extrabold text-slate-900 dark:text-white">
+                Chọn đề viết đoạn
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Chọn nhanh theo chủ đề, Band hoặc trạng thái bài làm
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Đóng"
+              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 transition active:scale-95 shrink-0"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Status Filter Chips */}
+          <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+            {filterChips.map((chip) => {
+              const active = statusFilter === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => setStatusFilter(chip.id)}
+                  className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
+                    active
+                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Prompt List */}
+          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
+            {visibleEntries.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-6">
+                Chưa có đề nào khớp trạng thái này.
+              </p>
+            ) : (
+              visibleEntries.map(({ item, origIdx, passed, aiBand, hasWip }) => {
+                const isActiveItem = item.id === currentItemId;
+                const isT1 = item.taskType === 'task1_overview';
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onSelectIndex(origIdx)}
+                    className={`w-full text-left p-3 rounded-2xl border transition active:scale-[0.99] space-y-1.5 ${
+                      isActiveItem
+                        ? 'bg-indigo-50/90 dark:bg-indigo-950/45 border-indigo-400 dark:border-indigo-700'
+                        : 'bg-white dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700/80 hover:border-indigo-300 dark:hover:border-indigo-700'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                        <span className="text-[11px] font-extrabold text-slate-400 dark:text-slate-500 tabular-nums">
+                          #{origIdx + 1}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">
+                          {isT1 ? 'Task 1' : 'PEEL'}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold tabular-nums">
+                          Band {item.band}
+                        </span>
+                        <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate">
+                          {item.topic}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        {aiBand !== null && (
+                          <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-extrabold tabular-nums">
+                            AI {aiBand.toFixed(1)}
+                          </span>
+                        )}
+                        {passed && (
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
+                            Đã đạt
+                          </span>
+                        )}
+                        {!passed && hasWip && (
+                          <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[10px] font-bold">
+                            Nháp
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                      {item.promptEn}
+                    </p>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </dialog>
   );
 }

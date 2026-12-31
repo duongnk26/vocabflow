@@ -5,7 +5,9 @@ import {
   composePeelParagraph,
   countParagraphWords,
   filterParagraphItems,
+  MIN_PARAGRAPH_ANALYZE_WORDS,
   PARAGRAPH_DRAFTS_STORAGE_KEY,
+  PEEL_STEP_META,
   readParagraphDrafts,
   readParagraphWips,
   resolveParagraphTargets,
@@ -261,5 +263,19 @@ describe('writingParagraph dataset & analyzer', () => {
       example: 'Three.',
       link: 'Four? Five.'
     });
+  });
+
+  it('defines unified 20-word analyze threshold and distinct Task 1 step metadata', () => {
+    expect(MIN_PARAGRAPH_ANALYZE_WORDS).toBe(20);
+
+    const slots: Array<keyof typeof PEEL_STEP_META> = ['point', 'explain', 'example', 'link'];
+    expect(slots.map((k) => PEEL_STEP_META[k].task1Badge)).toEqual(['O', 'D1', 'D2', 'D3']);
+    expect(slots.map((k) => PEEL_STEP_META[k].badge)).toEqual(['P', 'E', 'E', 'L']);
+
+    for (const k of slots) {
+      expect(PEEL_STEP_META[k].task1PlaceholderEn.length).toBeGreaterThan(0);
+      expect(PEEL_STEP_META[k].placeholderEn).not.toContain('/');
+      expect(PEEL_STEP_META[k].task1PlaceholderEn).not.toContain('/');
+    }
   });
 });

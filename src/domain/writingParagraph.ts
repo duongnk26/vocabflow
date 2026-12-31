@@ -91,6 +91,7 @@ export const WRITING_PARAGRAPH_ITEMS = rawParagraphs as WritingParagraphItem[];
 export const PARAGRAPH_DRAFTS_STORAGE_KEY = 'vf_writing_paragraph_drafts_v1';
 export const PARAGRAPH_WIP_STORAGE_KEY = 'vf_writing_paragraph_wip_v1';
 export const MAX_PARAGRAPH_DRAFT_LEN = 1500;
+export const MIN_PARAGRAPH_ANALYZE_WORDS = 20;
 const MAX_PEEL_SLOT_LEN = 400;
 export const TASK1_FSRS_TAG = 'IELTS: Task 1 — Trends & Proportions';
 
@@ -103,31 +104,46 @@ export const EMPTY_PEEL_SLOTS: PeelSlots = {
 
 export const PEEL_STEP_META: Record<
   keyof PeelSlots,
-  { badge: string; labelVi: string; task1LabelVi: string; placeholderEn: string }
+  {
+    badge: string;
+    task1Badge: string;
+    labelVi: string;
+    task1LabelVi: string;
+    placeholderEn: string;
+    task1PlaceholderEn: string;
+  }
 > = {
   point: {
     badge: 'P',
+    task1Badge: 'O',
     labelVi: 'Point · Luận điểm chính',
-    task1LabelVi: 'O · Overview (Xu hướng chung)',
-    placeholderEn: 'First, ... / Overall, ...'
+    task1LabelVi: 'Overview · Xu hướng chung',
+    placeholderEn: 'First, ...',
+    task1PlaceholderEn: 'Overall, ...'
   },
   explain: {
     badge: 'E',
+    task1Badge: 'D1',
     labelVi: 'Explain · Giải thích lý do',
-    task1LabelVi: 'D1 · Số liệu nổi bật nhất',
-    placeholderEn: 'Because ... / Specifically, ...'
+    task1LabelVi: 'Số liệu nổi bật nhất',
+    placeholderEn: 'Because ...',
+    task1PlaceholderEn: 'Specifically, ...'
   },
   example: {
     badge: 'E',
+    task1Badge: 'D2',
     labelVi: 'Example · Ví dụ cụ thể',
-    task1LabelVi: 'D2 · So sánh / Đối lập',
-    placeholderEn: 'For example, ... / In contrast, ...'
+    task1LabelVi: 'So sánh / Đối lập',
+    placeholderEn: 'For example, ...',
+    task1PlaceholderEn: 'In contrast, ...'
   },
   link: {
     badge: 'L',
+    task1Badge: 'D3',
     labelVi: 'Link · Chốt & nối ý',
-    task1LabelVi: 'D3 · Điểm kết / Chi tiết phụ',
-    placeholderEn: 'Therefore, ... / Meanwhile, ...'
+    task1LabelVi: 'Điểm kết / Chi tiết phụ',
+    placeholderEn: 'Therefore, ...',
+    task1PlaceholderEn: 'Meanwhile, ...'
   }
 };
 
