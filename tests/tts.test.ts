@@ -14,16 +14,26 @@ import {
   type DictionaryEntry
 } from '../src/domain/pronunciationResolver';
 import {
+  buildStaticAudioKey,
+  clearStaticAudioManifest,
+  registerStaticAudioManifest,
+  resolveStaticAudioUrl
+} from '../src/domain/staticAudioManifest';
+import {
   __resetTtsRuntimeForTests,
   __setTtsRuntimeForTests,
+  buildLiveTtsUrl,
   clearAudioCache,
   configureTts,
   getAudioCacheStats,
+  LIVE_TTS_MAX_CHARS,
   prefetchPronunciation,
+  selectPreferredWebSpeechVoice,
   speakSequence,
   speakText,
   stopSpeaking
 } from '../src/domain/tts';
+import oxford3000Rows from '../src/data/oxford3000.json';
 
 class MemoryStorage implements Storage {
   private map = new Map<string, string>();
@@ -328,11 +338,12 @@ describe('speakText orchestration (online, cache, offline fallback, cancellation
     expect(fetchMock).toHaveBeenCalledTimes(0);
     expect(webSpeechCalls[0]).toEqual({ text: 'urbanization', accent: 'en-GB', rate: 0.7 });
 
-    // Multi-word sentence -> always Web Speech, 0 fetch calls even if online
+    // Multi-word sentence when live TTS is disabled -> always Web Speech, 0 fetch calls
     __setTtsRuntimeForTests({
       fetchFn: fetchMock as unknown as typeof fetch,
       cache,
       isOnline: () => true,
+      liveTtsEnabled: false,
       playAudio: async () => undefined,
       speakWebSpeech: (text, accent, rate) => {
         webSpeechCalls.push({ text, accent, rate });
@@ -354,6 +365,102 @@ describe('speakText orchestration (online, cache, offline fallback, cancellation
     const errRes = await speakText('sustainable', { accent: 'en-US', rate: 1.0, pos: 'adj' });
     expect(errRes.source).toBe('webspeech');
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses live /api/tts for custom sentences, caches for offline replay, and opens circuit breaker on 503 or HTML fallback', async () => {
+    let online = true;
+    const played: string[] = [];
+    const webSpeechCalls: string[] = [];
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      expect(url).toContain('/api/tts?');
+      return new Response(makeFakeAudioBlob(144), {
+        status: 200,
+        headers: { 'Content-Type': 'audio/mpeg' }
+      });
+    });
+
+    __setTtsRuntimeForTests({
+      fetchFn: fetchMock as unknown as typeof fetch,
+      cache,
+      isOnline: () => online,
+      liveTtsEnabled: true,
+      playAudio: async (src) => {
+        played.push(src);
+      },
+      speakWebSpeech: (text) => {
+        webSpeechCalls.push(text);
+        return true;
+      }
+    });
+
+    const sentence = 'My personal IELTS example sentence.';
+    const expectedUrl = buildLiveTtsUrl(sentence, 'en-GB');
+    const first = await speakText(sentence, { accent: 'en-GB', audioScope: 'sentence' });
+    expect(first.source).toBe('online');
+    expect(first.audioUrl).toBe(expectedUrl);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(webSpeechCalls).toHaveLength(0);
+
+    // Replay offline -> served straight from CacheStorage / AudioCacheManager
+    online = false;
+    const second = await speakText(sentence, { accent: 'en-GB', audioScope: 'sentence' });
+    expect(second.source).toBe('cache');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(played).toHaveLength(2);
+
+    // Text over LIVE_TTS_MAX_CHARS skips /api/tts completely
+    online = true;
+    const tooLong = 'word '.repeat(Math.ceil((LIVE_TTS_MAX_CHARS + 20) / 5)).trim();
+    const longRes = await speakText(tooLong, { accent: 'en-GB', audioScope: 'sentence' });
+    expect(longRes.source).toBe('webspeech');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // 503 trips circuit breaker so subsequent call doesn't re-hit /api/tts
+    const unavailableFetch = vi.fn(
+      async () => new Response(JSON.stringify({ error: 'TTS service not configured' }), { status: 503 })
+    );
+    __setTtsRuntimeForTests({
+      fetchFn: unavailableFetch as unknown as typeof fetch,
+      cache,
+      isOnline: () => true,
+      liveTtsEnabled: true,
+      playAudio: async () => {},
+      speakWebSpeech: (text) => {
+        webSpeechCalls.push(text);
+        return true;
+      }
+    });
+    const miss1 = await speakText('Uncached sentence one.', { accent: 'en-GB' });
+    const miss2 = await speakText('Uncached sentence two.', { accent: 'en-GB' });
+    expect(miss1.source).toBe('webspeech');
+    expect(miss2.source).toBe('webspeech');
+    expect(unavailableFetch).toHaveBeenCalledTimes(1);
+
+    // Vite dev SPA fallback (200 text/html) is rejected and trips circuit breaker
+    const htmlFallbackFetch = vi.fn(
+      async () => new Response('<!doctype html><html></html>', {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' }
+      })
+    );
+    __setTtsRuntimeForTests({
+      fetchFn: htmlFallbackFetch as unknown as typeof fetch,
+      cache,
+      isOnline: () => true,
+      liveTtsEnabled: true,
+      playAudio: async () => {},
+      speakWebSpeech: (text) => {
+        webSpeechCalls.push(text);
+        return true;
+      }
+    });
+    const html1 = await speakText('Dev fallback sentence one.', { accent: 'en-GB' });
+    const html2 = await speakText('Dev fallback sentence two.', { accent: 'en-GB' });
+    expect(html1.source).toBe('webspeech');
+    expect(html2.source).toBe('webspeech');
+    expect(htmlFallbackFetch).toHaveBeenCalledTimes(1);
   });
 
   it('cancels stale in-flight playback when speakText is called rapidly and supports prefetch', async () => {
@@ -483,5 +590,295 @@ describe('speakText orchestration (online, cache, offline fallback, cancellation
     });
     const unsupportedRes = await speakSequence([{ text: 'Hello' }]);
     expect(unsupportedRes).toBe('unsupported');
+  });
+});
+
+describe('Phase 1 IELTS pronunciation upgrades', () => {
+  let storage: MemoryStorage;
+  let cache: AudioCacheManager;
+
+  beforeEach(() => {
+    storage = new MemoryStorage();
+    cache = new AudioCacheManager({ storage, cacheStorage: null });
+    clearStaticAudioManifest();
+  });
+
+  afterEach(() => {
+    clearStaticAudioManifest();
+    __resetTtsRuntimeForTests();
+  });
+
+  it('ranks Natural/Neural/Online and Google voices ahead of generic or robotic voices', () => {
+    const voices = [
+      { name: 'eSpeak en-gb', lang: 'en-GB', localService: true },
+      { name: 'Fred', lang: 'en-GB', localService: true },
+      { name: 'Basic UK Voice', lang: 'en_GB', localService: true },
+      { name: 'Google UK English Female', lang: 'en_GB', localService: false },
+      { name: 'Microsoft Sonia Online (Natural) - English (United Kingdom)', lang: 'en-GB', localService: false },
+      { name: 'Microsoft Natasha Online (Natural) - English (Australia)', lang: 'en-AU', localService: false },
+      { name: 'Karen', lang: 'en-AU', localService: true },
+      { name: 'French Voice', lang: 'fr-FR', localService: false }
+    ];
+
+    expect(selectPreferredWebSpeechVoice(voices, 'en-GB')?.name).toContain('Sonia Online (Natural)');
+    expect(selectPreferredWebSpeechVoice(voices, 'en-AU')?.name).toContain('Natasha Online (Natural)');
+
+    const noNaturalUk = voices.filter((v) => !v.name.includes('Sonia'));
+    expect(selectPreferredWebSpeechVoice(noNaturalUk, 'en-GB')?.name).toBe('Google UK English Female');
+
+    const onlyFrench = [{ name: 'French Voice', lang: 'fr-FR', localService: false }];
+    expect(selectPreferredWebSpeechVoice(onlyFrench, 'en-GB')).toBeUndefined();
+  });
+
+  it('plays multi-word IELTS phrases from static audio manifest, caches them, and skips on offline_only', async () => {
+    const phrase = 'pursue higher education';
+    const staticUrl = 'https://blob.example/ielts/pursue-higher-education-gb.mp3';
+    registerStaticAudioManifest({
+      version: 1,
+      entries: {
+        [buildStaticAudioKey(phrase, 'en-GB', 'word')]: {
+          url: staticUrl,
+          voice: 'en-GB-SoniaNeural',
+          accent: 'en-GB'
+        }
+      }
+    });
+
+    expect(resolveStaticAudioUrl({ text: '  Pursue   higher education ', accent: 'en-GB', scope: 'word' })).toBe(
+      staticUrl
+    );
+
+    let online = true;
+    const played: Array<{ src: string; waitForEnd?: boolean }> = [];
+    const webSpeechCalls: string[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('dictionaryapi.dev')) {
+        throw new Error('Dictionary API should not be called for static audio');
+      }
+      return new Response(makeFakeAudioBlob(96), {
+        status: 200,
+        headers: { 'Content-Type': 'audio/mpeg' }
+      });
+    });
+
+    __setTtsRuntimeForTests({
+      fetchFn: fetchMock as unknown as typeof fetch,
+      cache,
+      isOnline: () => online,
+      playAudio: async (src, _rate, _signal, waitForEnd) => {
+        played.push({ src, waitForEnd });
+      },
+      speakWebSpeech: (text) => {
+        webSpeechCalls.push(text);
+        return true;
+      }
+    });
+
+    // 1st call online -> hits static manifest, fetches once, caches blob
+    const first = await speakText(phrase, {
+      accent: 'en-GB',
+      audioScope: 'word',
+      waitForEnd: true
+    });
+    expect(first).toEqual({ source: 'static', audioUrl: staticUrl });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(played[0].waitForEnd).toBe(true);
+    expect(webSpeechCalls).toHaveLength(0);
+
+    // 2nd call offline -> replays from local cache with 0 network calls
+    online = false;
+    const second = await speakText(phrase, { accent: 'en-GB', audioScope: 'word' });
+    expect(second).toEqual({ source: 'cache', audioUrl: staticUrl });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(played[1].waitForEnd).toBe(false);
+
+    // offline_only bypasses static manifest and goes straight to Web Speech
+    const offPref = await speakText(phrase, {
+      accent: 'en-GB',
+      audioScope: 'word',
+      audioSource: 'offline_only'
+    });
+    expect(offPref.source).toBe('webspeech');
+    expect(webSpeechCalls).toEqual([phrase]);
+  });
+
+  it('uses speakWebSpeechAsync when waitForEnd is true and respects cancellation', async () => {
+    const syncSpy = vi.fn(() => true);
+    const asyncSpy = vi.fn(
+      async (_text: string, _accent: string, _rate: number, _pitch: number, signal: AbortSignal) => {
+        return new Promise<'completed' | 'cancelled'>((resolve) => {
+          signal.addEventListener('abort', () => resolve('cancelled'), { once: true });
+        });
+      }
+    );
+
+    __setTtsRuntimeForTests({
+      cache,
+      isOnline: () => false,
+      speakWebSpeech: syncSpy,
+      speakWebSpeechAsync: asyncSpy
+    });
+
+    const pending = speakText('Wait for me', { accent: 'en-GB', waitForEnd: true });
+    await vi.waitFor(() => {
+      expect(asyncSpy).toHaveBeenCalledTimes(1);
+    });
+    expect(syncSpy).not.toHaveBeenCalled();
+    stopSpeaking();
+    const res = await pending;
+    expect(res.source).toBe('cancelled');
+  });
+
+  it('plays static audio turns in speakSequence with waitForEnd and falls back to Web Speech per turn', async () => {
+    const turnAudioKey = 'listening:ld:sc:01:0';
+    const turnUrl = 'https://blob.example/listening/ld-sc-01-0.mp3';
+    registerStaticAudioManifest({
+      version: 1,
+      entries: {
+        [turnAudioKey]: turnUrl
+      }
+    });
+
+    const events: string[] = [];
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(makeFakeAudioBlob(64), {
+          status: 200,
+          headers: { 'Content-Type': 'audio/mpeg' }
+        })
+    );
+
+    __setTtsRuntimeForTests({
+      fetchFn: fetchMock as unknown as typeof fetch,
+      cache,
+      isOnline: () => true,
+      playAudio: async (_src, _rate, _signal, waitForEnd) => {
+        events.push(`audio:wait=${Boolean(waitForEnd)}`);
+      },
+      speakWebSpeechAsync: async (text) => {
+        events.push(`tts:${text}`);
+        return 'completed';
+      }
+    });
+
+    const res = await speakSequence(
+      [
+        { text: 'Recorded lecturer turn', accent: 'en-GB', audioKey: turnAudioKey },
+        { text: 'Fallback student turn', accent: 'en-AU' }
+      ],
+      { pauseMs: 0 }
+    );
+
+    expect(res).toBe('completed');
+    expect(events).toEqual(['audio:wait=true', 'tts:Fallback student turn']);
+  });
+
+  it('has corrected IPA entries for verified Oxford 3000 errors', () => {
+    const rows = oxford3000Rows as string[][];
+    const findIpa = (word: string, pos: string) =>
+      rows.find((r) => r[0] === word && r[1] === pos)?.[2];
+
+    expect(rows).toHaveLength(3446);
+    expect(findIpa('it', 'pron')).toBe('/ɪt/');
+    expect(findIpa('minute', 'noun')).toBe('/ˈmɪnɪt/');
+    expect(findIpa('live', 'verb')).toBe('/lɪv/');
+    expect(findIpa('use', 'verb')).toBe('/juːz/');
+    expect(findIpa('close', 'verb')).toBe('/kləʊz/');
+    expect(findIpa('tear', 'noun')).toBe('/tɪər/');
+  });
+
+  it('resolves omitted-scope static lookups across word and sentence scopes', () => {
+    clearStaticAudioManifest();
+    registerStaticAudioManifest({
+      version: 1,
+      entries: {
+        [buildStaticAudioKey('mitigate', 'en-GB', 'word')]: '/audio/ielts/words/ielts-w-001.mp3',
+        [buildStaticAudioKey('Trees mitigate extreme heat.', 'en-GB', 'sentence')]:
+          '/audio/ielts/examples/ielts-ex-001.mp3'
+      }
+    });
+
+    expect(resolveStaticAudioUrl({ text: 'mitigate', accent: 'en-GB' })).toBe(
+      '/audio/ielts/words/ielts-w-001.mp3'
+    );
+    expect(
+      resolveStaticAudioUrl({ text: 'Trees mitigate extreme heat.', accent: 'en-GB' })
+    ).toBe('/audio/ielts/examples/ielts-ex-001.mp3');
+    expect(resolveStaticAudioUrl({ text: 'mitigate', accent: 'en-US' })).toBeNull();
+    expect(
+      resolveStaticAudioUrl({ text: 'mitigate', accent: 'en-US', allowAccentFallback: true })
+    ).toBe('/audio/ielts/words/ielts-w-001.mp3');
+    clearStaticAudioManifest();
+  });
+
+  it('falls back to en-GB static Neural2 for en-US sentences/phrases while preferring en-US dictionary for single words', async () => {
+    clearStaticAudioManifest();
+    registerStaticAudioManifest({
+      version: 1,
+      entries: {
+        [buildStaticAudioKey('mitigate', 'en-GB', 'word')]: '/audio/ielts/words/ielts-w-062.mp3',
+        [buildStaticAudioKey('pursue higher education', 'en-GB', 'word')]:
+          '/audio/ielts/words/ielts-w-001.mp3',
+        [buildStaticAudioKey('Trees mitigate extreme heat.', 'en-GB', 'sentence')]:
+          '/audio/ielts/examples/ielts-ex-062.mp3'
+      }
+    });
+
+    const requestedUrls: string[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requestedUrls.push(url);
+      if (url.includes('dictionaryapi.dev')) {
+        return new Response(
+          JSON.stringify([
+            {
+              word: 'mitigate',
+              meanings: [{ partOfSpeech: 'verb' }],
+              phonetics: [{ text: '/ˈmɪtɪɡeɪt/', audio: 'https://cdn.example/mitigate-us.mp3' }]
+            }
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(makeFakeAudioBlob(96), {
+        status: 200,
+        headers: { 'Content-Type': 'audio/mpeg' }
+      });
+    });
+
+    __setTtsRuntimeForTests({
+      fetchFn: fetchMock as unknown as typeof fetch,
+      cache,
+      isOnline: () => true,
+      playAudio: async () => {}
+    });
+
+    // en-US single word still prefers en-US dictionary audio (no en-GB static fallback)
+    const singleWordUs = await speakText('mitigate', {
+      accent: 'en-US',
+      pos: 'verb',
+      audioScope: 'word'
+    });
+    expect(singleWordUs.source).toBe('online');
+    expect(singleWordUs.audioUrl).toBe('https://cdn.example/mitigate-us.mp3');
+
+    // en-US sentence uses en-GB static Neural2 MP3 instead of robotic Web Speech
+    const sentenceUs = await speakText('Trees mitigate extreme heat.', {
+      accent: 'en-US',
+      audioScope: 'sentence'
+    });
+    expect(sentenceUs.source).toBe('static');
+    expect(sentenceUs.audioUrl).toBe('/audio/ielts/examples/ielts-ex-062.mp3');
+
+    // en-US multi-word phrase uses en-GB static Neural2 MP3 (dictionary API ineligible)
+    const phraseUs = await speakText('pursue higher education', {
+      accent: 'en-US',
+      audioScope: 'word'
+    });
+    expect(phraseUs.source).toBe('static');
+    expect(phraseUs.audioUrl).toBe('/audio/ielts/words/ielts-w-001.mp3');
+
+    clearStaticAudioManifest();
   });
 });

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { IELTS_TOPIC_TAG_MAP } from '../src/data/ielts4to6';
 import {
   buildRecordingFilename,
+  buildSpeakingPart2AudioKey,
+  buildSpeakingPart3AudioKey,
   countLearnedTopicCollocations,
   getRecordingFileExtension,
   pickRandomCueCard,
@@ -13,6 +15,7 @@ import {
   SPEAKING_TOPIC_ORDER,
   type SpeakingTopicId
 } from '../src/domain/speakingDrill';
+import speakingAudioManifest from '../src/data/speakingAudioManifest.json';
 import type { EffectiveCard } from '../src/types/vocab';
 
 function makeMockStorage(initial: Record<string, string> = {}): Storage {
@@ -258,5 +261,22 @@ describe('speaking history storage', () => {
 
     const corruptStorage = makeMockStorage({ [SPEAKING_HISTORY_STORAGE_KEY]: '{broken-json' });
     expect(readSpeakingHistory(corruptStorage)).toEqual({});
+  });
+});
+
+describe('speakingAudioManifest.json coverage', () => {
+  it('covers all 24 Part 2 cue cards and all 72 Part 3 questions', () => {
+    const entries = speakingAudioManifest.entries as Record<string, string>;
+    expect(Object.keys(entries)).toHaveLength(96);
+
+    for (const card of SPEAKING_CUE_CARDS) {
+      const p2Key = buildSpeakingPart2AudioKey(card.id);
+      expect(entries[p2Key], `missing ${p2Key}`).toMatch(/^\/audio\/speaking\/p2-.+\.mp3$/);
+
+      for (const q of card.part3) {
+        const p3Key = buildSpeakingPart3AudioKey(q.id);
+        expect(entries[p3Key], `missing ${p3Key}`).toMatch(/^\/audio\/speaking\/p3-.+\.mp3$/);
+      }
+    }
   });
 });

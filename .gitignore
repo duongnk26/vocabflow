@@ -6,3 +6,5 @@ dist
 .vercel
 *.log
 coverage
+scripts/.tts-cache.json
+.DS_Store

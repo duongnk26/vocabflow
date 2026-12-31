@@ -397,6 +397,7 @@ export function ReadinessDashboard({
                         pos: item.card.pos,
                         ipa: item.card.ipa,
                         audioSource: settings.audioSource ?? 'online_first',
+                        audioScope: 'word',
                         onUnsupported: onToast
                       })
                     }

@@ -1,4 +1,8 @@
 import rawItems from '../data/listeningDistractors.json';
+import listeningAudioManifest from '../data/listeningAudioManifest.json';
+import { registerStaticAudioManifest, type StaticAudioManifest } from './staticAudioManifest';
+
+registerStaticAudioManifest(listeningAudioManifest as StaticAudioManifest);
 
 export type DistractorTrapType =
   | 'self_correction'

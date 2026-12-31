@@ -23,7 +23,16 @@ import {
   type ListeningPartFilter,
   type TrapFilter
 } from '../domain/listeningDistractor';
-import { speakSequence, stopSpeaking, type SpeechTurn } from '../domain/tts';
+import {
+  buildListeningTurnAudioKey,
+  resolveListeningItemVoiceProfiles
+} from '../domain/listeningVoicePlan';
+import {
+  prefetchPronunciation,
+  speakSequence,
+  stopSpeaking,
+  type SpeechTurn
+} from '../domain/tts';
 
 interface ListeningDistractorViewProps {
   onRecordPass: () => Promise<void>;
@@ -79,6 +88,22 @@ export function ListeningDistractorView({
       : null;
   const isAnswered = selectedOption !== null;
   const summary = useMemo(() => computeDistractorSummary(records), [records]);
+  const turnProfiles = useMemo(
+    () => (currentQuestion ? resolveListeningItemVoiceProfiles(currentQuestion.item) : []),
+    [currentQuestion]
+  );
+
+  const accentBadges = useMemo(() => {
+    const seen = new Set<string>();
+    const badges: Array<{ label: string; flag: string }> = [];
+    for (const profile of turnProfiles) {
+      if (!seen.has(profile.accentLabel)) {
+        seen.add(profile.accentLabel);
+        badges.push({ label: profile.accentLabel, flag: profile.flag });
+      }
+    }
+    return badges;
+  }, [turnProfiles]);
 
   const stopAudio = useCallback(() => {
     playRunIdRef.current += 1;
@@ -93,11 +118,15 @@ export function ListeningDistractorView({
       const runId = playRunIdRef.current + 1;
       playRunIdRef.current = runId;
 
-      const turns: SpeechTurn[] = currentQuestion.item.turns.map((turn) => ({
-        text: turn.text,
-        accent: turn.speaker === 'A' ? 'en-GB' : 'en-US',
-        pitch: turn.speaker === 'A' ? 1.0 : 1.06
-      }));
+      const turns: SpeechTurn[] = currentQuestion.item.turns.map((turn, idx) => {
+        const profile = turnProfiles[idx];
+        return {
+          text: turn.text,
+          accent: profile?.accent ?? 'en-GB',
+          pitch: turn.speaker === 'A' ? 1.0 : 1.04,
+          audioKey: buildListeningTurnAudioKey(currentQuestion.item.id, idx)
+        };
+      });
 
       setIsPlaying(true);
       setActiveTurnIdx(0);
@@ -122,8 +151,22 @@ export function ListeningDistractorView({
         onToast('Trình duyệt không hỗ trợ đọc hội thoại.');
       }
     },
-    [currentQuestion, onToast, speed]
+    [currentQuestion, onToast, speed, turnProfiles]
   );
+
+  // Prefetch all turns of the active question so multi-turn playback transitions smoothly
+  useEffect(() => {
+    if (!currentQuestion) return;
+    currentQuestion.item.turns.forEach((turn, idx) => {
+      const profile = turnProfiles[idx];
+      if (!profile) return;
+      void prefetchPronunciation(turn.text, {
+        accent: profile.accent,
+        audioKey: buildListeningTurnAudioKey(currentQuestion.item.id, idx),
+        audioScope: 'listening'
+      });
+    });
+  }, [currentQuestion, turnProfiles]);
 
   // Stop audio on unmount or question change
   useEffect(() => {
@@ -511,7 +554,7 @@ export function ListeningDistractorView({
           {/* Question + Audio Player Card */}
           <div className="bg-white dark:bg-slate-800/95 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-100 dark:bg-sky-950/80 text-sky-700 dark:text-sky-300">
                   {currentQuestion.item.part === 'part3'
                     ? 'Part 3 · Hội thoại'
@@ -520,6 +563,11 @@ export function ListeningDistractorView({
                 <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
                   Band {currentQuestion.item.band}
                 </span>
+                {accentBadges.length > 0 && (
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-200">
+                    {accentBadges.map((b) => `${b.flag} ${b.label}`).join(' · ')}
+                  </span>
+                )}
               </div>
               <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 capitalize">
                 {currentQuestion.item.topic}

@@ -683,6 +683,7 @@ export function VocabView({
                             pos: card.pos,
                             ipa: card.ipa,
                             audioSource,
+                            audioScope: 'word',
                             onUnsupported: onToast
                           })
                         }

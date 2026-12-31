@@ -10,13 +10,21 @@ import {
   Download,
   HelpCircle,
   Lightbulb,
+  Loader2,
   Mic,
   Play,
   RotateCcw,
+  Sparkles,
   Square,
   Volume2,
   X
 } from 'lucide-react';
+import { SpeakingFeedbackCard } from './SpeakingFeedbackCard';
+import {
+  requestSpeakingFeedback,
+  SpeakingFeedbackError,
+  type SpeakingFeedback
+} from '../domain/speakingFeedback';
 import {
   createShadowingRecorder,
   formatRecordingDuration,
@@ -26,6 +34,9 @@ import {
 } from '../domain/shadowing';
 import {
   buildRecordingFilename,
+  buildSpeakingPart2AudioKey,
+  buildSpeakingPart2SpokenText,
+  buildSpeakingPart3AudioKey,
   countLearnedTopicCollocations,
   EXAM_PART2_DURATION_MS,
   EXAM_PART3_DURATION_MS,
@@ -44,7 +55,7 @@ import {
   type SpeakingMode,
   type SpeakingTopicId
 } from '../domain/speakingDrill';
-import { speakText, stopSpeaking } from '../domain/tts';
+import { prefetchPronunciation, speakText, stopSpeaking } from '../domain/tts';
 import type { AccentPreference, AudioSourcePreference, EffectiveCard } from '../types/vocab';
 
 interface SpeakingViewProps {
@@ -241,10 +252,15 @@ export function SpeakingView({
   const [elapsedMs, setElapsedMs] = useState(0);
   const [takes, setTakes] = useState<Record<string, RecordedTake>>({});
   const [playingSlot, setPlayingSlot] = useState<string | null>(null);
+  const [feedbackBySlot, setFeedbackBySlot] = useState<Record<string, SpeakingFeedback>>({});
+  const [analyzingSlot, setAnalyzingSlot] = useState<string | null>(null);
+  const [feedbackNoticeBySlot, setFeedbackNoticeBySlot] = useState<Record<string, string>>({});
+  const [expandedSummaryFeedback, setExpandedSummaryFeedback] = useState<string | null>(null);
 
   const recorderRef = useRef<ShadowingRecorder | null>(null);
   const takesRef = useRef<Record<string, RecordedTake>>({});
   const audioElRef = useRef<HTMLAudioElement | null>(null);
+  const analyzeRunIdRef = useRef(0);
   const supported = isShadowingSupported();
 
   const stopPrepTimer = useCallback(() => {
@@ -288,6 +304,11 @@ export function SpeakingView({
     }
     takesRef.current = {};
     setTakes({});
+    analyzeRunIdRef.current += 1;
+    setAnalyzingSlot(null);
+    setFeedbackBySlot({});
+    setFeedbackNoticeBySlot({});
+    setExpandedSummaryFeedback(null);
   }, []);
 
   const cleanupSessionMedia = useCallback(() => {
@@ -368,6 +389,18 @@ export function SpeakingView({
     const nextMap = { ...takesRef.current, [slotKey]: nextTake };
     takesRef.current = nextMap;
     setTakes(nextMap);
+    setFeedbackBySlot((prev) => {
+      if (!(slotKey in prev)) return prev;
+      const copy = { ...prev };
+      delete copy[slotKey];
+      return copy;
+    });
+    setFeedbackNoticeBySlot((prev) => {
+      if (!(slotKey in prev)) return prev;
+      const copy = { ...prev };
+      delete copy[slotKey];
+      return copy;
+    });
   }, []);
 
   const openCueCard = useCallback(
@@ -443,17 +476,42 @@ export function SpeakingView({
   }, [stopPrepTimer]);
 
   const handleSpeakPrompt = useCallback(
-    async (text: string) => {
+    async (text: string, audioKey?: string) => {
       stopPlayback();
       await speakText(text, {
         accent,
         rate: 0.95,
         audioSource,
+        audioScope: 'speaking',
+        audioKey,
         onUnsupported: onToast
       });
     },
     [accent, audioSource, onToast, stopPlayback]
   );
+
+  // Quietly prefetch active Part 2 prompt and Part 3 question audio
+  useEffect(() => {
+    if (audioSource === 'offline_only' || !selectedCard) return;
+    if (stage === 'prep' || stage === 'speaking') {
+      void prefetchPronunciation(
+        buildSpeakingPart2SpokenText(selectedCard.prompt, selectedCard.bullets),
+        {
+          accent,
+          audioSource,
+          audioScope: 'speaking',
+          audioKey: buildSpeakingPart2AudioKey(selectedCard.id)
+        }
+      );
+    } else if (stage === 'part3' && currentPart3Question) {
+      void prefetchPronunciation(currentPart3Question.questionEn, {
+        accent,
+        audioSource,
+        audioScope: 'speaking',
+        audioKey: buildSpeakingPart3AudioKey(currentPart3Question.id)
+      });
+    }
+  }, [accent, audioSource, currentPart3Question, selectedCard, stage]);
 
   const startRecordingForSlot = useCallback(
     async (slotKey: string, label: string, maxDurationMs: number) => {
@@ -569,6 +627,76 @@ export function SpeakingView({
       onToast(`Đã tải ${filename}`);
     },
     [onToast, selectedCard]
+  );
+
+  const handleAnalyzeTake = useCallback(
+    async (
+      take: RecordedTake,
+      part: 'part2' | 'part3',
+      promptText: string,
+      bullets: readonly string[] = []
+    ) => {
+      if (analyzingSlot) return;
+      stopPlayback();
+      stopSpeaking();
+
+      const runId = analyzeRunIdRef.current + 1;
+      analyzeRunIdRef.current = runId;
+      setAnalyzingSlot(take.slotKey);
+      setFeedbackNoticeBySlot((prev) => {
+        if (!(take.slotKey in prev)) return prev;
+        const copy = { ...prev };
+        delete copy[take.slotKey];
+        return copy;
+      });
+
+      try {
+        const result = await requestSpeakingFeedback({
+          blob: take.recording.blob,
+          mimeType: take.recording.mimeType,
+          durationMs: take.recording.durationMs,
+          part,
+          prompt: promptText,
+          bullets,
+          targetCollocations: targetCollocations.map((c) => c.text),
+          accent
+        });
+        if (analyzeRunIdRef.current !== runId) return;
+
+        setFeedbackBySlot((prev) => ({ ...prev, [take.slotKey]: result }));
+        setExpandedSummaryFeedback(take.slotKey);
+
+        if (result.detectedCollocations.length > 0) {
+          let addedCount = 0;
+          setUsedPhrases((prev) => {
+            const next = new Set(prev);
+            for (const phrase of result.detectedCollocations) {
+              if (!next.has(phrase)) {
+                next.add(phrase);
+                addedCount += 1;
+              }
+            }
+            return next;
+          });
+          if (addedCount > 0) {
+            onToast(`AI đã tự tick ${addedCount} cụm mục tiêu bạn nói được!`);
+          }
+        }
+      } catch (err) {
+        if (analyzeRunIdRef.current !== runId) return;
+        const msg =
+          err instanceof SpeakingFeedbackError
+            ? err.message
+            : 'Chưa phân tích được bài nói lúc này. Bạn thử lại nhé.';
+        setFeedbackNoticeBySlot((prev) => ({ ...prev, [take.slotKey]: msg }));
+        onToast(msg);
+      } finally {
+        if (analyzeRunIdRef.current === runId) {
+          setAnalyzingSlot(null);
+        }
+      }
+    },
+    [accent, analyzingSlot, onToast, stopPlayback, targetCollocations]
   );
 
   const handleTogglePhrase = useCallback((phrase: string) => {
@@ -860,7 +988,8 @@ export function SpeakingView({
                   type="button"
                   onClick={() =>
                     void handleSpeakPrompt(
-                      `${selectedCard.prompt} You should say: ${selectedCard.bullets.join('. ')}`
+                      buildSpeakingPart2SpokenText(selectedCard.prompt, selectedCard.bullets),
+                      buildSpeakingPart2AudioKey(selectedCard.id)
                     )
                   }
                   aria-label="Nghe đọc đề"
@@ -1245,6 +1374,47 @@ export function SpeakingView({
 
                 <button
                   type="button"
+                  disabled={Boolean(analyzingSlot)}
+                  onClick={() =>
+                    void handleAnalyzeTake(
+                      currentTake,
+                      'part2',
+                      selectedCard.prompt,
+                      selectedCard.bullets
+                    )
+                  }
+                  className="w-full h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-[0.98] disabled:opacity-60"
+                >
+                  {analyzingSlot === currentTake.slotKey ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                      <span>AI đang nghe và chấm bài nói...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {feedbackBySlot[currentTake.slotKey]
+                          ? 'Chấm lại bằng AI'
+                          : 'Chấm bài nói bằng AI'}
+                      </span>
+                    </>
+                  )}
+                </button>
+
+                {feedbackNoticeBySlot[currentTake.slotKey] &&
+                  !feedbackBySlot[currentTake.slotKey] && (
+                    <p className="rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 px-3 py-2 text-[11px] font-medium text-amber-800 dark:text-amber-200 leading-snug">
+                      {feedbackNoticeBySlot[currentTake.slotKey]}
+                    </p>
+                  )}
+
+                {feedbackBySlot[currentTake.slotKey] && (
+                  <SpeakingFeedbackCard feedback={feedbackBySlot[currentTake.slotKey]} compact />
+                )}
+
+                <button
+                  type="button"
                   onClick={handleAdvanceAfterSpeaking}
                   className="w-full h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
                 >
@@ -1300,7 +1470,12 @@ export function SpeakingView({
 
             <button
               type="button"
-              onClick={() => void handleSpeakPrompt(currentPart3Question.questionEn)}
+              onClick={() =>
+                void handleSpeakPrompt(
+                  currentPart3Question.questionEn,
+                  buildSpeakingPart3AudioKey(currentPart3Question.id)
+                )
+              }
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition active:scale-95"
             >
               <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1429,6 +1604,46 @@ export function SpeakingView({
 
                 <button
                   type="button"
+                  disabled={Boolean(analyzingSlot)}
+                  onClick={() =>
+                    void handleAnalyzeTake(
+                      currentTake,
+                      'part3',
+                      currentPart3Question.questionEn
+                    )
+                  }
+                  className="w-full h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-[0.98] disabled:opacity-60"
+                >
+                  {analyzingSlot === currentTake.slotKey ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                      <span>AI đang nghe và chấm câu trả lời...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {feedbackBySlot[currentTake.slotKey]
+                          ? 'Chấm lại bằng AI'
+                          : 'Chấm câu trả lời bằng AI'}
+                      </span>
+                    </>
+                  )}
+                </button>
+
+                {feedbackNoticeBySlot[currentTake.slotKey] &&
+                  !feedbackBySlot[currentTake.slotKey] && (
+                    <p className="rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 px-3 py-2 text-[11px] font-medium text-amber-800 dark:text-amber-200 leading-snug">
+                      {feedbackNoticeBySlot[currentTake.slotKey]}
+                    </p>
+                  )}
+
+                {feedbackBySlot[currentTake.slotKey] && (
+                  <SpeakingFeedbackCard feedback={feedbackBySlot[currentTake.slotKey]} compact />
+                )}
+
+                <button
+                  type="button"
                   onClick={handleAdvancePart3}
                   className="w-full h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
                 >
@@ -1479,48 +1694,97 @@ export function SpeakingView({
                 <div className="space-y-2 pt-2">
                   {summaryTakes.map((take) => {
                     const isPlaying = playingSlot === take.slotKey;
+                    const takeFeedback = feedbackBySlot[take.slotKey];
+                    const isPart3Take = take.slotKey.startsWith('p3-');
+                    const part3Index = isPart3Take ? Number(take.slotKey.replace('p3-', '')) : -1;
+                    const takePrompt = isPart3Take
+                      ? (selectedCard.part3[part3Index]?.questionEn ?? selectedCard.prompt)
+                      : selectedCard.prompt;
+                    const isExpanded = expandedSummaryFeedback === take.slotKey;
                     return (
-                      <div
-                        key={take.slotKey}
-                        className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 px-3 py-2.5"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white">
-                            {take.label}
-                          </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                            {formatRecordingDuration(take.recording.durationMs)}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleTogglePlayTake(take)}
-                            aria-label={isPlaying ? `Dừng ${take.label}` : `Nghe ${take.label}`}
-                            className="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-95"
-                          >
-                            {isPlaying ? (
-                              <>
-                                <Square className="w-3 h-3 fill-current" aria-hidden="true" />
-                                <span>Dừng</span>
-                              </>
+                      <div key={take.slotKey} className="space-y-2">
+                        <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 px-3 py-2.5">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <p className="text-xs font-bold text-slate-900 dark:text-white">
+                                {take.label}
+                              </p>
+                              {takeFeedback && (
+                                <span className="px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold tabular-nums">
+                                  Band {takeFeedback.estimatedBand.toFixed(1)}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                              {formatRecordingDuration(take.recording.durationMs)}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {takeFeedback ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedSummaryFeedback(isExpanded ? null : take.slotKey)
+                                }
+                                className="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-700 dark:text-indigo-300 transition active:scale-95"
+                              >
+                                <Sparkles className="w-3 h-3" aria-hidden="true" />
+                                <span>{isExpanded ? 'Ẩn' : 'Xem'}</span>
+                              </button>
                             ) : (
-                              <>
-                                <Play className="w-3 h-3 fill-current" aria-hidden="true" />
-                                <span>Nghe</span>
-                              </>
+                              <button
+                                type="button"
+                                disabled={Boolean(analyzingSlot)}
+                                onClick={() =>
+                                  void handleAnalyzeTake(
+                                    take,
+                                    isPart3Take ? 'part3' : 'part2',
+                                    takePrompt,
+                                    isPart3Take ? [] : selectedCard.bullets
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition active:scale-95 disabled:opacity-60"
+                              >
+                                {analyzingSlot === take.slotKey ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                                ) : (
+                                  <Sparkles className="w-3 h-3" aria-hidden="true" />
+                                )}
+                                <span>Chấm AI</span>
+                              </button>
                             )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadTake(take)}
-                            aria-label={`Tải ${take.label}`}
-                            title={`Tải ${take.label}`}
-                            className="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-95"
-                          >
-                            <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePlayTake(take)}
+                              aria-label={isPlaying ? `Dừng ${take.label}` : `Nghe ${take.label}`}
+                              className="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-95"
+                            >
+                              {isPlaying ? (
+                                <>
+                                  <Square className="w-3 h-3 fill-current" aria-hidden="true" />
+                                  <span>Dừng</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Play className="w-3 h-3 fill-current" aria-hidden="true" />
+                                  <span>Nghe</span>
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadTake(take)}
+                              aria-label={`Tải ${take.label}`}
+                              title={`Tải ${take.label}`}
+                              className="w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-95"
+                            >
+                              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
                         </div>
+                        {takeFeedback && isExpanded && (
+                          <SpeakingFeedbackCard feedback={takeFeedback} compact />
+                        )}
                       </div>
                     );
                   })}

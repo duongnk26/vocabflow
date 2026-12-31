@@ -1,4 +1,4 @@
-import type { AccentPreference, AudioSourcePreference } from '../types/vocab';
+import type { AudioSourcePreference } from '../types/vocab';
 import {
   buildLookupCacheKey,
   defaultAudioCache,
@@ -12,29 +12,55 @@ import {
   selectBestPronunciation,
   type DictionaryEntry
 } from './pronunciationResolver';
+import {
+  resolveStaticAudioUrl,
+  type SpeechAccent,
+  type StaticAudioScope
+} from './staticAudioManifest';
+
+export type { SpeechAccent, StaticAudioScope };
 
 export const DICTIONARY_API_BASE = 'https://api.dictionaryapi.dev/api/v2/entries/en/';
+export const LIVE_TTS_ENDPOINT = '/api/tts';
+export const LIVE_TTS_MAX_CHARS = 320;
 export const LOOKUP_TIMEOUT_MS = 2500;
 export const AUDIO_FETCH_TIMEOUT_MS = 3000;
+const LIVE_TTS_UNAVAILABLE_COOLDOWN_MS = 5 * 60 * 1000;
+const LIVE_TTS_RATE_LIMIT_COOLDOWN_MS = 30 * 1000;
+
+export function buildLiveTtsUrl(text: string, accent: SpeechAccent): string {
+  const normalized = text.trim().replace(/\s+/g, ' ');
+  return `${LIVE_TTS_ENDPOINT}?text=${encodeURIComponent(normalized)}&accent=${encodeURIComponent(accent)}`;
+}
+
+function isLiveTtsUrl(url: string): boolean {
+  return url.startsWith(`${LIVE_TTS_ENDPOINT}?`) || url === LIVE_TTS_ENDPOINT;
+}
 
 export interface SpeakOptions {
-  accent?: AccentPreference;
+  accent?: SpeechAccent;
   rate?: number;
   pos?: string;
   ipa?: string;
   audioSource?: AudioSourcePreference;
+  audioKey?: string;
+  audioScope?: StaticAudioScope;
+  allowAccentFallback?: boolean;
+  waitForEnd?: boolean;
   onUnsupported?: (msg: string) => void;
 }
 
 export interface SpeakResult {
-  source: 'cache' | 'online' | 'webspeech' | 'cancelled' | 'unsupported';
+  source: 'static' | 'cache' | 'online' | 'webspeech' | 'cancelled' | 'unsupported';
   audioUrl?: string | null;
 }
 
 export interface SpeechTurn {
   text: string;
-  accent?: AccentPreference;
+  accent?: SpeechAccent;
   pitch?: number;
+  audioUrl?: string;
+  audioKey?: string;
 }
 
 export interface SpeakSequenceOptions {
@@ -50,16 +76,16 @@ export interface TtsRuntimeOverrides {
   fetchFn?: typeof fetch;
   cache?: AudioCacheManager;
   isOnline?: () => boolean;
-  playAudio?: (src: string, rate: number, signal: AbortSignal) => Promise<void>;
+  playAudio?: (src: string, rate: number, signal: AbortSignal, waitForEnd?: boolean) => Promise<void>;
   speakWebSpeech?: (
     text: string,
-    accent: AccentPreference,
+    accent: SpeechAccent,
     rate: number,
     onUnsupported?: (msg: string) => void
   ) => boolean;
   speakWebSpeechAsync?: (
     text: string,
-    accent: AccentPreference,
+    accent: SpeechAccent,
     rate: number,
     pitch: number,
     signal: AbortSignal,
@@ -67,22 +93,23 @@ export interface TtsRuntimeOverrides {
   ) => Promise<SpeakSequenceResult>;
   lookupTimeoutMs?: number;
   audioFetchTimeoutMs?: number;
+  liveTtsEnabled?: boolean;
 }
 
 interface ActiveRuntime {
   fetchFn: typeof fetch | null;
   cache: AudioCacheManager;
   isOnline: () => boolean;
-  playAudio: (src: string, rate: number, signal: AbortSignal) => Promise<void>;
+  playAudio: (src: string, rate: number, signal: AbortSignal, waitForEnd?: boolean) => Promise<void>;
   speakWebSpeech: (
     text: string,
-    accent: AccentPreference,
+    accent: SpeechAccent,
     rate: number,
     onUnsupported?: (msg: string) => void
   ) => boolean;
   speakWebSpeechAsync: (
     text: string,
-    accent: AccentPreference,
+    accent: SpeechAccent,
     rate: number,
     pitch: number,
     signal: AbortSignal,
@@ -90,6 +117,7 @@ interface ActiveRuntime {
   ) => Promise<SpeakSequenceResult>;
   lookupTimeoutMs: number;
   audioFetchTimeoutMs: number;
+  liveTtsEnabled: boolean;
 }
 
 let preferredAudioSource: AudioSourcePreference = 'online_first';
@@ -97,6 +125,7 @@ let activeSessionId = 0;
 let activeAbortController: AbortController | null = null;
 let sharedAudioEl: HTMLAudioElement | null = null;
 let activeObjectUrl: string | null = null;
+let liveTtsDisabledUntil = 0;
 
 const inFlightLookups = new Map<string, Promise<string | null>>();
 const inFlightBlobFetches = new Map<string, Promise<Blob | null>>();
@@ -135,7 +164,56 @@ function stopAudioElement(): void {
   revokeActiveObjectUrl();
 }
 
-function defaultPlayAudio(src: string, rate: number, signal: AbortSignal): Promise<void> {
+const NATURAL_VOICE_RE = /\b(natural|neural|online)\b/i;
+const GOOGLE_VOICE_RE = /\bgoogle\b/i;
+const QUALITY_VOICE_NAME_RE =
+  /\b(siri|enhanced|premium|daniel|serena|martha|arthur|samantha|karen|moira|sonia|ryan|libby|natasha|william|jenny|guy)\b/i;
+const ROBOTIC_VOICE_NAME_RE =
+  /\b(espeak|compact|fred|zarvox|bells|bubbles|albert|bad news|good news|trinoids|whisper|cellos|organ|boing|bahh|deranged|hysterical|junior|kathy|princess|ralph)\b/i;
+
+export function selectPreferredWebSpeechVoice<
+  T extends Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'localService'>
+>(voices: readonly T[], accent: SpeechAccent = 'en-US'): T | undefined {
+  if (!voices || voices.length === 0) return undefined;
+  const target = accent.replace('_', '-').toLowerCase();
+
+  let bestVoice: T | undefined;
+  let bestScore = -Infinity;
+
+  for (const voice of voices) {
+    const lang = (voice.lang ?? '').replace('_', '-').toLowerCase();
+    let score = 0;
+
+    if (lang === target) {
+      score += 100;
+    } else if (lang === 'en' || lang.startsWith('en-')) {
+      score += 20;
+    } else {
+      continue;
+    }
+
+    const name = voice.name ?? '';
+    if (NATURAL_VOICE_RE.test(name)) score += 60;
+    if (GOOGLE_VOICE_RE.test(name)) score += 50;
+    if (QUALITY_VOICE_NAME_RE.test(name)) score += 40;
+    if (!voice.localService) score += 15;
+    if (ROBOTIC_VOICE_NAME_RE.test(name)) score -= 80;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestVoice = voice;
+    }
+  }
+
+  return bestVoice;
+}
+
+function defaultPlayAudio(
+  src: string,
+  rate: number,
+  signal: AbortSignal,
+  waitForEnd = false
+): Promise<void> {
   return new Promise<void>((resolve, reject) => {
     if (signal.aborted) {
       reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
@@ -200,17 +278,18 @@ function defaultPlayAudio(src: string, rate: number, signal: AbortSignal): Promi
       if (playPromise && typeof playPromise.then === 'function') {
         playPromise.then(
           () => {
-            // Playback started; resolve immediately so callers aren't blocked waiting for audio end
-            // Keep listeners clean on abort/error
-            cleanup();
-            resolve();
+            if (!waitForEnd) {
+              // Playback started; resolve immediately so callers aren't blocked waiting for audio end
+              cleanup();
+              resolve();
+            }
           },
           (err: unknown) => {
             cleanup();
             reject(err);
           }
         );
-      } else {
+      } else if (!waitForEnd) {
         cleanup();
         resolve();
       }
@@ -223,7 +302,7 @@ function defaultPlayAudio(src: string, rate: number, signal: AbortSignal): Promi
 
 function defaultSpeakWebSpeech(
   text: string,
-  accent: AccentPreference = 'en-US',
+  accent: SpeechAccent = 'en-US',
   rate = 1.0,
   onUnsupported?: (msg: string) => void
 ): boolean {
@@ -238,10 +317,7 @@ function defaultSpeakWebSpeech(
     utterance.rate = clampRate(rate);
 
     const voices = window.speechSynthesis.getVoices();
-    const preferred =
-      voices.find((v) => v.lang === accent && !v.localService) ||
-      voices.find((v) => v.lang === accent) ||
-      voices.find((v) => v.lang.startsWith('en'));
+    const preferred = selectPreferredWebSpeechVoice(voices, accent);
     if (preferred) utterance.voice = preferred;
 
     window.speechSynthesis.speak(utterance);
@@ -254,7 +330,7 @@ function defaultSpeakWebSpeech(
 
 function defaultSpeakWebSpeechAsync(
   text: string,
-  accent: AccentPreference = 'en-US',
+  accent: SpeechAccent = 'en-US',
   rate = 1.0,
   pitch = 1.0,
   signal: AbortSignal,
@@ -308,10 +384,7 @@ function defaultSpeakWebSpeechAsync(
       utterance.pitch = clampRate(pitch);
 
       const voices = window.speechSynthesis.getVoices();
-      const preferred =
-        voices.find((v) => v.lang === accent && !v.localService) ||
-        voices.find((v) => v.lang === accent) ||
-        voices.find((v) => v.lang.startsWith('en'));
+      const preferred = selectPreferredWebSpeechVoice(voices, accent);
       if (preferred) utterance.voice = preferred;
 
       utterance.onend = () => finish('completed');
@@ -337,7 +410,8 @@ function createDefaultRuntime(): ActiveRuntime {
     speakWebSpeech: defaultSpeakWebSpeech,
     speakWebSpeechAsync: defaultSpeakWebSpeechAsync,
     lookupTimeoutMs: LOOKUP_TIMEOUT_MS,
-    audioFetchTimeoutMs: AUDIO_FETCH_TIMEOUT_MS
+    audioFetchTimeoutMs: AUDIO_FETCH_TIMEOUT_MS,
+    liveTtsEnabled: true
   };
 }
 
@@ -348,6 +422,7 @@ export function __setTtsRuntimeForTests(overrides: TtsRuntimeOverrides): void {
     ...createDefaultRuntime(),
     ...overrides
   };
+  liveTtsDisabledUntil = 0;
   inFlightLookups.clear();
   inFlightBlobFetches.clear();
 }
@@ -356,6 +431,7 @@ export function __resetTtsRuntimeForTests(): void {
   stopSpeaking();
   preferredAudioSource = 'online_first';
   runtime = createDefaultRuntime();
+  liveTtsDisabledUntil = 0;
   inFlightLookups.clear();
   inFlightBlobFetches.clear();
 }
@@ -421,11 +497,14 @@ async function fetchWithTimeout(
 
 async function resolveDictionaryAudioUrl(
   word: string,
-  accent: AccentPreference,
+  accent: SpeechAccent,
   pos?: string,
   ipa?: string,
   signal?: AbortSignal
 ): Promise<string | null> {
+  if (accent === 'en-AU') {
+    return null;
+  }
   const posCat = normalizePosCategory(pos);
   const key = buildLookupCacheKey(word, accent, posCat);
 
@@ -481,6 +560,11 @@ async function fetchAndCacheAudioBlob(
   audioUrl: string,
   signal?: AbortSignal
 ): Promise<{ blob: Blob | null; corsBlocked: boolean }> {
+  const isLive = isLiveTtsUrl(audioUrl);
+  if (isLive && Date.now() < liveTtsDisabledUntil) {
+    return { blob: null, corsBlocked: false };
+  }
+
   const existing = inFlightBlobFetches.get(audioUrl);
   if (existing) {
     const blob = await existing;
@@ -491,10 +575,25 @@ async function fetchAndCacheAudioBlob(
   const fetchPromise = (async (): Promise<Blob | null> => {
     try {
       const res = await fetchWithTimeout(audioUrl, runtime.audioFetchTimeoutMs, signal);
-      if (!res.ok) return null;
+      if (!res.ok) {
+        if (isLive) {
+          if (res.status === 404 || res.status === 503) {
+            liveTtsDisabledUntil = Date.now() + LIVE_TTS_UNAVAILABLE_COOLDOWN_MS;
+          } else if (res.status === 429) {
+            liveTtsDisabledUntil = Date.now() + LIVE_TTS_RATE_LIMIT_COOLDOWN_MS;
+          }
+        }
+        return null;
+      }
+      const contentType = (res.headers?.get?.('content-type') || '').toLowerCase();
+      if (isLive && (contentType.startsWith('text/html') || contentType.startsWith('application/json'))) {
+        // Plain vite dev SPA fallback or JSON payload — never cache/play as MP3
+        liveTtsDisabledUntil = Date.now() + LIVE_TTS_UNAVAILABLE_COOLDOWN_MS;
+        return null;
+      }
       const blob = await res.blob();
       if (blob.size <= 0) return null;
-      await runtime.cache.putAudioBlob(audioUrl, blob, res.headers?.get?.('content-type') || 'audio/mpeg');
+      await runtime.cache.putAudioBlob(audioUrl, blob, contentType || 'audio/mpeg');
       return blob;
     } catch (err) {
       if (err instanceof TypeError) {
@@ -515,12 +614,89 @@ function isAbortError(err: unknown): boolean {
   return Boolean(err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError');
 }
 
+async function playCachedOrFetchAudio(
+  audioUrl: string,
+  rate: number,
+  signal: AbortSignal,
+  sessionId: number,
+  waitForEnd: boolean,
+  onlineSourceLabel: 'static' | 'online'
+): Promise<'cache' | 'static' | 'online' | 'cancelled' | 'failed'> {
+  // 1. Try cached audio blob first (works offline too!)
+  const cachedBlob = await runtime.cache.getAudioBlob(audioUrl);
+  if (sessionId !== activeSessionId || signal.aborted) return 'cancelled';
+
+  if (cachedBlob) {
+    revokeActiveObjectUrl();
+    const src =
+      typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
+        ? URL.createObjectURL(cachedBlob)
+        : audioUrl;
+    if (src.startsWith('blob:')) {
+      activeObjectUrl = src;
+    }
+    try {
+      await runtime.playAudio(src, rate, signal, waitForEnd);
+      return 'cache';
+    } catch (err) {
+      if (isAbortError(err) || sessionId !== activeSessionId || signal.aborted) {
+        return 'cancelled';
+      }
+      return 'failed';
+    }
+  }
+
+  // 2. Not cached locally: if offline, signal failure so caller can fall back
+  if (!runtime.isOnline()) {
+    return 'failed';
+  }
+
+  // 3. Fetch audio, cache it, and play
+  const { blob, corsBlocked } = await fetchAndCacheAudioBlob(audioUrl, signal);
+  if (sessionId !== activeSessionId || signal.aborted) return 'cancelled';
+
+  if (blob) {
+    revokeActiveObjectUrl();
+    const src =
+      typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
+        ? URL.createObjectURL(blob)
+        : audioUrl;
+    if (src.startsWith('blob:')) {
+      activeObjectUrl = src;
+    }
+    try {
+      await runtime.playAudio(src, rate, signal, waitForEnd);
+      return onlineSourceLabel;
+    } catch (err) {
+      if (isAbortError(err) || sessionId !== activeSessionId || signal.aborted) {
+        return 'cancelled';
+      }
+      return 'failed';
+    }
+  }
+
+  // 4. If CORS blocked blob fetch, try direct HTMLAudioElement playback
+  if (corsBlocked) {
+    try {
+      await runtime.playAudio(audioUrl, rate, signal, waitForEnd);
+      return onlineSourceLabel;
+    } catch (err) {
+      if (isAbortError(err) || sessionId !== activeSessionId || signal.aborted) {
+        return 'cancelled';
+      }
+      return 'failed';
+    }
+  }
+
+  return 'failed';
+}
+
 function normalizeSpeakArgs(
-  accentOrOptions?: AccentPreference | SpeakOptions,
+  accentOrOptions?: SpeechAccent | SpeakOptions,
   rate?: number,
   onUnsupported?: (msg: string) => void
-): Required<Pick<SpeakOptions, 'accent' | 'rate' | 'audioSource'>> &
-  Pick<SpeakOptions, 'pos' | 'ipa' | 'onUnsupported'> {
+): Required<Pick<SpeakOptions, 'accent' | 'rate' | 'audioSource' | 'waitForEnd'>> &
+  Pick<SpeakOptions, 'pos' | 'ipa' | 'audioKey' | 'audioScope' | 'allowAccentFallback' | 'onUnsupported'> {
   if (accentOrOptions && typeof accentOrOptions === 'object') {
     return {
       accent: accentOrOptions.accent ?? 'en-US',
@@ -528,6 +704,10 @@ function normalizeSpeakArgs(
       pos: accentOrOptions.pos,
       ipa: accentOrOptions.ipa,
       audioSource: accentOrOptions.audioSource ?? preferredAudioSource,
+      audioKey: accentOrOptions.audioKey,
+      audioScope: accentOrOptions.audioScope,
+      allowAccentFallback: accentOrOptions.allowAccentFallback,
+      waitForEnd: Boolean(accentOrOptions.waitForEnd),
       onUnsupported: accentOrOptions.onUnsupported
     };
   }
@@ -535,18 +715,20 @@ function normalizeSpeakArgs(
     accent: accentOrOptions ?? 'en-US',
     rate: clampRate(rate ?? 1.0),
     audioSource: preferredAudioSource,
+    waitForEnd: false,
     onUnsupported
   };
 }
 
 /**
- * Speak text using natural dictionary audio when online/cached (for single words),
- * with POS-aware homograph selection and instant fallback to Web Speech API.
+ * Speak text using pre-generated static Neural audio (when registered), then
+ * natural dictionary audio when online/cached (for single words) with POS-aware
+ * homograph selection, and instant fallback to Web Speech API.
  * Never rejects; safe to call fire-and-forget.
  */
 export async function speakText(
   text: string,
-  accentOrOptions?: AccentPreference | SpeakOptions,
+  accentOrOptions?: SpeechAccent | SpeakOptions,
   rate?: number,
   onUnsupported?: (msg: string) => void
 ): Promise<SpeakResult> {
@@ -563,104 +745,135 @@ export async function speakText(
   const controller = new AbortController();
   activeAbortController = controller;
 
-  const fallbackToWebSpeech = (): SpeakResult => {
-    if (sessionId !== activeSessionId) return { source: 'cancelled' };
+  const fallbackToWebSpeech = async (): Promise<SpeakResult> => {
+    if (sessionId !== activeSessionId || controller.signal.aborted) {
+      return { source: 'cancelled' };
+    }
     const speechText = resolveWebSpeechText(trimmed, opts.pos, opts.ipa);
+    if (opts.waitForEnd) {
+      const res = await runtime.speakWebSpeechAsync(
+        speechText,
+        opts.accent,
+        opts.rate,
+        1.0,
+        controller.signal,
+        opts.onUnsupported
+      );
+      if (sessionId !== activeSessionId || controller.signal.aborted || res === 'cancelled') {
+        return { source: 'cancelled' };
+      }
+      return { source: res === 'completed' ? 'webspeech' : res };
+    }
     const ok = runtime.speakWebSpeech(speechText, opts.accent, opts.rate, opts.onUnsupported);
     return { source: ok ? 'webspeech' : 'unsupported' };
   };
 
-  if (opts.audioSource === 'offline_only' || !isDictionaryLookupEligible(trimmed)) {
+  if (opts.audioSource === 'offline_only') {
     return fallbackToWebSpeech();
   }
 
-  try {
-    const audioUrl = await resolveDictionaryAudioUrl(
-      trimmed,
-      opts.accent,
-      opts.pos,
-      opts.ipa,
-      controller.signal
-    );
-
-    if (sessionId !== activeSessionId) return { source: 'cancelled' };
-    if (!audioUrl) {
-      return fallbackToWebSpeech();
-    }
-
-    // 1. Try cached audio blob first (works offline too!)
-    const cachedBlob = await runtime.cache.getAudioBlob(audioUrl);
-    if (sessionId !== activeSessionId) return { source: 'cancelled' };
-
-    if (cachedBlob) {
-      revokeActiveObjectUrl();
-      const src =
-        typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
-          ? URL.createObjectURL(cachedBlob)
-          : audioUrl;
-      if (src.startsWith('blob:')) {
-        activeObjectUrl = src;
+  // Priority 1: Pre-generated static Neural audio (supports words, phrases & sentences)
+  const allowAccentFallback =
+    opts.allowAccentFallback ??
+    (opts.audioScope === 'sentence' ||
+      opts.audioScope === 'speaking' ||
+      !isDictionaryLookupEligible(trimmed));
+  const staticUrl = resolveStaticAudioUrl({
+    audioKey: opts.audioKey,
+    text: trimmed,
+    accent: opts.accent,
+    scope: opts.audioScope,
+    allowAccentFallback
+  });
+  if (staticUrl) {
+    try {
+      const outcome = await playCachedOrFetchAudio(
+        staticUrl,
+        opts.rate,
+        controller.signal,
+        sessionId,
+        opts.waitForEnd,
+        'static'
+      );
+      if (outcome === 'cancelled') return { source: 'cancelled' };
+      if (outcome === 'cache' || outcome === 'static') {
+        return { source: outcome, audioUrl: staticUrl };
       }
-      try {
-        await runtime.playAudio(src, opts.rate, controller.signal);
-        return { source: 'cache', audioUrl };
-      } catch (err) {
-        if (isAbortError(err) || sessionId !== activeSessionId) {
-          return { source: 'cancelled' };
-        }
-        return fallbackToWebSpeech();
+    } catch (err) {
+      if (isAbortError(err) || sessionId !== activeSessionId) {
+        return { source: 'cancelled' };
       }
     }
-
-    // 2. Not cached locally: if offline, fall back immediately
-    if (!runtime.isOnline()) {
-      return fallbackToWebSpeech();
-    }
-
-    // 3. Fetch MP3, cache it, and play
-    const { blob, corsBlocked } = await fetchAndCacheAudioBlob(audioUrl, controller.signal);
-    if (sessionId !== activeSessionId) return { source: 'cancelled' };
-
-    if (blob) {
-      revokeActiveObjectUrl();
-      const src =
-        typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
-          ? URL.createObjectURL(blob)
-          : audioUrl;
-      if (src.startsWith('blob:')) {
-        activeObjectUrl = src;
-      }
-      try {
-        await runtime.playAudio(src, opts.rate, controller.signal);
-        return { source: 'online', audioUrl };
-      } catch (err) {
-        if (isAbortError(err) || sessionId !== activeSessionId) {
-          return { source: 'cancelled' };
-        }
-        return fallbackToWebSpeech();
-      }
-    }
-
-    // 4. If CORS blocked blob fetch, try direct HTMLAudioElement playback
-    if (corsBlocked) {
-      try {
-        await runtime.playAudio(audioUrl, opts.rate, controller.signal);
-        return { source: 'online', audioUrl };
-      } catch (err) {
-        if (isAbortError(err) || sessionId !== activeSessionId) {
-          return { source: 'cancelled' };
-        }
-        return fallbackToWebSpeech();
-      }
-    }
-
-    return fallbackToWebSpeech();
-  } catch (err) {
-    if (isAbortError(err) || sessionId !== activeSessionId) {
-      return { source: 'cancelled' };
-    }
-    return fallbackToWebSpeech();
   }
+
+  const tryLiveTts = async (): Promise<SpeakResult | null> => {
+    if (!runtime.liveTtsEnabled || trimmed.length > LIVE_TTS_MAX_CHARS) {
+      return null;
+    }
+    const liveUrl = buildLiveTtsUrl(trimmed, opts.accent);
+    try {
+      const outcome = await playCachedOrFetchAudio(
+        liveUrl,
+        opts.rate,
+        controller.signal,
+        sessionId,
+        opts.waitForEnd,
+        'online'
+      );
+      if (outcome === 'cancelled') return { source: 'cancelled' };
+      if (outcome === 'cache' || outcome === 'online') {
+        return { source: outcome, audioUrl: liveUrl };
+      }
+      return null;
+    } catch (err) {
+      if (isAbortError(err) || sessionId !== activeSessionId) {
+        return { source: 'cancelled' };
+      }
+      return null;
+    }
+  };
+
+  // Priority 2: Online dictionary audio for eligible single words
+  if (isDictionaryLookupEligible(trimmed)) {
+    try {
+      const audioUrl = await resolveDictionaryAudioUrl(
+        trimmed,
+        opts.accent,
+        opts.pos,
+        opts.ipa,
+        controller.signal
+      );
+
+      if (sessionId !== activeSessionId) return { source: 'cancelled' };
+      if (audioUrl) {
+        const outcome = await playCachedOrFetchAudio(
+          audioUrl,
+          opts.rate,
+          controller.signal,
+          sessionId,
+          opts.waitForEnd,
+          'online'
+        );
+        if (outcome === 'cancelled') return { source: 'cancelled' };
+        if (outcome === 'cache' || outcome === 'online') {
+          return { source: outcome, audioUrl };
+        }
+      }
+    } catch (err) {
+      if (isAbortError(err) || sessionId !== activeSessionId) {
+        return { source: 'cancelled' };
+      }
+    }
+  }
+
+  // Priority 3: Live edge-cached /api/tts Neural2 endpoint (custom cards, sentences, phrases)
+  const liveResult = await tryLiveTts();
+  if (liveResult) {
+    return liveResult;
+  }
+
+  // Priority 4: Instant fallback to Web Speech API
+  return fallbackToWebSpeech();
 }
 
 /**
@@ -670,24 +883,44 @@ export async function speakText(
 export async function prefetchPronunciation(
   word: string,
   options?: {
-    accent?: AccentPreference;
+    accent?: SpeechAccent;
     pos?: string;
     ipa?: string;
     audioSource?: AudioSourcePreference;
+    audioKey?: string;
+    audioScope?: StaticAudioScope;
+    allowAccentFallback?: boolean;
   }
 ): Promise<void> {
   const trimmed = (word ?? '').trim();
   const audioSource = options?.audioSource ?? preferredAudioSource;
-  if (
-    audioSource === 'offline_only' ||
-    !isDictionaryLookupEligible(trimmed) ||
-    !runtime.isOnline()
-  ) {
+  if (audioSource === 'offline_only' || !trimmed || !runtime.isOnline()) {
     return;
   }
 
   const accent = options?.accent ?? 'en-US';
   try {
+    const allowAccentFallback =
+      options?.allowAccentFallback ??
+      (options?.audioScope === 'sentence' ||
+        options?.audioScope === 'speaking' ||
+        !isDictionaryLookupEligible(trimmed));
+    const staticUrl = resolveStaticAudioUrl({
+      audioKey: options?.audioKey,
+      text: trimmed,
+      accent,
+      scope: options?.audioScope,
+      allowAccentFallback
+    });
+    if (staticUrl) {
+      const existing = await runtime.cache.getAudioBlob(staticUrl);
+      if (!existing) {
+        await fetchAndCacheAudioBlob(staticUrl);
+      }
+      return;
+    }
+
+    if (!isDictionaryLookupEligible(trimmed)) return;
     const audioUrl = await resolveDictionaryAudioUrl(trimmed, accent, options?.pos, options?.ipa);
     if (!audioUrl) return;
     const existing = await runtime.cache.getAudioBlob(audioUrl);
@@ -745,20 +978,58 @@ export async function speakSequence(
     }
     const turn = validTurns[idx];
     options.onTurnStart?.(idx);
-    const result = await runtime.speakWebSpeechAsync(
-      turn.text.trim(),
-      turn.accent ?? 'en-US',
-      rate,
-      clampRate(turn.pitch ?? 1.0),
-      controller.signal,
-      options.onUnsupported
-    );
 
-    if (sessionId !== activeSessionId || controller.signal.aborted || result === 'cancelled') {
-      return 'cancelled';
+    let turnCompleted = false;
+    const turnAccent: SpeechAccent = turn.accent ?? 'en-GB';
+    const turnAudioUrl =
+      turn.audioUrl ??
+      resolveStaticAudioUrl({
+        audioKey: turn.audioKey,
+        text: turn.text,
+        accent: turnAccent,
+        scope: 'listening',
+        allowAccentFallback: true
+      });
+
+    if (turnAudioUrl && preferredAudioSource !== 'offline_only') {
+      try {
+        const outcome = await playCachedOrFetchAudio(
+          turnAudioUrl,
+          rate,
+          controller.signal,
+          sessionId,
+          true,
+          'static'
+        );
+        if (outcome === 'cancelled' || sessionId !== activeSessionId || controller.signal.aborted) {
+          return 'cancelled';
+        }
+        if (outcome === 'cache' || outcome === 'static') {
+          turnCompleted = true;
+        }
+      } catch (err) {
+        if (isAbortError(err) || sessionId !== activeSessionId || controller.signal.aborted) {
+          return 'cancelled';
+        }
+      }
     }
-    if (result === 'unsupported') {
-      return 'unsupported';
+
+    if (!turnCompleted) {
+      const result = await runtime.speakWebSpeechAsync(
+        turn.text.trim(),
+        turn.accent ?? 'en-US',
+        rate,
+        clampRate(turn.pitch ?? 1.0),
+        controller.signal,
+        options.onUnsupported
+      );
+
+      if (sessionId !== activeSessionId || controller.signal.aborted || result === 'cancelled') {
+        return 'cancelled';
+      }
+      if (result === 'unsupported') {
+        return 'unsupported';
+      }
     }
 
     if (idx < validTurns.length - 1) {

@@ -1,4 +1,5 @@
 import type { IeltsBandTarget } from '../types/vocab';
+import { ensureIeltsAudioManifestLoaded } from '../domain/ieltsAudioRegistry';
 import type { RawSeedWord } from './grade11';
 import ielts4to6Data from './ielts4to6.json';
 
@@ -55,6 +56,7 @@ export const IELTS_TOPIC_TAG_MAP: Record<IeltsTopicId, string> = {
 };
 
 export function buildIelts4To6Deck(): RawIeltsSeedWord[] {
+  void ensureIeltsAudioManifestLoaded();
   const rows = ielts4to6Data as IeltsWordTuple[];
   return rows.map(
     ([

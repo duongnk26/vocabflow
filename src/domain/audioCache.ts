@@ -5,12 +5,12 @@ export const AUDIO_CACHE_NAME = 'vocabflow-audio-v1';
 export const META_STORAGE_KEY = 'vocabflow_audio_meta_v1';
 export const BLOB_MANIFEST_KEY = 'vocabflow_audio_blobs_v1';
 
-export const DEFAULT_MAX_META_ENTRIES = 500;
+export const DEFAULT_MAX_META_ENTRIES = 1000;
 export const DEFAULT_POSITIVE_META_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 export const DEFAULT_NEGATIVE_META_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
-export const DEFAULT_MAX_BLOB_ITEMS = 120;
-export const DEFAULT_MAX_BLOB_BYTES = 8 * 1024 * 1024; // 8 MB
-export const DEFAULT_MAX_SINGLE_BLOB_BYTES = 512 * 1024; // 512 KB
+export const DEFAULT_MAX_BLOB_ITEMS = 600;
+export const DEFAULT_MAX_BLOB_BYTES = 32 * 1024 * 1024; // 32 MB
+export const DEFAULT_MAX_SINGLE_BLOB_BYTES = 1024 * 1024; // 1 MB
 
 export interface AudioMetadataEntry {
   key: string;

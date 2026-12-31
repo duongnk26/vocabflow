@@ -93,6 +93,7 @@ export function LexicalSection({ card, accent, audioSource, onToast }: LexicalSe
                         accent,
                         rate: 0.95,
                         audioSource,
+                        audioScope: 'word',
                         onUnsupported: onToast
                       })
                     }
@@ -122,6 +123,7 @@ export function LexicalSection({ card, accent, audioSource, onToast }: LexicalSe
                         accent,
                         rate: 0.95,
                         audioSource,
+                        audioScope: 'word',
                         onUnsupported: onToast
                       })
                     }

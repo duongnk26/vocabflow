@@ -459,6 +459,7 @@ export function ExamPlannerCard({
                           pos: card.pos,
                           ipa: card.ipa,
                           audioSource: settings.audioSource ?? 'online_first',
+                          audioScope: 'word',
                           onUnsupported: onToast
                         })
                       }

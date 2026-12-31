@@ -1,5 +1,24 @@
 import speakingCueCardsData from '../data/speakingCueCards.json';
+import speakingAudioManifest from '../data/speakingAudioManifest.json';
 import type { EffectiveCard } from '../types/vocab';
+import { registerStaticAudioManifest, type StaticAudioManifest } from './staticAudioManifest';
+
+registerStaticAudioManifest(speakingAudioManifest as StaticAudioManifest);
+
+export function buildSpeakingPart2AudioKey(cardId: string): string {
+  return `speaking:p2:${cardId}`;
+}
+
+export function buildSpeakingPart3AudioKey(questionId: string): string {
+  return `speaking:p3:${questionId}`;
+}
+
+export function buildSpeakingPart2SpokenText(
+  prompt: string,
+  bullets: readonly string[]
+): string {
+  return `${prompt} You should say: ${bullets.join('. ')}`;
+}
 
 const SPEAKING_TOPIC_TAG_MAP: Record<SpeakingTopicId, string> = {
   education: 'IELTS: Education & Learning',

@@ -163,6 +163,7 @@ export function PersonalSentenceBox({
                   accent,
                   rate: 0.95,
                   audioSource,
+                  audioScope: 'sentence',
                   onUnsupported: onToast
                 })
               }

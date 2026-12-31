@@ -175,6 +175,7 @@ export function ParaphraseMatchView({
           pos: currentQuestion.card.pos,
           ipa: currentQuestion.card.ipa,
           audioSource,
+          audioScope: 'word',
           onUnsupported: onToast
         });
       }
@@ -379,6 +380,7 @@ export function ParaphraseMatchView({
                             pos: c.pos,
                             ipa: c.ipa,
                             audioSource,
+                            audioScope: 'word',
                             onUnsupported: onToast
                           })
                         }
@@ -453,6 +455,7 @@ export function ParaphraseMatchView({
                     pos: currentQuestion.card.pos,
                     ipa: currentQuestion.card.ipa,
                     audioSource,
+                    audioScope: 'word',
                     onUnsupported: onToast
                   })
                 }
@@ -583,6 +586,7 @@ export function ParaphraseMatchView({
                       pos: currentQuestion.card.pos,
                       ipa: currentQuestion.card.ipa,
                       audioSource,
+                      audioScope: 'word',
                       onUnsupported: onToast
                     })
                   }
@@ -602,6 +606,7 @@ export function ParaphraseMatchView({
                         accent,
                         rate: 1.0,
                         audioSource,
+                        audioScope: 'word',
                         onUnsupported: onToast
                       })
                     }

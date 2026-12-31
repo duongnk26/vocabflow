@@ -279,6 +279,7 @@ export function WritingTask2View({
         accent,
         rate: 0.95,
         audioSource,
+        audioScope: 'sentence',
         onUnsupported: onToast
       });
     },

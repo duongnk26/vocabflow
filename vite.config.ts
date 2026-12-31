@@ -38,7 +38,10 @@ export default defineConfig({
           ) {
             return 'oxford3000-data';
           }
-          if (id.includes('src/data/ielts4to6.json')) {
+          if (
+            id.includes('src/data/ielts4to6.json') ||
+            id.includes('src/data/ieltsAudioManifest.json')
+          ) {
             return 'ielts4to6-data';
           }
         }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Mic, Play, Repeat, Square, Trash2, Volume2 } from 'lucide-react';
+import { Loader2, Mic, Play, Repeat, Sparkles, Square, Trash2, Volume2 } from 'lucide-react';
 import {
   createShadowingRecorder,
   formatRecordingDuration,
@@ -8,6 +8,13 @@ import {
   type ShadowingRecorder,
   type ShadowingRecording
 } from '../domain/shadowing';
+import {
+  getShadowingScoreTone,
+  getWpmAssessment,
+  requestShadowingFeedback,
+  SpeakingFeedbackError,
+  type ShadowingFeedback
+} from '../domain/speakingFeedback';
 import { speakText, stopSpeaking } from '../domain/tts';
 import type { AccentPreference, AudioSourcePreference, EffectiveCard } from '../types/vocab';
 
@@ -27,12 +34,17 @@ export function ShadowingBar({ card, accent, audioSource, onToast }: ShadowingBa
   const [elapsedMs, setElapsedMs] = useState(0);
   const [recording, setRecording] = useState<ShadowingRecording | null>(null);
   const [playbackMode, setPlaybackMode] = useState<'idle' | 'mine' | 'compare'>('idle');
+  const [feedback, setFeedback] = useState<ShadowingFeedback | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
+  const [activeWordIdx, setActiveWordIdx] = useState<number | null>(null);
 
   const recorderRef = useRef<ShadowingRecorder | null>(null);
   const recordingUrlRef = useRef<string | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const compareTimerRef = useRef<number | null>(null);
   const compareRunIdRef = useRef(0);
+  const analyzeRunIdRef = useRef(0);
 
   const supported = isShadowingSupported();
 
@@ -54,21 +66,34 @@ export function ShadowingBar({ card, accent, audioSource, onToast }: ShadowingBa
     setPlaybackMode('idle');
   }, []);
 
+  const clearFeedback = useCallback(() => {
+    analyzeRunIdRef.current += 1;
+    setAnalyzing(false);
+    setFeedback(null);
+    setFeedbackNotice(null);
+    setActiveWordIdx(null);
+  }, []);
+
   const clearRecording = useCallback(() => {
     if (recordingUrlRef.current) {
       URL.revokeObjectURL(recordingUrlRef.current);
       recordingUrlRef.current = null;
     }
     setRecording(null);
-  }, []);
+    clearFeedback();
+  }, [clearFeedback]);
 
-  const replaceRecording = useCallback((next: ShadowingRecording | null) => {
-    if (recordingUrlRef.current && recordingUrlRef.current !== next?.url) {
-      URL.revokeObjectURL(recordingUrlRef.current);
-    }
-    recordingUrlRef.current = next?.url ?? null;
-    setRecording(next);
-  }, []);
+  const replaceRecording = useCallback(
+    (next: ShadowingRecording | null) => {
+      if (recordingUrlRef.current && recordingUrlRef.current !== next?.url) {
+        URL.revokeObjectURL(recordingUrlRef.current);
+      }
+      recordingUrlRef.current = next?.url ?? null;
+      setRecording(next);
+      clearFeedback();
+    },
+    [clearFeedback]
+  );
 
   // Reset and dispose all media resources on card change or unmount
   useEffect(() => {
@@ -99,6 +124,7 @@ export function ShadowingBar({ card, accent, audioSource, onToast }: ShadowingBa
       pos: effectiveTarget === 'word' ? card.pos : undefined,
       ipa: effectiveTarget === 'word' ? card.ipa : undefined,
       audioSource,
+      audioScope: effectiveTarget === 'sentence' ? 'sentence' : 'word',
       onUnsupported: onToast
     });
   }, [accent, audioSource, card.ipa, card.pos, effectiveTarget, onToast, stopPlayback, targetText]);
@@ -205,16 +231,18 @@ export function ShadowingBar({ card, accent, audioSource, onToast }: ShadowingBa
     const runId = compareRunIdRef.current;
     setPlaybackMode('compare');
 
-    await speakText(targetText, {
+    const res = await speakText(targetText, {
       accent,
       rate: effectiveTarget === 'sentence' ? 0.95 : 1.0,
       pos: effectiveTarget === 'word' ? card.pos : undefined,
       ipa: effectiveTarget === 'word' ? card.ipa : undefined,
       audioSource,
+      audioScope: effectiveTarget === 'sentence' ? 'sentence' : 'word',
+      waitForEnd: true,
       onUnsupported: onToast
     });
 
-    if (compareRunIdRef.current !== runId) return;
+    if (compareRunIdRef.current !== runId || res.source === 'cancelled') return;
 
     compareTimerRef.current = window.setTimeout(() => {
       compareTimerRef.current = null;
@@ -239,6 +267,57 @@ export function ShadowingBar({ card, accent, audioSource, onToast }: ShadowingBa
     stopPlayback();
     clearRecording();
   }, [clearRecording, stopPlayback]);
+
+  const handleAnalyzePronunciation = useCallback(async () => {
+    if (!recording || analyzing) return;
+    stopPlayback();
+    stopSpeaking();
+
+    const runId = analyzeRunIdRef.current + 1;
+    analyzeRunIdRef.current = runId;
+    setAnalyzing(true);
+    setFeedbackNotice(null);
+    setActiveWordIdx(null);
+
+    try {
+      const result = await requestShadowingFeedback({
+        blob: recording.blob,
+        mimeType: recording.mimeType,
+        durationMs: recording.durationMs,
+        targetText,
+        targetType: effectiveTarget,
+        accent
+      });
+      if (analyzeRunIdRef.current !== runId) return;
+      setFeedback(result);
+    } catch (err) {
+      if (analyzeRunIdRef.current !== runId) return;
+      const msg =
+        err instanceof SpeakingFeedbackError
+          ? err.message
+          : 'Chưa phân tích được bản ghi lúc này. Bạn thử lại nhé.';
+      setFeedbackNotice(msg);
+      onToast(msg);
+    } finally {
+      if (analyzeRunIdRef.current === runId) {
+        setAnalyzing(false);
+      }
+    }
+  }, [accent, analyzing, effectiveTarget, onToast, recording, stopPlayback, targetText]);
+
+  const scoreTone = feedback ? getShadowingScoreTone(feedback.overallScore) : 'emerald';
+  const scoreBadgeClass =
+    scoreTone === 'emerald'
+      ? 'bg-emerald-600 text-white'
+      : scoreTone === 'amber'
+        ? 'bg-amber-500 text-white'
+        : 'bg-rose-600 text-white';
+  const wpmMeta = feedback ? getWpmAssessment(feedback.wpm) : null;
+  const activeWordNote =
+    feedback && activeWordIdx !== null ? feedback.words[activeWordIdx] : null;
+  const wordsWithNotes = feedback
+    ? feedback.words.filter((w) => w.status !== 'correct' && w.noteVi)
+    : [];
 
   return (
     <div
@@ -265,6 +344,7 @@ export function ShadowingBar({ card, accent, audioSource, onToast }: ShadowingBa
                 disabled={isRecording}
                 onClick={() => {
                   stopPlayback();
+                  clearFeedback();
                   setTarget(val);
                 }}
                 className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition disabled:opacity-50 ${
@@ -354,6 +434,26 @@ export function ShadowingBar({ card, accent, audioSource, onToast }: ShadowingBa
 
             <button
               type="button"
+              disabled={analyzing}
+              onClick={() => void handleAnalyzePronunciation()}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition active:scale-95 disabled:opacity-60"
+              title="AI nghe và chỉ lỗi phát âm từng từ"
+            >
+              {analyzing ? (
+                <>
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                  <span>Đang chấm...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-3 h-3" />
+                  <span>{feedback ? 'Chấm lại' : 'Chấm phát âm'}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={handleDeleteRecording}
               className="p-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition active:scale-95"
               title="Xóa bản ghi tạm"
@@ -363,6 +463,109 @@ export function ShadowingBar({ card, accent, audioSource, onToast }: ShadowingBa
           </>
         )}
       </div>
+
+      {feedbackNotice && !feedback && (
+        <div className="rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 px-3 py-2 text-[11px] font-medium text-amber-800 dark:text-amber-200 leading-snug">
+          {feedbackNotice}
+        </div>
+      )}
+
+      {feedback && (
+        <div className="rounded-2xl bg-gradient-to-br from-indigo-50/70 via-white to-sky-50/50 dark:from-slate-800/95 dark:via-slate-800/90 dark:to-indigo-950/35 border border-indigo-200/70 dark:border-indigo-800/60 p-3 space-y-2.5">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <span
+                className={`px-2.5 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${scoreBadgeClass}`}
+              >
+                {feedback.overallScore}/100
+              </span>
+              <span className="text-xs font-bold text-slate-900 dark:text-white">
+                {feedback.verdictLabel}
+              </span>
+            </div>
+            {feedback.wpm > 0 && wpmMeta && (
+              <span className="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+                {feedback.wpm} từ/phút · {wpmMeta.labelVi}
+              </span>
+            )}
+          </div>
+
+          {feedback.words.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap gap-1.5">
+                {feedback.words.map((item, idx) => {
+                  const isSelected = activeWordIdx === idx;
+                  const chipClass =
+                    item.status === 'correct'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/80 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200'
+                      : item.status === 'missing'
+                        ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-800 border-dashed text-rose-700 dark:text-rose-300 line-through'
+                        : 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-200';
+                  return (
+                    <button
+                      key={`${item.word}-${idx}`}
+                      type="button"
+                      onClick={() =>
+                        item.noteVi ? setActiveWordIdx(isSelected ? null : idx) : undefined
+                      }
+                      className={`px-2 py-0.5 rounded-lg border text-xs font-semibold transition ${chipClass} ${
+                        item.noteVi ? 'cursor-pointer hover:brightness-95' : 'cursor-default'
+                      } ${isSelected ? 'ring-2 ring-indigo-400' : ''}`}
+                    >
+                      {item.word}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {activeWordNote?.noteVi ? (
+                <p className="rounded-lg bg-white/90 dark:bg-slate-900/60 border border-amber-200/70 dark:border-amber-800/50 px-2.5 py-1.5 text-[11px] text-slate-700 dark:text-slate-200">
+                  <span className="font-bold text-amber-700 dark:text-amber-300">
+                    “{activeWordNote.word}”:
+                  </span>{' '}
+                  {activeWordNote.noteVi}
+                </p>
+              ) : (
+                wordsWithNotes.length > 0 &&
+                wordsWithNotes.length <= 3 && (
+                  <div className="space-y-1">
+                    {wordsWithNotes.map((w, i) => (
+                      <p
+                        key={`${w.word}-note-${i}`}
+                        className="text-[11px] text-slate-700 dark:text-slate-200 leading-snug"
+                      >
+                        <span className="font-bold text-amber-700 dark:text-amber-300">
+                          “{w.word}”:
+                        </span>{' '}
+                        {w.noteVi}
+                      </p>
+                    ))}
+                  </div>
+                )
+              )}
+            </div>
+          )}
+
+          {feedback.transcript &&
+            feedback.transcript.toLowerCase().trim() !== targetText.toLowerCase().trim() && (
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                AI nghe thấy: <span className="italic text-slate-700 dark:text-slate-200">{feedback.transcript}</span>
+              </p>
+            )}
+
+          {feedback.pronunciationTipsVi.length > 0 && (
+            <ul className="space-y-1 text-[11px] text-slate-700 dark:text-slate-200 leading-snug">
+              {feedback.pronunciationTipsVi.map((tip, idx) => (
+                <li key={idx}>• {tip}</li>
+              ))}
+            </ul>
+          )}
+
+          <p className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+            {feedback.encouragementVi}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

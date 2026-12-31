@@ -192,6 +192,7 @@ export function StudyView({
         pos: currentCard.pos,
         ipa: currentCard.ipa,
         audioSource,
+        audioScope: 'word',
         onUnsupported: onToast
       });
     },
@@ -204,11 +205,12 @@ export function StudyView({
       void speakText(text, {
         accent,
         rate,
-        audioSource: 'offline_only',
+        audioSource,
+        audioScope: 'sentence',
         onUnsupported: onToast
       });
     },
-    [accent, onToast]
+    [accent, audioSource, onToast]
   );
 
   const speakActiveDictation = useCallback(
@@ -263,8 +265,16 @@ export function StudyView({
         accent,
         pos: currentCard.pos,
         ipa: currentCard.ipa,
-        audioSource
+        audioSource,
+        audioScope: 'word'
       });
+      if (currentCard.exampleEn) {
+        void prefetchPronunciation(currentCard.exampleEn, {
+          accent,
+          audioSource,
+          audioScope: 'sentence'
+        });
+      }
     }
     const nextCard = studyQueue[1];
     if (nextCard && nextCard.id !== currentCard?.id) {
@@ -272,10 +282,11 @@ export function StudyView({
         accent,
         pos: nextCard.pos,
         ipa: nextCard.ipa,
-        audioSource
+        audioSource,
+        audioScope: 'word'
       });
     }
-  }, [accent, audioSource, currentCard?.id, studyQueue]);
+  }, [accent, audioSource, currentCard?.id, currentCard?.exampleEn, studyQueue]);
 
   // Auto-play TTS rules:
   // - `dictation`: always auto-play when entering card so learner can listen & type immediately

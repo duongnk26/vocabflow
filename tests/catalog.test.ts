@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { STATIC_CATALOG } from '../src/data/catalog';
+import ieltsAudioManifest from '../src/data/ieltsAudioManifest.json';
 import { IELTS_4_TO_6_TOPICS } from '../src/data/decks';
+import { buildStaticAudioKey } from '../src/domain/staticAudioManifest';
 import {
   isLegacyPlaceholderMeaning,
   isLegacyTemplateExampleEn,
@@ -177,5 +179,23 @@ describe('Static dictionary catalog', () => {
       (c) => Boolean(c.bandTarget) && (c.collocations?.length ?? 0) >= 2
     ).length;
     expect(oxEnriched).toBeGreaterThanOrEqual(250);
+  });
+
+  it('has complete IELTS Neural2 audio manifest entries for all words and examples', () => {
+    const entries = ieltsAudioManifest.entries as Record<string, string>;
+    const ielts = STATIC_CATALOG.ieltsCards;
+
+    expect(Object.keys(entries)).toHaveLength(ielts.length * 2);
+
+    for (const c of ielts) {
+      const wordKey = buildStaticAudioKey(c.word, 'en-GB', 'word');
+      const sentenceKey = buildStaticAudioKey(c.exampleEn, 'en-GB', 'sentence');
+      expect(entries[wordKey], `missing word audio for ${c.word}`).toMatch(
+        /^\/audio\/ielts\/words\/ielts-w-\d{3}\.mp3$/
+      );
+      expect(entries[sentenceKey], `missing example audio for ${c.word}`).toMatch(
+        /^\/audio\/ielts\/examples\/ielts-ex-\d{3}\.mp3$/
+      );
+    }
   });
 });

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildGoogleSsml,
+  buildListeningAudioFilename,
+  buildListeningTurnAudioKey,
+  inferSpeakerGender,
+  resolveListeningItemVoiceProfiles,
+  resolveListeningTurnVoiceProfile
+} from '../src/domain/listeningVoicePlan';
+import { COMMONWEALTH_LEXICON_RE } from '../src/domain/listeningVoiceCore.mjs';
+import {
   buildDistractorRetrySession,
   buildDistractorSession,
   computeDistractorSummary,
@@ -14,6 +23,26 @@ function makeSeededRng(seed = 42): () => number {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
     return state / 0x100000000;
   };
+}
+
+function findOptionMentionIndex(fullTextLower: string, optionText: string): number {
+  const stripped = optionText
+    .trim()
+    .toLowerCase()
+    .replace(/^(the|a|an)\s+/, '');
+  const exactIdx = fullTextLower.indexOf(stripped);
+  if (exactIdx !== -1) return exactIdx;
+
+  const words = stripped.split(/\s+/).filter((w) => w.length >= 2);
+  for (let len = Math.min(3, words.length); len >= 2; len--) {
+    for (let start = 0; start <= words.length - len; start++) {
+      const phrase = words.slice(start, start + len).join(' ');
+      const idx = fullTextLower.indexOf(phrase);
+      if (idx !== -1) return idx;
+    }
+  }
+
+  return -1;
 }
 
 describe('listeningDistractors dataset invariants', () => {
@@ -61,6 +90,64 @@ describe('listeningDistractors dataset invariants', () => {
     expect(trapCounts.self_correction).toBe(15);
     expect(trapCounts.speaker_disagreement).toBe(15);
     expect(trapCounts.criteria_elimination).toBe(15);
+  });
+
+  it('enforces authentic Part 3 dialogues (2+ turns with A & B) and Part 4 monologues (1 turn)', () => {
+    for (const item of LISTENING_DISTRACTOR_ITEMS) {
+      if (item.part === 'part3') {
+        expect(item.turns.length, `${item.id} should be multi-turn`).toBeGreaterThanOrEqual(2);
+        const speakers = new Set(item.turns.map((t) => t.speaker));
+        expect(speakers.has('A'), `${item.id} missing speaker A`).toBe(true);
+        expect(speakers.has('B'), `${item.id} missing speaker B`).toBe(true);
+      } else {
+        expect(item.turns.length, `${item.id} should be a monologue`).toBe(1);
+      }
+    }
+  });
+
+  it('ensures every item has realistic IELTS listening length (>= 40 words)', () => {
+    for (const item of LISTENING_DISTRACTOR_ITEMS) {
+      const wordCount = item.turns
+        .map((t) => t.text)
+        .join(' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length;
+      expect(wordCount, `${item.id} has only ${wordCount} words`).toBeGreaterThanOrEqual(40);
+    }
+  });
+
+  it('balances spoken answer position across early, middle, and late mentions in criteria_elimination', () => {
+    const ceItems = LISTENING_DISTRACTOR_ITEMS.filter(
+      (i) => i.trapType === 'criteria_elimination'
+    );
+    const rankCounts = { 0: 0, 1: 0, 2: 0 };
+
+    for (const item of ceItems) {
+      const fullTextLower = item.turns
+        .map((t) => t.text)
+        .join(' ')
+        .toLowerCase();
+
+      const mentions = item.options
+        .map((opt, idx) => ({
+          idx,
+          opt,
+          pos: findOptionMentionIndex(fullTextLower, opt)
+        }))
+        .filter((m) => m.pos !== -1)
+        .sort((a, b) => a.pos - b.pos);
+
+      expect(mentions.length, `${item.id} should mention at least 3 options`).toBeGreaterThanOrEqual(3);
+      const correctRank = mentions.findIndex((m) => m.idx === item.correctIndex);
+      expect(correctRank, `${item.id} correct option not found in audio`).toBeGreaterThanOrEqual(0);
+      expect(correctRank, `${item.id} rank out of expected 0..2`).toBeLessThanOrEqual(2);
+      rankCounts[correctRank as 0 | 1 | 2] += 1;
+    }
+
+    expect(rankCounts[0]).toBe(5);
+    expect(rankCounts[1]).toBe(5);
+    expect(rankCounts[2]).toBe(5);
   });
 });
 
@@ -127,5 +214,122 @@ describe('listeningDistractor domain helpers', () => {
       accuracyPct: 50,
       trapsAvoided: 2
     });
+  });
+});
+
+describe('listeningVoicePlan', () => {
+  it('builds stable URL-safe keys and filenames', () => {
+    expect(buildListeningTurnAudioKey('ld:sc:01', 0)).toBe('listening:ld:sc:01:0');
+    expect(buildListeningAudioFilename('ld:sc:01', 0)).toBe('ld-sc-01-t0.mp3');
+    expect(buildListeningAudioFilename('Part 3/A:02', 1)).toBe('part-3-a-02-t1.mp3');
+  });
+
+  it('assigns UK, AU, and US accents across the dataset and keeps Part 3 voices distinct and opposite-gender', () => {
+    const accents = new Set<string>();
+    let part3Checked = 0;
+
+    for (const item of LISTENING_DISTRACTOR_ITEMS) {
+      const profiles = resolveListeningItemVoiceProfiles(item);
+      expect(profiles).toHaveLength(item.turns.length);
+      for (const p of profiles) accents.add(p.accent);
+
+      if (item.part === 'part3') {
+        const aIdx = item.turns.findIndex((t) => t.speaker === 'A');
+        const bIdx = item.turns.findIndex((t) => t.speaker === 'B');
+        expect(profiles[aIdx].voice, `${item.id} voices must differ`).not.toBe(
+          profiles[bIdx].voice
+        );
+        expect(profiles[aIdx].gender, `${item.id} genders must differ`).not.toBe(
+          profiles[bIdx].gender
+        );
+        part3Checked += 1;
+      }
+
+      // Single-turn API stays consistent for Part 4
+      const single = resolveListeningTurnVoiceProfile(item.id, 'A', item.part, {
+        itemText: item.turns.map((t) => t.text).join(' '),
+        speakerLabel: item.turns[0].speakerLabel
+      });
+      expect(single.voice).toBe(profiles[0].voice);
+    }
+
+    expect(part3Checked).toBe(27);
+    expect(accents.has('en-GB')).toBe(true);
+    expect(accents.has('en-AU')).toBe(true);
+    expect(accents.has('en-US')).toBe(true);
+  });
+
+  it('matches named speakers to the right gender voice', () => {
+    expect(inferSpeakerGender('Maya')).toBe('female');
+    expect(inferSpeakerGender('Nadia')).toBe('female');
+    expect(inferSpeakerGender('Ava')).toBe('female');
+    expect(inferSpeakerGender('Ben')).toBe('male');
+    expect(inferSpeakerGender('Liam')).toBe('male');
+    expect(inferSpeakerGender('Sam')).toBe('male');
+    expect(inferSpeakerGender('Tutor')).toBeNull();
+
+    for (const item of LISTENING_DISTRACTOR_ITEMS) {
+      const profiles = resolveListeningItemVoiceProfiles(item);
+      item.turns.forEach((turn, idx) => {
+        const expected = inferSpeakerGender(turn.speakerLabel);
+        if (expected) {
+          expect(
+            profiles[idx].gender,
+            `${item.id} turn ${idx} (${turn.speakerLabel}) got ${profiles[idx].voice}`
+          ).toBe(expected);
+        }
+      });
+    }
+  });
+
+  it('never assigns an en-US voice to items containing Commonwealth lexicon', () => {
+    for (const item of LISTENING_DISTRACTOR_ITEMS) {
+      const fullText = item.turns.map((t) => t.text).join(' ');
+      if (!COMMONWEALTH_LEXICON_RE.test(fullText)) continue;
+
+      const profiles = resolveListeningItemVoiceProfiles(item);
+      for (const p of profiles) {
+        expect(p.accent, `${item.id} matched Commonwealth text but got ${p.voice}`).not.toBe(
+          'en-US'
+        );
+      }
+    }
+  });
+
+  it('escapes XML special characters and inserts 180ms pause only at clause boundaries', () => {
+    const ssml = buildGoogleSsml(
+      'R&D cost < 5% & "low". Actually, wait a second—it\'s 9% > 5%.',
+      'actually, wait a second'
+    );
+
+    expect(ssml).toBe(
+      '<speak>R&amp;D cost &lt; 5% &amp; &quot;low&quot;. <break time="180ms"/>Actually, wait a second—it&apos;s 9% &gt; 5%.</speak>'
+    );
+
+    // No break inserted when pivotPhrase is at index 0
+    const startPivot = buildGoogleSsml(
+      'Actually, we moved it.',
+      'Actually'
+    );
+    expect(startPivot).not.toContain('<break');
+
+    // No break inserted mid-clause (no preceding punctuation)
+    const midClause = buildGoogleSsml(
+      'The bank scheme pays well, although it requires full-time work during exam week.',
+      'requires full-time work during exam week'
+    );
+    expect(midClause).not.toContain('<break');
+  });
+
+  it('produces zero mid-word or mid-clause SSML breaks across the entire 45-item dataset', () => {
+    for (const item of LISTENING_DISTRACTOR_ITEMS) {
+      item.turns.forEach((turn, idx) => {
+        const ssml = buildGoogleSsml(turn.text, item.pivotPhrase);
+        expect(
+          /[A-Za-z0-9]\s*<break/.test(ssml),
+          `${item.id} turn ${idx} has mid-clause break: ${ssml}`
+        ).toBe(false);
+      });
+    }
   });
 });

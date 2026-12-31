@@ -239,6 +239,7 @@ export function LexicalDrillView({
           accent,
           rate: 1.0,
           audioSource,
+          audioScope: 'sentence',
           onUnsupported: onToast
         });
       }
@@ -805,6 +806,7 @@ export function LexicalDrillView({
                         accent,
                         rate: 1.0,
                         audioSource,
+                        audioScope: 'sentence',
                         onUnsupported: onToast
                       })
                     }

@@ -10,7 +10,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Lecturer",
-        "text": "Your final research presentations will take place on Thursday afternoon in Room 204. Actually, wait a second—the main hall is booked for exams then, so we are moving them to Friday morning instead."
+        "text": "Before we finish today, let me remind everyone about the assessment timetable. Your final research presentations will take place on Thursday afternoon in Room 204. Actually, wait a second—the main hall is booked for exams then, so we are moving them to Friday morning instead. Please bring printed handouts for the panel."
       }
     ],
     "options": [
@@ -35,7 +35,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Lecturer",
-        "text": "According to the earlier draft report, the city recycled around thirty-two percent of its plastic waste last year. Sorry, let me correct that figure—the updated data shows it was actually nineteen percent."
+        "text": "Now let us turn to the municipal waste statistics from our regional survey. According to the earlier draft report, the city recycled around thirty-two percent of its plastic waste last year. Sorry, let me correct that figure—the updated data shows it was actually nineteen percent. The remaining material was either incinerated or sent to landfill."
       }
     ],
     "options": [
@@ -60,12 +60,12 @@
       {
         "speaker": "A",
         "speakerLabel": "Student",
-        "text": "Just to confirm, our literature review needs to be two thousand words long, right?"
+        "text": "Just to confirm before we start drafting this week, our literature review needs to be two thousand words long, right? That's the number I wrote down in my notebook."
       },
       {
         "speaker": "B",
         "speakerLabel": "Tutor",
-        "text": "Yes, that was the limit last semester. On second thought, I changed the guideline this term, so aim for fifteen hundred words rather than two thousand."
+        "text": "Yes, that was the limit last semester. On second thought, I changed the guideline this term, so aim for fifteen hundred words rather than two thousand. Focus on quality analysis over length."
       }
     ],
     "options": [
@@ -90,7 +90,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Speaker",
-        "text": "Initially, we expected the teenagers to show the strongest improvement in sleep quality. However, looking closer at the final chart, it was clearly the older adults who benefited most from the evening routine."
+        "text": "We monitored four different age groups over twelve weeks of light-reduction coaching. Initially, we expected the teenagers to show the strongest improvement in sleep quality. However, looking closer at the final chart, it was clearly the older adults who benefited most from the evening routine. Their deep-sleep duration rose by nearly forty minutes per night."
       }
     ],
     "options": [
@@ -115,7 +115,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Planner",
-        "text": "Phase one of the bike-sharing project was planned outside the central library. Wait, no, let me double-check my notes—because of roadworks there, the very first station will open beside the train station."
+        "text": "Thank you all for attending this public consultation on greener commuting across the town centre. Phase one of the bike-sharing project was planned outside the central library. Wait, no, let me double-check my notes—because of roadworks there, the very first station will open beside the train station. The library dock will follow next spring."
       }
     ],
     "options": [
@@ -140,7 +140,12 @@
       {
         "speaker": "A",
         "speakerLabel": "Student A",
-        "text": "I wrote down in my email that we would design the prototype using Sketch. I meant to say Figma, since Sketch only works on Mac and two of us use Windows laptops."
+        "text": "I read your email from yesterday and noticed you wrote that we would design our app prototype using Sketch. Have you already set up a shared workspace?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Student B",
+        "text": "Oh, thanks for catching that before we started. I meant to say Figma, since Sketch only works on Mac and two of us use Windows laptops. I will send the Figma invite tonight."
       }
     ],
     "options": [
@@ -165,7 +170,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Lecturer",
-        "text": "Before introducing flexible working hours, staff stayed with the company for an average of three years. Oh, I should clarify—that figure is for senior managers; for all employees combined, it was just eighteen months."
+        "text": "Our final case study examines staff retention at a mid-sized engineering company in Bristol. Before introducing flexible working hours, staff stayed with the company for an average of three years. Oh, I should clarify—that figure is for senior managers; for all employees combined, it was just eighteen months. Turnover dropped sharply after remote Fridays began."
       }
     ],
     "options": [
@@ -190,7 +195,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Guide",
-        "text": "The national art collection was first founded in 1962, and the museum moved into this riverside building in 1984. Or rather, 1984 was when construction began; the doors actually opened to visitors in 1987."
+        "text": "Welcome to the opening talk for our twentieth-century heritage exhibition. The national art collection was first founded in 1962, and the museum moved into this riverside building in 1984. Or rather, 1984 was when construction began; the doors actually opened to visitors in 1987. Today we house over four thousand paintings and sculptures."
       }
     ],
     "options": [
@@ -215,7 +220,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Economist",
-        "text": "Many headlines blamed poor weather conditions for this season's rise in vegetable prices. Yet when we adjust for farm yields, it becomes clear that higher fuel costs for delivery trucks played the primary role."
+        "text": "Over the past quarter, households have noticed a sharp jump in weekly grocery bills across the region. Many headlines blamed poor weather conditions for this season's rise in vegetable prices. Yet, when we adjust for farm yields, it becomes clear that higher fuel costs for delivery trucks played the primary role. Packaging expenses had only a minor effect."
       }
     ],
     "options": [
@@ -226,8 +231,8 @@
     ],
     "correctIndex": 1,
     "distractorIndex": 0,
-    "pivotPhrase": "Yet when we adjust",
-    "explanationVi": "Thời tiết xấu chỉ là cách báo chí quy chụp. Sau \"Yet when we adjust\", nguyên nhân chính thực ra là chi phí nhiên liệu vận chuyển tăng."
+    "pivotPhrase": "Yet, when we adjust",
+    "explanationVi": "Thời tiết xấu chỉ là cách báo chí quy chụp. Sau \"Yet, when we adjust\", nguyên nhân chính thực ra là chi phí nhiên liệu vận chuyển tăng."
   },
   {
     "id": "ld:sc:10",
@@ -239,8 +244,13 @@
     "turns": [
       {
         "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "Excuse me, could you double-check the schedule for the river clean-up tomorrow? The flyer said nine thirty at the community hall."
+      },
+      {
+        "speaker": "B",
         "speakerLabel": "Coordinator",
-        "text": "Please arrive at the community hall for nine thirty tomorrow morning. Actually, scratch that—the bus arrives a little late, so we will kick off at ten fifteen so nobody misses the safety talk."
+        "text": "Please tell your group we originally planned for nine thirty. Actually, scratch that—the bus arrives a little late, so we will kick off at ten fifteen so nobody misses the safety talk."
       }
     ],
     "options": [
@@ -252,7 +262,7 @@
     "correctIndex": 2,
     "distractorIndex": 1,
     "pivotPhrase": "Actually, scratch that",
-    "explanationVi": "9:30 là lịch ban đầu. Cụm \"Actually, scratch that\" hủy bỏ giờ cũ và đổi sang 10:15 sáng."
+    "explanationVi": "9:30 là lịch ban đầu trên tờ rơi. Cụm \"Actually, scratch that\" hủy bỏ giờ cũ và đổi sang 10:15 sáng."
   },
   {
     "id": "ld:sc:11",
@@ -265,7 +275,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Marine Biologist",
-        "text": "During our first dive we stayed at twelve metres, and I noted down twenty-five metres for the second one. Hang on, looking at the dive log again, the second survey stopped at eighteen metres due to strong currents."
+        "text": "Our field team completed two underwater transects along the northern reef last Tuesday morning. During our first dive we stayed at twelve metres, and I noted down twenty-five metres for the second one. Hang on, looking at the dive log again, the second survey stopped at eighteen metres due to strong currents. Visibility stayed clear throughout."
       }
     ],
     "options": [
@@ -290,7 +300,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Lecturer",
-        "text": "Upload your main essay as a Word document and your appendix as a spreadsheet. No, wait—the online portal rejects spreadsheets now, so export the appendix as a PDF file before uploading."
+        "text": "Finally, let me quickly explain the file requirements before Friday's midnight deadline. Upload your main essay as a Word document and your appendix as a spreadsheet. No, wait—the online portal rejects spreadsheets now, so export the appendix as a PDF file before uploading. Remember to label both files with your student number."
       }
     ],
     "options": [
@@ -315,7 +325,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Researcher",
-        "text": "We originally designed the programme for daily sessions of twenty minutes. In practice, that proved too demanding for busy parents, so the final trial ran three times a week instead."
+        "text": "Next, I want to explain how we adapted our community walking club after gathering early feedback. We originally designed the programme for daily sessions of twenty minutes. In practice, that proved too demanding for busy parents, so the final trial ran three times a week instead. Attendance remained remarkably high until the end of autumn."
       }
     ],
     "options": [
@@ -340,7 +350,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Speaker",
-        "text": "Many people assume Germany leads our sample in total solar patents filed since 2018. In fact, when you count private startups alongside universities, Japan takes the top position by a small margin."
+        "text": "This bar chart compares clean-energy innovation across four major economies over the past decade. Many people assume Germany leads our sample in total solar patents filed since 2018. In fact, when you count private startups alongside universities, Japan takes the top position by a small margin. Australia and Canada follow closely behind."
       }
     ],
     "options": [
@@ -364,8 +374,13 @@
     "turns": [
       {
         "speaker": "A",
-        "speakerLabel": "Student Advisor",
-        "text": "You can send your CV directly to the general office email listed on the poster. Oh, actually, they stopped checking that inbox yesterday—please forward it to the careers team instead."
+        "speakerLabel": "Student",
+        "text": "I'm applying for the summer lab assistant role this week. Should I send my CV to the general office email printed on the corridor poster?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Careers Advisor",
+        "text": "That address used to work last month. Oh, actually, they stopped checking that inbox yesterday—please forward it to the careers team instead so your application is logged on time."
       }
     ],
     "options": [
@@ -530,7 +545,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Student A",
-        "text": "Let's test how fast people can change their password and account settings."
+        "text": "For our usability study next week, let's test how fast people can change their password and account settings."
       },
       {
         "speaker": "B",
@@ -540,7 +555,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Student A",
-        "text": "Okay, you're right—checkout matters much more."
+        "text": "Okay, you're right—checkout matters much more for the report."
       }
     ],
     "options": [
@@ -565,17 +580,17 @@
       {
         "speaker": "A",
         "speakerLabel": "Student",
-        "text": "Should we recruit first-year undergraduates because they live right here in the halls?"
+        "text": "Should we recruit first-year undergraduates for our nutrition project because they live right here in the halls?"
       },
       {
         "speaker": "B",
         "speakerLabel": "Tutor",
-        "text": "I wouldn't recommend that—their eating habits are still unsettled. Try interviewing final-year students who cook for themselves."
+        "text": "I wouldn't recommend that—their eating habits are still unsettled. Try interviewing final-year students who cook for themselves every day."
       },
       {
         "speaker": "A",
         "speakerLabel": "Student",
-        "text": "That makes sense. I'll look for final-year volunteers."
+        "text": "That makes sense. I'll look for final-year volunteers this afternoon."
       }
     ],
     "options": [
@@ -705,17 +720,17 @@
       {
         "speaker": "A",
         "speakerLabel": "Student A",
-        "text": "Are you free on Saturday evening to run through our slides?"
+        "text": "Are you free on Saturday evening to run through our slides before next week's seminar?"
       },
       {
         "speaker": "B",
         "speakerLabel": "Student B",
-        "text": "I'm working my café shift then. Could we do Sunday afternoon instead? The library study rooms are quiet then."
+        "text": "I'm working my café shift then until late. Could we do Sunday afternoon instead? The library study rooms are really quiet then."
       },
       {
         "speaker": "A",
         "speakerLabel": "Student A",
-        "text": "Perfect, Sunday afternoon works for me."
+        "text": "Perfect, Sunday afternoon works for me. I'll book a room online."
       }
     ],
     "options": [
@@ -775,12 +790,12 @@
       {
         "speaker": "A",
         "speakerLabel": "Student",
-        "text": "I worried that having twenty questions might be too long for busy managers."
+        "text": "Before I email this draft questionnaire out, I worried that having twenty questions might be too long for busy managers."
       },
       {
         "speaker": "B",
         "speakerLabel": "Tutor",
-        "text": "Actually, the length is fine because they're quick tick-boxes. The real issue is that several questions use leading wording that pushes people to say yes."
+        "text": "Actually, the length is fine because they're quick tick-boxes. The real issue is that several questions use leading wording that pushes people to say yes. Try rewriting them more neutrally."
       }
     ],
     "options": [
@@ -805,7 +820,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Student A",
-        "text": "Let's burn the interviews onto USB drives and hand them back after class."
+        "text": "For returning the recordings, let's burn the interviews onto USB drives and hand them back after class."
       },
       {
         "speaker": "B",
@@ -875,7 +890,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Student A",
-        "text": "Should we finish by calling for wider motorways around the city edge?"
+        "text": "Should we finish our transport presentation by calling for wider motorways around the city edge?"
       },
       {
         "speaker": "B",
@@ -909,8 +924,18 @@
     "turns": [
       {
         "speaker": "A",
-        "speakerLabel": "Student",
-        "text": "There are three recommended textbooks: the blue handbook is super cheap, though it is ten years out of date. The red edition has new case studies, but it costs over ninety pounds. The green manual is moderately priced and covers every topic on this year's syllabus, so that's the one we need."
+        "speakerLabel": "Student A",
+        "text": "Have you checked the three recommended textbooks? The green manual is moderately priced and covers every topic on this year's syllabus."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Student B",
+        "text": "That sounds promising. What about the blue handbook, since it's cheaper?"
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "True, though it is ten years out of date. The red edition has new case studies, yet it costs over ninety pounds. Let's order the green manual together."
       }
     ],
     "options": [
@@ -922,7 +947,7 @@
     "correctIndex": 2,
     "distractorIndex": 0,
     "pivotPhrase": "though it is ten years out of date",
-    "explanationVi": "Cuốn xanh dương lỗi thời, cuốn đỏ quá đắt; chỉ cuốn xanh lá vừa túi tiền và bám sát đề cương năm nay."
+    "explanationVi": "Cuốn xanh lá được nhắc đầu tiên và đáp ứng đủ cả giá vừa phải lẫn đề cương mới. Cuốn xanh dương lỗi thời, cuốn đỏ quá đắt."
   },
   {
     "id": "ld:ce:02",
@@ -934,8 +959,13 @@
     "turns": [
       {
         "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "We have twenty-eight sign-ups for Friday's workshop. Could we use Room 101?"
+      },
+      {
+        "speaker": "B",
         "speakerLabel": "Organiser",
-        "text": "We looked at three venues for Friday. Room 101 fits forty people easily, yet it has no projector. Studio B has great screens, but it only holds fifteen seats and we already have twenty-eight sign-ups. Lecture Room 302 has both enough chairs and a working projector, so let's book that one."
+        "text": "Room 101 fits forty people easily, yet it has no projector. Lecture Room 302 has both enough chairs and a working projector. Studio B has great screens, but it only holds fifteen seats, so let's book Room 302."
       }
     ],
     "options": [
@@ -947,7 +977,7 @@
     "correctIndex": 2,
     "distractorIndex": 0,
     "pivotPhrase": "yet it has no projector",
-    "explanationVi": "Room 101 thiếu máy chiếu, Studio B thiếu chỗ ngồi (15 < 28). Chỉ Room 302 đáp ứng đủ cả hai tiêu chí."
+    "explanationVi": "Room 101 thiếu máy chiếu, Studio B chỉ có 15 chỗ (< 28). Lecture Room 302 (được nhắc ở giữa) đáp ứng đủ cả hai tiêu chí."
   },
   {
     "id": "ld:ce:03",
@@ -960,7 +990,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Lecturer",
-        "text": "The island council assessed three clean-energy plans. Tidal turbines promised steady power, yet installation exceeded the total budget. Diesel hybrids were affordable immediately, however they violated the zero-emission target. Small rooftop solar panels met both the cost limit and the carbon rules, winning final approval."
+        "text": "Last year, the island council assessed three clean-energy plans to cut imported fuel. Tidal turbines promised steady power, yet installation exceeded the total budget. Diesel hybrids were affordable immediately, however they violated the zero-emission target. Small rooftop solar panels met both the cost limit and the carbon rules, winning final approval."
       }
     ],
     "options": [
@@ -984,8 +1014,13 @@
     "turns": [
       {
         "speaker": "A",
+        "speakerLabel": "Sam",
+        "text": "Looking at my shortlist, the charity internship gives a modest stipend and lets me take exam leave. Is there a better option?"
+      },
+      {
+        "speaker": "B",
         "speakerLabel": "Advisor",
-        "text": "Let's check your shortlist. The bank scheme pays well, although it requires full-time work during exam week. The start-up offers flexible hours, but it is completely unpaid. Only the charity internship provides a modest stipend while letting you take exam leave."
+        "text": "The bank scheme pays well, although it requires full-time work during exam week. The tech start-up offers flexible hours, but it is completely unpaid. I'd stick with the charity internship since it ticks both boxes."
       }
     ],
     "options": [
@@ -997,7 +1032,7 @@
     "correctIndex": 2,
     "distractorIndex": 0,
     "pivotPhrase": "requires full-time work during exam week",
-    "explanationVi": "Ngân hàng trùng tuần thi, startup không lương; chỉ thực tập tại tổ chức từ thiện vừa có phụ cấp vừa cho nghỉ thi."
+    "explanationVi": "Thực tập tại tổ chức từ thiện (nhắc đầu tiên) vừa có phụ cấp vừa cho nghỉ thi. Ngân hàng trùng tuần thi, startup lại không lương."
   },
   {
     "id": "ld:ce:05",
@@ -1010,7 +1045,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Researcher",
-        "text": "Three groups followed different routines. High-intensity gym classes burned the most calories, yet over half dropped out due to injuries. Outdoor cycling was popular in summer, but attendance collapsed in winter rain. Brisk lunchtime walking needed no special gear or weather, so eighty percent stuck with it."
+        "text": "To measure long-term habit formation, three groups followed different exercise routines for six months. High-intensity gym classes burned the most calories, yet over half dropped out due to injuries. Brisk lunchtime walking needed no special gear or weather, so eighty percent stuck with it. Outdoor cycling attracted summer crowds, but attendance collapsed in winter rain."
       }
     ],
     "options": [
@@ -1022,7 +1057,7 @@
     "correctIndex": 2,
     "distractorIndex": 0,
     "pivotPhrase": "over half dropped out",
-    "explanationVi": "Gym cường độ cao nhiều chấn thương, đạp xe bỏ cuộc khi trời mưa; đi bộ nhanh giờ trưa không phụ thuộc thời tiết nên 80% theo đến cuối."
+    "explanationVi": "Gym cường độ cao nhiều chấn thương, đạp xe bỏ cuộc khi trời mưa; đi bộ nhanh giờ trưa (nhắc ở giữa) không phụ thuộc thời tiết nên 80% theo đến cuối."
   },
   {
     "id": "ld:ce:06",
@@ -1035,7 +1070,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Engineer",
-        "text": "We ruled out cloud-only servers because the village frequently loses internet signal. Paper folders were reliable offline, except they took too long to search during emergencies. A local encrypted laptop that syncs automatically when signal returns gave us both speed and offline safety."
+        "text": "Our team tested three patient-record systems for the rural health clinic. We ruled out cloud-only servers because the village frequently loses internet signal. Paper folders were reliable offline, except they took too long to search during emergencies. A local encrypted laptop that syncs automatically when signal returns gave us both speed and offline safety."
       }
     ],
     "options": [
@@ -1059,8 +1094,18 @@
     "turns": [
       {
         "speaker": "A",
-        "speakerLabel": "Teacher",
-        "text": "The ancient pottery show is free, though it closes for cleaning on Tuesdays. The photography wing is open daily, yet tickets exceed our student allowance. The modern architecture display is free on Tuesdays and welcomes large groups without extra fees."
+        "speakerLabel": "Student",
+        "text": "We're planning our Tuesday trip. The modern architecture display is free on Tuesdays and welcomes large groups without extra fees."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Tutor",
+        "text": "Good option. What about ancient pottery or photography?"
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "Ancient pottery is free too, though it closes for cleaning on Tuesdays. The documentary photography wing opens daily, yet tickets exceed our student allowance. So modern architecture is our only match."
       }
     ],
     "options": [
@@ -1072,7 +1117,7 @@
     "correctIndex": 1,
     "distractorIndex": 0,
     "pivotPhrase": "closes for cleaning on Tuesdays",
-    "explanationVi": "Triển lãm gốm đóng cửa thứ Ba, khu nhiếp ảnh quá đắt; chỉ khu kiến trúc hiện đại miễn phí và mở cho đoàn đông."
+    "explanationVi": "Khu kiến trúc hiện đại (nhắc đầu tiên) miễn phí và mở cửa thứ Ba cho đoàn đông. Triển lãm gốm đóng cửa thứ Ba, khu nhiếp ảnh quá đắt."
   },
   {
     "id": "ld:ce:08",
@@ -1085,7 +1130,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Analyst",
-        "text": "Discount electronics expanded rapidly in sales volume, but razor-thin margins left the sector unprofitable. Luxury watches kept high margins, yet overall demand shrank slightly. Mid-range smart home devices combined steady double-digit growth with healthy profit margins."
+        "text": "Let us compare revenue growth and profitability across three retail categories last year. Discount electronics expanded rapidly in sales volume, but razor-thin margins left the sector unprofitable. Mid-range smart home devices combined steady double-digit growth with healthy profit margins. Luxury watches kept high margins, yet overall demand shrank slightly by three percent."
       }
     ],
     "options": [
@@ -1097,7 +1142,7 @@
     "correctIndex": 2,
     "distractorIndex": 0,
     "pivotPhrase": "left the sector unprofitable",
-    "explanationVi": "Điện tử giá rẻ bán mạnh nhưng lỗ/lãi mỏng, đồng hồ xa xỉ giảm cầu; chỉ thiết bị nhà thông minh tầm trung vừa tăng nhanh vừa có lãi."
+    "explanationVi": "Điện tử giá rẻ bán mạnh nhưng lãi mỏng/lỗ, đồng hồ xa xỉ giảm cầu; thiết bị nhà thông minh tầm trung (nhắc ở giữa) vừa tăng nhanh vừa có lãi."
   },
   {
     "id": "ld:ce:09",
@@ -1109,8 +1154,13 @@
     "turns": [
       {
         "speaker": "A",
+        "speakerLabel": "Ava",
+        "text": "I'd love to volunteer this term, but I have morning lectures and no car in the evening."
+      },
+      {
+        "speaker": "B",
         "speakerLabel": "Coordinator",
-        "text": "The soup kitchen needs help on weekday mornings, which clashes with your lectures. The animal shelter runs Sunday nights, when no buses reach that side of town. Our afternoon reading club meets right near campus after four o'clock, so that fits best."
+        "text": "Then the soup kitchen won't work—it needs help on weekday mornings, which clashes with your lectures. The animal shelter runs Sunday nights, when no buses reach that side of town. Our afternoon reading club meets right near campus after four o'clock, so that fits best."
       }
     ],
     "options": [
@@ -1122,7 +1172,7 @@
     "correctIndex": 2,
     "distractorIndex": 0,
     "pivotPhrase": "clashes with your lectures",
-    "explanationVi": "Bếp ăn trùng giờ học, trạm cứu hộ động vật không có xe buýt về; câu lạc bộ đọc sách buổi chiều gần trường phù hợp nhất."
+    "explanationVi": "Bếp ăn trùng giờ học sáng, trạm cứu hộ động vật không có xe buýt tối Chủ nhật; câu lạc bộ đọc sách buổi chiều gần trường phù hợp nhất."
   },
   {
     "id": "ld:ce:10",
@@ -1135,7 +1185,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Botanist",
-        "text": "Maple trees offer lovely shade, however they cannot tolerate salty sea winds. Tall palm trees handle salt easily, yet they provide very little shade for benches. Coastal oak resists strong salt spray and forms a wide canopy, making it the winning choice."
+        "text": "To redesign the windy seafront park, our council evaluated three candidate tree species. Coastal oak resists strong salt spray and forms a wide canopy, making it ideal for benches. Maple trees offer lovely shade, however they cannot tolerate salty sea winds. Tall palm trees handle salt easily, yet they provide very little shade. Therefore, coastal oak won final selection."
       }
     ],
     "options": [
@@ -1147,7 +1197,7 @@
     "correctIndex": 2,
     "distractorIndex": 0,
     "pivotPhrase": "cannot tolerate salty sea winds",
-    "explanationVi": "Cây phong không chịu được gió mặn, cây cọ ít bóng mát; chỉ sồi ven biển (coastal oak) vừa chịu mặn vừa che nắng tốt."
+    "explanationVi": "Sồi ven biển (nhắc đầu tiên) vừa chịu mặn vừa che nắng tốt. Cây phong không chịu được gió mặn, cây cọ lại ít bóng mát."
   },
   {
     "id": "ld:ce:11",
@@ -1159,8 +1209,18 @@
     "turns": [
       {
         "speaker": "A",
+        "speakerLabel": "Ben",
+        "text": "I need a place close to the science labs with a kitchen, without going over budget. What's still open?"
+      },
+      {
+        "speaker": "B",
         "speakerLabel": "Housing Officer",
-        "text": "North Hall is the closest to the science labs, but it has no private kitchen. River Flats include a modern kitchen, yet the rent is way above your budget. Park House is a ten-minute walk, charges fair rent, and has shared cooking spaces on every floor."
+        "text": "North Hall is closest, but it has no private kitchen. Park House is a ten-minute walk, charges fair rent, and has shared kitchens on every floor. River Flats include a modern kitchen, yet the rent is way above your limit."
+      },
+      {
+        "speaker": "A",
+        "speakerLabel": "Ben",
+        "text": "Great, Park House sounds like the best balance."
       }
     ],
     "options": [
@@ -1172,7 +1232,7 @@
     "correctIndex": 2,
     "distractorIndex": 0,
     "pivotPhrase": "no private kitchen",
-    "explanationVi": "North Hall không có bếp, River Flats vượt ngân sách; Park House cân bằng cả khoảng cách, giá thuê lẫn bếp chung."
+    "explanationVi": "North Hall không có bếp, River Flats vượt ngân sách; Park House (nhắc ở giữa) cân bằng cả khoảng cách, giá thuê lẫn bếp chung."
   },
   {
     "id": "ld:ce:12",
@@ -1185,7 +1245,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Speaker",
-        "text": "Fully automated apps responded instantly, yet they missed critical dosage nuances. Human-only translation achieved near-perfect accuracy, but patients waited too long for evening calls. Combining an AI draft checked quickly by a trained nurse delivered both safety and speed."
+        "text": "Researchers compared three translation workflows during evening hospital admissions last winter. Fully automated apps responded instantly, yet they missed critical dosage nuances. Human-only translation achieved near-perfect accuracy, but patients waited too long for evening calls. Combining an AI draft checked quickly by a trained nurse delivered both safety and speed."
       }
     ],
     "options": [
@@ -1209,8 +1269,13 @@
     "turns": [
       {
         "speaker": "A",
+        "speakerLabel": "Student A",
+        "text": "Which subscription plan did your five-person design team end up buying? The mid-tier plan covers five users with full file sharing and stays under your monthly cap."
+      },
+      {
+        "speaker": "B",
         "speakerLabel": "Manager",
-        "text": "The enterprise suite included every analytics feature, although we'd pay for twenty unused licences. The free starter tier didn't allow team file sharing. The mid-tier plan covers five users with full sharing and stays under our monthly cap."
+        "text": "Exactly, we chose the mid-tier plan. The enterprise suite included every analytics feature, although we'd pay for twenty unused licences, and the free starter tier didn't allow team file sharing."
       }
     ],
     "options": [
@@ -1222,7 +1287,7 @@
     "correctIndex": 2,
     "distractorIndex": 0,
     "pivotPhrase": "pay for twenty unused licences",
-    "explanationVi": "Gói doanh nghiệp thừa 20 tài khoản lãng phí, gói miễn phí thiếu chia sẻ nhóm; gói tầm trung (mid-tier) đáp ứng đúng nhu cầu."
+    "explanationVi": "Gói tầm trung (nhắc đầu tiên) vừa đủ 5 người, có chia sẻ nhóm và nằm trong ngân sách. Gói doanh nghiệp thừa 20 tài khoản, gói miễn phí thiếu chia sẻ."
   },
   {
     "id": "ld:ce:14",
@@ -1235,7 +1300,7 @@
       {
         "speaker": "A",
         "speakerLabel": "Engineer",
-        "text": "Bright white floodlights made pavements very clear, except they caused severe glare for bedroom windows and night skies. Dim orange bulbs protected the dark sky, but walkers complained they felt unsafe. Shielded warm LED lamps directed light strictly downward, keeping paths bright without sky glow."
+        "text": "Our municipal lighting trial tested three street lamp designs across a quiet hillside neighbourhood. Bright white floodlights made pavements very clear, except they caused severe glare for bedroom windows. Shielded warm LED lamps directed light strictly downward, keeping paths bright without sky glow. Dim orange bulbs protected the dark sky, but walkers complained they felt unsafe."
       }
     ],
     "options": [
@@ -1247,7 +1312,7 @@
     "correctIndex": 2,
     "distractorIndex": 0,
     "pivotPhrase": "caused severe glare",
-    "explanationVi": "Đèn pha trắng gây chói mắt, bóng cam mờ khiến người đi bộ bất an; đèn LED ấm có chụp chắn chiều sáng đáp ứng cả hai bên."
+    "explanationVi": "Đèn pha trắng gây chói mắt, bóng cam mờ khiến người đi bộ bất an; đèn LED ấm có chụp chắn (nhắc ở giữa) đáp ứng cả hai bên."
   },
   {
     "id": "ld:ce:15",
@@ -1259,6 +1324,11 @@
     "turns": [
       {
         "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "We're deciding how to measure participants' bedtimes reliably. Should we hand out self-reported diaries or book lab sleep rooms?"
+      },
+      {
+        "speaker": "B",
         "speakerLabel": "Tutor",
         "text": "Self-reported diaries are easy to collect, yet participants often forget exact bedtimes. Lab sleep rooms record precise brainwaves, but people sleep strangely in unfamiliar beds. Wrist motion trackers worn at home gave objective timing inside the participants' normal environment."
       }
