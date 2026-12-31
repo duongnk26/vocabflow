@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Layers, Settings } from 'lucide-react';
+import { BarChart3, BookOpen, Layers, Mic, Settings } from 'lucide-react';
 import type { TabId } from '../types/vocab';
 
 interface BottomNavProps {
@@ -9,7 +9,7 @@ interface BottomNavProps {
 
 export function BottomNav({ activeTab, dueBadgeCount, onSelectTab }: BottomNavProps) {
   const itemClass = (tab: TabId) =>
-    `flex-1 min-h-[44px] flex flex-col items-center justify-center py-1 rounded-2xl transition ${
+    `flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1 rounded-2xl transition ${
       activeTab === tab
         ? 'text-indigo-600 dark:text-indigo-400'
         : 'text-slate-400 dark:text-slate-500'
@@ -19,7 +19,7 @@ export function BottomNav({ activeTab, dueBadgeCount, onSelectTab }: BottomNavPr
     <nav
       aria-label="Điều hướng chính"
       style={{ paddingBottom: 'max(6px, var(--sab))' }}
-      className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-1.5 pt-1.5 flex items-center justify-around shrink-0 z-20"
+      className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-1 pt-1.5 flex items-center justify-around shrink-0 z-20"
     >
       <button
         type="button"
@@ -35,8 +35,20 @@ export function BottomNav({ activeTab, dueBadgeCount, onSelectTab }: BottomNavPr
             </span>
           )}
         </div>
-        <span className={`text-[11px] mt-0.5 ${activeTab === 'study' ? 'font-bold' : 'font-semibold'}`}>
+        <span className={`text-[11px] mt-0.5 whitespace-nowrap ${activeTab === 'study' ? 'font-bold' : 'font-semibold'}`}>
           Ôn tập
+        </span>
+      </button>
+
+      <button
+        type="button"
+        aria-current={activeTab === 'speaking' ? 'page' : undefined}
+        onClick={() => onSelectTab('speaking')}
+        className={itemClass('speaking')}
+      >
+        <Mic className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
+        <span className={`text-[11px] mt-0.5 whitespace-nowrap ${activeTab === 'speaking' ? 'font-bold' : 'font-semibold'}`}>
+          Nói
         </span>
       </button>
 
@@ -47,7 +59,7 @@ export function BottomNav({ activeTab, dueBadgeCount, onSelectTab }: BottomNavPr
         className={itemClass('vocab')}
       >
         <BookOpen className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
-        <span className={`text-[11px] mt-0.5 ${activeTab === 'vocab' ? 'font-bold' : 'font-semibold'}`}>
+        <span className={`text-[11px] mt-0.5 whitespace-nowrap ${activeTab === 'vocab' ? 'font-bold' : 'font-semibold'}`}>
           Kho từ
         </span>
       </button>
@@ -59,7 +71,7 @@ export function BottomNav({ activeTab, dueBadgeCount, onSelectTab }: BottomNavPr
         className={itemClass('progress')}
       >
         <BarChart3 className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
-        <span className={`text-[11px] mt-0.5 ${activeTab === 'progress' ? 'font-bold' : 'font-semibold'}`}>
+        <span className={`text-[11px] mt-0.5 whitespace-nowrap ${activeTab === 'progress' ? 'font-bold' : 'font-semibold'}`}>
           Tiến độ
         </span>
       </button>
@@ -71,7 +83,7 @@ export function BottomNav({ activeTab, dueBadgeCount, onSelectTab }: BottomNavPr
         className={itemClass('settings')}
       >
         <Settings className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
-        <span className={`text-[11px] mt-0.5 ${activeTab === 'settings' ? 'font-bold' : 'font-semibold'}`}>
+        <span className={`text-[11px] mt-0.5 whitespace-nowrap ${activeTab === 'settings' ? 'font-bold' : 'font-semibold'}`}>
           Cài đặt
         </span>
       </button>

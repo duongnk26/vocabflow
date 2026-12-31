@@ -1,0 +1,1157 @@
+[
+  {
+    "id": "edu-inspiring-teacher",
+    "topicId": "education",
+    "titleEn": "A teacher who inspired you",
+    "titleVi": "Một giáo viên truyền cảm hứng cho bạn",
+    "prompt": "Describe a teacher who has inspired you.",
+    "bullets": [
+      "who this teacher is and what subject they taught",
+      "how long you learned from them",
+      "what made their lessons special",
+      "and explain why this teacher inspired you."
+    ],
+    "ideaHintsVi": [
+      "Kể tên môn học (vd Tiếng Anh, Toán, Văn) và năm lớp bạn được học.",
+      "Nhớ lại 1 kỷ niệm cụ thể: lúc bạn làm bài chưa tốt và thầy/cô động viên ra sao.",
+      "Cách dạy khác biệt: dùng ví dụ gần gũi, cho làm nhóm hoặc không chê bai khi sai.",
+      "Thay đổi của bạn sau đó: tự tin hơn, chăm học hơn hoặc thích môn đó hơn."
+    ],
+    "fallbackCollocations": [
+      "build my confidence",
+      "create a positive atmosphere",
+      "explain difficult ideas clearly",
+      "give constructive feedback",
+      "motivate students to learn"
+    ],
+    "part3": [
+      {
+        "id": "edu-inspiring-teacher-p3-1",
+        "questionEn": "What qualities make a good teacher?",
+        "questionVi": "Những phẩm chất nào tạo nên một giáo viên giỏi?",
+        "frameEn": "In my view, a good teacher needs to be... For example, when students struggle, they...",
+        "keyIdeaVi": "Nhắc 2 ý: kiên nhẫn (biết lắng nghe) và giảng bài dễ hiểu kèm ví dụ thực tế."
+      },
+      {
+        "id": "edu-inspiring-teacher-p3-2",
+        "questionEn": "Do you think teachers will be replaced by technology in the future?",
+        "questionVi": "Bạn có nghĩ giáo viên sẽ bị công nghệ thay thế trong tương lai không?",
+        "frameEn": "I don't think technology can fully replace teachers because... However, apps can help with...",
+        "keyIdeaVi": "Công nghệ giúp tra cứu nhanh, luyện tập thêm; nhưng giáo viên vẫn cần thiết để động viên và sửa lỗi cá nhân."
+      },
+      {
+        "id": "edu-inspiring-teacher-p3-3",
+        "questionEn": "Why do some students lose interest in school subjects?",
+        "questionVi": "Vì sao một số học sinh mất hứng thú với các môn học ở trường?",
+        "frameEn": "One main reason is that... Besides, if lessons are too focused on exams, students often...",
+        "keyIdeaVi": "Áp lực thi cử, bài giảng nặng lý thuyết và không thấy liên hệ với đời sống."
+      }
+    ]
+  },
+  {
+    "id": "edu-useful-skill",
+    "topicId": "education",
+    "titleEn": "A useful skill you learned",
+    "titleVi": "Một kỹ năng hữu ích bạn đã học",
+    "prompt": "Describe a useful skill you learned outside school.",
+    "bullets": [
+      "what the skill is",
+      "who or where you learned it from",
+      "how long it took you to learn",
+      "and explain why this skill is useful for you."
+    ],
+    "ideaHintsVi": [
+      "Chọn kỹ năng quen thuộc: nấu ăn, tự quản lý thời gian, sửa xe, thiết kế slide hoặc bơi.",
+      "Bạn học qua YouTube, bố mẹ, anh chị hay một người bạn?",
+      "Lúc mới bắt đầu gặp khó khăn gì và bạn tập luyện bao lâu mỗi ngày?",
+      "Lợi ích thực tế: tiết kiệm tiền, chủ động hơn hoặc bớt căng thẳng."
+    ],
+    "fallbackCollocations": [
+      "learn through trial and error",
+      "practice on a regular basis",
+      "manage time effectively",
+      "become more independent",
+      "make steady progress"
+    ],
+    "part3": [
+      {
+        "id": "edu-useful-skill-p3-1",
+        "questionEn": "What practical skills should schools teach teenagers?",
+        "questionVi": "Nhà trường nên dạy học sinh những kỹ năng thực tế nào?",
+        "frameEn": "I believe schools should teach practical skills like... This helps teenagers...",
+        "keyIdeaVi": "Quản lý tiền bạc, nấu ăn cơ bản, thuyết trình hoặc sơ cứu."
+      },
+      {
+        "id": "edu-useful-skill-p3-2",
+        "questionEn": "Is it easier to learn a new skill online or in a classroom?",
+        "questionVi": "Học kỹ năng mới online hay trên lớp dễ hơn?",
+        "frameEn": "Learning online is more convenient because... On the other hand, a classroom is better when...",
+        "keyIdeaVi": "Online linh hoạt giờ giấc, miễn phí; trên lớp có người sửa lỗi ngay tại chỗ."
+      },
+      {
+        "id": "edu-useful-skill-p3-3",
+        "questionEn": "Why do people sometimes give up when learning something new?",
+        "questionVi": "Tại sao mọi người đôi khi bỏ cuộc khi học điều gì đó mới?",
+        "frameEn": "Many people give up early because they expect... Another reason is...",
+        "keyIdeaVi": "Muốn thấy kết quả nhanh, thiếu kế hoạch rõ ràng hoặc không có người đồng hành."
+      }
+    ]
+  },
+  {
+    "id": "edu-favorite-subject",
+    "topicId": "education",
+    "titleEn": "A subject you enjoyed at school",
+    "titleVi": "Một môn học bạn thích ở trường",
+    "prompt": "Describe a school subject that you really enjoyed.",
+    "bullets": [
+      "what the subject is",
+      "when you started studying it",
+      "what activities you did in class",
+      "and explain why you enjoyed this subject."
+    ],
+    "ideaHintsVi": [
+      "Nói về môn bạn có điểm mạnh hoặc thấy thú vị (Anh, Sinh, Sử, Tin học...).",
+      "Mô tả 1 hoạt động vui trong lớp: thí nghiệm, tranh luận, thuyết trình, xem video.",
+      "Gắn với mục tiêu tương lai (thi đại học, đi du học hoặc công việc mơ ước)."
+    ],
+    "fallbackCollocations": [
+      "broaden my knowledge",
+      "do group projects",
+      "apply theory to real life",
+      "stay actively engaged",
+      "improve academic performance"
+    ],
+    "part3": [
+      {
+        "id": "edu-favorite-subject-p3-1",
+        "questionEn": "Should students be allowed to choose their own subjects?",
+        "questionVi": "Học sinh có nên được tự chọn môn học không?",
+        "frameEn": "Yes, to some extent. If students can choose subjects they like, they... Still, basic subjects like...",
+        "keyIdeaVi": "Được chọn giúp có động lực hơn, nhưng vẫn nên giữ vài môn nền tảng."
+      },
+      {
+        "id": "edu-favorite-subject-p3-2",
+        "questionEn": "Do you think homework is necessary for high school students?",
+        "questionVi": "Bạn có nghĩ bài tập về nhà là cần thiết với học sinh cấp 3 không?",
+        "frameEn": "A reasonable amount of homework is useful because... However, too much homework can...",
+        "keyIdeaVi": "Làm vừa phải giúp nhớ bài; quá nhiều khiến thiếu ngủ và mệt mỏi."
+      },
+      {
+        "id": "edu-favorite-subject-p3-3",
+        "questionEn": "How has studying changed compared to your parents' time?",
+        "questionVi": "Việc học hiện nay khác gì so với thời bố mẹ bạn?",
+        "frameEn": "Compared to the past, students today have... For instance, we can...",
+        "keyIdeaVi": "Có Internet, tài liệu số và nhiều phương pháp học tương tác hơn."
+      }
+    ]
+  },
+  {
+    "id": "env-green-place",
+    "topicId": "environment",
+    "titleEn": "A clean and green place",
+    "titleVi": "Một nơi xanh sạch bạn thích đến",
+    "prompt": "Describe a park or natural place that you like to visit.",
+    "bullets": [
+      "where this place is",
+      "how often you go there",
+      "what you usually do there",
+      "and explain why you like this place."
+    ],
+    "ideaHintsVi": [
+      "Một công viên gần nhà, bờ hồ, bãi biển hoặc khu du lịch sinh thái bạn từng đi.",
+      "Tả không khí: nhiều cây xanh, mát mẻ, ít tiếng còi xe.",
+      "Hoạt động: đi bộ, chạy bộ, ngồi đọc sách, trò chuyện với bạn.",
+      "Cảm giác mang lại: giảm stress sau giờ học, ngủ ngon hơn."
+    ],
+    "fallbackCollocations": [
+      "breathe fresh air",
+      "escape the busy city",
+      "enjoy green spaces",
+      "reduce daily stress",
+      "keep the area clean"
+    ],
+    "part3": [
+      {
+        "id": "env-green-place-p3-1",
+        "questionEn": "Why are public parks important for people living in cities?",
+        "questionVi": "Vì sao công viên công cộng quan trọng với người sống ở thành phố?",
+        "frameEn": "Public parks matter a lot because city residents need... They also help...",
+        "keyIdeaVi": "Chỗ tập thể dục miễn phí, nơi trẻ em vui chơi và giúp giảm ô nhiễm không khí."
+      },
+      {
+        "id": "env-green-place-p3-2",
+        "questionEn": "How can individuals help protect nature in their area?",
+        "questionVi": "Mỗi cá nhân có thể làm gì để bảo vệ thiên nhiên nơi mình sống?",
+        "frameEn": "Even small daily actions can make a difference. For example, people can...",
+        "keyIdeaVi": "Hạn chế rác nhựa, phân loại rác, trồng cây nhỏ hoặc đi xe đạp/xe buýt."
+      },
+      {
+        "id": "env-green-place-p3-3",
+        "questionEn": "Do you think young people care enough about the environment?",
+        "questionVi": "Bạn có nghĩ giới trẻ hiện nay đủ quan tâm đến môi trường không?",
+        "frameEn": "I think awareness is growing, especially on social media, because... Still, some people...",
+        "keyIdeaVi": "Nhiều bạn trẻ tham gia dọn rác, dùng bình nước cá nhân, nhưng thói quen tiêu dùng nhanh vẫn còn."
+      }
+    ]
+  },
+  {
+    "id": "env-pollution-problem",
+    "topicId": "environment",
+    "titleEn": "An environmental problem nearby",
+    "titleVi": "Một vấn đề môi trường ở nơi bạn sống",
+    "prompt": "Describe an environmental problem in your hometown or area.",
+    "bullets": [
+      "what the problem is",
+      "what causes it",
+      "how it affects local people",
+      "and explain what could be done to solve it."
+    ],
+    "ideaHintsVi": [
+      "Chọn vấn đề gần gũi: ô nhiễm không khí do xe cộ, rác thải nhựa hoặc ngập đường khi mưa lớn.",
+      "Nguyên nhân chính: quá nhiều xe máy, vứt rác chưa đúng nơi hoặc thiếu thùng rác.",
+      "Ảnh hưởng: dễ ho, khó thở, đường phố bẩn và mất mỹ quan.",
+      "Giải pháp: tăng cây xanh, cải thiện xe buýt, tuyên truyền hạn chế túi ni-lông."
+    ],
+    "fallbackCollocations": [
+      "cut down on plastic waste",
+      "cause serious air pollution",
+      "harm people's health",
+      "raise public awareness",
+      "take practical action"
+    ],
+    "part3": [
+      {
+        "id": "env-pollution-problem-p3-1",
+        "questionEn": "Who should take more responsibility for pollution: governments or citizens?",
+        "questionVi": "Ai nên chịu trách nhiệm nhiều hơn về ô nhiễm: chính phủ hay người dân?",
+        "frameEn": "In my opinion, both sides share responsibility. Governments should..., while citizens can...",
+        "keyIdeaVi": "Chính phủ ban hành luật và xây hạ tầng sạch; người dân thay đổi thói quen hằng ngày."
+      },
+      {
+        "id": "env-pollution-problem-p3-2",
+        "questionEn": "Why is it hard for people to reduce their use of plastic?",
+        "questionVi": "Vì sao mọi người thấy khó giảm dùng đồ nhựa?",
+        "frameEn": "Plastic is hard to avoid because it is cheap and... To change this, stores need to...",
+        "keyIdeaVi": "Đồ nhựa rẻ, tiện và có mặt ở mọi hàng quán; cần giải pháp thay thế dễ mua hơn."
+      },
+      {
+        "id": "env-pollution-problem-p3-3",
+        "questionEn": "What role can schools play in protecting the environment?",
+        "questionVi": "Nhà trường có thể làm gì để góp phần bảo vệ môi trường?",
+        "frameEn": "Schools can build good habits early by... For example, students could...",
+        "keyIdeaVi": "Tổ chức ngày dọn rác, hạn chế chai nhựa trong căng tin, lồng ghép kiến thức xanh."
+      }
+    ]
+  },
+  {
+    "id": "env-saving-energy",
+    "topicId": "environment",
+    "titleEn": "A green habit you practice",
+    "titleVi": "Một thói quen sống xanh của bạn",
+    "prompt": "Describe something you do to help save energy or protect the environment.",
+    "bullets": [
+      "what you do",
+      "when you started doing it",
+      "how easy or difficult it is to keep up",
+      "and explain how you feel about doing it."
+    ],
+    "ideaHintsVi": [
+      "Ví dụ: mang bình nước cá nhân, tắt điện/quạt khi ra khỏi phòng, đi bộ/xe buýt đi học.",
+      "Lý do bắt đầu: nghe trên lớp, xem video hoặc muốn tiết kiệm tiền.",
+      "Đôi lúc bất tiện (quên mang bình, trời nắng nóng), nhưng làm quen dần thấy nhẹ nhàng."
+    ],
+    "fallbackCollocations": [
+      "save electricity at home",
+      "use a reusable bottle",
+      "develop a green habit",
+      "reduce my carbon footprint",
+      "make a small difference"
+    ],
+    "part3": [
+      {
+        "id": "env-saving-energy-p3-1",
+        "questionEn": "What kinds of energy are most popular in your country today?",
+        "questionVi": "Những loại năng lượng nào đang phổ biến ở nước bạn?",
+        "frameEn": "At the moment, most electricity still comes from... However, more people are using...",
+        "keyIdeaVi": "Vẫn chủ yếu từ nhiệt điện và thủy điện, nhưng điện mặt trời đang tăng dần."
+      },
+      {
+        "id": "env-saving-energy-p3-2",
+        "questionEn": "Do people save more energy when prices go up?",
+        "questionVi": "Người dân có tiết kiệm năng lượng hơn khi giá điện tăng không?",
+        "frameEn": "Definitely, higher bills push families to... On the other hand, comfort is still important.",
+        "keyIdeaVi": "Giá tăng khiến mọi người chú ý tắt thiết bị không cần thiết và chọn đồ tiết kiệm điện."
+      },
+      {
+        "id": "env-saving-energy-p3-3",
+        "questionEn": "Should children learn about recycling from a young age?",
+        "questionVi": "Trẻ em có nên học về tái chế từ nhỏ không?",
+        "frameEn": "Yes, teaching recycling early works well because... Kids often even remind their parents.",
+        "keyIdeaVi": "Hình thành thói quen từ sớm sẽ dễ duy trì suốt đời hơn."
+      }
+    ]
+  },
+  {
+    "id": "work-dream-job",
+    "topicId": "work",
+    "titleEn": "A job you would like to do",
+    "titleVi": "Một công việc bạn muốn làm trong tương lai",
+    "prompt": "Describe a job you would like to have in the future.",
+    "bullets": [
+      "what the job is",
+      "what skills or studies you need for it",
+      "what people do in this job every day",
+      "and explain why you want to do it."
+    ],
+    "ideaHintsVi": [
+      "Chọn nghề bạn hiểu rõ công việc hằng ngày (giáo viên, lập trình viên, bác sĩ, marketing, thiết kế...).",
+      "Nêu kỹ năng cần có: ngoại ngữ, làm việc nhóm, giải quyết vấn đề.",
+      "Lý do thích: đúng sở trường, thu nhập ổn định hoặc giúp ích cho nhiều người."
+    ],
+    "fallbackCollocations": [
+      "achieve career goals",
+      "develop practical skills",
+      "earn a stable income",
+      "work in a supportive team",
+      "gain valuable experience"
+    ],
+    "part3": [
+      {
+        "id": "work-dream-job-p3-1",
+        "questionEn": "Is salary the most important thing when choosing a job?",
+        "questionVi": "Lương có phải yếu tố quan trọng nhất khi chọn việc không?",
+        "frameEn": "Salary is important to cover living costs, but... I think job satisfaction also...",
+        "keyIdeaVi": "Lương giúp trang trải cuộc sống, nhưng môi trường làm việc và cơ hội học hỏi cũng rất quan trọng."
+      },
+      {
+        "id": "work-dream-job-p3-2",
+        "questionEn": "Why do many young people change jobs frequently these days?",
+        "questionVi": "Vì sao ngày nay nhiều người trẻ hay đổi việc?",
+        "frameEn": "Many young workers switch jobs because they want... Also, modern companies...",
+        "keyIdeaVi": "Tìm mức lương tốt hơn, môi trường phù hợp hoặc muốn thử sức ở lĩnh vực mới."
+      },
+      {
+        "id": "work-dream-job-p3-3",
+        "questionEn": "Should teenagers try part-time jobs during school holidays?",
+        "questionVi": "Học sinh cấp 3 có nên làm thêm vào kỳ nghỉ hè không?",
+        "frameEn": "Doing a light part-time job can be great because... As long as it doesn't...",
+        "keyIdeaVi": "Rèn kỹ năng giao tiếp, hiểu giá trị đồng tiền, miễn là an toàn và không ảnh hưởng việc học."
+      }
+    ]
+  },
+  {
+    "id": "work-successful-person",
+    "topicId": "work",
+    "titleEn": "A hardworking person you know",
+    "titleVi": "Một người chăm chỉ mà bạn biết",
+    "prompt": "Describe a hardworking person that you admire.",
+    "bullets": [
+      "who this person is",
+      "what kind of work or study they do",
+      "how they show their hard work",
+      "and explain why you admire them."
+    ],
+    "ideaHintsVi": [
+      "Dễ nói nhất là bố/mẹ, anh/chị hoặc một người bạn học cực kỳ kỷ luật.",
+      "Tả chi tiết thói quen: dậy sớm, luôn hoàn thành đúng hạn, không than phiền khi mệt.",
+      "Điều bạn học được từ họ: sự kiên trì và biết sắp xếp thời gian."
+    ],
+    "fallbackCollocations": [
+      "stay focused on goals",
+      "keep a balanced routine",
+      "overcome difficult challenges",
+      "set a good example",
+      "work under pressure"
+    ],
+    "part3": [
+      {
+        "id": "work-successful-person-p3-1",
+        "questionEn": "Is working hard enough to become successful?",
+        "questionVi": "Chỉ chăm chỉ thôi đã đủ để thành công chưa?",
+        "frameEn": "Hard work is essential, of course. However, people also need... to succeed.",
+        "keyIdeaVi": "Chăm chỉ là nền tảng, nhưng cũng cần làm việc thông minh, kỹ năng mềm và chút may mắn."
+      },
+      {
+        "id": "work-successful-person-p3-2",
+        "questionEn": "What are the downsides of working too many hours?",
+        "questionVi": "Tác hại của việc làm việc quá nhiều giờ là gì?",
+        "frameEn": "Working long hours often leads to... In addition, people have less time for...",
+        "keyIdeaVi": "Căng thẳng, ảnh hưởng sức khỏe, giảm hiệu suất và ít thời gian cho gia đình."
+      },
+      {
+        "id": "work-successful-person-p3-3",
+        "questionEn": "How can companies help employees keep a good work-life balance?",
+        "questionVi": "Công ty có thể làm gì để giúp nhân viên cân bằng công việc và cuộc sống?",
+        "frameEn": "Companies can support staff by offering... They should also avoid...",
+        "keyIdeaVi": "Giờ làm linh hoạt, hạn chế nhắn việc ngoài giờ và có ngày nghỉ hợp lý."
+      }
+    ]
+  },
+  {
+    "id": "work-team-project",
+    "topicId": "work",
+    "titleEn": "A team project you did well",
+    "titleVi": "Một dự án nhóm bạn làm tốt",
+    "prompt": "Describe a project you worked on with other people.",
+    "bullets": [
+      "what the project was about",
+      "who was in your team",
+      "what part you were responsible for",
+      "and explain why the teamwork went well."
+    ],
+    "ideaHintsVi": [
+      "Bài thuyết trình nhóm trên lớp, gian hàng hội trại hoặc video bài tập.",
+      "Nêu rõ việc bạn đảm nhận: làm slide, tìm thông tin hoặc thuyết trình.",
+      "Lý do thành công: chia việc rõ ràng, biết hỗ trợ nhau khi có người bận."
+    ],
+    "fallbackCollocations": [
+      "divide tasks clearly",
+      "meet a tight deadline",
+      "share creative ideas",
+      "support each other",
+      "achieve a great result"
+    ],
+    "part3": [
+      {
+        "id": "work-team-project-p3-1",
+        "questionEn": "Do you think working in a team is better than working alone?",
+        "questionVi": "Bạn thấy làm việc nhóm hay làm một mình tốt hơn?",
+        "frameEn": "It depends on the task. Teamwork works well when... while working alone is faster for...",
+        "keyIdeaVi": "Làm nhóm có nhiều góc nhìn mới; làm một mình dễ tập trung và kiểm soát tiến độ hơn."
+      },
+      {
+        "id": "work-team-project-p3-2",
+        "questionEn": "What causes conflicts inside a group project?",
+        "questionVi": "Điều gì thường gây mâu thuẫn khi làm việc nhóm?",
+        "frameEn": "Conflicts usually happen when someone... Another common issue is...",
+        "keyIdeaVi": "Chia việc không đều, có người không làm bài hoặc bất đồng cách làm."
+      },
+      {
+        "id": "work-team-project-p3-3",
+        "questionEn": "What makes someone a good team leader?",
+        "questionVi": "Điều gì tạo nên một trưởng nhóm giỏi?",
+        "frameEn": "A strong leader doesn't just give orders; they also... and stay calm when...",
+        "keyIdeaVi": "Biết lắng nghe, phân công đúng thế mạnh từng người và giữ tinh thần bình tĩnh."
+      }
+    ]
+  },
+  {
+    "id": "health-stay-fit",
+    "topicId": "health",
+    "titleEn": "A healthy habit you want to keep",
+    "titleVi": "Một thói quen tốt cho sức khỏe bạn muốn giữ",
+    "prompt": "Describe a healthy habit you have or would like to start.",
+    "bullets": [
+      "what the habit is",
+      "when and how often you do it",
+      "why it is good for your health",
+      "and explain how you stay motivated to keep it up."
+    ],
+    "ideaHintsVi": [
+      "Chạy bộ buổi chiều, uống đủ nước, ngủ trước 11 giờ hoặc hạn chế nước ngọt.",
+      "Tả lợi ích dễ thấy: tỉnh táo trên lớp, đỡ đau lưng, bớt buồn ngủ.",
+      "Cách giữ thói quen: rủ bạn tập cùng, đặt báo thức hoặc đánh dấu lịch mỗi ngày."
+    ],
+    "fallbackCollocations": [
+      "improve physical fitness",
+      "feel full of energy",
+      "build a daily routine",
+      "reduce study stress",
+      "get enough sleep"
+    ],
+    "part3": [
+      {
+        "id": "health-stay-fit-p3-1",
+        "questionEn": "Why do many students find it hard to stay healthy nowadays?",
+        "questionVi": "Vì sao ngày nay nhiều học sinh khó giữ sức khỏe tốt?",
+        "frameEn": "Many students struggle because they spend too much time... Also, fast food is...",
+        "keyIdeaVi": "Học nhiều, thức khuya, ngồi máy tính lâu và hay ăn đồ ăn nhanh."
+      },
+      {
+        "id": "health-stay-fit-p3-2",
+        "questionEn": "Is eating well or exercising more important for good health?",
+        "questionVi": "Ăn uống lành mạnh hay tập thể dục quan trọng hơn?",
+        "frameEn": "Both matter, because exercise helps..., while a balanced diet gives your body...",
+        "keyIdeaVi": "Không thể thiếu bên nào; ăn sạch giữ sức khỏe bên trong, tập luyện giúp dẻo dai."
+      },
+      {
+        "id": "health-stay-fit-p3-3",
+        "questionEn": "How can cities encourage more people to exercise?",
+        "questionVi": "Thành phố có thể làm gì để khuyến khích người dân tập thể dục?",
+        "frameEn": "Cities can make exercise easier by building... Free community events would also...",
+        "keyIdeaVi": "Thêm công viên, làn xe đạp an toàn và dụng cụ tập miễn phí."
+      }
+    ]
+  },
+  {
+    "id": "health-favorite-sport",
+    "topicId": "health",
+    "titleEn": "A sport you enjoy playing or watching",
+    "titleVi": "Một môn thể thao bạn thích chơi hoặc xem",
+    "prompt": "Describe a sport that you enjoy playing or watching.",
+    "bullets": [
+      "what the sport is",
+      "where and when you usually play or watch it",
+      "who you do it with",
+      "and explain why you like it."
+    ],
+    "ideaHintsVi": [
+      "Cầu lông, bóng đá, bóng rổ, bơi lội hoặc đạp xe.",
+      "Kể 1 trận đấu hoặc buổi tập đáng nhớ với bạn bè/gia đình.",
+      "Lý do thích: dễ chơi, vui, xả stress nhanh và kết thêm bạn mới."
+    ],
+    "fallbackCollocations": [
+      "stay active and healthy",
+      "let off some steam",
+      "improve team spirit",
+      "spend time outdoors",
+      "boost my mood"
+    ],
+    "part3": [
+      {
+        "id": "health-favorite-sport-p3-1",
+        "questionEn": "What sports are most popular with young people in your country?",
+        "questionVi": "Môn thể thao nào phổ biến nhất với giới trẻ nước bạn?",
+        "frameEn": "Among teenagers here, ... is by far the most popular because... Another growing choice is...",
+        "keyIdeaVi": "Bóng đá, cầu lông, bóng rổ và gần đây là gym hoặc chạy bộ."
+      },
+      {
+        "id": "health-favorite-sport-p3-2",
+        "questionEn": "Are team sports better than individual sports for children?",
+        "questionVi": "Với trẻ em, thể thao đồng đội có tốt hơn môn cá nhân không?",
+        "frameEn": "Team sports teach kids valuable lessons like... Still, individual sports are great for...",
+        "keyIdeaVi": "Đồng đội dạy phối hợp và chia sẻ; cá nhân rèn tính tự lập và kỷ luật."
+      },
+      {
+        "id": "health-favorite-sport-p3-3",
+        "questionEn": "Do you think PE classes should be graded like academic subjects?",
+        "questionVi": "Bạn có nghĩ môn Thể dục nên chấm điểm như các môn văn hóa không?",
+        "frameEn": "I think PE should focus more on effort than strict grades because... Otherwise, some students...",
+        "keyIdeaVi": "Nên khuyến khích vận động đều thay vì ép thành tích khiến học sinh sợ."
+      }
+    ]
+  },
+  {
+    "id": "health-relax-way",
+    "topicId": "health",
+    "titleEn": "A way you relax after a busy day",
+    "titleVi": "Cách bạn thư giãn sau một ngày bận rộn",
+    "prompt": "Describe something you do to relax when you feel stressed.",
+    "bullets": [
+      "what you do to relax",
+      "when you usually do it",
+      "whether you do it alone or with others",
+      "and explain why it helps you feel better."
+    ],
+    "ideaHintsVi": [
+      "Nghe nhạc, đi dạo buổi tối, đọc truyện, vẽ tranh hoặc nấu một món đơn giản.",
+      "Nêu thời điểm: tối sau khi làm bài xong hoặc chiều cuối tuần.",
+      "Cảm giác trước và sau khi thư giãn: đầu óc nhẹ hơn, dễ ngủ hơn."
+    ],
+    "fallbackCollocations": [
+      "clear my mind",
+      "recharge my energy",
+      "take a short break",
+      "relieve exam pressure",
+      "keep a positive mindset"
+    ],
+    "part3": [
+      {
+        "id": "health-relax-way-p3-1",
+        "questionEn": "Do people today feel more stressed than in the past?",
+        "questionVi": "Con người ngày nay có thấy căng thẳng hơn trước đây không?",
+        "frameEn": "In many ways, yes. People now deal with... even though daily life is more convenient.",
+        "keyIdeaVi": "Áp lực học tập, công việc, mạng xã hội và nhịp sống nhanh hơn trước."
+      },
+      {
+        "id": "health-relax-way-p3-2",
+        "questionEn": "Is scrolling on a phone a good way to relax?",
+        "questionVi": "Lướt điện thoại có phải cách thư giãn tốt không?",
+        "frameEn": "A few minutes can be entertaining, but spending too long on a phone often...",
+        "keyIdeaVi": "Xem ngắn thì vui nhưng lướt lâu gây mỏi mắt, mất ngủ và dễ bị cuốn theo."
+      },
+      {
+        "id": "health-relax-way-p3-3",
+        "questionEn": "How can parents help teenagers manage exam stress?",
+        "questionVi": "Phụ huynh có thể giúp con giảm áp lực thi cử bằng cách nào?",
+        "frameEn": "Parents can make a huge difference simply by... instead of comparing them with others.",
+        "keyIdeaVi": "Lắng nghe, không so sánh điểm số, động viên nghỉ ngơi đủ giấc."
+      }
+    ]
+  },
+  {
+    "id": "tech-useful-app",
+    "topicId": "technology",
+    "titleEn": "An app you use every day",
+    "titleVi": "Một ứng dụng bạn dùng hằng ngày",
+    "prompt": "Describe an app or website that you find very useful.",
+    "bullets": [
+      "what the app or website is",
+      "how you first heard about it",
+      "what you usually use it for",
+      "and explain why it is helpful in your daily life."
+    ],
+    "ideaHintsVi": [
+      "Chọn app quen thuộc: app học từ vựng, từ điển, ghi chú, nghe nhạc hoặc bản đồ.",
+      "Nêu tính năng bạn dùng nhiều nhất (vd nhắc học mỗi ngày, tra nhanh, lưu danh sách).",
+      "So sánh ngắn trước và sau khi dùng app."
+    ],
+    "fallbackCollocations": [
+      "save a lot of time",
+      "study more efficiently",
+      "easy to use",
+      "keep track of progress",
+      "access useful information"
+    ],
+    "part3": [
+      {
+        "id": "tech-useful-app-p3-1",
+        "questionEn": "What are the risks of spending too much time on smartphones?",
+        "questionVi": "Dùng điện thoại quá nhiều có những rủi ro gì?",
+        "frameEn": "Overusing smartphones can hurt both health and focus. For example, ...",
+        "keyIdeaVi": "Giảm khả năng tập trung, mỏi mắt, thức khuya và ít trò chuyện trực tiếp."
+      },
+      {
+        "id": "tech-useful-app-p3-2",
+        "questionEn": "How has technology improved the way students learn languages?",
+        "questionVi": "Công nghệ đã giúp việc học ngoại ngữ tốt hơn ra sao?",
+        "frameEn": "Technology makes language learning much more flexible because students can...",
+        "keyIdeaVi": "Nghe phát âm chuẩn, ôn lặp lại theo lịch, xem video thật mọi lúc mọi nơi."
+      },
+      {
+        "id": "tech-useful-app-p3-3",
+        "questionEn": "Do older people find it harder to use modern apps?",
+        "questionVi": "Người lớn tuổi có thấy khó dùng các ứng dụng hiện đại không?",
+        "frameEn": "Sometimes, yes, mainly because many apps have... However, with simple guides, they can...",
+        "keyIdeaVi": "Chữ nhỏ và nhiều nút dễ rối; nhưng nếu con cháu hướng dẫn thì họ vẫn dùng tốt."
+      }
+    ]
+  },
+  {
+    "id": "tech-piece-of-tech",
+    "topicId": "technology",
+    "titleEn": "A useful device you own",
+    "titleVi": "Một thiết bị công nghệ hữu ích của bạn",
+    "prompt": "Describe a piece of technology you find very useful in your daily life.",
+    "bullets": [
+      "what it is",
+      "when you got it",
+      "how often you use it and what for",
+      "and explain how your life would be without it."
+    ],
+    "ideaHintsVi": [
+      "Laptop, tai nghe không dây, máy tính bảng hoặc đồng hồ thông minh.",
+      "Nhớ dịp bạn có nó (quà sinh nhật, phần thưởng học tập hoặc tiết kiệm tiền mua).",
+      "Nếu thiếu nó 1 tuần thì việc học/đi lại sẽ bất tiện chỗ nào?"
+    ],
+    "fallbackCollocations": [
+      "make studying easier",
+      "stay connected with friends",
+      "last a long time",
+      "portable and convenient",
+      "rely on it every day"
+    ],
+    "part3": [
+      {
+        "id": "tech-piece-of-tech-p3-1",
+        "questionEn": "Why do people like buying the newest models of phones or laptops?",
+        "questionVi": "Tại sao nhiều người thích mua điện thoại hoặc laptop đời mới nhất?",
+        "frameEn": "Many people upgrade for better features like... Advertising also encourages them to...",
+        "keyIdeaVi": "Pin khỏe hơn, camera đẹp hơn, nhưng cũng do quảng cáo và tâm lý theo xu hướng."
+      },
+      {
+        "id": "tech-piece-of-tech-p3-2",
+        "questionEn": "Should schools ban phones during lessons?",
+        "questionVi": "Nhà trường có nên cấm dùng điện thoại trong giờ học không?",
+        "frameEn": "During regular lessons, limiting phones makes sense because... Yet, for special tasks, ...",
+        "keyIdeaVi": "Giảm xao nhãng trong lớp; chỉ nên dùng khi giáo viên yêu cầu tra cứu."
+      },
+      {
+        "id": "tech-piece-of-tech-p3-3",
+        "questionEn": "What new technology do you think will become common in ten years?",
+        "questionVi": "Công nghệ mới nào bạn nghĩ sẽ phổ biến trong 10 năm tới?",
+        "frameEn": "In ten years, I think tools like... will be part of everyday life because...",
+        "keyIdeaVi": "Trợ lý AI cá nhân, xe điện thông minh hoặc lớp học thực tế ảo."
+      }
+    ]
+  },
+  {
+    "id": "tech-social-media-post",
+    "topicId": "technology",
+    "titleEn": "Something useful you saw online",
+    "titleVi": "Một nội dung hay bạn xem trên mạng",
+    "prompt": "Describe a useful video, article, or post you saw online recently.",
+    "bullets": [
+      "what it was about",
+      "where you found it",
+      "what you learned from it",
+      "and explain why you remember it."
+    ],
+    "ideaHintsVi": [
+      "Video hướng dẫn học tập, mẹo nấu ăn nhanh, câu chuyện truyền cảm hứng hoặc vlog du lịch.",
+      "Bạn xem trên YouTube, TikTok, Facebook hay một blog?",
+      "Bạn đã áp dụng thử điều gì từ video/bài viết đó chưa?"
+    ],
+    "fallbackCollocations": [
+      "learn something new",
+      "share practical tips",
+      "catch my attention",
+      "easy to follow",
+      "put it into practice"
+    ],
+    "part3": [
+      {
+        "id": "tech-social-media-post-p3-1",
+        "questionEn": "Can people trust everything they read on social media?",
+        "questionVi": "Mọi người có nên tin hết thông tin trên mạng xã hội không?",
+        "frameEn": "Definitely not, because anyone can post... So it is smarter to...",
+        "keyIdeaVi": "Tin giả nhiều nên cần kiểm tra nguồn uy tín trước khi tin hoặc chia sẻ."
+      },
+      {
+        "id": "tech-social-media-post-p3-2",
+        "questionEn": "Why are short videos so popular with teenagers?",
+        "questionVi": "Vì sao video ngắn lại phổ biến với giới trẻ?",
+        "frameEn": "Short videos are popular because they are quick and... However, watching too many can...",
+        "keyIdeaVi": "Xem nhanh, giải trí tức thì nhưng dễ làm giảm kiên nhẫn với bài đọc dài."
+      },
+      {
+        "id": "tech-social-media-post-p3-3",
+        "questionEn": "How does social media affect real-life friendships?",
+        "questionVi": "Mạng xã hội ảnh hưởng thế nào đến tình bạn ngoài đời?",
+        "frameEn": "On the positive side, social media helps us... On the downside, people sometimes...",
+        "keyIdeaVi": "Giữ liên lạc khi ở xa rất tốt, nhưng gặp mặt trực tiếp vẫn gắn kết hơn."
+      }
+    ]
+  },
+  {
+    "id": "soc-helpful-neighbor",
+    "topicId": "society",
+    "titleEn": "A time someone helped you",
+    "titleVi": "Một lần ai đó giúp đỡ bạn",
+    "prompt": "Describe a time when someone helped you with a problem.",
+    "bullets": [
+      "who helped you",
+      "what the problem was",
+      "how they helped you",
+      "and explain how you felt afterwards."
+    ],
+    "ideaHintsVi": [
+      "Tình huống đời thường: xe hỏng giữa đường, quên đồ ở trường, khó hiểu bài tập hoặc lạc đường.",
+      "Hành động giúp đỡ dù nhỏ nhưng đúng lúc khiến bạn nhớ mãi.",
+      "Cảm xúc: biết ơn, nhẹ nhõm và muốn giúp lại người khác."
+    ],
+    "fallbackCollocations": [
+      "offer a helping hand",
+      "solve an unexpected problem",
+      "feel deeply grateful",
+      "show real kindness",
+      "pass it forward"
+    ],
+    "part3": [
+      {
+        "id": "soc-helpful-neighbor-p3-1",
+        "questionEn": "Do you think people in big cities help each other less than in small towns?",
+        "questionVi": "Người ở thành phố lớn có ít giúp nhau hơn ở quê không?",
+        "frameEn": "Often people in big cities seem busier, so... However, when serious trouble happens, ...",
+        "keyIdeaVi": "Hằng ngày bận rộn ít nói chuyện hơn, nhưng khi có sự cố nhiều người vẫn sẵn sàng hỗ trợ."
+      },
+      {
+        "id": "soc-helpful-neighbor-p3-2",
+        "questionEn": "Why is volunteering beneficial for teenagers?",
+        "questionVi": "Hoạt động tình nguyện có lợi gì cho học sinh?",
+        "frameEn": "Volunteering teaches young people to... They also gain confidence when...",
+        "keyIdeaVi": "Biết đồng cảm, hiểu khó khăn xung quanh và rèn kỹ năng giao tiếp thực tế."
+      },
+      {
+        "id": "soc-helpful-neighbor-p3-3",
+        "questionEn": "Should helping others always be free, or is a small reward okay?",
+        "questionVi": "Giúp đỡ người khác nên miễn phí hay nhận một phần thưởng nhỏ cũng được?",
+        "frameEn": "Simple kindness shouldn't expect anything back. Still, saying thank you or...",
+        "keyIdeaVi": "Giúp vì lòng tốt là chính, chỉ cần lời cảm ơn chân thành là đủ."
+      }
+    ]
+  },
+  {
+    "id": "soc-community-event",
+    "topicId": "society",
+    "titleEn": "A community activity you joined",
+    "titleVi": "Một hoạt động cộng đồng bạn từng tham gia",
+    "prompt": "Describe a community or volunteer event you took part in.",
+    "bullets": [
+      "what the event was",
+      "when and where it happened",
+      "what you did during the event",
+      "and explain why it was meaningful to you."
+    ],
+    "ideaHintsVi": [
+      "Quyên góp sách/quần áo cũ, dọn vệ sinh đường phố, gây quỹ ở trường hoặc tiếp sức mùa thi.",
+      "Bạn đi cùng lớp, câu lạc bộ hay bạn thân?",
+      "Điều đáng nhớ nhất: nụ cười của mọi người và tinh thần đoàn kết."
+    ],
+    "fallbackCollocations": [
+      "give back to the community",
+      "work together happily",
+      "make a positive impact",
+      "gain meaningful memories",
+      "feel proud of ourselves"
+    ],
+    "part3": [
+      {
+        "id": "soc-community-event-p3-1",
+        "questionEn": "How can schools encourage more students to join community activities?",
+        "questionVi": "Nhà trường có thể làm gì để học sinh thích tham gia hoạt động cộng đồng hơn?",
+        "frameEn": "Schools can make these events more appealing by... When students see the real result, ...",
+        "keyIdeaVi": "Tổ chức hoạt động gần gũi, vui vẻ và để học sinh tự lên ý tưởng."
+      },
+      {
+        "id": "soc-community-event-p3-2",
+        "questionEn": "What social issues worry young people most today?",
+        "questionVi": "Những vấn đề xã hội nào khiến giới trẻ lo lắng nhất hiện nay?",
+        "frameEn": "I think many young people worry about... because it directly affects their future.",
+        "keyIdeaVi": "Chi phí sống cao, áp lực cạnh tranh việc làm và vấn đề môi trường."
+      },
+      {
+        "id": "soc-community-event-p3-3",
+        "questionEn": "Is it important to follow strict rules in public places?",
+        "questionVi": "Có quan trọng khi giữ đúng nội quy ở nơi công cộng không?",
+        "frameEn": "Yes, public rules help keep everyone safe and... For example, queuing politely...",
+        "keyIdeaVi": "Xếp hàng, giữ yên lặng, bỏ rác đúng chỗ giúp mọi người đều thấy thoải mái."
+      }
+    ]
+  },
+  {
+    "id": "city-hometown-change",
+    "topicId": "cities",
+    "titleEn": "A positive change in your city",
+    "titleVi": "Một thay đổi tích cực ở nơi bạn sống",
+    "prompt": "Describe a positive change that happened recently in your hometown or city.",
+    "bullets": [
+      "what the change is",
+      "when it happened",
+      "what the place looked like before",
+      "and explain how this change helps local people."
+    ],
+    "ideaHintsVi": [
+      "Con đường mới được mở rộng, thêm công viên, tuyến xe buýt mới, cầu vượt hoặc đèn đường sáng hơn.",
+      "So sánh trước kia (kẹt xe, tối, bụi) và bây giờ (đi lại dễ, sạch hơn).",
+      "Mọi người trong khu vui hơn hoặc đi học/đi làm nhanh hơn."
+    ],
+    "fallbackCollocations": [
+      "improve local transport",
+      "reduce traffic jams",
+      "make life more convenient",
+      "look cleaner and safer",
+      "enjoy better facilities"
+    ],
+    "part3": [
+      {
+        "id": "city-hometown-change-p3-1",
+        "questionEn": "Why do so many people move from the countryside to big cities?",
+        "questionVi": "Vì sao nhiều người chuyển từ nông thôn lên thành phố lớn?",
+        "frameEn": "The main reasons are better job chances and... In addition, big cities offer...",
+        "keyIdeaVi": "Cơ hội việc làm, trường học, bệnh viện và nhiều dịch vụ hiện đại hơn."
+      },
+      {
+        "id": "city-hometown-change-p3-2",
+        "questionEn": "What is the biggest problem in rapidly growing cities?",
+        "questionVi": "Vấn đề lớn nhất của các thành phố phát triển nhanh là gì?",
+        "frameEn": "One major problem is..., which affects people's daily travel and health.",
+        "keyIdeaVi": "Kẹt xe giờ cao điểm, ô nhiễm khói bụi và giá nhà đất tăng cao."
+      },
+      {
+        "id": "city-hometown-change-p3-3",
+        "questionEn": "How can governments reduce traffic jams in city centres?",
+        "questionVi": "Chính quyền có thể giảm kẹt xe ở trung tâm thành phố bằng cách nào?",
+        "frameEn": "Improving public transport is key because... People will drive less if buses and trains are...",
+        "keyIdeaVi": "Xe buýt/tàu điện đúng giờ, sạch và giá rẻ để người dân bớt đi xe cá nhân."
+      }
+    ]
+  },
+  {
+    "id": "city-favorite-cafe",
+    "topicId": "cities",
+    "titleEn": "A quiet place to study or read",
+    "titleVi": "Một nơi yên tĩnh để học hoặc đọc sách",
+    "prompt": "Describe a quiet place in your town where you like to study or spend time.",
+    "bullets": [
+      "where it is",
+      "what it looks like inside",
+      "how often you go there",
+      "and explain why you like going there."
+    ],
+    "ideaHintsVi": [
+      "Thư viện trường, thư viện thành phố hoặc một quán cà phê nhỏ gần nhà.",
+      "Tả không gian: ánh sáng dịu, bàn rộng, ít tiếng ồn, điều hòa mát.",
+      "Lý do thích: giúp tập trung gấp đôi so với ở nhà."
+    ],
+    "fallbackCollocations": [
+      "stay deeply focused",
+      "avoid noisy distractions",
+      "enjoy a calm atmosphere",
+      "get my homework done",
+      "feel relaxed and comfortable"
+    ],
+    "part3": [
+      {
+        "id": "city-favorite-cafe-p3-1",
+        "questionEn": "Are public libraries still useful in the digital age?",
+        "questionVi": "Thư viện công cộng có còn hữu ích trong thời đại số không?",
+        "frameEn": "Yes, definitely. Even with e-books, libraries offer... that many people cannot find at home.",
+        "keyIdeaVi": "Không gian học yên tĩnh miễn phí, tài liệu in chuẩn và môi trường khuyến khích đọc."
+      },
+      {
+        "id": "city-favorite-cafe-p3-2",
+        "questionEn": "Why is it becoming harder to find quiet places in modern cities?",
+        "questionVi": "Vì sao ngày càng khó tìm nơi yên tĩnh ở thành phố hiện đại?",
+        "frameEn": "Cities are noisier today because of... Plus, land is expensive, so...",
+        "keyIdeaVi": "Xe cộ đông đúc, công trình xây dựng liên tục và mật độ dân số cao."
+      },
+      {
+        "id": "city-favorite-cafe-p3-3",
+        "questionEn": "Do you prefer studying in complete silence or with soft background music?",
+        "questionVi": "Bạn thích học trong yên lặng hẳn hay có nhạc nhẹ?",
+        "frameEn": "For reading difficult texts, I prefer silence because... However, soft music helps when...",
+        "keyIdeaVi": "Học bài khó cần yên tĩnh; làm bài lặp lại hoặc ghi chép thì nhạc nhẹ dễ chịu hơn."
+      }
+    ]
+  },
+  {
+    "id": "city-public-transport",
+    "topicId": "cities",
+    "titleEn": "A trip on public transport",
+    "titleVi": "Một chuyến đi bằng phương tiện công cộng",
+    "prompt": "Describe a memorable trip you took using public transport.",
+    "bullets": [
+      "what kind of transport you used",
+      "where you were going",
+      "what happened during the trip",
+      "and explain how you felt about the experience."
+    ],
+    "ideaHintsVi": [
+      "Xe buýt đi học, tàu hỏa về quê, tàu điện trên cao hoặc xe khách đi du lịch.",
+      "Chi tiết nhỏ: ngắm cảnh qua cửa sổ, nghe nhạc, gặp người thân thiện hoặc đi nhầm trạm.",
+      "Cảm nhận: giá rẻ, đỡ mệt vì không phải tự lái xe."
+    ],
+    "fallbackCollocations": [
+      "travel on a budget",
+      "avoid heavy traffic",
+      "enjoy the window view",
+      "arrive right on time",
+      "have a smooth journey"
+    ],
+    "part3": [
+      {
+        "id": "city-public-transport-p3-1",
+        "questionEn": "What do people complain about most regarding public transport?",
+        "questionVi": "Mọi người thường phàn nàn điều gì nhất về giao thông công cộng?",
+        "frameEn": "The most common complaints are... During rush hour, it can also be...",
+        "keyIdeaVi": "Trễ giờ, quá đông giờ cao điểm hoặc phải chờ lâu giữa các chuyến."
+      },
+      {
+        "id": "city-public-transport-p3-2",
+        "questionEn": "Should public transport be free for students?",
+        "questionVi": "Phương tiện công cộng có nên miễn phí cho học sinh không?",
+        "frameEn": "Making buses free or very cheap for students is smart because... It also builds...",
+        "keyIdeaVi": "Giảm gánh nặng chi phí cho gia đình và giảm xe cá nhân quanh cổng trường."
+      },
+      {
+        "id": "city-public-transport-p3-3",
+        "questionEn": "Will private cars become less common in the future?",
+        "questionVi": "Xe ô tô cá nhân có giảm dần trong tương lai không?",
+        "frameEn": "In big cities, maybe yes, especially if... However, in rural areas, cars remain...",
+        "keyIdeaVi": "Trung tâm thành phố sẽ ưu tiên tàu điện/xe buýt; vùng xa vẫn cần phương tiện riêng."
+      }
+    ]
+  },
+  {
+    "id": "econ-smart-purchase",
+    "topicId": "economy",
+    "titleEn": "Something worth saving money for",
+    "titleVi": "Một món đồ bạn tiết kiệm tiền để mua",
+    "prompt": "Describe something you saved money to buy.",
+    "bullets": [
+      "what the item was",
+      "how long you saved money for it",
+      "how you managed to save the money",
+      "and explain how you felt when you finally bought it."
+    ],
+    "ideaHintsVi": [
+      "Đôi giày thể thao, chiếc tai nghe, sách luyện thi, xe đạp hoặc quà sinh nhật cho bố mẹ.",
+      "Cách tiết kiệm: bớt trà sữa/đồ ăn vặt, để dành tiền lì xì hoặc tiền tiêu vặt.",
+      "Cảm giác tự hào vì tự mình lên kế hoạch mua được."
+    ],
+    "fallbackCollocations": [
+      "save up for something",
+      "cut back on snacks",
+      "stick to a simple budget",
+      "worth every penny",
+      "feel really proud"
+    ],
+    "part3": [
+      {
+        "id": "econ-smart-purchase-p3-1",
+        "questionEn": "Do you think young people today spend money more carelessly?",
+        "questionVi": "Bạn có nghĩ giới trẻ hiện nay tiêu tiền thiếu cân nhắc hơn không?",
+        "frameEn": "Online shopping makes it easy to buy things without thinking. For instance, ...",
+        "keyIdeaVi": "Sale online và thanh toán bằng thẻ/QR khiến nhiều người dễ mua theo cảm xúc."
+      },
+      {
+        "id": "econ-smart-purchase-p3-2",
+        "questionEn": "Why is it important to teach children about saving money?",
+        "questionVi": "Vì sao cần dạy trẻ em về tiết kiệm tiền từ nhỏ?",
+        "frameEn": "Learning to save early helps kids understand... Later in life, they will...",
+        "keyIdeaVi": "Biết phân biệt thứ cần và thứ muốn, tránh nợ nần khi trưởng thành."
+      },
+      {
+        "id": "econ-smart-purchase-p3-3",
+        "questionEn": "Is online shopping always cheaper than buying in local shops?",
+        "questionVi": "Mua online có phải lúc nào cũng rẻ hơn ra cửa hàng không?",
+        "frameEn": "Not always. Online prices can be lower, but you also have to consider...",
+        "keyIdeaVi": "Cần tính phí ship, nguy cơ mua nhầm cỡ/chất lượng và thời gian đổi trả."
+      }
+    ]
+  },
+  {
+    "id": "econ-local-shop",
+    "topicId": "economy",
+    "titleEn": "A small shop you like visiting",
+    "titleVi": "Một cửa hàng nhỏ bạn thích ghé",
+    "prompt": "Describe a small local shop or business you like to visit.",
+    "bullets": [
+      "where it is located",
+      "what it sells",
+      "how often you go there",
+      "and explain why you prefer it to bigger stores."
+    ],
+    "ideaHintsVi": [
+      "Tiệm sách cũ, tiệm bánh mì, cửa hàng văn phòng phẩm hoặc quán nước gần trường.",
+      "Điểm cộng: chủ quán thân thiện, nhớ mặt khách quen, giá hợp lý và không phải xếp hàng dài."
+    ],
+    "fallbackCollocations": [
+      "support local businesses",
+      "offer friendly service",
+      "sell quality products",
+      "reasonable prices",
+      "feel welcomed there"
+    ],
+    "part3": [
+      {
+        "id": "econ-local-shop-p3-1",
+        "questionEn": "What advantages do large supermarkets have over small shops?",
+        "questionVi": "Siêu thị lớn có lợi thế gì hơn cửa hàng nhỏ?",
+        "frameEn": "Supermarkets usually win on variety and... Customers can also...",
+        "keyIdeaVi": "Đủ mặt hàng trong một nơi, nhiều khuyến mãi và nguồn gốc rõ ràng."
+      },
+      {
+        "id": "econ-local-shop-p3-2",
+        "questionEn": "Why do some small shops still survive despite online competition?",
+        "questionVi": "Vì sao nhiều cửa hàng nhỏ vẫn trụ vững dù mua bán online phát triển?",
+        "frameEn": "Small shops stay popular when they offer... People still enjoy being able to...",
+        "keyIdeaVi": "Tiện ghé mua ngay, xem tận tay và cảm giác thân quen với người bán."
+      },
+      {
+        "id": "econ-local-shop-p3-3",
+        "questionEn": "What affects people's decision most when choosing a product?",
+        "questionVi": "Điều gì ảnh hưởng nhiều nhất khi mọi người chọn mua một món đồ?",
+        "frameEn": "For most shoppers, price and quality come first. Reviews from other buyers also...",
+        "keyIdeaVi": "Giá cả hợp túi tiền, độ bền và đánh giá từ người đã mua trước."
+      }
+    ]
+  },
+  {
+    "id": "cul-traditional-festival",
+    "topicId": "culture",
+    "titleEn": "A traditional festival you love",
+    "titleVi": "Một lễ hội truyền thống bạn yêu thích",
+    "prompt": "Describe a traditional festival or celebration in your country.",
+    "bullets": [
+      "what the festival is",
+      "when it takes place",
+      "what people usually do during it",
+      "and explain why this festival is special to you."
+    ],
+    "ideaHintsVi": [
+      "Tết Nguyên Đán, Trung thu hoặc một lễ hội địa phương bạn từng dự.",
+      "Hoạt động: dọn nhà, ăn món truyền thống, đi thăm họ hàng, xem pháo hoa hoặc rước đèn.",
+      "Ý nghĩa: dịp cả gia đình sum họp sau một năm bận rộn."
+    ],
+    "fallbackCollocations": [
+      "gather with family",
+      "keep traditions alive",
+      "enjoy traditional food",
+      "feel a festive spirit",
+      "create warm memories"
+    ],
+    "part3": [
+      {
+        "id": "cul-traditional-festival-p3-1",
+        "questionEn": "Are traditional festivals celebrated differently today than in the past?",
+        "questionVi": "Các lễ hội truyền thống ngày nay có được tổ chức khác trước không?",
+        "frameEn": "Yes, in some ways they are simpler now. Many families prefer... while keeping...",
+        "keyIdeaVi": "Nhiều nhà đi du lịch hoặc ăn hàng cho gọn, nhưng vẫn giữ bữa cơm sum họp và chúc Tết."
+      },
+      {
+        "id": "cul-traditional-festival-p3-2",
+        "questionEn": "Why is it important to preserve local culture and traditions?",
+        "questionVi": "Vì sao cần giữ gìn văn hóa và truyền thống địa phương?",
+        "frameEn": "Traditions remind people of their roots and... Without them, younger generations might...",
+        "keyIdeaVi": "Giúp gắn kết gia đình và tạo bản sắc riêng trong thế giới toàn cầu hóa."
+      },
+      {
+        "id": "cul-traditional-festival-p3-3",
+        "questionEn": "Do young people prefer local festivals or international ones?",
+        "questionVi": "Giới trẻ thích lễ hội truyền thống hay các dịp lễ nước ngoài hơn?",
+        "frameEn": "Young people enjoy both for different reasons. International holidays feel fun, while...",
+        "keyIdeaVi": "Noel/Halloween vui vì trang trí đẹp và đi chơi; Tết vẫn quan trọng vì có gia đình."
+      }
+    ]
+  },
+  {
+    "id": "cul-local-food",
+    "topicId": "culture",
+    "titleEn": "A traditional dish you recommend",
+    "titleVi": "Một món ăn truyền thống bạn muốn giới thiệu",
+    "prompt": "Describe a traditional dish from your country that you would recommend to a visitor.",
+    "bullets": [
+      "what the dish is",
+      "what main ingredients it has",
+      "when and where people usually eat it",
+      "and explain why visitors would enjoy it."
+    ],
+    "ideaHintsVi": [
+      "Phở, bánh mì, bún chả, gỏi cuốn hoặc một món đặc sản quê bạn.",
+      "Tả hương vị đơn giản: thơm, đậm đà, dễ ăn, nhiều rau tươi.",
+      "Gợi ý nên ăn vào bữa sáng/trưa ở quán địa phương."
+    ],
+    "fallbackCollocations": [
+      "rich in flavor",
+      "fresh local ingredients",
+      "easy to find everywhere",
+      "represent local culture",
+      "a must-try dish"
+    ],
+    "part3": [
+      {
+        "id": "cul-local-food-p3-1",
+        "questionEn": "How does food reflect a country's culture?",
+        "questionVi": "Ẩm thực phản ánh văn hóa của một đất nước ra sao?",
+        "frameEn": "Food shows a lot about local climate and habits. For instance, in my country...",
+        "keyIdeaVi": "Nguyên liệu theo mùa, cách ăn chung mâm cơm thể hiện sự gắn kết gia đình."
+      },
+      {
+        "id": "cul-local-food-p3-2",
+        "questionEn": "Why do people enjoy trying food from other countries?",
+        "questionVi": "Tại sao mọi người thích thử món ăn từ các nước khác?",
+        "frameEn": "Trying foreign food is an easy way to... even without travelling abroad.",
+        "keyIdeaVi": "Khám phá hương vị mới lạ và hiểu thêm về văn hóa nước bạn ngay tại thành phố mình."
+      },
+      {
+        "id": "cul-local-food-p3-3",
+        "questionEn": "Do you think home-cooked meals are becoming less common?",
+        "questionVi": "Bạn có nghĩ bữa cơm tự nấu đang ít dần không?",
+        "frameEn": "In busy cities, yes, because delivery apps make it easy to... Still, families try to...",
+        "keyIdeaVi": "Ngày thường bận hay đặt đồ ăn, nhưng cuối tuần nhiều nhà vẫn thích tự nấu cùng nhau."
+      }
+    ]
+  }
+]

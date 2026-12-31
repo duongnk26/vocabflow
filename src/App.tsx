@@ -13,6 +13,7 @@ import { OnboardingModal } from './components/OnboardingModal';
 import { ParaphraseMatchView } from './components/ParaphraseMatchView';
 import { ProgressView } from './components/ProgressView';
 import { SettingsView } from './components/SettingsView';
+import { SpeakingView } from './components/SpeakingView';
 import { StreakModal } from './components/StreakModal';
 import { StudyView } from './components/StudyView';
 import { Toast } from './components/Toast';
@@ -100,11 +101,20 @@ export function App() {
           triggerWeeklyRecapFocus();
           return;
         }
-        if (tab === 'study' || tab === 'vocab' || tab === 'progress' || tab === 'settings') {
+        if (
+          tab === 'study' ||
+          tab === 'speaking' ||
+          tab === 'vocab' ||
+          tab === 'progress' ||
+          tab === 'settings'
+        ) {
           setParaphraseOpen(false);
           setLexicalDrillOpen(false);
           setListeningDrillOpen(false);
           setActiveTab(tab);
+          if (tab === 'speaking') {
+            void store.ensureParaphraseCatalog();
+          }
         }
       } catch {
         // ignore invalid url
@@ -361,6 +371,16 @@ export function App() {
             />
           )}
 
+          {activeTab === 'speaking' && (
+            <SpeakingView
+              cards={store.cards}
+              accent={store.settings.accent}
+              audioSource={store.settings.audioSource}
+              onRecordPass={store.recordParaphrasePass}
+              onToast={showToast}
+            />
+          )}
+
           {activeTab === 'vocab' && (
             <VocabView
               cards={store.cards}
@@ -494,7 +514,9 @@ export function App() {
           setLexicalDrillOpen(false);
           setListeningDrillOpen(false);
           setActiveTab(tab);
-          if (tab === 'vocab' || tab === 'progress' || tab === 'settings') {
+          if (tab === 'speaking') {
+            void store.ensureParaphraseCatalog();
+          } else if (tab === 'vocab' || tab === 'progress' || tab === 'settings') {
             void store.ensureAllCatalogLoaded();
           }
         }}
