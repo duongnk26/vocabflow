@@ -1,10 +1,43 @@
 import rawItems from '../data/writingTask2.json';
+import rawTask1Items from '../data/writingTask1.json';
 import type { WritingHistoryMap } from './writingProgress';
 
-export type WritingMode = 'connector' | 'avoid_repeat' | 'sentence_build';
+export type WritingMode = 'connector' | 'avoid_repeat' | 'sentence_build' | 'task1_data';
 export type WritingModeFilter = 'all' | WritingMode;
 export type WritingBand = '4.5' | '5.5' | '6.0';
 export type WritingBandFilter = 'all' | WritingBand;
+
+export type Task1VisualType = 'bar' | 'line' | 'table';
+export type Task1Focus = 'trend_prep' | 'overview' | 'comparison' | 'proportion';
+
+export interface Task1DataPoint {
+  label: string;
+  value: number;
+  secondaryValue?: number;
+}
+
+export interface Task1Visual {
+  type: Task1VisualType;
+  title: string;
+  unit: string;
+  seriesLabels?: [string, string];
+  points: Task1DataPoint[];
+}
+
+export interface WritingTask1Item {
+  id: string;
+  mode: 'task1_data';
+  topic: string;
+  band?: WritingBand;
+  focus: Task1Focus;
+  visual: Task1Visual;
+  promptEn: string;
+  promptVi: string;
+  options: string[];
+  correctIndex: number;
+  fullSentenceEn: string;
+  explainVi: string;
+}
 
 export interface WritingChoiceItem {
   id: string;
@@ -32,7 +65,8 @@ export interface WritingBuildItem {
   explainVi: string;
 }
 
-export type WritingItem = WritingChoiceItem | WritingBuildItem;
+export type WritingChoiceLikeItem = WritingChoiceItem | WritingTask1Item;
+export type WritingItem = WritingChoiceItem | WritingBuildItem | WritingTask1Item;
 
 export interface WritingBuildQuestion {
   item: WritingBuildItem;
@@ -40,7 +74,7 @@ export interface WritingBuildQuestion {
 }
 
 export interface WritingChoiceQuestion {
-  item: WritingChoiceItem;
+  item: WritingChoiceLikeItem;
   shuffledOptions: string[];
   correctIndex: number;
 }
@@ -62,10 +96,20 @@ export interface WritingSummary {
 export const WRITING_MODE_META: Record<WritingMode, { label: string }> = {
   connector: { label: 'Từ nối' },
   avoid_repeat: { label: 'Tránh lặp' },
-  sentence_build: { label: 'Ghép câu' }
+  sentence_build: { label: 'Ghép câu' },
+  task1_data: { label: 'Task 1' }
+};
+
+export const TASK1_FOCUS_META: Record<Task1Focus, { label: string }> = {
+  trend_prep: { label: 'Xu hướng & Giới từ' },
+  overview: { label: 'Câu Overview' },
+  comparison: { label: 'So sánh số liệu' },
+  proportion: { label: 'Tỷ trọng & Bảng' }
 };
 
 export const WRITING_TASK2_ITEMS: WritingItem[] = rawItems as WritingItem[];
+export const WRITING_TASK1_ITEMS: WritingTask1Item[] = rawTask1Items as WritingTask1Item[];
+export const WRITING_ALL_ITEMS: WritingItem[] = [...WRITING_TASK2_ITEMS, ...WRITING_TASK1_ITEMS];
 
 function seededShuffle<T>(arr: readonly T[], rng: () => number = Math.random): T[] {
   const copy = [...arr];
@@ -111,7 +155,7 @@ export function formatChunkForDisplay(chunk: string): string {
 }
 
 export function buildShuffledChoiceQuestion(
-  item: WritingChoiceItem,
+  item: WritingChoiceLikeItem,
   rng: () => number = Math.random
 ): WritingChoiceQuestion {
   const indices = item.options.map((_, idx) => idx);
@@ -135,7 +179,7 @@ export function filterWritingItems(params: {
   modeFilter: WritingModeFilter;
   bandFilter?: WritingBandFilter;
 }): WritingItem[] {
-  const { items = WRITING_TASK2_ITEMS, modeFilter, bandFilter = 'all' } = params;
+  const { items = WRITING_ALL_ITEMS, modeFilter, bandFilter = 'all' } = params;
   return items.filter((item) => {
     if (modeFilter !== 'all' && item.mode !== modeFilter) return false;
     if (bandFilter !== 'all' && (item.band ?? '5.5') !== bandFilter) return false;
@@ -152,7 +196,7 @@ export function buildWritingSession(params: {
   rng?: () => number;
 }): WritingQuestion[] {
   const {
-    items = WRITING_TASK2_ITEMS,
+    items = WRITING_ALL_ITEMS,
     modeFilter,
     bandFilter = 'all',
     history,

@@ -17,8 +17,8 @@ import {
   evaluateWritingChoice,
   filterWritingItems,
   formatChunkForDisplay,
+  WRITING_ALL_ITEMS,
   WRITING_MODE_META,
-  WRITING_TASK2_ITEMS,
   type WritingAnswerRecord,
   type WritingBandFilter,
   type WritingBuildQuestion,
@@ -26,6 +26,7 @@ import {
   type WritingModeFilter,
   type WritingQuestion
 } from '../domain/writingTask2';
+import { Task1VisualCard } from './Task1VisualCard';
 import {
   computeWritingProgressStats,
   readWritingHistory,
@@ -54,7 +55,8 @@ const MODE_TABS: Array<{ id: WritingModeFilter; label: string }> = [
   { id: 'all', label: 'Tất cả' },
   { id: 'connector', label: 'Từ nối' },
   { id: 'avoid_repeat', label: 'Tránh lặp' },
-  { id: 'sentence_build', label: 'Ghép câu' }
+  { id: 'sentence_build', label: 'Ghép câu' },
+  { id: 'task1_data', label: 'Task 1' }
 ];
 const QUESTION_COUNTS = [5, 10, 15] as const;
 const BAND_TABS: Array<{ id: WritingBandFilter; label: string }> = [
@@ -154,6 +156,10 @@ function WritingHelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
               {
                 title: 'Ghép câu',
                 desc: 'Chạm các mảnh câu theo đúng thứ tự, bấm Kiểm tra rồi nghe lại câu chuẩn.'
+              },
+              {
+                title: 'Task 1',
+                desc: 'Đọc nhanh biểu đồ hoặc bảng số liệu để chọn đúng động từ xu hướng, giới từ, câu Overview hoặc cách so sánh.'
               }
             ].map((row) => (
               <div key={row.title} className="space-y-0.5">
@@ -215,7 +221,7 @@ export function WritingTask2View({
   const filteredPool = useMemo(
     () =>
       filterWritingItems({
-        items: WRITING_TASK2_ITEMS,
+        items: WRITING_ALL_ITEMS,
         modeFilter,
         bandFilter
       }),
@@ -230,7 +236,7 @@ export function WritingTask2View({
   const generated = useMemo(
     () =>
       buildWritingSession({
-        items: WRITING_TASK2_ITEMS,
+        items: WRITING_ALL_ITEMS,
         modeFilter,
         bandFilter,
         history: sessionHistorySnapshot,
@@ -609,6 +615,13 @@ export function WritingTask2View({
                   {currentQuestion.item.topic}
                 </span>
               </div>
+
+              {currentQuestion.item.mode === 'task1_data' && (
+                <Task1VisualCard
+                  visual={currentQuestion.item.visual}
+                  focus={currentQuestion.item.focus}
+                />
+              )}
 
               <p className="text-[15px] font-bold text-slate-900 dark:text-white leading-relaxed">
                 {renderPromptWithHighlight(currentQuestion.item.promptEn)}

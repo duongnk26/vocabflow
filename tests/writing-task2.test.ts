@@ -15,7 +15,11 @@ import {
   evaluateWritingChoice,
   filterWritingItems,
   formatChunkForDisplay,
+  WRITING_ALL_ITEMS,
+  WRITING_TASK1_ITEMS,
   WRITING_TASK2_ITEMS,
+  type Task1Focus,
+  type Task1VisualType,
   type WritingBand,
   type WritingBuildItem,
   type WritingChoiceItem,
@@ -112,6 +116,73 @@ describe('writingTask2 data integrity', () => {
     const rep10 = WRITING_TASK2_ITEMS.find((i) => i.id === 'w-rep-10');
     expect(rep04?.promptEn).toContain('to hear');
     expect(rep10?.promptEn).toContain('[the local food]');
+  });
+});
+
+describe('writingTask1 data integrity', () => {
+  it('contains 30 unique Task 1 items and merges cleanly into 135 total items', () => {
+    expect(WRITING_TASK1_ITEMS).toHaveLength(30);
+    const ids = new Set(WRITING_TASK1_ITEMS.map((i) => i.id));
+    expect(ids.size).toBe(30);
+
+    for (let i = 1; i <= 30; i += 1) {
+      expect(ids.has(`w-t1-${String(i).padStart(2, '0')}`)).toBe(true);
+    }
+
+    expect(WRITING_ALL_ITEMS).toHaveLength(135);
+    expect(new Set(WRITING_ALL_ITEMS.map((i) => i.id)).size).toBe(135);
+  });
+
+  it('balances bands evenly and covers all focus types and visual types with valid data', () => {
+    const bandCounts: Record<WritingBand, number> = { '4.5': 0, '5.5': 0, '6.0': 0 };
+    const focuses = new Set<Task1Focus>();
+    const visuals = new Set<Task1VisualType>();
+
+    for (const item of WRITING_TASK1_ITEMS) {
+      expect(item.mode).toBe('task1_data');
+      expect(item.band).toBeDefined();
+      bandCounts[item.band!] += 1;
+      focuses.add(item.focus);
+      visuals.add(item.visual.type);
+
+      expect(item.options).toHaveLength(4);
+      expect(new Set(item.options).size).toBe(4);
+      expect(item.correctIndex).toBeGreaterThanOrEqual(0);
+      expect(item.correctIndex).toBeLessThan(4);
+      expect(item.visual.points.length).toBeGreaterThanOrEqual(3);
+      expect(item.visual.points.length).toBeLessThanOrEqual(5);
+      for (const pt of item.visual.points) {
+        expect(Number.isFinite(pt.value)).toBe(true);
+        if (pt.secondaryValue !== undefined) {
+          expect(Number.isFinite(pt.secondaryValue)).toBe(true);
+        }
+      }
+      expect(item.fullSentenceEn.trim().length).toBeGreaterThan(15);
+      expect(item.explainVi.trim().length).toBeGreaterThan(8);
+    }
+
+    expect(bandCounts).toEqual({ '4.5': 10, '5.5': 10, '6.0': 10 });
+    expect(focuses).toEqual(new Set(['trend_prep', 'overview', 'comparison', 'proportion']));
+    expect(visuals).toEqual(new Set(['line', 'bar', 'table']));
+  });
+
+  it('builds a filtered Task 1 session with shuffled options', () => {
+    const session = buildWritingSession({
+      modeFilter: 'task1_data',
+      bandFilter: '5.5',
+      count: 5,
+      rng: () => 0.37
+    }) as WritingChoiceQuestion[];
+
+    expect(session).toHaveLength(5);
+    for (const q of session) {
+      expect(q.item.mode).toBe('task1_data');
+      expect(q.item.band).toBe('5.5');
+      expect(q.shuffledOptions).toHaveLength(4);
+      expect(q.shuffledOptions[q.correctIndex]).toBe(
+        (q.item as WritingChoiceItem).options[(q.item as WritingChoiceItem).correctIndex]
+      );
+    }
   });
 });
 

@@ -1,0 +1,756 @@
+[
+  {
+    "id": "w-t1-01",
+    "mode": "task1_data",
+    "topic": "Energy",
+    "band": "4.5",
+    "focus": "trend_prep",
+    "visual": {
+      "type": "line",
+      "title": "Solar Power Share in Electricity (%)",
+      "unit": "%",
+      "points": [
+        { "label": "2010", "value": 10 },
+        { "label": "2015", "value": 25 },
+        { "label": "2020", "value": 40 }
+      ]
+    },
+    "promptEn": "Between 2010 and 2020, the share of solar power increased ______ 30%.",
+    "promptVi": "Từ năm 2010 đến 2020, tỷ trọng điện mặt trời tăng thêm ______ 30%.",
+    "options": ["by", "to", "at", "from"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Between 2010 and 2020, the share of solar power increased by 30%.",
+    "explainVi": "Từ 10% lên 40% là tăng thêm 30 điểm phần trăm nên dùng “increased by 30%” (còn “increased to 40%” mới chỉ mốc đích)."
+  },
+  {
+    "id": "w-t1-02",
+    "mode": "task1_data",
+    "topic": "Transport",
+    "band": "4.5",
+    "focus": "trend_prep",
+    "visual": {
+      "type": "line",
+      "title": "Daily Bicycle Commuters (thousands)",
+      "unit": "k",
+      "points": [
+        { "label": "2016", "value": 12 },
+        { "label": "2018", "value": 18 },
+        { "label": "2020", "value": 24 },
+        { "label": "2022", "value": 30 }
+      ]
+    },
+    "promptEn": "The number of daily cyclists rose steadily from 12,000 ______ 30,000 over the period.",
+    "promptVi": "Số người đi xe đạp mỗi ngày tăng đều từ 12.000 ______ 30.000 trong suốt giai đoạn.",
+    "options": ["to", "by", "at", "of"],
+    "correctIndex": 0,
+    "fullSentenceEn": "The number of daily cyclists rose steadily from 12,000 to 30,000 over the period.",
+    "explainVi": "Cấu trúc mô tả điểm đầu và điểm cuối luôn là “from A to B” (12.000 lên 30.000)."
+  },
+  {
+    "id": "w-t1-03",
+    "mode": "task1_data",
+    "topic": "Tourism",
+    "band": "4.5",
+    "focus": "trend_prep",
+    "visual": {
+      "type": "line",
+      "title": "Hotel Occupancy Rate (%)",
+      "unit": "%",
+      "points": [
+        { "label": "Mar", "value": 55 },
+        { "label": "Jun", "value": 85 },
+        { "label": "Sep", "value": 60 },
+        { "label": "Dec", "value": 50 }
+      ]
+    },
+    "promptEn": "Hotel occupancy peaked ______ 85% in June before falling in the second half of the year.",
+    "promptVi": "Tỷ lệ lấp đầy khách sạn đạt đỉnh ______ 85% vào tháng 6 trước khi giảm vào nửa cuối năm.",
+    "options": ["at", "by", "to", "in"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Hotel occupancy peaked at 85% in June before falling in the second half of the year.",
+    "explainVi": "Động từ “peak” (đạt đỉnh) luôn đi với giới từ “at” trước con số cụ thể (peaked at 85%)."
+  },
+  {
+    "id": "w-t1-04",
+    "mode": "task1_data",
+    "topic": "Education",
+    "band": "4.5",
+    "focus": "trend_prep",
+    "visual": {
+      "type": "line",
+      "title": "Printed Book Borrowings (hundreds)",
+      "unit": "00s",
+      "points": [
+        { "label": "2018", "value": 80 },
+        { "label": "2019", "value": 75 },
+        { "label": "2020", "value": 50 },
+        { "label": "2021", "value": 45 }
+      ]
+    },
+    "promptEn": "From 2019 to 2020, book borrowings dropped sharply ______ 2,500.",
+    "promptVi": "Từ 2019 đến 2020, số lượt mượn sách giảm mạnh ______ 2.500 lượt.",
+    "options": ["by", "at", "to", "from"],
+    "correctIndex": 0,
+    "fullSentenceEn": "From 2019 to 2020, book borrowings dropped sharply by 2,500.",
+    "explainVi": "Từ 7.500 (75 trăm) xuống 5.000 (50 trăm) là giảm một khoảng 2.500 nên dùng “dropped sharply by 2,500”."
+  },
+  {
+    "id": "w-t1-05",
+    "mode": "task1_data",
+    "topic": "Work",
+    "band": "5.5",
+    "focus": "trend_prep",
+    "visual": {
+      "type": "line",
+      "title": "Youth Unemployment Rate (%)",
+      "unit": "%",
+      "points": [
+        { "label": "2019", "value": 10 },
+        { "label": "2020", "value": 15 },
+        { "label": "2021", "value": 12 },
+        { "label": "2022", "value": 14 }
+      ]
+    },
+    "promptEn": "Between 2019 and 2022, youth unemployment fluctuated ______ 10% and 15%.",
+    "promptVi": "Từ 2019 đến 2022, tỷ lệ thất nghiệp ở người trẻ dao động ______ 10% và 15%.",
+    "options": ["between", "from", "around", "within"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Between 2019 and 2022, youth unemployment fluctuated between 10% and 15%.",
+    "explainVi": "Cấu trúc chuẩn mô tả dao động trong một khoảng là “fluctuate between A and B”."
+  },
+  {
+    "id": "w-t1-06",
+    "mode": "task1_data",
+    "topic": "Health",
+    "band": "5.5",
+    "focus": "trend_prep",
+    "visual": {
+      "type": "line",
+      "title": "Average Daily Sugar Intake (grams)",
+      "unit": "g",
+      "points": [
+        { "label": "2015", "value": 60 },
+        { "label": "2017", "value": 58 },
+        { "label": "2019", "value": 59 },
+        { "label": "2021", "value": 58 }
+      ]
+    },
+    "promptEn": "Daily sugar intake remained relatively stable ______ around 58–60 grams throughout the period.",
+    "promptVi": "Lượng đường tiêu thụ hằng ngày duy trì khá ổn định ______ khoảng 58–60 gam suốt giai đoạn.",
+    "options": ["at", "to", "by", "of"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Daily sugar intake remained relatively stable at around 58–60 grams throughout the period.",
+    "explainVi": "“remain stable” (giữ ổn định) đi với giới từ “at” khi nêu mức giá trị."
+  },
+  {
+    "id": "w-t1-07",
+    "mode": "task1_data",
+    "topic": "Environment",
+    "band": "5.5",
+    "focus": "trend_prep",
+    "visual": {
+      "type": "line",
+      "title": "Plastic Waste Recycled (%)",
+      "unit": "%",
+      "points": [
+        { "label": "2015", "value": 20 },
+        { "label": "2017", "value": 15 },
+        { "label": "2019", "value": 30 },
+        { "label": "2021", "value": 45 }
+      ]
+    },
+    "promptEn": "After reaching a low ______ 15% in 2017, recycling rebounded to 45% in 2021.",
+    "promptVi": "Sau khi chạm mức thấp nhất ______ 15% năm 2017, tỷ lệ tái chế tăng trở lại lên 45% năm 2021.",
+    "options": ["of", "at", "by", "to"],
+    "correctIndex": 0,
+    "fullSentenceEn": "After reaching a low of 15% in 2017, recycling rebounded to 45% in 2021.",
+    "explainVi": "Khi “low” hoặc “high” là danh từ (“a low / a high / a peak”), ta dùng giới từ “of” trước con số."
+  },
+  {
+    "id": "w-t1-08",
+    "mode": "task1_data",
+    "topic": "Technology",
+    "band": "6.0",
+    "focus": "trend_prep",
+    "visual": {
+      "type": "line",
+      "title": "Desktop Computer Sales (millions)",
+      "unit": "M",
+      "points": [
+        { "label": "2012", "value": 140 },
+        { "label": "2015", "value": 120 },
+        { "label": "2018", "value": 100 },
+        { "label": "2021", "value": 95 }
+      ]
+    },
+    "promptEn": "Desktop sales saw a steady decline ______ 45 million units between 2012 and 2021.",
+    "promptVi": "Doanh số máy tính để bàn chứng kiến mức giảm đều ______ 45 triệu máy từ 2012 đến 2021.",
+    "options": ["of", "to", "at", "from"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Desktop sales saw a steady decline of 45 million units between 2012 and 2021.",
+    "explainVi": "Với danh từ chỉ mức thay đổi (“a decline / an increase / a drop”), dùng “of” + lượng chênh lệch (140 − 95 = 45 triệu)."
+  },
+  {
+    "id": "w-t1-09",
+    "mode": "task1_data",
+    "topic": "Economy",
+    "band": "6.0",
+    "focus": "trend_prep",
+    "visual": {
+      "type": "line",
+      "title": "Average Monthly Rent ($)",
+      "unit": "$",
+      "points": [
+        { "label": "2018", "value": 500 },
+        { "label": "2019", "value": 520 },
+        { "label": "2020", "value": 510 },
+        { "label": "2021", "value": 600 }
+      ]
+    },
+    "promptEn": "Average rent declined slightly ______ $510 in 2020 before surging to $600 in 2021.",
+    "promptVi": "Giá thuê trung bình giảm nhẹ ______ 510 USD năm 2020 trước khi tăng vọt lên 600 USD năm 2021.",
+    "options": ["to", "by", "at", "of"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Average rent declined slightly to $510 in 2020 before surging to $600 in 2021.",
+    "explainVi": "510 USD là mốc giá trị đạt đến (không phải mức chênh 10 USD), nên dùng “declined slightly to $510”."
+  },
+  {
+    "id": "w-t1-10",
+    "mode": "task1_data",
+    "topic": "Transport",
+    "band": "4.5",
+    "focus": "comparison",
+    "visual": {
+      "type": "bar",
+      "title": "Commuters by Transport Mode (%)",
+      "unit": "%",
+      "points": [
+        { "label": "Car", "value": 50 },
+        { "label": "Bus", "value": 25 },
+        { "label": "Bike", "value": 15 },
+        { "label": "Walk", "value": 10 }
+      ]
+    },
+    "promptEn": "The proportion of car users (50%) was ______ as high as that of bus users (25%).",
+    "promptVi": "Tỷ lệ người đi ô tô (50%) cao ______ người đi xe buýt (25%).",
+    "options": ["twice", "double", "two times more", "half"],
+    "correctIndex": 0,
+    "fullSentenceEn": "The proportion of car users (50%) was twice as high as that of bus users (25%).",
+    "explainVi": "50% gấp đôi 25%, cấu trúc so sánh gấp đôi chuẩn là “twice as + adj + as”."
+  },
+  {
+    "id": "w-t1-11",
+    "mode": "task1_data",
+    "topic": "Education",
+    "band": "4.5",
+    "focus": "comparison",
+    "visual": {
+      "type": "bar",
+      "title": "Students Studying Abroad (thousands)",
+      "unit": "k",
+      "seriesLabels": ["2015", "2020"],
+      "points": [
+        { "label": "UK", "value": 30, "secondaryValue": 45 },
+        { "label": "US", "value": 50, "secondaryValue": 60 },
+        { "label": "Canada", "value": 20, "secondaryValue": 38 }
+      ]
+    },
+    "promptEn": "In 2020, the US hosted 60,000 students, ______ was higher than both the UK and Canada.",
+    "promptVi": "Năm 2020, Mỹ đón 60.000 sinh viên, ______ cao hơn cả Anh và Canada.",
+    "options": ["which", "where", "while", "what"],
+    "correctIndex": 0,
+    "fullSentenceEn": "In 2020, the US hosted 60,000 students, which was higher than both the UK and Canada.",
+    "explainVi": "Dùng đại từ quan hệ “, which” thay cho con số/mệnh đề đứng trước để nối câu so sánh mượt mà."
+  },
+  {
+    "id": "w-t1-12",
+    "mode": "task1_data",
+    "topic": "Health",
+    "band": "5.5",
+    "focus": "comparison",
+    "visual": {
+      "type": "bar",
+      "title": "Weekly Exercise Hours by Age Group",
+      "unit": "h",
+      "points": [
+        { "label": "18–25", "value": 6 },
+        { "label": "26–40", "value": 4 },
+        { "label": "41–55", "value": 3 },
+        { "label": "56+", "value": 2 }
+      ]
+    },
+    "promptEn": "Adults aged 18–25 exercised 6 hours weekly, ______ those aged 56+ spent only 2 hours.",
+    "promptVi": "Người 18–25 tuổi tập 6 giờ/tuần, ______ nhóm 56+ chỉ dành 2 giờ.",
+    "options": ["whereas", "therefore", "moreover", "because"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Adults aged 18–25 exercised 6 hours weekly, whereas those aged 56+ spent only 2 hours.",
+    "explainVi": "“whereas” (trong khi đó) dùng để nối hai mệnh đề có số liệu đối lập trực tiếp trong cùng một câu."
+  },
+  {
+    "id": "w-t1-13",
+    "mode": "task1_data",
+    "topic": "Culture",
+    "band": "6.0",
+    "focus": "comparison",
+    "visual": {
+      "type": "table",
+      "title": "Museum Visitors in 2022 (thousands)",
+      "unit": "k",
+      "seriesLabels": ["Local", "Foreign"],
+      "points": [
+        { "label": "History", "value": 40, "secondaryValue": 80 },
+        { "label": "Science", "value": 65, "secondaryValue": 30 },
+        { "label": "Art", "value": 50, "secondaryValue": 55 }
+      ]
+    },
+    "promptEn": "At the Science Museum, local visitors (65,000) easily ______ foreign tourists (30,000).",
+    "promptVi": "Tại Bảo tàng Khoa học, khách nội địa (65.000) hoàn toàn ______ khách quốc tế (30.000).",
+    "options": ["outnumbered", "accounted for", "fluctuated", "peaked"],
+    "correctIndex": 0,
+    "fullSentenceEn": "At the Science Museum, local visitors (65,000) easily outnumbered foreign tourists (30,000).",
+    "explainVi": "“outnumbered” (áp đảo về số lượng) là động từ Band 6.0 rất gọn khi so sánh hai nhóm người."
+  },
+  {
+    "id": "w-t1-14",
+    "mode": "task1_data",
+    "topic": "Cities",
+    "band": "5.5",
+    "focus": "comparison",
+    "visual": {
+      "type": "bar",
+      "title": "Average Commute Time (minutes)",
+      "unit": "min",
+      "points": [
+        { "label": "City A", "value": 42 },
+        { "label": "City B", "value": 40 },
+        { "label": "City C", "value": 25 }
+      ]
+    },
+    "promptEn": "Commute time in City B (40 min) was ______ lower than that in City A (42 min).",
+    "promptVi": "Thời gian đi lại ở Thành phố B (40 phút) thấp hơn ______ so với Thành phố A (42 phút).",
+    "options": ["slightly", "dramatically", "sharply", "twice"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Commute time in City B (40 min) was slightly lower than that in City A (42 min).",
+    "explainVi": "Chênh lệch chỉ 2 phút (40 so với 42) là rất nhỏ nên dùng trạng từ “slightly” (nhẹ / đôi chút)."
+  },
+  {
+    "id": "w-t1-15",
+    "mode": "task1_data",
+    "topic": "Economy",
+    "band": "6.0",
+    "focus": "comparison",
+    "visual": {
+      "type": "table",
+      "title": "Monthly Household Spending ($)",
+      "unit": "$",
+      "seriesLabels": ["City", "Rural"],
+      "points": [
+        { "label": "Housing", "value": 900, "secondaryValue": 400 },
+        { "label": "Food", "value": 450, "secondaryValue": 380 },
+        { "label": "Transport", "value": 250, "secondaryValue": 150 }
+      ]
+    },
+    "promptEn": "City households spent $900 on housing, ______ with only $400 for rural families.",
+    "promptVi": "Hộ gia đình thành thị chi 900 USD cho nhà ở, ______ chỉ 400 USD ở nông thôn.",
+    "options": ["compared", "comparing", "compare", "comparison"],
+    "correctIndex": 0,
+    "fullSentenceEn": "City households spent $900 on housing, compared with only $400 for rural families.",
+    "explainVi": "Cụm phân từ cố định chuẩn Task 1 để đối chiếu hai số liệu là “compared with / compared to”."
+  },
+  {
+    "id": "w-t1-16",
+    "mode": "task1_data",
+    "topic": "Society",
+    "band": "6.0",
+    "focus": "comparison",
+    "visual": {
+      "type": "bar",
+      "title": "Online News Readers (%)",
+      "unit": "%",
+      "seriesLabels": ["2012", "2022"],
+      "points": [
+        { "label": "18–30", "value": 55, "secondaryValue": 88 },
+        { "label": "31–50", "value": 40, "secondaryValue": 72 },
+        { "label": "51+", "value": 15, "secondaryValue": 42 }
+      ]
+    },
+    "promptEn": "By 2022, 88% of young adults read news online. ______, the figure for those aged 51+ stood at just 42%.",
+    "promptVi": "Năm 2022, 88% người trẻ đọc tin online. ______, con số ở nhóm 51+ chỉ là 42%.",
+    "options": ["By contrast", "Consequently", "Similarly", "For instance"],
+    "correctIndex": 0,
+    "fullSentenceEn": "By 2022, 88% of young adults read news online. By contrast, the figure for those aged 51+ stood at just 42%.",
+    "explainVi": "88% và 42% chênh lệch lớn nên dùng “By contrast” (trái lại) ở đầu câu thứ hai."
+  },
+  {
+    "id": "w-t1-17",
+    "mode": "task1_data",
+    "topic": "Energy",
+    "band": "4.5",
+    "focus": "proportion",
+    "visual": {
+      "type": "bar",
+      "title": "Household Electricity Use (%)",
+      "unit": "%",
+      "points": [
+        { "label": "Heating", "value": 45 },
+        { "label": "Appliances", "value": 26 },
+        { "label": "Lighting", "value": 19 },
+        { "label": "Other", "value": 10 }
+      ]
+    },
+    "promptEn": "Heating ______ the largest share of household electricity use, at 45%.",
+    "promptVi": "Sưởi ấm ______ tỷ trọng lớn nhất trong điện năng hộ gia đình, ở mức 45%.",
+    "options": ["accounted for", "increased by", "peaked to", "dropped from"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Heating accounted for the largest share of household electricity use, at 45%.",
+    "explainVi": "Cụm “accounted for + %” (chiếm tỷ lệ) là mẫu câu nền tảng để mô tả biểu đồ tròn/cột tỷ trọng."
+  },
+  {
+    "id": "w-t1-18",
+    "mode": "task1_data",
+    "topic": "Economy",
+    "band": "4.5",
+    "focus": "proportion",
+    "visual": {
+      "type": "table",
+      "title": "Sources of Student Income (%)",
+      "unit": "%",
+      "points": [
+        { "label": "Parents", "value": 49 },
+        { "label": "Part-time job", "value": 27 },
+        { "label": "Scholarship", "value": 19 },
+        { "label": "Savings", "value": 5 }
+      ]
+    },
+    "promptEn": "Part-time jobs made up just over ______ of total student income.",
+    "promptVi": "Việc làm thêm chiếm nhỉnh hơn ______ tổng thu nhập của sinh viên.",
+    "options": ["a quarter", "a half", "one-tenth", "two-thirds"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Part-time jobs made up just over a quarter of total student income.",
+    "explainVi": "27% lớn hơn 25% một chút nên diễn đạt tự nhiên là “just over a quarter” (hơn một phần tư một chút)."
+  },
+  {
+    "id": "w-t1-19",
+    "mode": "task1_data",
+    "topic": "Environment",
+    "band": "4.5",
+    "focus": "proportion",
+    "visual": {
+      "type": "bar",
+      "title": "City Waste Composition (%)",
+      "unit": "%",
+      "points": [
+        { "label": "Organic", "value": 48 },
+        { "label": "Paper", "value": 22 },
+        { "label": "Plastic", "value": 20 },
+        { "label": "Glass", "value": 10 }
+      ]
+    },
+    "promptEn": "Organic waste represented ______ of all rubbish produced in the city.",
+    "promptVi": "Rác hữu cơ chiếm ______ tổng lượng rác thải phát sinh trong thành phố.",
+    "options": ["nearly half", "exactly a third", "under a fifth", "a tiny minority"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Organic waste represented nearly half of all rubbish produced in the city.",
+    "explainVi": "48% sát mốc 50% nên dùng “nearly half” (gần một nửa)."
+  },
+  {
+    "id": "w-t1-20",
+    "mode": "task1_data",
+    "topic": "Technology",
+    "band": "5.5",
+    "focus": "proportion",
+    "visual": {
+      "type": "table",
+      "title": "Preferred Device for Study (%)",
+      "unit": "%",
+      "points": [
+        { "label": "Laptop", "value": 62 },
+        { "label": "Tablet", "value": 20 },
+        { "label": "Phone", "value": 13 },
+        { "label": "Desktop", "value": 5 }
+      ]
+    },
+    "promptEn": "Tablets were chosen by roughly ______ of learners surveyed.",
+    "promptVi": "Máy tính bảng được khoảng ______ số người học tham gia khảo sát lựa chọn.",
+    "options": ["one-fifth", "one-third", "three-quarters", "half"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Tablets were chosen by roughly one-fifth of learners surveyed.",
+    "explainVi": "20% tương đương 1/5 nên diễn đạt thành “roughly one-fifth” giúp tránh lặp ký hiệu %."
+  },
+  {
+    "id": "w-t1-21",
+    "mode": "task1_data",
+    "topic": "Education",
+    "band": "5.5",
+    "focus": "proportion",
+    "visual": {
+      "type": "bar",
+      "title": "University Budget Allocation (%)",
+      "unit": "%",
+      "points": [
+        { "label": "Salaries", "value": 58 },
+        { "label": "Facilities", "value": 22 },
+        { "label": "Research", "value": 14 },
+        { "label": "Sports", "value": 6 }
+      ]
+    },
+    "promptEn": "Sports received the ______ proportion of the university budget, at just 6%.",
+    "promptVi": "Thể thao nhận tỷ trọng ______ trong ngân sách đại học, chỉ 6%.",
+    "options": ["smallest", "largest", "steepest", "equal"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Sports received the smallest proportion of the university budget, at just 6%.",
+    "explainVi": "6% là mức thấp nhất trong bảng nên dùng “the smallest proportion” (không dùng “steepest” cho tỷ trọng tĩnh)."
+  },
+  {
+    "id": "w-t1-22",
+    "mode": "task1_data",
+    "topic": "Society",
+    "band": "6.0",
+    "focus": "proportion",
+    "visual": {
+      "type": "table",
+      "title": "Library Membership by Age (%)",
+      "unit": "%",
+      "points": [
+        { "label": "Under 18", "value": 32 },
+        { "label": "18–35", "value": 28 },
+        { "label": "36–60", "value": 25 },
+        { "label": "Over 60", "value": 15 }
+      ]
+    },
+    "promptEn": "Members under 18 accounted for ______ of total library cardholders.",
+    "promptVi": "Thành viên dưới 18 tuổi chiếm ______ tổng số người có thẻ thư viện.",
+    "options": ["almost a third", "well over half", "under a tenth", "a quarter"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Members under 18 accounted for almost a third of total library cardholders.",
+    "explainVi": "32% gần sát 33,3% (1/3) nên dùng “almost a third” (gần một phần ba)."
+  },
+  {
+    "id": "w-t1-23",
+    "mode": "task1_data",
+    "topic": "Work",
+    "band": "6.0",
+    "focus": "proportion",
+    "visual": {
+      "type": "bar",
+      "title": "Employee Work Arrangement (%)",
+      "unit": "%",
+      "points": [
+        { "label": "Hybrid", "value": 54 },
+        { "label": "Office", "value": 31 },
+        { "label": "Remote", "value": 15 }
+      ]
+    },
+    "promptEn": "Just over half of staff worked in a hybrid model, while the ______ worked solely from home.",
+    "promptVi": "Hơn một nửa nhân viên làm kết hợp, trong khi ______ còn lại chỉ làm tại nhà.",
+    "options": ["smallest group", "majority", "same share", "average"],
+    "correctIndex": 0,
+    "fullSentenceEn": "Just over half of staff worked in a hybrid model, while the smallest group worked solely from home.",
+    "explainVi": "Remote chỉ chiếm 15% — nhỏ nhất trong 3 nhóm — nên gọi là “the smallest group”."
+  },
+  {
+    "id": "w-t1-24",
+    "mode": "task1_data",
+    "topic": "Energy",
+    "band": "4.5",
+    "focus": "overview",
+    "visual": {
+      "type": "line",
+      "title": "Renewable vs Coal Use (%)",
+      "unit": "%",
+      "seriesLabels": ["Renewable", "Coal"],
+      "points": [
+        { "label": "2005", "value": 15, "secondaryValue": 60 },
+        { "label": "2010", "value": 25, "secondaryValue": 50 },
+        { "label": "2015", "value": 38, "secondaryValue": 40 },
+        { "label": "2020", "value": 52, "secondaryValue": 28 }
+      ]
+    },
+    "promptEn": "Which sentence is the best Overview for this chart?",
+    "promptVi": "Chọn câu Overview (tổng quan) chuẩn nhất cho biểu đồ này:",
+    "options": [
+      "Overall, renewable energy rose steadily while coal use declined sharply over the period.",
+      "In 2005, renewable energy was 15% and coal was 60%, then in 2010 they changed to 25% and 50%.",
+      "Solar panels are much cleaner for the environment than coal power stations.",
+      "Coal dropped by 10% between 2005 and 2010 and reached 28% in 2020."
+    ],
+    "correctIndex": 0,
+    "fullSentenceEn": "Overall, renewable energy rose steadily while coal use declined sharply over the period.",
+    "explainVi": "Overview chuẩn chỉ nêu xu hướng chính (năng lượng tái tạo tăng, than giảm), không nhét số liệu chi tiết hay đưa ý kiến cá nhân."
+  },
+  {
+    "id": "w-t1-25",
+    "mode": "task1_data",
+    "topic": "Transport",
+    "band": "5.5",
+    "focus": "overview",
+    "visual": {
+      "type": "bar",
+      "title": "Trips Made per Week by Mode",
+      "unit": "trips",
+      "seriesLabels": ["2010", "2020"],
+      "points": [
+        { "label": "Metro", "value": 2, "secondaryValue": 6 },
+        { "label": "Bus", "value": 4, "secondaryValue": 5 },
+        { "label": "Car", "value": 7, "secondaryValue": 4 }
+      ]
+    },
+    "promptEn": "Choose the strongest Overview for the bar chart:",
+    "promptVi": "Chọn câu tổng quan phù hợp nhất cho biểu đồ cột:",
+    "options": [
+      "Overall, public transport became more popular, whereas car trips fell noticeably.",
+      "Metro trips increased by 4 trips from 2 in 2010 to 6 in 2020.",
+      "Everyone should stop driving cars because buses are cheaper.",
+      "Bus usage stood at 4 trips in 2010 and rose to 5 trips in 2020."
+    ],
+    "correctIndex": 0,
+    "fullSentenceEn": "Overall, public transport became more popular, whereas car trips fell noticeably.",
+    "explainVi": "Câu Overview gộp Metro và Bus thành “public transport” (nhóm xu hướng tăng) và đối chiếu với ô tô (giảm) — rất chuẩn Band 6.0."
+  },
+  {
+    "id": "w-t1-26",
+    "mode": "task1_data",
+    "topic": "Education",
+    "band": "5.5",
+    "focus": "overview",
+    "visual": {
+      "type": "table",
+      "title": "Exam Pass Rates by Subject (%)",
+      "unit": "%",
+      "seriesLabels": ["2019", "2022"],
+      "points": [
+        { "label": "Math", "value": 72, "secondaryValue": 81 },
+        { "label": "English", "value": 78, "secondaryValue": 85 },
+        { "label": "Physics", "value": 64, "secondaryValue": 74 }
+      ]
+    },
+    "promptEn": "Select the most appropriate Overview for the table:",
+    "promptVi": "Chọn câu tổng quan đúng nhất cho bảng số liệu:",
+    "options": [
+      "Overall, pass rates improved in all three subjects, with English remaining the highest.",
+      "Math went from 72% in 2019 to 81% in 2022, an increase of 9%.",
+      "Students find Physics harder because it involves many formulas.",
+      "In 2019, English had a pass rate of 78% and Physics had 64%."
+    ],
+    "correctIndex": 0,
+    "fullSentenceEn": "Overall, pass rates improved in all three subjects, with English remaining the highest.",
+    "explainVi": "Overview tốt gồm 2 ý lớn: (1) tất cả các môn đều tăng, (2) môn nào cao nhất (English)."
+  },
+  {
+    "id": "w-t1-27",
+    "mode": "task1_data",
+    "topic": "Tourism",
+    "band": "5.5",
+    "focus": "overview",
+    "visual": {
+      "type": "line",
+      "title": "Visitors to Two Coastal Towns (k)",
+      "unit": "k",
+      "seriesLabels": ["Town A", "Town B"],
+      "points": [
+        { "label": "2018", "value": 20, "secondaryValue": 45 },
+        { "label": "2019", "value": 30, "secondaryValue": 48 },
+        { "label": "2020", "value": 42, "secondaryValue": 44 },
+        { "label": "2021", "value": 55, "secondaryValue": 46 }
+      ]
+    },
+    "promptEn": "Which Overview best summarizes both trends?",
+    "promptVi": "Câu Overview nào tóm tắt đúng nhất cả hai đường?",
+    "options": [
+      "Overall, Town A grew rapidly and overtook Town B, whose figures remained relatively flat.",
+      "Town A started at 20,000 in 2018 and ended at 55,000 in 2021.",
+      "In 2020, Town B dropped from 48,000 to 44,000 before rising to 46,000.",
+      "Town A has better beaches than Town B, so tourists like it more."
+    ],
+    "correctIndex": 0,
+    "fullSentenceEn": "Overall, Town A grew rapidly and overtook Town B, whose figures remained relatively flat.",
+    "explainVi": "Nhắc tới điểm giao nhau “overtook” (vượt qua) và xu hướng phẳng “relatively flat” của Town B là đặc trưng ăn điểm Task 1."
+  },
+  {
+    "id": "w-t1-28",
+    "mode": "task1_data",
+    "topic": "Cities",
+    "band": "6.0",
+    "focus": "overview",
+    "visual": {
+      "type": "bar",
+      "title": "Public Park Space per Person (m²)",
+      "unit": "m²",
+      "points": [
+        { "label": "North", "value": 18 },
+        { "label": "East", "value": 15 },
+        { "label": "West", "value": 9 },
+        { "label": "South", "value": 4 }
+      ]
+    },
+    "promptEn": "Which sentence works best as an Overview for this static chart?",
+    "promptVi": "Chọn câu tổng quan phù hợp nhất cho biểu đồ không có yếu tố thời gian này:",
+    "options": [
+      "Overall, park space varied significantly across districts, with the North offering the most and the South the least.",
+      "Overall, the North district rose from 0 to 18 square meters over time.",
+      "The East district has 15 square meters per person, which is 6 more than West.",
+      "City governments must plant more trees in the South district."
+    ],
+    "correctIndex": 0,
+    "fullSentenceEn": "Overall, park space varied significantly across districts, with the North offering the most and the South the least.",
+    "explainVi": "Biểu đồ tĩnh (không có năm) thì KHÔNG dùng động từ tăng/giảm (“rose”); hãy nêu sự chênh lệch giữa nhóm cao nhất và thấp nhất."
+  },
+  {
+    "id": "w-t1-29",
+    "mode": "task1_data",
+    "topic": "Work",
+    "band": "6.0",
+    "focus": "overview",
+    "visual": {
+      "type": "table",
+      "title": "Average Weekly Hours by Sector",
+      "unit": "h",
+      "seriesLabels": ["2015", "2023"],
+      "points": [
+        { "label": "IT", "value": 42, "secondaryValue": 38 },
+        { "label": "Retail", "value": 40, "secondaryValue": 39 },
+        { "label": "Health", "value": 46, "secondaryValue": 48 }
+      ]
+    },
+    "promptEn": "Choose the most accurate Overview for the table:",
+    "promptVi": "Chọn câu Overview chính xác nhất cho bảng số liệu:",
+    "options": [
+      "Overall, working hours fell in IT and Retail, whereas Healthcare staff worked even longer hours.",
+      "IT workers spent 4 fewer hours working in 2023 than in 2015.",
+      "All three sectors saw a clear decrease in weekly working hours.",
+      "Retail went down by 1 hour from 40 to 39."
+    ],
+    "correctIndex": 0,
+    "fullSentenceEn": "Overall, working hours fell in IT and Retail, whereas Healthcare staff worked even longer hours.",
+    "explainVi": "Đọc kỹ bảng: IT và Retail giảm, riêng Health lại tăng (46 → 48), nên câu đầu tiên là chính xác nhất."
+  },
+  {
+    "id": "w-t1-30",
+    "mode": "task1_data",
+    "topic": "Environment",
+    "band": "6.0",
+    "focus": "overview",
+    "visual": {
+      "type": "bar",
+      "title": "Water Usage by Sector (%)",
+      "unit": "%",
+      "seriesLabels": ["Region X", "Region Y"],
+      "points": [
+        { "label": "Farming", "value": 70, "secondaryValue": 25 },
+        { "label": "Industry", "value": 20, "secondaryValue": 55 },
+        { "label": "Domestic", "value": 10, "secondaryValue": 20 }
+      ]
+    },
+    "promptEn": "Which Overview accurately contrasts the two regions?",
+    "promptVi": "Câu Overview nào đối chiếu chính xác hai khu vực X và Y?",
+    "options": [
+      "Overall, farming dominated water use in Region X, while industry was the main consumer in Region Y.",
+      "Overall, both regions used most of their water for domestic purposes.",
+      "In Region X, farming stood at 70%, industry at 20%, and domestic use at 10%.",
+      "Region Y should reduce industrial water consumption immediately."
+    ],
+    "correctIndex": 0,
+    "fullSentenceEn": "Overall, farming dominated water use in Region X, while industry was the main consumer in Region Y.",
+    "explainVi": "Câu Overview khái quát rõ sự khác biệt cốt lõi: X chủ yếu dùng cho nông nghiệp, Y chủ yếu dùng cho công nghiệp."
+  }
+]
