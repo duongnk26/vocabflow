@@ -29,6 +29,7 @@ interface LexicalDrillViewProps {
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
   onRecordPass: () => Promise<void>;
+  onCompleteSession?: () => void;
   onClose: () => void;
   onToast: (msg: string) => void;
 }
@@ -42,6 +43,7 @@ export function LexicalDrillView({
   accent,
   audioSource,
   onRecordPass,
+  onCompleteSession,
   onClose,
   onToast
 }: LexicalDrillViewProps) {
@@ -173,13 +175,14 @@ export function LexicalDrillView({
     if (!isAnswered) return;
     if (currentIndex + 1 >= questions.length) {
       setFinished(true);
+      onCompleteSession?.();
     } else {
       setCurrentIndex((prev) => prev + 1);
       setSelectedOptionId(null);
       setTypedAnswer('');
       setTypingEval(null);
     }
-  }, [currentIndex, isAnswered, questions.length]);
+  }, [currentIndex, isAnswered, onCompleteSession, questions.length]);
 
   useEffect(() => {
     if (inputMode === 'typing' && !isAnswered && !finished && currentQuestion) {

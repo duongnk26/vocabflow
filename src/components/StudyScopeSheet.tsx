@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import { Check, FolderPlus, Headphones, Layers, RefreshCw, Shuffle, X } from 'lucide-react';
+import { Check, FolderPlus, RefreshCw, X } from 'lucide-react';
 import { CATALOG_EXPECTED_COUNTS } from '../data/catalogCore';
 import {
   GLOBAL_SUCCESS_11_UNITS,
@@ -27,9 +27,6 @@ interface StudyScopeSheetProps {
   onSelectDeck: (deckId: DeckId) => void;
   onSelectUnit: (unitId: string) => void;
   onOpenDeckPicker: () => void;
-  onStartParaphrase: () => void;
-  onStartLexicalDrill: () => void;
-  onStartListeningDrill: () => void;
   onStartPractice: () => void;
 }
 
@@ -56,9 +53,6 @@ export function StudyScopeSheet({
   onSelectDeck,
   onSelectUnit,
   onOpenDeckPicker,
-  onStartParaphrase,
-  onStartLexicalDrill,
-  onStartListeningDrill,
   onStartPractice
 }: StudyScopeSheetProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -164,7 +158,7 @@ export function StudyScopeSheet({
           {/* Header */}
           <div className="px-5 pt-2 sm:pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
             <h1 id={titleId} className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Bộ từ & Chế độ học
+              Chọn bộ từ
             </h1>
             <button
               type="button"
@@ -307,70 +301,12 @@ export function StudyScopeSheet({
               </div>
             </section>
 
-            {/* Section 3: Secondary Drills & Practice */}
-            <section className="space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Luyện tập chuyên sâu
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onStartParaphrase();
-                  }}
-                  className="p-3 rounded-2xl bg-emerald-50/70 hover:bg-emerald-100/80 dark:bg-emerald-950/35 dark:hover:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/50 text-left transition active:scale-[0.98]"
-                >
-                  <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-bold text-xs">
-                    <Shuffle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>Paraphrase</span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                    Ghép từ đồng nghĩa Reading
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onStartLexicalDrill();
-                  }}
-                  className="p-3 rounded-2xl bg-violet-50/70 hover:bg-violet-100/80 dark:bg-violet-950/35 dark:hover:bg-violet-950/60 border border-violet-200/70 dark:border-violet-800/50 text-left transition active:scale-[0.98]"
-                >
-                  <div className="flex items-center gap-1.5 text-violet-700 dark:text-violet-300 font-bold text-xs">
-                    <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>Colloc & WF</span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                    Cụm từ cố định & Họ từ
-                  </p>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onStartListeningDrill();
-                }}
-                className="w-full p-3 rounded-2xl bg-sky-50/80 hover:bg-sky-100/80 dark:bg-sky-950/35 dark:hover:bg-sky-950/60 border border-sky-200/80 dark:border-sky-800/50 text-left flex items-center justify-between gap-2 transition active:scale-[0.99]"
-              >
-                <div>
-                  <div className="flex items-center gap-1.5 text-sky-700 dark:text-sky-300 font-bold text-xs">
-                    <Headphones className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>Bắt bẫy Nghe (Part 3–4)</span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                    Hội thoại 2 giọng & nhận diện bẫy đổi ý
-                  </p>
+            {/* Section 3: Quick Practice Option */}
+            {!practiceMode && (
+              <section className="space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Ôn nhanh
                 </div>
-                <span className="text-[11px] font-bold text-sky-600 dark:text-sky-400 shrink-0">
-                  45 câu →
-                </span>
-              </button>
-
-              {!practiceMode && (
                 <button
                   type="button"
                   onClick={() => {
@@ -381,12 +317,12 @@ export function StudyScopeSheet({
                 >
                   <span className="flex items-center gap-2">
                     <RefreshCw className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                    <span>Ôn tự do (không đổi lịch FSRS)</span>
+                    <span>Ôn tự do (không ảnh hưởng lịch ôn)</span>
                   </span>
                   <span className="text-[11px] text-slate-400">Bắt đầu →</span>
                 </button>
-              )}
-            </section>
+              </section>
+            )}
           </div>
 
           {/* Footer confirm CTA */}

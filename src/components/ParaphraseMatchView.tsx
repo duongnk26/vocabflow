@@ -19,6 +19,7 @@ interface ParaphraseMatchViewProps {
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
   onRecordPass: () => Promise<void>;
+  onCompleteSession?: () => void;
   onClose: () => void;
   onToast: (msg: string) => void;
 }
@@ -32,6 +33,7 @@ export function ParaphraseMatchView({
   accent,
   audioSource,
   onRecordPass,
+  onCompleteSession,
   onClose,
   onToast
 }: ParaphraseMatchViewProps) {
@@ -127,11 +129,12 @@ export function ParaphraseMatchView({
     if (!isAnswered) return;
     if (currentIndex + 1 >= questions.length) {
       setFinished(true);
+      onCompleteSession?.();
     } else {
       setCurrentIndex((prev) => prev + 1);
       setSelectedOptionId(null);
     }
-  }, [currentIndex, isAnswered, questions.length]);
+  }, [currentIndex, isAnswered, onCompleteSession, questions.length]);
 
   // Keyboard shortcuts: 1-4 pick option, Space/Enter next, R speak, Esc exit
   useEffect(() => {

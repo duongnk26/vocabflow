@@ -25,6 +25,7 @@ import {
   matchesUnitFilter
 } from '../domain/deckHelpers';
 import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
+import { PRACTICE_SKILL_META, type PracticeSkillId } from '../domain/practiceHub';
 import {
   DEFAULT_LEECH_THRESHOLD,
   isLeechCard,
@@ -88,9 +89,9 @@ interface StudyViewProps {
   onLoadExtraNew: () => void;
   onStartPractice: () => void;
   onExitPractice: () => void;
-  onStartParaphrase: () => void;
-  onStartLexicalDrill: () => void;
-  onStartListeningDrill: () => void;
+  recommendedSkillId: PracticeSkillId;
+  onOpenPracticeSkill: (skillId: PracticeSkillId) => void;
+  onGoToPracticeHub: () => void;
   onUpdateDictationStyle?: (style: DictationStyle) => void;
   onSavePersonalSentence: (card: EffectiveCard, sentence: string) => Promise<void>;
   onGoToVocab: () => void;
@@ -129,9 +130,9 @@ export function StudyView({
   onLoadExtraNew,
   onStartPractice,
   onExitPractice,
-  onStartParaphrase,
-  onStartLexicalDrill,
-  onStartListeningDrill,
+  recommendedSkillId,
+  onOpenPracticeSkill,
+  onGoToPracticeHub,
   onUpdateDictationStyle,
   onSavePersonalSentence,
   onGoToVocab,
@@ -643,7 +644,7 @@ export function StudyView({
           <button
             type="button"
             onClick={() => setScopeSheetOpen(true)}
-            aria-label={`Đang học ${activeDeckMeta.name}, ${activeUnitLabel}. Chạm để đổi bộ từ hoặc chế độ luyện tập`}
+            aria-label={`Đang học ${activeDeckMeta.name}, ${activeUnitLabel}. Chạm để chọn bộ từ`}
             className="min-w-0 flex-1 max-w-[72%] inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-white dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs font-bold text-slate-800 dark:text-slate-100 shadow-2xs transition active:scale-[0.98]"
           >
             <span className="shrink-0 leading-none" aria-hidden="true">
@@ -703,8 +704,8 @@ export function StudyView({
         <div className="shrink-0 mb-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between text-xs text-amber-800 dark:text-amber-200 gap-2">
           <span className="font-semibold truncate">
             {practiceLabel
-              ? `${practiceLabel} · không đổi lịch FSRS`
-              : '🔄 Ôn tự do · không đổi lịch FSRS'}
+              ? `${practiceLabel} · không ảnh hưởng lịch ôn`
+              : '🔄 Ôn tự do · không ảnh hưởng lịch ôn'}
           </span>
           <button
             type="button"
@@ -1499,7 +1500,7 @@ export function StudyView({
                         ? `Bạn đã dọn hết thẻ đến hạn nhưng vẫn cần hoàn thành đủ ${streakEval.targetCount} lượt nhớ đúng (Khó/Tốt/Dễ) hôm nay để cứu chuỗi ${streakEval.stats.streak} ngày.`
                         : streakIncomplete
                           ? `Bạn đã hoàn thành thẻ trong bộ lọc này, nhưng chuỗi kỷ luật hôm nay cần thêm ${streakEval.remainingCount} lượt nhớ đúng nữa.`
-                          : 'Bạn đã hoàn thành các thẻ đến hạn (FSRS) và giữ vững chuỗi hôm nay. Mọi tiến trình đã được lưu an toàn.'}
+                          : 'Bạn đã hoàn thành các thẻ cần ôn hôm nay và giữ vững chuỗi học. Mọi tiến trình đã được lưu an toàn.'}
                   </p>
                 </>
               );
@@ -1515,68 +1516,57 @@ export function StudyView({
                 </button>
               ) : (
                 <>
-                  {streakEval.mode !== 'earned_today' && streakEval.remainingCount > 0 ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={onStartPractice}
-                        className={`w-full py-3 px-4 rounded-2xl font-bold text-sm shadow-md transition active:scale-[0.98] ${
-                          streakEval.mode === 'at_risk_debt'
-                            ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-500/20'
-                            : 'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/20'
-                        }`}
-                      >
-                        🔄 Ôn tự do (giữ lịch FSRS • có tính chuỗi)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={onLoadExtraNew}
-                        className="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition active:scale-[0.98]"
-                      >
-                        + Học thêm 10 từ mới
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={onLoadExtraNew}
-                        className="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition active:scale-[0.98]"
-                      >
-                        + Học thêm 10 từ mới
-                      </button>
-                      <button
-                        type="button"
-                        onClick={onStartPractice}
-                        className="w-full py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 font-semibold text-sm transition active:scale-[0.98]"
-                      >
-                        🔄 Ôn tự do (không đổi lịch FSRS)
-                      </button>
-                    </>
-                  )}
+                  {/* Tier 1: Single Primary 3-min Next-Step Skill CTA */}
+                  <button
+                    type="button"
+                    onClick={() => onOpenPracticeSkill(recommendedSkillId)}
+                    className="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-500/20 transition active:scale-[0.98]"
+                  >
+                    Luyện thêm {PRACTICE_SKILL_META[recommendedSkillId].durationLabel}:{' '}
+                    {PRACTICE_SKILL_META[recommendedSkillId].label} →
+                  </button>
+
+                  {/* Tier 2: 2 compact secondary buttons side by side */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={onLoadExtraNew}
+                      className="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition active:scale-[0.98]"
+                    >
+                      + 10 từ mới
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onStartPractice}
+                      className={`py-2.5 px-3 rounded-2xl font-semibold text-xs border transition active:scale-[0.98] ${
+                        streakEval.mode === 'at_risk_debt'
+                          ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200 border-rose-200 dark:border-rose-800/60'
+                          : 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border-amber-200/80 dark:border-amber-800/60'
+                      }`}
+                    >
+                      Ôn tự do
+                    </button>
+                  </div>
+
+                  {/* Tier 3: Quiet text link to Practice Hub */}
+                  <button
+                    type="button"
+                    onClick={onGoToPracticeHub}
+                    className="w-full py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline transition"
+                  >
+                    Xem tất cả bài luyện thi →
+                  </button>
                 </>
               )}
-              <button
-                type="button"
-                onClick={onStartParaphrase}
-                className="w-full py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/60 font-semibold text-sm transition active:scale-[0.98]"
-              >
-                🔀 Luyện Paraphrase Reading (10 câu)
-              </button>
-              <button
-                type="button"
-                onClick={onStartLexicalDrill}
-                className="w-full py-3 px-4 rounded-2xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/50 dark:hover:bg-violet-900/60 text-violet-800 dark:text-violet-200 border border-violet-200/80 dark:border-violet-800/60 font-semibold text-sm transition active:scale-[0.98]"
-              >
-                🧩 Luyện Collocation & Word Form (10 câu)
-              </button>
-              <button
-                type="button"
-                onClick={onGoToVocab}
-                className="w-full py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 font-semibold text-sm transition active:scale-[0.98]"
-              >
-                + Thêm từ vựng mới vào kho
-              </button>
+              {!practiceMode && (
+                <button
+                  type="button"
+                  onClick={onGoToVocab}
+                  className="sr-only"
+                >
+                  Kho từ
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -1595,9 +1585,6 @@ export function StudyView({
         onSelectDeck={onSelectDeck}
         onSelectUnit={onSelectUnit}
         onOpenDeckPicker={onOpenDeckPicker}
-        onStartParaphrase={onStartParaphrase}
-        onStartLexicalDrill={onStartLexicalDrill}
-        onStartListeningDrill={onStartListeningDrill}
         onStartPractice={onStartPractice}
       />
     </main>

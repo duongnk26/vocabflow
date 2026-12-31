@@ -52,6 +52,8 @@ interface SpeakingViewProps {
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
   onRecordPass: () => Promise<void>;
+  onCompleteSession?: () => void;
+  onClose?: () => void;
   onToast: (msg: string) => void;
 }
 
@@ -209,6 +211,8 @@ export function SpeakingView({
   accent,
   audioSource,
   onRecordPass,
+  onCompleteSession,
+  onClose,
   onToast
 }: SpeakingViewProps) {
   const [history, setHistory] = useState<SpeakingHistoryMap>(() => readSpeakingHistory());
@@ -623,10 +627,11 @@ export function SpeakingView({
     } catch {
       // ignore streak pass errors so user can still return cleanly
     }
+    onCompleteSession?.();
     onToast('Đã lưu buổi luyện nói hôm nay!');
     cleanupSessionMedia();
     setSelectedCard(null);
-  }, [cleanupSessionMedia, mode, onRecordPass, onToast, selectedCard]);
+  }, [cleanupSessionMedia, mode, onCompleteSession, onRecordPass, onToast, selectedCard]);
 
   const summaryTakes = useMemo(() => {
     const order =
@@ -647,8 +652,21 @@ export function SpeakingView({
         {/* Compact 1-line Header */}
         <div className="px-4 pt-3 pb-2 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
+            {onClose && (
+              <button
+                type="button"
+                onClick={() => {
+                  cleanupSessionMedia();
+                  onClose();
+                }}
+                aria-label="Quay lại Luyện thi"
+                className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition active:scale-95"
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
             <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
-              Luyện nói
+              Nói
             </h2>
             {practicedCount > 0 && (
               <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold tabular-nums shrink-0">

@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Layers, Mic, Settings } from 'lucide-react';
+import { BarChart3, BookOpen, Compass, Layers, Settings } from 'lucide-react';
 import type { TabId } from '../types/vocab';
 
 interface BottomNavProps {
@@ -36,19 +36,19 @@ export function BottomNav({ activeTab, dueBadgeCount, onSelectTab }: BottomNavPr
           )}
         </div>
         <span className={`text-[11px] mt-0.5 whitespace-nowrap ${activeTab === 'study' ? 'font-bold' : 'font-semibold'}`}>
-          Ôn tập
+          Từ vựng
         </span>
       </button>
 
       <button
         type="button"
-        aria-current={activeTab === 'speaking' ? 'page' : undefined}
-        onClick={() => onSelectTab('speaking')}
-        className={itemClass('speaking')}
+        aria-current={activeTab === 'practice' ? 'page' : undefined}
+        onClick={() => onSelectTab('practice')}
+        className={itemClass('practice')}
       >
-        <Mic className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
-        <span className={`text-[11px] mt-0.5 whitespace-nowrap ${activeTab === 'speaking' ? 'font-bold' : 'font-semibold'}`}>
-          Nói
+        <Compass className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
+        <span className={`text-[11px] mt-0.5 whitespace-nowrap ${activeTab === 'practice' ? 'font-bold' : 'font-semibold'}`}>
+          Luyện thi
         </span>
       </button>
 

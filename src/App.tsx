@@ -11,6 +11,7 @@ import { ListeningDistractorView } from './components/ListeningDistractorView';
 import { NotificationCenterModal } from './components/NotificationCenterModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { ParaphraseMatchView } from './components/ParaphraseMatchView';
+import { PracticeHubView } from './components/PracticeHubView';
 import { ProgressView } from './components/ProgressView';
 import { SettingsView } from './components/SettingsView';
 import { SpeakingView } from './components/SpeakingView';
@@ -27,6 +28,13 @@ import {
   normalizeNotificationSettings,
   type SmartAlertAction
 } from './domain/notifications';
+import {
+  getRecommendedPracticeSkill,
+  readPracticeHistory,
+  recordPracticeCompletion,
+  type PracticeHistoryMap,
+  type PracticeSkillId
+} from './domain/practiceHub';
 import {
   dismissPushNudge,
   isPushNudgeDismissed,
@@ -48,9 +56,10 @@ export function App() {
   const [bulkModalDefaultDeck, setBulkModalDefaultDeck] = useState<DeckId | undefined>(undefined);
   const [deckPickerOpen, setDeckPickerOpen] = useState(false);
   const [deckPickerMode, setDeckPickerMode] = useState<DeckPickerInitialMode>({ type: 'list' });
-  const [paraphraseOpen, setParaphraseOpen] = useState(false);
-  const [lexicalDrillOpen, setLexicalDrillOpen] = useState(false);
-  const [listeningDrillOpen, setListeningDrillOpen] = useState(false);
+  const [activePracticeDrill, setActivePracticeDrill] = useState<PracticeSkillId | null>(null);
+  const [practiceHistory, setPracticeHistory] = useState<PracticeHistoryMap>(() =>
+    readPracticeHistory()
+  );
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -79,18 +88,49 @@ export function App() {
     setDismissedAlertIds(readDismissedAlertIds(studyDateStr));
   }, [studyDateStr]);
 
+  const availablePracticeSkills = useMemo<PracticeSkillId[]>(
+    () => ['listening', 'speaking', 'reading', 'colloc'],
+    []
+  );
+
+  const recommendedSkillId = useMemo(
+    () => getRecommendedPracticeSkill(practiceHistory, studyDateStr, availablePracticeSkills),
+    [practiceHistory, studyDateStr, availablePracticeSkills]
+  );
+
+  const handlePracticeComplete = useCallback(
+    (skillId: PracticeSkillId) => {
+      setPracticeHistory(recordPracticeCompletion(skillId, studyDateStr));
+    },
+    [studyDateStr]
+  );
+
+  const ensureParaphraseCatalog = store.ensureParaphraseCatalog;
+  const ensureLexicalDrillCatalog = store.ensureLexicalDrillCatalog;
+
+  const openPracticeSkill = useCallback(
+    (skillId: PracticeSkillId) => {
+      setActiveTab('practice');
+      setActivePracticeDrill(skillId);
+      if (skillId === 'speaking' || skillId === 'reading') {
+        void ensureParaphraseCatalog();
+      } else if (skillId === 'colloc') {
+        void ensureLexicalDrillCatalog();
+      }
+    },
+    [ensureLexicalDrillCatalog, ensureParaphraseCatalog]
+  );
+
   const ensureAllCatalogLoaded = store.ensureAllCatalogLoaded;
   const triggerWeeklyRecapFocus = useCallback(() => {
-    setParaphraseOpen(false);
-    setLexicalDrillOpen(false);
-    setListeningDrillOpen(false);
+    setActivePracticeDrill(null);
     setActiveTab('progress');
     void ensureAllCatalogLoaded();
     setWeeklyRecapHighlight(true);
     setTimeout(() => setWeeklyRecapHighlight(false), 3200);
   }, [ensureAllCatalogLoaded]);
 
-  // Handle deep-link query (?tab=study|progress|settings&section=weekly-recap&source=push...) & SW notificationclick messages
+  // Handle deep-link query (?tab=study|practice|speaking|progress|settings&section=weekly-recap&source=push...) & SW notificationclick messages
   useEffect(() => {
     const applyDeepLink = (rawUrl: string) => {
       try {
@@ -101,20 +141,19 @@ export function App() {
           triggerWeeklyRecapFocus();
           return;
         }
+        if (tab === 'speaking') {
+          openPracticeSkill('speaking');
+          return;
+        }
         if (
           tab === 'study' ||
-          tab === 'speaking' ||
+          tab === 'practice' ||
           tab === 'vocab' ||
           tab === 'progress' ||
           tab === 'settings'
         ) {
-          setParaphraseOpen(false);
-          setLexicalDrillOpen(false);
-          setListeningDrillOpen(false);
+          setActivePracticeDrill(null);
           setActiveTab(tab);
-          if (tab === 'speaking') {
-            void store.ensureParaphraseCatalog();
-          }
         }
       } catch {
         // ignore invalid url
@@ -143,7 +182,7 @@ export function App() {
     return () => {
       navigator.serviceWorker.removeEventListener('message', onSwMessage);
     };
-  }, [triggerWeeklyRecapFocus]);
+  }, [openPracticeSkill, triggerWeeklyRecapFocus]);
 
   const smartAlerts = useMemo(() => {
     if (!store.ready) return [];
@@ -192,16 +231,12 @@ export function App() {
   const handleSmartAlertAction = useCallback(
     (action: SmartAlertAction) => {
       if (action.type === 'study') {
-        setParaphraseOpen(false);
-        setLexicalDrillOpen(false);
-        setListeningDrillOpen(false);
+        setActivePracticeDrill(null);
         setActiveTab('study');
       } else if (action.type === 'streak') {
         setStreakModalOpen(true);
       } else if (action.type === 'progress') {
-        setParaphraseOpen(false);
-        setLexicalDrillOpen(false);
-        setListeningDrillOpen(false);
+        setActivePracticeDrill(null);
         setActiveTab('progress');
         void store.ensureAllCatalogLoaded();
       } else if (action.type === 'open_weekly_recap') {
@@ -224,15 +259,11 @@ export function App() {
             showToast(`Đã đổi giờ nhắc sang ${action.recommendedTime}!`);
           });
       } else if (action.type === 'settings') {
-        setParaphraseOpen(false);
-        setLexicalDrillOpen(false);
-        setListeningDrillOpen(false);
+        setActivePracticeDrill(null);
         setActiveTab('settings');
       } else if (action.type === 'practice_leeches') {
         store.startTargetedPractice(action.cardIds, { label: action.label });
-        setParaphraseOpen(false);
-        setLexicalDrillOpen(false);
-        setListeningDrillOpen(false);
+        setActivePracticeDrill(null);
         setActiveTab('study');
       }
     },
@@ -268,41 +299,7 @@ export function App() {
         </div>
       ) : (
         <>
-          {activeTab === 'study' && paraphraseOpen && (
-            <ParaphraseMatchView
-              cards={store.cards}
-              deckFilter={store.studyDeckFilter}
-              unitFilter={store.studyUnitFilter}
-              accent={store.settings.accent}
-              audioSource={store.settings.audioSource}
-              onRecordPass={store.recordParaphrasePass}
-              onClose={() => setParaphraseOpen(false)}
-              onToast={showToast}
-            />
-          )}
-
-          {activeTab === 'study' && lexicalDrillOpen && (
-            <LexicalDrillView
-              cards={store.cards}
-              deckFilter={store.studyDeckFilter}
-              unitFilter={store.studyUnitFilter}
-              accent={store.settings.accent}
-              audioSource={store.settings.audioSource}
-              onRecordPass={store.recordParaphrasePass}
-              onClose={() => setLexicalDrillOpen(false)}
-              onToast={showToast}
-            />
-          )}
-
-          {activeTab === 'study' && listeningDrillOpen && (
-            <ListeningDistractorView
-              onRecordPass={store.recordParaphrasePass}
-              onClose={() => setListeningDrillOpen(false)}
-              onToast={showToast}
-            />
-          )}
-
-          {activeTab === 'study' && !paraphraseOpen && !lexicalDrillOpen && !listeningDrillOpen && (
+          {activeTab === 'study' && (
             <StudyView
               cards={store.cards}
               customDecks={store.customDecks}
@@ -331,22 +328,11 @@ export function App() {
               onLoadExtraNew={store.loadExtraNewCards}
               onStartPractice={store.startPracticeMode}
               onExitPractice={store.exitPracticeMode}
-              onStartParaphrase={() => {
-                setLexicalDrillOpen(false);
-                setListeningDrillOpen(false);
-                setParaphraseOpen(true);
-                void store.ensureParaphraseCatalog();
-              }}
-              onStartLexicalDrill={() => {
-                setParaphraseOpen(false);
-                setListeningDrillOpen(false);
-                setLexicalDrillOpen(true);
-                void store.ensureLexicalDrillCatalog();
-              }}
-              onStartListeningDrill={() => {
-                setParaphraseOpen(false);
-                setLexicalDrillOpen(false);
-                setListeningDrillOpen(true);
+              recommendedSkillId={recommendedSkillId}
+              onOpenPracticeSkill={openPracticeSkill}
+              onGoToPracticeHub={() => {
+                setActivePracticeDrill(null);
+                setActiveTab('practice');
               }}
               onUpdateDictationStyle={(dictationStyle) => {
                 void store.updateSettings({ ...store.settings, dictationStyle });
@@ -371,12 +357,60 @@ export function App() {
             />
           )}
 
-          {activeTab === 'speaking' && (
+          {activeTab === 'practice' && activePracticeDrill === null && (
+            <PracticeHubView
+              history={practiceHistory}
+              studyDateStr={studyDateStr}
+              writingEnabled={false}
+              onSelectSkill={openPracticeSkill}
+            />
+          )}
+
+          {activeTab === 'practice' && activePracticeDrill === 'reading' && (
+            <ParaphraseMatchView
+              cards={store.cards}
+              deckFilter={store.studyDeckFilter}
+              unitFilter={store.studyUnitFilter}
+              accent={store.settings.accent}
+              audioSource={store.settings.audioSource}
+              onRecordPass={store.recordParaphrasePass}
+              onCompleteSession={() => handlePracticeComplete('reading')}
+              onClose={() => setActivePracticeDrill(null)}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === 'practice' && activePracticeDrill === 'colloc' && (
+            <LexicalDrillView
+              cards={store.cards}
+              deckFilter={store.studyDeckFilter}
+              unitFilter={store.studyUnitFilter}
+              accent={store.settings.accent}
+              audioSource={store.settings.audioSource}
+              onRecordPass={store.recordParaphrasePass}
+              onCompleteSession={() => handlePracticeComplete('colloc')}
+              onClose={() => setActivePracticeDrill(null)}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === 'practice' && activePracticeDrill === 'listening' && (
+            <ListeningDistractorView
+              onRecordPass={store.recordParaphrasePass}
+              onCompleteSession={() => handlePracticeComplete('listening')}
+              onClose={() => setActivePracticeDrill(null)}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === 'practice' && activePracticeDrill === 'speaking' && (
             <SpeakingView
               cards={store.cards}
               accent={store.settings.accent}
               audioSource={store.settings.audioSource}
               onRecordPass={store.recordParaphrasePass}
+              onCompleteSession={() => handlePracticeComplete('speaking')}
+              onClose={() => setActivePracticeDrill(null)}
               onToast={showToast}
             />
           )}
@@ -444,9 +478,7 @@ export function App() {
                 store.exitPracticeMode();
                 store.selectStudyDeck(deckId);
                 store.selectStudyUnit(unitFilter);
-                setParaphraseOpen(false);
-                setLexicalDrillOpen(false);
-                setListeningDrillOpen(false);
+                setActivePracticeDrill(null);
                 setActiveTab('study');
               }}
               onPracticeMistakes={(cardIds) => {
@@ -454,16 +486,12 @@ export function App() {
                   label: '🎧 Luyện chính tả (Top từ hay sai)',
                   forcedMode: 'dictation'
                 });
-                setParaphraseOpen(false);
-                setLexicalDrillOpen(false);
-                setListeningDrillOpen(false);
+                setActivePracticeDrill(null);
                 setActiveTab('study');
               }}
               onPracticeLeeches={(cardIds, label) => {
                 store.startTargetedPractice(cardIds, { label });
-                setParaphraseOpen(false);
-                setLexicalDrillOpen(false);
-                setListeningDrillOpen(false);
+                setActivePracticeDrill(null);
                 setActiveTab('study');
               }}
               onToggleSuspend={store.toggleSuspendCard}
@@ -510,13 +538,9 @@ export function App() {
         activeTab={activeTab}
         dueBadgeCount={store.studyQueue.length}
         onSelectTab={(tab) => {
-          setParaphraseOpen(false);
-          setLexicalDrillOpen(false);
-          setListeningDrillOpen(false);
+          setActivePracticeDrill(null);
           setActiveTab(tab);
-          if (tab === 'speaking') {
-            void store.ensureParaphraseCatalog();
-          } else if (tab === 'vocab' || tab === 'progress' || tab === 'settings') {
+          if (tab === 'vocab' || tab === 'progress' || tab === 'settings') {
             void store.ensureAllCatalogLoaded();
           }
         }}
@@ -625,9 +649,7 @@ export function App() {
           setPushNudgeDismissed(true);
         }}
         onOpenSettings={() => {
-          setParaphraseOpen(false);
-          setLexicalDrillOpen(false);
-          setListeningDrillOpen(false);
+          setActivePracticeDrill(null);
           setActiveTab('settings');
         }}
         onToast={showToast}

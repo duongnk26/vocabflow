@@ -27,6 +27,7 @@ import { speakSequence, stopSpeaking, type SpeechTurn } from '../domain/tts';
 
 interface ListeningDistractorViewProps {
   onRecordPass: () => Promise<void>;
+  onCompleteSession?: () => void;
   onClose: () => void;
   onToast: (msg: string) => void;
 }
@@ -36,6 +37,7 @@ const PLAYBACK_SPEEDS = [0.85, 1.0, 1.15] as const;
 
 export function ListeningDistractorView({
   onRecordPass,
+  onCompleteSession,
   onClose,
   onToast
 }: ListeningDistractorViewProps) {
@@ -196,11 +198,12 @@ export function ListeningDistractorView({
     stopAudio();
     if (currentIndex + 1 >= questions.length) {
       setFinished(true);
+      onCompleteSession?.();
     } else {
       setCurrentIndex((prev) => prev + 1);
       setSelectedOptionId(null);
     }
-  }, [currentIndex, isAnswered, questions.length, stopAudio]);
+  }, [currentIndex, isAnswered, onCompleteSession, questions.length, stopAudio]);
 
   // Keyboard shortcuts: 1-4 answer, R play/replay, Space/Enter next, Esc close
   useEffect(() => {
