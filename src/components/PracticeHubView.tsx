@@ -280,6 +280,11 @@ export function PracticeHubView({
             <div className="text-lg font-extrabold text-slate-900 dark:text-white truncate">
               {recommendedMeta.label}
             </div>
+            {recommendedMeta.subtitle && (
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                {recommendedMeta.subtitle}
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -356,6 +361,11 @@ export function PracticeHubView({
                     <span className="text-base font-extrabold text-slate-900 dark:text-white block leading-tight">
                       {meta.label}
                     </span>
+                    {meta.subtitle && (
+                      <span className="text-[11px] font-medium text-amber-700/90 dark:text-amber-300/90 block truncate mt-0.5">
+                        {meta.subtitle}
+                      </span>
+                    )}
                     <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
                       {meta.durationLabel}
                       {doneThisWeek && !doneToday ? ' · Tuần này ✓' : ''}

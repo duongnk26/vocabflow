@@ -13,6 +13,7 @@ export interface PracticeSkillMeta {
   id: PracticeSkillId;
   label: string;
   durationLabel: string;
+  subtitle?: string;
 }
 
 export const PRACTICE_HUB_STORAGE_KEY = 'kiwi_practice_hub_v1';
@@ -36,7 +37,12 @@ export const PRACTICE_SKILL_META: Record<PracticeSkillId, PracticeSkillMeta> = {
   listening: { id: 'listening', label: 'Nghe', durationLabel: '3 phút' },
   speaking: { id: 'speaking', label: 'Nói', durationLabel: '3 phút' },
   reading: { id: 'reading', label: 'Đọc', durationLabel: '3 phút' },
-  writing: { id: 'writing', label: 'Viết', durationLabel: '4 phút' },
+  writing: {
+    id: 'writing',
+    label: 'Viết',
+    durationLabel: '4 phút',
+    subtitle: 'Câu · Task 1 · Đoạn AI'
+  },
   colloc: { id: 'colloc', label: 'Cụm từ & Họ từ', durationLabel: '3 phút' }
 };
 

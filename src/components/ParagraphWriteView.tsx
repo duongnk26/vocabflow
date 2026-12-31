@@ -11,6 +11,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   TrendingUp,
   Volume2,
@@ -113,6 +114,7 @@ export function ParagraphWriteView({
   const [aiError, setAiError] = useState<string | null>(null);
   const [showSample, setShowSample] = useState(false);
   const [showPrevDraft, setShowPrevDraft] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [showPortfolio, setShowPortfolio] = useState(false);
   const [revisingFrom, setRevisingFrom] = useState<ParagraphRevisionSnapshot | null>(null);
   const [drafts, setDrafts] = useState<ParagraphDraftMap>(() => readParagraphDrafts());
@@ -366,61 +368,169 @@ export function ParagraphWriteView({
       ).slice(0, 3)
     : [];
   const isTask1 = currentItem.taskType === 'task1_overview';
+  const hasActiveFilter = taskFilter !== 'all' || bandFilter !== 'all';
+  const filterParts: string[] = [];
+  if (taskFilter === 'task2_peel') filterParts.push('Task 2');
+  else if (taskFilter === 'task1_overview') filterParts.push('Task 1');
+  if (bandFilter !== 'all') filterParts.push(`Band ${bandFilter}`);
+  const filterSummary = filterParts.length > 0 ? filterParts.join(' · ') : 'Bộ lọc';
   const wordCountOk =
     liveWordCount >= currentItem.minWords && liveWordCount <= currentItem.maxWords + 25;
   const canAnalyze = liveWordCount >= 15;
 
   return (
     <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-8 space-y-3">
-      {/* Task & Band Filters */}
+      {/* Compact Single-Row Toolbar */}
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">
-            {TASK_TABS.map((tab) => {
-              const active = taskFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setTaskFilter(tab.id);
-                    setItemIndex(0);
-                    resetEditor();
-                  }}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
-                    active
-                      ? 'bg-amber-500 text-white border-amber-500'
-                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {portfolioEntries.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setShowFilters((v) => !v);
+              setShowPortfolio(false);
+            }}
+            aria-expanded={showFilters}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap transition active:scale-95 min-w-0 ${
+              hasActiveFilter || showFilters
+                ? 'bg-indigo-600 text-white border-indigo-600'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{filterSummary}</span>
+            {!hasActiveFilter && (
+              <span className="text-[10px] font-semibold opacity-75 tabular-nums shrink-0">
+                · {completedInFilter}/{filteredItems.length}
+              </span>
+            )}
+          </button>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setShowPortfolio((v) => !v);
+                setShowFilters(false);
+              }}
+              aria-expanded={showPortfolio}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap transition active:scale-95 ${
+                showPortfolio
+                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  : 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/70'
+              }`}
+            >
+              <BookMarked className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="tabular-nums">Sổ tay ({portfolioEntries.length})</span>
+            </button>
+
+            {/* Prompt Stepper */}
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
-                onClick={() => setShowPortfolio((v) => !v)}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold whitespace-nowrap transition active:scale-95 ${
-                  showPortfolio
-                    ? 'bg-indigo-600 text-white border-indigo-600'
-                    : 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/70'
-                }`}
+                onClick={() => handleSelectPrompt(safeIndex - 1)}
+                aria-label="Đề trước"
+                className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95"
               >
-                <BookMarked className="w-3 h-3" aria-hidden="true" />
-                <span className="tabular-nums">Sổ tay ({portfolioEntries.length})</span>
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
-            )}
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
-              Đạt {completedInFilter}/{filteredItems.length}
-            </span>
+              <span className="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 tabular-nums px-0.5">
+                {safeIndex + 1}/{filteredItems.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleSelectPrompt(safeIndex + 1)}
+                aria-label="Đề tiếp"
+                className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95"
+              >
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
 
+        {/* Collapsible Filter Panel */}
+        {showFilters && (
+          <div className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 p-3 space-y-2.5 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+                Dạng bài
+              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                  Đạt {completedInFilter}/{filteredItems.length}
+                </span>
+                {hasActiveFilter && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTaskFilter('all');
+                      setBandFilter('all');
+                      setItemIndex(0);
+                      resetEditor();
+                    }}
+                    className="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline"
+                  >
+                    Đặt lại
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {TASK_TABS.map((tab) => {
+                const active = taskFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setTaskFilter(tab.id);
+                      setItemIndex(0);
+                      resetEditor();
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
+                      active
+                        ? 'bg-amber-500 text-white border-amber-500'
+                        : 'bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="space-y-1.5 pt-1 border-t border-slate-100 dark:border-slate-700/60">
+              <span className="block text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+                Mức Band
+              </span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {BAND_TABS.map((tab) => {
+                  const active = bandFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setBandFilter(tab.id);
+                        setItemIndex(0);
+                        resetEditor();
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
+                        active
+                          ? 'bg-indigo-600 text-white border-indigo-600'
+                          : 'bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      {tab.id === 'all' ? tab.label : `Band ${tab.label}`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Collapsible Writing Portfolio */}
-        {showPortfolio && portfolioEntries.length > 0 && (
+        {showPortfolio && (
           <div className="rounded-2xl bg-white dark:bg-slate-800 border border-indigo-200/80 dark:border-indigo-800/60 p-3 space-y-2 shadow-sm">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-extrabold text-slate-900 dark:text-white">
@@ -435,96 +545,53 @@ export function ParagraphWriteView({
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
-            <div className="max-h-48 overflow-y-auto space-y-1.5 pr-0.5">
-              {portfolioEntries.map((entry) => {
-                const meta = itemById.get(entry.itemId);
-                const lastRev = entry.revisions[entry.revisions.length - 1];
-                const isActive = entry.itemId === currentItem.id;
-                return (
-                  <button
-                    key={entry.itemId}
-                    type="button"
-                    onClick={() => handleJumpToPortfolioItem(entry.itemId)}
-                    className={`w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${
-                      isActive
-                        ? 'bg-indigo-50/80 dark:bg-indigo-950/50 border-indigo-300 dark:border-indigo-700'
-                        : 'bg-slate-50/80 dark:bg-slate-900/60 border-slate-200/70 dark:border-slate-700/70 hover:border-indigo-300'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                        {meta ? `${meta.topic} · Band ${meta.band}` : entry.itemId}
+            {portfolioEntries.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed py-1">
+                Chưa có bài lưu. Viết đoạn và bấm Kiểm tra 4 tiêu chí để lưu bản v1 vào Sổ tay.
+              </p>
+            ) : (
+              <div className="max-h-48 overflow-y-auto space-y-1.5 pr-0.5">
+                {portfolioEntries.map((entry) => {
+                  const meta = itemById.get(entry.itemId);
+                  const lastRev = entry.revisions[entry.revisions.length - 1];
+                  const isActive = entry.itemId === currentItem.id;
+                  return (
+                    <button
+                      key={entry.itemId}
+                      type="button"
+                      onClick={() => handleJumpToPortfolioItem(entry.itemId)}
+                      className={`w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${
+                        isActive
+                          ? 'bg-indigo-50/80 dark:bg-indigo-950/50 border-indigo-300 dark:border-indigo-700'
+                          : 'bg-slate-50/80 dark:bg-slate-900/60 border-slate-200/70 dark:border-slate-700/70 hover:border-indigo-300'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          {meta ? `${meta.topic} · Band ${meta.band}` : entry.itemId}
+                        </div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                          {meta ? (meta.taskType === 'task1_overview' ? 'Task 1' : 'Task 2 PEEL') : ''}{' '}
+                          · {lastRev.wordCount} từ · {lastRev.passedCount}/4 tiêu chí
+                        </div>
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                        {meta ? (meta.taskType === 'task1_overview' ? 'Task 1' : 'Task 2 PEEL') : ''}{' '}
-                        · {lastRev.wordCount} từ · {lastRev.passedCount}/4 tiêu chí
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <span className="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 tabular-nums">
-                        v{lastRev.version}
-                      </span>
-                      {typeof lastRev.aiBand === 'number' && (
-                        <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-[10px] font-extrabold text-white tabular-nums">
-                          {lastRev.aiBand.toFixed(1)}
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 tabular-nums">
+                          v{lastRev.version}
                         </span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                        {typeof lastRev.aiBand === 'number' && (
+                          <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-[10px] font-extrabold text-white tabular-nums">
+                            {lastRev.aiBand.toFixed(1)}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
-
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
-            {BAND_TABS.map((tab) => {
-              const active = bandFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setBandFilter(tab.id);
-                    setItemIndex(0);
-                    resetEditor();
-                  }}
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap border transition active:scale-95 ${
-                    active
-                      ? 'bg-indigo-600 text-white border-indigo-600'
-                      : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
-                  {tab.id === 'all' ? tab.label : `Band ${tab.label}`}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Prompt Stepper */}
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleSelectPrompt(safeIndex - 1)}
-              aria-label="Đề trước"
-              className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95"
-            >
-              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <span className="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 tabular-nums px-1">
-              {safeIndex + 1}/{filteredItems.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => handleSelectPrompt(safeIndex + 1)}
-              aria-label="Đề tiếp"
-              className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-95"
-            >
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Prompt Card */}
