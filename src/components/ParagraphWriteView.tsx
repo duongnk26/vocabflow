@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Loader2,
   Pause,
   Play,
   RotateCcw,
@@ -13,6 +14,12 @@ import {
   Volume2
 } from 'lucide-react';
 import { speakText, stopSpeaking } from '../domain/tts';
+import {
+  getWritingFeedbackErrorMessage,
+  requestWritingFeedback,
+  WritingFeedbackError,
+  type WritingFeedback
+} from '../domain/writingFeedback';
 import {
   analyzeParagraphOffline,
   composePeelParagraph,
@@ -40,6 +47,7 @@ import type {
 import type { AccentPreference, AudioSourcePreference, EffectiveCard } from '../types/vocab';
 import { PracticeRewardBanner } from './PracticeRewardBanner';
 import { Task1VisualCard } from './Task1VisualCard';
+import { WritingFeedbackCard } from './WritingFeedbackCard';
 
 interface ParagraphWriteViewProps {
   cards?: EffectiveCard[];
@@ -88,6 +96,9 @@ export function ParagraphWriteView({
   const [slots, setSlots] = useState<PeelSlots>({ ...EMPTY_PEEL_SLOTS });
   const [freeformText, setFreeformText] = useState('');
   const [analysis, setAnalysis] = useState<OfflineParagraphAnalysis | null>(null);
+  const [aiFeedback, setAiFeedback] = useState<WritingFeedback | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
   const [showSample, setShowSample] = useState(false);
   const [showPrevDraft, setShowPrevDraft] = useState(false);
   const [drafts, setDrafts] = useState<ParagraphDraftMap>(() => readParagraphDrafts());
@@ -153,6 +164,9 @@ export function ParagraphWriteView({
     setSlots({ ...EMPTY_PEEL_SLOTS });
     setFreeformText('');
     setAnalysis(null);
+    setAiFeedback(null);
+    setAiLoading(false);
+    setAiError(null);
     setShowSample(false);
     setShowPrevDraft(false);
     setTimerSec(SOFT_TIMER_SEC);
@@ -190,6 +204,8 @@ export function ParagraphWriteView({
 
     const result = analyzeParagraphOffline(trimmed, currentItem, targets);
     setAnalysis(result);
+    setAiFeedback(null);
+    setAiError(null);
     setTimerRunning(false);
 
     const nextDrafts = saveParagraphDraft(
@@ -217,6 +233,37 @@ export function ParagraphWriteView({
       });
     }
   }, [activeText, currentItem, onCompleteSession, targets]);
+
+  const handleRequestAiFeedback = useCallback(async () => {
+    if (!currentItem || !analysis || aiLoading) return;
+    const trimmed = activeText.trim();
+    if (countParagraphWords(trimmed) < 20) {
+      setAiError(getWritingFeedbackErrorMessage('invalid_input'));
+      return;
+    }
+
+    setAiLoading(true);
+    setAiError(null);
+    try {
+      const result = await requestWritingFeedback({
+        taskType: currentItem.taskType,
+        promptEn: currentItem.promptEn,
+        text: trimmed,
+        targetBand: currentItem.band,
+        targetWords: targets.map((t) => t.text),
+        visual: currentItem.visual
+      });
+      setAiFeedback(result);
+    } catch (err) {
+      const msg =
+        err instanceof WritingFeedbackError
+          ? err.message
+          : getWritingFeedbackErrorMessage('provider_error');
+      setAiError(msg);
+    } finally {
+      setAiLoading(false);
+    }
+  }, [activeText, aiLoading, analysis, currentItem, targets]);
 
   const handleSpeakSample = useCallback(
     (text: string) => {
@@ -544,10 +591,14 @@ export function ParagraphWriteView({
                     rows={2}
                     value={slots[key]}
                     maxLength={400}
-                    onChange={(e) => {
+                      onChange={(e) => {
                       const val = e.target.value;
                       setSlots((prev) => ({ ...prev, [key]: val }));
-                      if (analysis) setAnalysis(null);
+                      if (analysis) {
+                        setAnalysis(null);
+                        setAiFeedback(null);
+                        setAiError(null);
+                      }
                     }}
                     placeholder={meta.placeholderEn}
                     className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/70 px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
@@ -574,7 +625,11 @@ export function ParagraphWriteView({
             maxLength={MAX_PARAGRAPH_DRAFT_LEN}
             onChange={(e) => {
               setFreeformText(e.target.value);
-              if (analysis) setAnalysis(null);
+              if (analysis) {
+                setAnalysis(null);
+                setAiFeedback(null);
+                setAiError(null);
+              }
             }}
             placeholder={
               isTask1
@@ -704,6 +759,45 @@ export function ParagraphWriteView({
               </div>
             ))}
           </div>
+
+          {/* Optional AI Examiner Grading */}
+          {aiFeedback ? (
+            <WritingFeedbackCard
+              feedback={aiFeedback}
+              taskType={currentItem.taskType}
+              onSpeak={handleSpeakSample}
+            />
+          ) : (
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled={aiLoading || analysis.wordCount < 20}
+                onClick={() => void handleRequestAiFeedback()}
+                className="w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 disabled:from-slate-200 disabled:to-slate-200 dark:disabled:from-slate-700 dark:disabled:to-slate-700 disabled:text-slate-400 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.99]"
+              >
+                {aiLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Đang chấm theo 4 tiêu chí IELTS...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4" aria-hidden="true" />
+                    <span>
+                      {analysis.wordCount < 20
+                        ? 'Cần ≥ 20 từ để chấm AI Giám khảo'
+                        : 'Chấm AI Giám khảo (Band 4.0–7.0)'}
+                    </span>
+                  </>
+                )}
+              </button>
+              {aiError && (
+                <div className="rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 px-3 py-2 text-[11px] font-medium text-amber-800 dark:text-amber-200 leading-relaxed">
+                  {aiError}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Sample Band 6.0+ Collapsible */}
           <div className="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
