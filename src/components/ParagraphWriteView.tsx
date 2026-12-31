@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  BookMarked,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -11,7 +12,9 @@ import {
   Play,
   RotateCcw,
   Sparkles,
-  Volume2
+  TrendingUp,
+  Volume2,
+  X
 } from 'lucide-react';
 import { speakText, stopSpeaking } from '../domain/tts';
 import {
@@ -39,6 +42,15 @@ import {
   type ParagraphTaskFilter,
   type PeelSlots
 } from '../domain/writingParagraph';
+import {
+  attachAiFeedbackToLatestRevision,
+  compareParagraphRevisions,
+  listPortfolioEntries,
+  readWritingPortfolio,
+  recordParagraphRevision,
+  type ParagraphRevisionSnapshot,
+  type WritingPortfolioMap
+} from '../domain/writingPortfolio';
 import type { WritingBandFilter } from '../domain/writingTask2';
 import type {
   PracticeSessionInput,
@@ -101,7 +113,10 @@ export function ParagraphWriteView({
   const [aiError, setAiError] = useState<string | null>(null);
   const [showSample, setShowSample] = useState(false);
   const [showPrevDraft, setShowPrevDraft] = useState(false);
+  const [showPortfolio, setShowPortfolio] = useState(false);
+  const [revisingFrom, setRevisingFrom] = useState<ParagraphRevisionSnapshot | null>(null);
   const [drafts, setDrafts] = useState<ParagraphDraftMap>(() => readParagraphDrafts());
+  const [portfolio, setPortfolio] = useState<WritingPortfolioMap>(() => readWritingPortfolio());
   const [timerSec, setTimerSec] = useState(SOFT_TIMER_SEC);
   const [timerRunning, setTimerRunning] = useState(false);
   const [rewardDelta, setRewardDelta] = useState<PracticeSessionRewardDelta | null>(null);
@@ -139,6 +154,12 @@ export function ParagraphWriteView({
     [filteredItems, drafts]
   );
 
+  const portfolioEntries = useMemo(() => listPortfolioEntries(portfolio), [portfolio]);
+  const itemById = useMemo(
+    () => new Map(WRITING_PARAGRAPH_ITEMS.map((it) => [it.id, it])),
+    []
+  );
+
   useEffect(() => {
     if (!timerRunning) return;
     const id = window.setInterval(() => {
@@ -169,6 +190,7 @@ export function ParagraphWriteView({
     setAiError(null);
     setShowSample(false);
     setShowPrevDraft(false);
+    setRevisingFrom(null);
     setTimerSec(SOFT_TIMER_SEC);
     setTimerRunning(false);
     setRewardDelta(null);
@@ -197,6 +219,24 @@ export function ParagraphWriteView({
     [freeformText, inputMode, slots]
   );
 
+  const handleJumpToPortfolioItem = useCallback(
+    (itemId: string) => {
+      const idxInCurrent = filteredItems.findIndex((i) => i.id === itemId);
+      if (idxInCurrent >= 0) {
+        setItemIndex(idxInCurrent);
+      } else {
+        const idxAll = WRITING_PARAGRAPH_ITEMS.findIndex((i) => i.id === itemId);
+        if (idxAll < 0) return;
+        setTaskFilter('all');
+        setBandFilter('all');
+        setItemIndex(idxAll);
+      }
+      setShowPortfolio(false);
+      resetEditor();
+    },
+    [filteredItems, resetEditor]
+  );
+
   const handleAnalyze = useCallback(() => {
     if (!currentItem) return;
     const trimmed = activeText.trim();
@@ -215,6 +255,14 @@ export function ParagraphWriteView({
       result.passedCount
     );
     setDrafts(nextDrafts);
+
+    const { portfolio: nextPortfolio } = recordParagraphRevision({
+      itemId: currentItem.id,
+      text: trimmed,
+      analysis: result
+    });
+    setPortfolio(nextPortfolio);
+    setRevisingFrom(null);
 
     if (result.isPassed && !rewardedIdsRef.current.has(currentItem.id)) {
       rewardedIdsRef.current.add(currentItem.id);
@@ -254,6 +302,8 @@ export function ParagraphWriteView({
         visual: currentItem.visual
       });
       setAiFeedback(result);
+      const nextPortfolio = attachAiFeedbackToLatestRevision(currentItem.id, result);
+      setPortfolio(nextPortfolio);
     } catch (err) {
       const msg =
         err instanceof WritingFeedbackError
@@ -300,6 +350,21 @@ export function ParagraphWriteView({
   }
 
   const prevDraft = drafts[currentItem.id];
+  const currentEntry = portfolio[currentItem.id];
+  const currentRevisions = currentEntry?.revisions ?? [];
+  const latestRevision = currentRevisions[currentRevisions.length - 1] ?? null;
+  const previousRevision =
+    currentRevisions.length >= 2 ? currentRevisions[currentRevisions.length - 2] : null;
+  const revisionComparison =
+    previousRevision && latestRevision
+      ? compareParagraphRevisions(previousRevision, latestRevision)
+      : null;
+  const pinnedTips = revisingFrom
+    ? (revisingFrom.aiImprovementsVi && revisingFrom.aiImprovementsVi.length > 0
+        ? revisingFrom.aiImprovementsVi
+        : revisingFrom.offlineTipsVi
+      ).slice(0, 3)
+    : [];
   const isTask1 = currentItem.taskType === 'task1_overview';
   const wordCountOk =
     liveWordCount >= currentItem.minWords && liveWordCount <= currentItem.maxWords + 25;
@@ -333,10 +398,84 @@ export function ParagraphWriteView({
               );
             })}
           </div>
-          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
-            Đạt {completedInFilter}/{filteredItems.length}
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            {portfolioEntries.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowPortfolio((v) => !v)}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold whitespace-nowrap transition active:scale-95 ${
+                  showPortfolio
+                    ? 'bg-indigo-600 text-white border-indigo-600'
+                    : 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/70'
+                }`}
+              >
+                <BookMarked className="w-3 h-3" aria-hidden="true" />
+                <span className="tabular-nums">Sổ tay ({portfolioEntries.length})</span>
+              </button>
+            )}
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+              Đạt {completedInFilter}/{filteredItems.length}
+            </span>
+          </div>
         </div>
+
+        {/* Collapsible Writing Portfolio */}
+        {showPortfolio && portfolioEntries.length > 0 && (
+          <div className="rounded-2xl bg-white dark:bg-slate-800 border border-indigo-200/80 dark:border-indigo-800/60 p-3 space-y-2 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+                Sổ tay bài viết đã lưu
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowPortfolio(false)}
+                aria-label="Đóng sổ tay"
+                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="max-h-48 overflow-y-auto space-y-1.5 pr-0.5">
+              {portfolioEntries.map((entry) => {
+                const meta = itemById.get(entry.itemId);
+                const lastRev = entry.revisions[entry.revisions.length - 1];
+                const isActive = entry.itemId === currentItem.id;
+                return (
+                  <button
+                    key={entry.itemId}
+                    type="button"
+                    onClick={() => handleJumpToPortfolioItem(entry.itemId)}
+                    className={`w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${
+                      isActive
+                        ? 'bg-indigo-50/80 dark:bg-indigo-950/50 border-indigo-300 dark:border-indigo-700'
+                        : 'bg-slate-50/80 dark:bg-slate-900/60 border-slate-200/70 dark:border-slate-700/70 hover:border-indigo-300'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        {meta ? `${meta.topic} · Band ${meta.band}` : entry.itemId}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                        {meta ? (meta.taskType === 'task1_overview' ? 'Task 1' : 'Task 2 PEEL') : ''}{' '}
+                        · {lastRev.wordCount} từ · {lastRev.passedCount}/4 tiêu chí
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 tabular-nums">
+                        v{lastRev.version}
+                      </span>
+                      {typeof lastRev.aiBand === 'number' && (
+                        <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-[10px] font-extrabold text-white tabular-nums">
+                          {lastRev.aiBand.toFixed(1)}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
@@ -405,6 +544,14 @@ export function ParagraphWriteView({
               <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
                 <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                 <span>Đã đạt</span>
+              </span>
+            )}
+            {latestRevision && (
+              <span className="px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold tabular-nums">
+                v{latestRevision.version}
+                {typeof latestRevision.aiBand === 'number'
+                  ? ` · AI ${latestRevision.aiBand.toFixed(1)}`
+                  : ''}
               </span>
             )}
           </div>
@@ -497,43 +644,107 @@ export function ParagraphWriteView({
           </div>
         </div>
 
-        {/* Previous draft toggle */}
-        {prevDraft?.text && !analysis && (
-          <div className="pt-1 border-t border-slate-100 dark:border-slate-700/60">
-            <button
-              type="button"
-              onClick={() => setShowPrevDraft((v) => !v)}
-              className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400"
-            >
-              <span>
-                Bản đã lưu trước đó ({prevDraft.passedCount}/4 tiêu chí)
-              </span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform ${showPrevDraft ? 'rotate-180' : ''}`}
-                aria-hidden="true"
-              />
-            </button>
-            {showPrevDraft && (
-              <div className="mt-1.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 p-2.5 space-y-2">
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {prevDraft.text}
-                </p>
+        {/* Revision History Panel */}
+        {currentRevisions.length > 0 && !analysis && (
+          <div className="pt-1 border-t border-slate-100 dark:border-slate-700/60 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPrevDraft((v) => !v)}
+                className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400"
+              >
+                <span>
+                  Lịch sử sửa bài ({currentRevisions.length} bản)
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${showPrevDraft ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+              {latestRevision && (
                 <button
                   type="button"
                   onClick={() => {
-                    setFreeformText(prevDraft.text);
+                    setFreeformText(latestRevision.text);
                     setInputMode('freeform');
+                    setRevisingFrom(latestRevision);
                     setShowPrevDraft(false);
                   }}
-                  className="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
+                  className="text-[11px] font-extrabold text-amber-600 dark:text-amber-400 hover:underline"
                 >
-                  Đưa vào ô viết để sửa lại
+                  Sửa lại (v{latestRevision.version + 1})
                 </button>
+              )}
+            </div>
+            {showPrevDraft && (
+              <div className="space-y-2">
+                {[...currentRevisions].reverse().map((rev) => (
+                  <div
+                    key={rev.version}
+                    className="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/70 p-2.5 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-extrabold text-slate-700 dark:text-slate-200 tabular-nums">
+                        v{rev.version} · {rev.wordCount} từ · {rev.passedCount}/4 tiêu chí
+                      </span>
+                      {typeof rev.aiBand === 'number' && (
+                        <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-extrabold tabular-nums">
+                          AI {rev.aiBand.toFixed(1)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {rev.text}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFreeformText(rev.text);
+                        setInputMode('freeform');
+                        setRevisingFrom(rev);
+                        setShowPrevDraft(false);
+                      }}
+                      className="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
+                    >
+                      Dùng bản v{rev.version} để sửa tiếp
+                    </button>
+                  </div>
+                ))}
               </div>
             )}
           </div>
         )}
       </section>
+
+      {/* Pinned Revision Guidance Banner */}
+      {revisingFrom && !analysis && (
+        <section className="rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 p-3 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-extrabold text-indigo-800 dark:text-indigo-200">
+              Đang sửa từ v{revisingFrom.version} → v{revisingFrom.version + 1}
+            </span>
+            <button
+              type="button"
+              onClick={() => setRevisingFrom(null)}
+              aria-label="Ẩn gợi ý sửa bài"
+              className="p-0.5 text-indigo-500 hover:text-indigo-700 dark:text-indigo-300"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+          {pinnedTips.length > 0 ? (
+            <ul className="space-y-1 text-[11px] text-indigo-900/90 dark:text-indigo-100/90 leading-snug">
+              {pinnedTips.map((tip, idx) => (
+                <li key={idx}>• {tip}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[11px] text-indigo-900/85 dark:text-indigo-100/85 leading-snug">
+              Bản v{revisingFrom.version} đã ổn! Thử nâng cấp từ vựng hoặc rút gọn câu cho mượt hơn nhé.
+            </p>
+          )}
+        </section>
+      )}
 
       {/* Editor Card */}
       <section className="rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-3 shadow-2xs">
@@ -724,6 +935,47 @@ export function ParagraphWriteView({
 
           <PracticeRewardBanner delta={rewardDelta} />
 
+          {/* Revision Comparison Card (v1 -> v2) */}
+          {revisionComparison && previousRevision && latestRevision && (
+            <div className="rounded-2xl bg-gradient-to-r from-emerald-50/90 via-white to-indigo-50/80 dark:from-emerald-950/30 dark:via-slate-900/70 dark:to-indigo-950/30 border border-emerald-200/80 dark:border-emerald-800/60 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1 text-xs font-extrabold text-slate-900 dark:text-white">
+                  <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  <span>
+                    So sánh v{revisionComparison.prevVersion} → v{revisionComparison.currVersion}
+                  </span>
+                </span>
+                {revisionComparison.aiBandDelta !== null && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${
+                      revisionComparison.aiBandDelta > 0
+                        ? 'bg-emerald-600 text-white'
+                        : revisionComparison.aiBandDelta < 0
+                          ? 'bg-amber-500 text-white'
+                          : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                    }`}
+                  >
+                    AI {previousRevision.aiBand?.toFixed(1)} → {latestRevision.aiBand?.toFixed(1)}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                {revisionComparison.summaryLabelVi}
+              </p>
+              <div className="flex flex-wrap gap-1.5 text-[10px] font-bold tabular-nums">
+                <span className="px-2 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                  Tiêu chí: {previousRevision.passedCount} → {latestRevision.passedCount}/4
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                  Lặp từ: {previousRevision.repeatedWordsCount} → {latestRevision.repeatedWordsCount}
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                  Từ mục tiêu: {previousRevision.matchedTargetsCount} → {latestRevision.matchedTargetsCount}
+                </span>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 gap-2">
             {analysis.criteria.map((criterion) => (
               <div
@@ -837,10 +1089,19 @@ export function ParagraphWriteView({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setAnalysis(null)}
+              onClick={() => {
+                if (latestRevision) {
+                  setFreeformText(latestRevision.text);
+                  setInputMode('freeform');
+                  setRevisingFrom(latestRevision);
+                }
+                setAnalysis(null);
+                setAiFeedback(null);
+                setAiError(null);
+              }}
               className="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-extrabold transition active:scale-[0.98]"
             >
-              Sửa lại đoạn này
+              {latestRevision ? `Sửa lại (v${latestRevision.version + 1})` : 'Sửa lại đoạn này'}
             </button>
             <button
               type="button"
