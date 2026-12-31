@@ -6,9 +6,11 @@ import {
   computeWritingSummary,
   evaluateSentenceBuild,
   evaluateWritingChoice,
+  formatChunkForDisplay,
   WRITING_TASK2_ITEMS,
   type WritingBuildItem,
-  type WritingChoiceItem
+  type WritingChoiceItem,
+  type WritingChoiceQuestion
 } from '../src/domain/writingTask2';
 
 describe('writingTask2 data integrity', () => {
@@ -32,7 +34,8 @@ describe('writingTask2 data integrity', () => {
       expect(item.explainVi.trim().length).toBeGreaterThan(8);
 
       if (item.mode === 'sentence_build') {
-        expect(item.chunks.length).toBeGreaterThanOrEqual(4);
+        expect(item.chunks.length).toBeGreaterThanOrEqual(5);
+        expect(new Set(item.chunks).size).toBe(item.chunks.length);
         expect(item.correctOrder.length).toBe(item.chunks.length);
         const built = item.correctOrder.map((idx) => item.chunks[idx]).join(' ');
         expect(built).toBe(item.fullSentenceEn);
@@ -42,6 +45,13 @@ describe('writingTask2 data integrity', () => {
         expect(item.correctIndex).toBeLessThan(item.options.length);
       }
     }
+  });
+
+  it('fixes grammar issues in w-rep-04 and w-rep-10', () => {
+    const rep04 = WRITING_TASK2_ITEMS.find((i) => i.id === 'w-rep-04');
+    const rep10 = WRITING_TASK2_ITEMS.find((i) => i.id === 'w-rep-10');
+    expect(rep04?.promptEn).toContain('to hear');
+    expect(rep10?.promptEn).toContain('[the local food]');
   });
 });
 
@@ -78,6 +88,45 @@ describe('writingTask2 logic', () => {
     expect(evaluateSentenceBuild(buildItem, buildItem.correctOrder)).toBe(true);
     expect(evaluateSentenceBuild(buildItem, [...buildItem.correctOrder].reverse())).toBe(false);
     expect(evaluateSentenceBuild(buildItem, buildItem.correctOrder.slice(0, 2))).toBe(false);
+  });
+
+  it('shuffles choice options while preserving correct answer mapping across seeds', () => {
+    const positions = new Set<number>();
+    const makeRng = (seed: number) => {
+      let s = seed;
+      return () => {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    };
+
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const session = buildWritingSession({
+        modeFilter: 'avoid_repeat',
+        count: 15,
+        rng: makeRng(seed)
+      }) as WritingChoiceQuestion[];
+
+      for (const q of session) {
+        expect(q.shuffledOptions).toHaveLength(4);
+        expect([...q.shuffledOptions].sort()).toEqual([...q.item.options].sort());
+        expect(q.shuffledOptions[q.correctIndex]).toBe(q.item.options[q.item.correctIndex]);
+        expect(evaluateWritingChoice(q, q.correctIndex)).toBe(true);
+        expect(evaluateWritingChoice(q, (q.correctIndex + 1) % 4)).toBe(false);
+        positions.add(q.correctIndex);
+      }
+    }
+
+    expect(positions.size).toBe(4);
+  });
+
+  it('formats sentence_build chunks by stripping trailing period and lowering regular starts', () => {
+    expect(formatChunkForDisplay('Although online learning')).toBe('although online learning');
+    expect(formatChunkForDisplay('can be reduced.')).toBe('can be reduced');
+    expect(formatChunkForDisplay('In conclusion,')).toBe('in conclusion,');
+    expect(formatChunkForDisplay('I strongly believe')).toBe('I strongly believe');
+    expect(formatChunkForDisplay('English is useful.')).toBe('English is useful');
+    expect(formatChunkForDisplay('IELTS candidates need')).toBe('IELTS candidates need');
   });
 
   it('computes summary and builds retry session', () => {

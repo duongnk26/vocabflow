@@ -15,6 +15,7 @@ import {
   computeWritingSummary,
   evaluateSentenceBuild,
   evaluateWritingChoice,
+  formatChunkForDisplay,
   WRITING_MODE_META,
   WRITING_TASK2_ITEMS,
   type WritingAnswerRecord,
@@ -201,6 +202,7 @@ export function WritingTask2View({
   );
 
   const questions = retryQuestions ?? generated;
+  const isRetrySession = retryQuestions !== null;
   const currentQuestion = questions[currentIndex] ?? null;
   const isAnswered = isCurrentCorrect !== null;
   const summary = useMemo(() => computeWritingSummary(records), [records]);
@@ -256,9 +258,9 @@ export function WritingTask2View({
 
   const handleSelectChoice = useCallback(
     (optionIdx: number) => {
-      if (!currentQuestion || currentQuestion.item.mode === 'sentence_build' || isAnswered) return;
+      if (!currentQuestion || !('shuffledOptions' in currentQuestion) || isAnswered) return;
       setSelectedChoiceIdx(optionIdx);
-      const correct = evaluateWritingChoice(currentQuestion.item, optionIdx);
+      const correct = evaluateWritingChoice(currentQuestion, optionIdx);
       recordOutcome(currentQuestion.item, correct);
     },
     [currentQuestion, isAnswered, recordOutcome]
@@ -300,7 +302,7 @@ export function WritingTask2View({
     stopSpeaking();
     if (currentIndex + 1 >= questions.length) {
       setFinished(true);
-      if (!recordedSessionRef.current) {
+      if (!isRetrySession && !recordedSessionRef.current) {
         recordedSessionRef.current = true;
         const durationSec = Math.max(1, Math.round((Date.now() - sessionStartMsRef.current) / 1000));
         void Promise.resolve(
@@ -320,7 +322,7 @@ export function WritingTask2View({
       setBuildChecked(false);
       setIsCurrentCorrect(null);
     }
-  }, [currentIndex, isAnswered, onCompleteSession, questions.length, summary.correct, summary.total]);
+  }, [currentIndex, isAnswered, isRetrySession, onCompleteSession, questions.length, summary.correct, summary.total]);
 
   const renderPromptWithHighlight = (text: string) => {
     const parts = text.split(/(\[[^\]]+\]|______)/g);
@@ -331,8 +333,8 @@ export function WritingTask2View({
             key={idx}
             className="inline-block min-w-[64px] px-2 py-0.5 mx-0.5 rounded-lg bg-amber-100/80 dark:bg-amber-950/60 border-b-2 border-amber-500 text-amber-800 dark:text-amber-300 font-bold text-center"
           >
-            {isAnswered && currentQuestion && currentQuestion.item.mode !== 'sentence_build'
-              ? currentQuestion.item.options[currentQuestion.item.correctIndex]
+            {isAnswered && currentQuestion && 'shuffledOptions' in currentQuestion
+              ? currentQuestion.shuffledOptions[currentQuestion.correctIndex]
               : '______'}
           </span>
         );
@@ -471,7 +473,13 @@ export function WritingTask2View({
               </p>
             </div>
             <div className="w-full max-w-xs">
-              <PracticeRewardBanner delta={rewardDelta} />
+              {isRetrySession ? (
+                <div className="px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-700/60 border border-slate-200/80 dark:border-slate-600/60 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Lượt ôn câu sai · Điểm tuần đã được tính ở lượt chính
+                </div>
+              ) : (
+                <PracticeRewardBanner delta={rewardDelta} />
+              )}
             </div>
             <div className="w-full max-w-xs flex flex-col gap-2.5 pt-2">
               {missedItems.length > 0 && (
@@ -526,12 +534,11 @@ export function WritingTask2View({
             </div>
 
             {/* Answer Interaction */}
-            {currentQuestion.item.mode !== 'sentence_build' ? (() => {
-              const choiceItem = currentQuestion.item;
+            {'shuffledOptions' in currentQuestion ? (() => {
               return (
               <div className="space-y-2">
-                {choiceItem.options.map((opt, idx) => {
-                  const isCorrectOpt = idx === choiceItem.correctIndex;
+                {currentQuestion.shuffledOptions.map((opt, idx) => {
+                  const isCorrectOpt = idx === currentQuestion.correctIndex;
                   const isSelected = selectedChoiceIdx === idx;
                   let cls =
                     'bg-white dark:bg-slate-800/90 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-amber-400';
@@ -680,7 +687,7 @@ function SentenceBuildArea({
               onClick={() => onToggleChunk(idx)}
               className="px-3 py-2 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-sm font-bold transition active:scale-95"
             >
-              {item.chunks[idx]}
+              {item.chunks[idx] ? formatChunkForDisplay(item.chunks[idx]) : ''}
             </button>
           ))
         )}
@@ -696,7 +703,7 @@ function SentenceBuildArea({
             onClick={() => onToggleChunk(idx)}
             className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-bold shadow-2xs hover:border-amber-400 transition active:scale-95"
           >
-            {item.chunks[idx]}
+            {item.chunks[idx] ? formatChunkForDisplay(item.chunks[idx]) : ''}
           </button>
         ))}
       </div>

@@ -170,10 +170,10 @@
     "topic": "Education",
     "promptEn": "Students spend hours online, and many [students] forget to do their homework.",
     "promptVi": "Thay từ lặp [students] sao cho câu tự nhiên hơn:",
-    "options": ["of them", "students again", "things", "peoples"],
+    "options": ["of them", "of it", "of theirs", "of themselves"],
     "correctIndex": 0,
     "fullSentenceEn": "Students spend hours online, and many of them forget to do their homework.",
-    "explainVi": "Dùng đại từ “them” thay cho “students” đã nhắc ngay trước đó để câu gọn và không lặp từ."
+    "explainVi": "Dùng đại từ tân ngữ “them” thay cho danh từ số nhiều “students” đã nhắc ngay trước đó để câu gọn và không lặp từ."
   },
   {
     "id": "w-rep-02",
@@ -181,10 +181,10 @@
     "topic": "Health",
     "promptEn": "Good sleep is important for health, and daily exercise is also [important].",
     "promptVi": "Thay từ lặp [important] bằng từ tự nhiên hơn:",
-    "options": ["big", "essential", "nice", "goodly"],
+    "options": ["popular", "essential", "common", "expensive"],
     "correctIndex": 1,
     "fullSentenceEn": "Good sleep is important for health, and daily exercise is also essential.",
-    "explainVi": "“essential” (thiết yếu) giúp tránh lặp lại “important” và diễn đạt rõ nghĩa hơn."
+    "explainVi": "“essential” (thiết yếu) giúp tránh lặp lại “important” và diễn đạt sát nghĩa hơn."
   },
   {
     "id": "w-rep-03",
@@ -192,7 +192,7 @@
     "topic": "Environment",
     "promptEn": "Air pollution is a serious problem in big cities, and solving this [problem] takes time.",
     "promptVi": "Thay từ lặp [problem] bằng từ đồng nghĩa phù hợp:",
-    "options": ["idea", "issue", "answer", "hobby"],
+    "options": ["reason", "issue", "result", "opinion"],
     "correctIndex": 1,
     "fullSentenceEn": "Air pollution is a serious problem in big cities, and solving this issue takes time.",
     "explainVi": "Có thể thay “problem” bằng “issue” (vấn đề) để tránh lặp từ trong cùng một câu."
@@ -201,12 +201,12 @@
     "id": "w-rep-04",
     "mode": "avoid_repeat",
     "topic": "Technology",
-    "promptEn": "Apps can help learners practice speaking, and videos also [help] them hear real accents.",
+    "promptEn": "Apps can help learners practice speaking, and videos also [help] them to hear real accents.",
     "promptVi": "Thay từ lặp [help] bằng động từ tự nhiên hơn:",
-    "options": ["allow", "stop", "make", "tell"],
+    "options": ["allow", "force", "prevent", "avoid"],
     "correctIndex": 0,
     "fullSentenceEn": "Apps can help learners practice speaking, and videos also allow them to hear real accents.",
-    "explainVi": "Cấu trúc “allow someone to do something” (cho phép ai làm gì) giúp thay “help” tự nhiên (kèm “to”)."
+    "explainVi": "Cấu trúc “allow someone to do something” (cho phép ai làm gì) giúp thay “help” tự nhiên và đúng nghĩa tích cực."
   },
   {
     "id": "w-rep-05",
@@ -214,7 +214,7 @@
     "topic": "Transport",
     "promptEn": "Many people drive cars to work, and these [people] often get stuck in traffic.",
     "promptVi": "Thay từ lặp [people] để chỉ đúng người đi xe:",
-    "options": ["places", "commuters", "roads", "jobs"],
+    "options": ["tourists", "commuters", "customers", "patients"],
     "correctIndex": 1,
     "fullSentenceEn": "Many people drive cars to work, and these commuters often get stuck in traffic.",
     "explainVi": "“commuters” (người đi làm hằng ngày) cụ thể và hay hơn việc lặp lại “people”."
@@ -225,7 +225,7 @@
     "topic": "Work",
     "promptEn": "This job offers good pay and [good] working hours for young workers.",
     "promptVi": "Thay từ lặp [good] phù hợp với “working hours”:",
-    "options": ["flexible", "noisy", "heavy", "old"],
+    "options": ["flexible", "strict", "crowded", "wealthy"],
     "correctIndex": 0,
     "fullSentenceEn": "This job offers good pay and flexible working hours for young workers.",
     "explainVi": "“flexible working hours” (giờ làm linh hoạt) rõ nghĩa và tự nhiên hơn dùng lại “good”."
@@ -236,7 +236,7 @@
     "topic": "Education",
     "promptEn": "Schools should encourage kids to read, because reading helps [kids] learn new words.",
     "promptVi": "Thay từ lặp [kids] bằng danh từ phù hợp:",
-    "options": ["young learners", "adults", "teachers", "games"],
+    "options": ["young learners", "older adults", "local residents", "office workers"],
     "correctIndex": 0,
     "fullSentenceEn": "Schools should encourage kids to read, because reading helps young learners learn new words.",
     "explainVi": "“young learners” (người học nhỏ tuổi) trang trọng và tránh lặp “kids”."
@@ -247,7 +247,7 @@
     "topic": "Environment",
     "promptEn": "Factories produce too much waste, and this [waste] harms nearby rivers.",
     "promptVi": "Thay cụm lặp [waste] cho gọn câu:",
-    "options": ["they", "pollution", "factory", "water"],
+    "options": ["product", "pollution", "resource", "benefit"],
     "correctIndex": 1,
     "fullSentenceEn": "Factories produce too much waste, and this pollution harms nearby rivers.",
     "explainVi": "“this pollution” (sự ô nhiễm này) vừa nối ý câu trước vừa tránh lặp từ “waste”."
@@ -258,7 +258,7 @@
     "topic": "Family",
     "promptEn": "Living in a big city has many benefits, and one big [benefit] is better hospitals.",
     "promptVi": "Thay từ lặp [benefit] bằng từ đồng nghĩa đúng:",
-    "options": ["advantage", "mistake", "rule", "cost"],
+    "options": ["advantage", "drawback", "challenge", "solution"],
     "correctIndex": 0,
     "fullSentenceEn": "Living in a big city has many benefits, and one big advantage is better hospitals.",
     "explainVi": "“advantage” (lợi thế) là từ đồng nghĩa sát nhất với “benefit” (lợi ích)."
@@ -267,12 +267,12 @@
     "id": "w-rep-10",
     "mode": "avoid_repeat",
     "topic": "Culture",
-    "promptEn": "Tourists often buy local food because the [local food] is fresh and cheap.",
-    "promptVi": "Thay cụm lặp [local food] bằng đại từ đúng:",
-    "options": ["it", "them", "she", "those"],
+    "promptEn": "Tourists often buy local food because [the local food] is fresh and cheap.",
+    "promptVi": "Thay cụm lặp [the local food] bằng đại từ đúng:",
+    "options": ["it", "them", "they", "those"],
     "correctIndex": 0,
     "fullSentenceEn": "Tourists often buy local food because it is fresh and cheap.",
-    "explainVi": "“food” là danh từ không đếm được (số ít) nên dùng “it” để thay thế."
+    "explainVi": "“food” là danh từ không đếm được (số ít) nên dùng “it” để thay thế cả cụm “the local food”."
   },
   {
     "id": "w-rep-11",
@@ -280,10 +280,10 @@
     "topic": "Technology",
     "promptEn": "Online games are very popular, and playing [online games] too long can hurt eyesight.",
     "promptVi": "Thay cụm lặp [online games] bằng đại từ đúng:",
-    "options": ["them", "it", "this", "one"],
+    "options": ["them", "it", "this", "that"],
     "correctIndex": 0,
     "fullSentenceEn": "Online games are very popular, and playing them too long can hurt eyesight.",
-    "explainVi": "“online games” là số nhiều nên dùng đại từ “them” để thay thế."
+    "explainVi": "“online games” là số nhiều nên dùng đại từ tân ngữ “them” để thay thế."
   },
   {
     "id": "w-rep-12",
@@ -291,7 +291,7 @@
     "topic": "Health",
     "promptEn": "Drinking sugary drinks is a bad habit, and breaking this [bad habit] improves health.",
     "promptVi": "Thay cụm lặp [bad habit] bằng từ ngắn gọn hơn:",
-    "options": ["behavior", "school", "book", "meal"],
+    "options": ["behavior", "treatment", "nutrition", "disease"],
     "correctIndex": 0,
     "fullSentenceEn": "Drinking sugary drinks is a bad habit, and breaking this behavior improves health.",
     "explainVi": "“this behavior” (hành vi này) giúp tránh lặp nguyên cụm “bad habit”."
@@ -302,10 +302,10 @@
     "topic": "Transport",
     "promptEn": "Public transport should be cheap so that more people use [public transport].",
     "promptVi": "Thay cụm lặp [public transport] cho tự nhiên:",
-    "options": ["it", "they", "him", "these"],
+    "options": ["it", "them", "they", "these"],
     "correctIndex": 0,
     "fullSentenceEn": "Public transport should be cheap so that more people use it.",
-    "explainVi": "“public transport” là danh từ không đếm được nên thay bằng “it”."
+    "explainVi": "“public transport” là danh từ không đếm được nên thay bằng đại từ tân ngữ “it”."
   },
   {
     "id": "w-rep-14",
@@ -313,7 +313,7 @@
     "topic": "Work",
     "promptEn": "Some jobs require strong teamwork, while other [jobs] can be done alone.",
     "promptVi": "Thay từ lặp [jobs] bằng từ gần nghĩa nhất:",
-    "options": ["roles", "rooms", "ages", "names"],
+    "options": ["roles", "salaries", "offices", "degrees"],
     "correctIndex": 0,
     "fullSentenceEn": "Some jobs require strong teamwork, while other roles can be done alone.",
     "explainVi": "“roles” (vị trí/vai trò công việc) thay thế tự nhiên cho “jobs”."
@@ -324,174 +324,174 @@
     "topic": "Education",
     "promptEn": "Libraries provide quiet rooms, which makes [libraries] great places to study.",
     "promptVi": "Thay từ lặp [libraries] bằng đại từ đúng:",
-    "options": ["them", "it", "us", "him"],
+    "options": ["them", "it", "they", "their"],
     "correctIndex": 0,
     "fullSentenceEn": "Libraries provide quiet rooms, which makes them great places to study.",
-    "explainVi": "“libraries” là số nhiều nên dùng “them” sau động từ “makes”."
+    "explainVi": "“libraries” là số nhiều nên dùng đại từ tân ngữ “them” sau động từ “makes”."
   },
   {
     "id": "w-bld-01",
     "mode": "sentence_build",
     "topic": "Education",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Học online giúp học sinh tiết kiệm nhiều thời gian.",
-    "chunks": ["Online learning", "helps students", "save", "a lot of time."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "Online learning helps students save a lot of time.",
-    "explainVi": "Cấu trúc chuẩn: Chủ ngữ + helps + ai đó + động từ nguyên mẫu."
+    "promptVi": "Mặc dù học online giúp học sinh tiết kiệm nhiều thời gian, nhiều bạn vẫn thích học trên lớp hơn.",
+    "chunks": ["Although online learning", "saves students", "a lot of time,", "many of them", "still prefer", "studying in classrooms."],
+    "correctOrder": [0, 1, 2, 3, 4, 5],
+    "fullSentenceEn": "Although online learning saves students a lot of time, many of them still prefer studying in classrooms.",
+    "explainVi": "Dùng mệnh đề nhượng bộ “Although” (không kèm “but”) và “prefer + V-ing” để diễn đạt ý đối lập mạch lạc (band 5.5–6.0)."
   },
   {
     "id": "w-bld-02",
     "mode": "sentence_build",
     "topic": "Environment",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Chúng ta nên dùng túi vải để giảm rác thải nhựa.",
-    "chunks": ["We should", "use cloth bags", "to reduce", "plastic waste."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "We should use cloth bags to reduce plastic waste.",
-    "explainVi": "Dùng “to reduce” để nói rõ mục đích ngay sau hành động chính."
+    "promptVi": "Túi nhựa dùng một lần nên bị chính phủ cấm để ô nhiễm có thể được giảm bớt.",
+    "chunks": ["Single-use plastic bags", "should be banned", "by governments", "so that pollution", "can be reduced."],
+    "correctOrder": [0, 1, 2, 3, 4],
+    "fullSentenceEn": "Single-use plastic bags should be banned by governments so that pollution can be reduced.",
+    "explainVi": "Kết hợp câu bị động khuyết thiếu “should be + V3” với mệnh đề mục đích “so that + S + can be + V3” giúp câu mang tính học thuật hơn."
   },
   {
     "id": "w-bld-03",
     "mode": "sentence_build",
     "topic": "Health",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Mặc dù trời mưa, nhiều người vẫn chạy bộ buổi sáng.",
-    "chunks": ["Although", "it is raining,", "many people", "still jog", "in the morning."],
-    "correctOrder": [0, 1, 2, 3, 4],
-    "fullSentenceEn": "Although it is raining, many people still jog in the morning.",
-    "explainVi": "Có “Although” ở đầu câu thì không thêm “but” ở vế sau."
+    "promptVi": "Những người tập thể dục mỗi sáng thường có nhiều năng lượng hơn và cảm thấy ít căng thẳng hơn.",
+    "chunks": ["People who exercise", "every single morning", "tend to have", "more energy", "and feel", "less stressed overall."],
+    "correctOrder": [0, 1, 2, 3, 4, 5],
+    "fullSentenceEn": "People who exercise every single morning tend to have more energy and feel less stressed overall.",
+    "explainVi": "Dùng mệnh đề quan hệ “who exercise...” để mở rộng chủ ngữ và “tend to + V” để nêu xu hướng tự nhiên."
   },
   {
     "id": "w-bld-04",
     "mode": "sentence_build",
     "topic": "Technology",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Dùng điện thoại quá khuya có thể gây ra giấc ngủ kém.",
-    "chunks": ["Using phones", "too late", "can lead to", "poor sleep."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "Using phones too late can lead to poor sleep.",
-    "explainVi": "Dùng V-ing (“Using phones”) làm chủ ngữ và “lead to” (dẫn đến) + danh từ."
+    "promptVi": "Dùng điện thoại thông minh khuya có thể gây ra giấc ngủ kém, điều này ảnh hưởng tiêu cực đến sự tập trung của học sinh.",
+    "chunks": ["Using smartphones", "late at night", "can cause poor sleep,", "which negatively affects", "students' concentration."],
+    "correctOrder": [0, 1, 2, 3, 4],
+    "fullSentenceEn": "Using smartphones late at night can cause poor sleep, which negatively affects students' concentration.",
+    "explainVi": "Mệnh đề quan hệ “, which + V” thay cho cả mệnh đề phía trước là cấu trúc ăn điểm rõ rệt trong tiêu chí Ngữ pháp IELTS Task 2."
   },
   {
     "id": "w-bld-05",
     "mode": "sentence_build",
     "topic": "Transport",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Đi xe buýt giúp giảm kẹt xe ở các thành phố lớn.",
-    "chunks": ["Taking the bus", "reduces", "traffic jams", "in big cities."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "Taking the bus reduces traffic jams in big cities.",
-    "explainVi": "Chủ ngữ là cụm V-ing (“Taking the bus”) nên động từ thêm “-s” (“reduces”)."
+    "promptVi": "Nếu giao thông công cộng có giá phải chăng hơn, ít người đi làm sẽ lái xe riêng đi làm hơn.",
+    "chunks": ["If public transport", "were made", "more affordable,", "fewer commuters", "would drive private cars", "to work."],
+    "correctOrder": [0, 1, 2, 3, 4, 5],
+    "fullSentenceEn": "If public transport were made more affordable, fewer commuters would drive private cars to work.",
+    "explainVi": "Câu điều kiện loại 2 (“If ... were + V3, ... would + V”) giúp nêu giả định giải pháp thuyết phục trong bài viết."
   },
   {
     "id": "w-bld-06",
     "mode": "sentence_build",
     "topic": "Work",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Một công việc làm thêm dạy thanh thiếu niên cách quản lý tiền.",
-    "chunks": ["A part-time job", "teaches teenagers", "how to", "manage money."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "A part-time job teaches teenagers how to manage money.",
-    "explainVi": "Cấu trúc “teach someone how to + V” rất hay dùng trong bài viết về kỹ năng."
+    "promptVi": "Làm thêm không chỉ dạy thanh thiếu niên về tiền bạc mà còn xây dựng sự tự tin cho sự nghiệp tương lai của họ.",
+    "chunks": ["Working part-time", "not only teaches", "teenagers about money", "but also builds", "confidence for", "their future careers."],
+    "correctOrder": [0, 1, 2, 3, 4, 5],
+    "fullSentenceEn": "Working part-time not only teaches teenagers about money but also builds confidence for their future careers.",
+    "explainVi": "Cấu trúc song song “not only + V ... but also + V” (cả hai đều chia số ít theo chủ ngữ V-ing) giúp nối hai lợi ích chặt chẽ."
   },
   {
     "id": "w-bld-07",
     "mode": "sentence_build",
     "topic": "Family",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Bữa tối gia đình là thời điểm tuyệt vời để chia sẻ câu chuyện hằng ngày.",
-    "chunks": ["Family dinners", "are a great time", "to share", "daily stories."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "Family dinners are a great time to share daily stories.",
-    "explainVi": "Chủ ngữ số nhiều “Family dinners” đi với động từ “are”."
+    "promptVi": "Trong khi các bậc phụ huynh bận rộn thường làm việc nhiều giờ, ăn tối cùng gia đình giúp củng cố mối quan hệ gắn bó.",
+    "chunks": ["While busy parents", "often work long hours,", "having family dinners", "helps strengthen", "their close relationships."],
+    "correctOrder": [0, 1, 2, 3, 4],
+    "fullSentenceEn": "While busy parents often work long hours, having family dinners helps strengthen their close relationships.",
+    "explainVi": "Dùng “While” ở đầu câu để nêu bối cảnh đối lập, kết hợp chủ ngữ V-ing “having family dinners” đi với động từ chia số ít “helps”."
   },
   {
     "id": "w-bld-08",
     "mode": "sentence_build",
     "topic": "Education",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Nhiều trường học hiện nay cho phép học sinh làm bài tập theo nhóm.",
-    "chunks": ["Many schools", "now allow", "students to work", "in groups."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "Many schools now allow students to work in groups.",
-    "explainVi": "Nhớ dùng “allow + ai đó + to V” (không bỏ chữ “to”)."
+    "promptVi": "Rõ ràng là các dự án nhóm cho phép học sinh chia sẻ ý tưởng sáng tạo và phát triển kỹ năng làm việc nhóm tốt hơn.",
+    "chunks": ["It is clear that", "group projects allow", "students to share", "creative ideas", "and develop", "better teamwork skills."],
+    "correctOrder": [0, 1, 2, 3, 4, 5],
+    "fullSentenceEn": "It is clear that group projects allow students to share creative ideas and develop better teamwork skills.",
+    "explainVi": "Mở đầu bằng “It is clear that...” kết hợp “allow + O + to V” và hai động từ song song “share ... and develop...”."
   },
   {
     "id": "w-bld-09",
     "mode": "sentence_build",
     "topic": "Environment",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Trồng thêm cây là một cách dễ dàng để làm sạch không khí.",
-    "chunks": ["Planting more trees", "is an easy way", "to clean", "the air."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "Planting more trees is an easy way to clean the air.",
-    "explainVi": "Cụm “an easy way to + V” (một cách dễ dàng để làm gì) rất dễ áp dụng."
+    "promptVi": "Trồng thêm cây xanh ở các thành phố đông đúc là một cách hiệu quả để hấp thụ khí carbon và làm mát đường phố.",
+    "chunks": ["Planting more trees", "in crowded cities", "is an effective way", "to absorb carbon", "and cool the streets."],
+    "correctOrder": [0, 1, 2, 3, 4],
+    "fullSentenceEn": "Planting more trees in crowded cities is an effective way to absorb carbon and cool the streets.",
+    "explainVi": "Cụm “an effective way to + V1 and V2” cho phép gộp hai kết quả tự nhiên sau một động từ nguyên mẫu có “to”."
   },
   {
     "id": "w-bld-10",
     "mode": "sentence_build",
     "topic": "Health",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Ăn ít đồ ngọt hơn sẽ bảo vệ răng và cân nặng của bạn.",
-    "chunks": ["Eating less sugar", "will protect", "your teeth", "and your weight."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "Eating less sugar will protect your teeth and your weight.",
-    "explainVi": "Dùng “Eating less sugar” làm chủ ngữ giúp câu gọn và tự nhiên hơn."
+    "promptVi": "Vì sự gia tăng của đồ uống nhiều đường, ngày càng nhiều người trẻ có khả năng đối mặt với các vấn đề sức khỏe nghiêm trọng.",
+    "chunks": ["Because of the rise", "in sugary drinks,", "more young people", "are likely to", "face serious", "health problems."],
+    "correctOrder": [0, 1, 2, 3, 4, 5],
+    "fullSentenceEn": "Because of the rise in sugary drinks, more young people are likely to face serious health problems.",
+    "explainVi": "Lưu ý “Because of” đi với cụm danh từ (“the rise in...”), khác với “Because” đi với mệnh đề; “be likely to” diễn đạt khả năng khách quan."
   },
   {
     "id": "w-bld-11",
     "mode": "sentence_build",
     "topic": "Culture",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Đi du lịch giúp người trẻ hiểu thêm về các nền văn hóa khác nhau.",
-    "chunks": ["Traveling helps", "young people", "understand", "different cultures."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "Traveling helps young people understand different cultures.",
-    "explainVi": "Sau “helps + ai đó” có thể dùng thẳng động từ nguyên mẫu “understand”."
+    "promptVi": "Đi du lịch đến những quốc gia mới mang lại cho người trẻ cơ hội tìm hiểu về những truyền thống khác với truyền thống của họ.",
+    "chunks": ["Traveling to new countries", "gives young people", "a chance to learn", "about traditions", "that differ from theirs."],
+    "correctOrder": [0, 1, 2, 3, 4],
+    "fullSentenceEn": "Traveling to new countries gives young people a chance to learn about traditions that differ from theirs.",
+    "explainVi": "Dùng mệnh đề quan hệ “traditions that differ from theirs” để làm rõ danh từ và tránh lặp lại từ “traditions”."
   },
   {
     "id": "w-bld-12",
     "mode": "sentence_build",
     "topic": "Technology",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Điều quan trọng là phải cân bằng giữa thời gian dùng màn hình và hoạt động ngoài trời.",
-    "chunks": ["It is important", "to balance", "screen time", "and outdoor play."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "It is important to balance screen time and outdoor play.",
-    "explainVi": "Mở đầu bằng “It is important to + V” rõ ràng, đúng ngữ pháp."
+    "promptVi": "Điều thiết yếu là trẻ nhỏ phải cân bằng thời gian dùng màn hình với các hoạt động ngoài trời giúp chúng năng động.",
+    "chunks": ["It is essential", "for young children", "to balance screen time", "with outdoor activities", "that keep them active."],
+    "correctOrder": [0, 1, 2, 3, 4],
+    "fullSentenceEn": "It is essential for young children to balance screen time with outdoor activities that keep them active.",
+    "explainVi": "Cấu trúc “It is essential for + O + to V” kết hợp “balance A with B” và mệnh đề quan hệ “that keep them active”."
   },
   {
     "id": "w-bld-13",
     "mode": "sentence_build",
     "topic": "Education",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Đọc sách mỗi ngày cải thiện cả từ vựng lẫn khả năng tập trung.",
-    "chunks": ["Reading daily", "improves both", "vocabulary", "and focus."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "Reading daily improves both vocabulary and focus.",
-    "explainVi": "Cặp “both A and B” giúp liệt kê hai lợi ích gọn gàng trong 1 câu."
+    "promptVi": "Những học sinh đọc sách mỗi ngày thường cải thiện cả vốn từ vựng lẫn độ chính xác khi viết.",
+    "chunks": ["Students who read", "books every day", "usually improve", "both their vocabulary", "and their", "writing accuracy."],
+    "correctOrder": [0, 1, 2, 3, 4, 5],
+    "fullSentenceEn": "Students who read books every day usually improve both their vocabulary and their writing accuracy.",
+    "explainVi": "Kết hợp mệnh đề quan hệ “who read...” với cặp liên từ “both ... and ...” giúp câu nêu rõ đối tượng và hai kết quả song song."
   },
   {
     "id": "w-bld-14",
     "mode": "sentence_build",
     "topic": "Environment",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Tắt đèn khi ra khỏi phòng giúp tiết kiệm điện.",
-    "chunks": ["Turning off lights", "when leaving", "a room", "saves electricity."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "Turning off lights when leaving a room saves electricity.",
-    "explainVi": "Chủ ngữ “Turning off lights...” là số ít nên động từ chia “saves”."
+    "promptVi": "Năng lượng có thể được tiết kiệm hiệu quả khi các hộ gia đình tắt đèn và rút phích cắm các thiết bị không sử dụng.",
+    "chunks": ["Energy can be saved", "effectively when households", "turn off lights", "and unplug devices", "they are not using."],
+    "correctOrder": [0, 1, 2, 3, 4],
+    "fullSentenceEn": "Energy can be saved effectively when households turn off lights and unplug devices they are not using.",
+    "explainVi": "Dùng câu bị động “can be saved” kèm mệnh đề thời gian “when...” và mệnh đề quan hệ rút gọn “devices (that) they are not using”."
   },
   {
     "id": "w-bld-15",
     "mode": "sentence_build",
     "topic": "Summary",
     "promptEn": "Sắp xếp thành câu hoàn chỉnh:",
-    "promptVi": "Chính phủ và công dân nên cùng nhau hành động để bảo vệ thiên nhiên.",
-    "chunks": ["Governments and citizens", "should act together", "to protect", "nature."],
-    "correctOrder": [0, 1, 2, 3],
-    "fullSentenceEn": "Governments and citizens should act together to protect nature.",
-    "explainVi": "Dạng câu chốt bài rõ ý, dùng “should act together to + V”."
+    "promptVi": "Tóm lại, cả chính phủ và cộng đồng địa phương phải phối hợp với nhau để môi trường sống tự nhiên được bảo vệ.",
+    "chunks": ["In conclusion,", "both governments", "and local communities", "must work together", "so that natural habitats", "are protected."],
+    "correctOrder": [0, 1, 2, 3, 4, 5],
+    "fullSentenceEn": "In conclusion, both governments and local communities must work together so that natural habitats are protected.",
+    "explainVi": "Câu kết bài chuẩn Task 2 kết hợp “In conclusion,”, cặp “both A and B” và mệnh đề mục đích bị động “so that ... are protected”."
   }
 ]

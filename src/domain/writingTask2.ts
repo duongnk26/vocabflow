@@ -36,6 +36,8 @@ export interface WritingBuildQuestion {
 
 export interface WritingChoiceQuestion {
   item: WritingChoiceItem;
+  shuffledOptions: string[];
+  correctIndex: number;
 }
 
 export type WritingQuestion = WritingChoiceQuestion | WritingBuildQuestion;
@@ -91,11 +93,36 @@ export function buildShuffledChunkIndices(
   return shuffled;
 }
 
+const PROPER_NOUN_KEEP_UPPER = new Set(['I', 'IELTS', 'English', 'Vietnam', 'Vietnamese']);
+
+export function formatChunkForDisplay(chunk: string): string {
+  const trimmed = chunk.trim().replace(/\.+$/, '');
+  if (!trimmed || !/^[A-Z]/.test(trimmed)) return trimmed;
+  const firstWord = trimmed.split(/\s+/)[0].replace(/[,;:!?]+$/, '');
+  if (PROPER_NOUN_KEEP_UPPER.has(firstWord) || /^[A-Z]{2,}$/.test(firstWord)) {
+    return trimmed;
+  }
+  return trimmed[0].toLowerCase() + trimmed.slice(1);
+}
+
+export function buildShuffledChoiceQuestion(
+  item: WritingChoiceItem,
+  rng: () => number = Math.random
+): WritingChoiceQuestion {
+  const indices = item.options.map((_, idx) => idx);
+  const order = seededShuffle(indices, rng);
+  return {
+    item,
+    shuffledOptions: order.map((idx) => item.options[idx]),
+    correctIndex: order.indexOf(item.correctIndex)
+  };
+}
+
 function toQuestion(item: WritingItem, rng: () => number = Math.random): WritingQuestion {
   if (item.mode === 'sentence_build') {
     return { item, shuffledChunkIndices: buildShuffledChunkIndices(item, rng) };
   }
-  return { item };
+  return buildShuffledChoiceQuestion(item, rng);
 }
 
 export function buildWritingSession(params: {
@@ -118,8 +145,11 @@ export function buildWritingRetrySession(
   return missedItems.map((item) => toQuestion(item, rng));
 }
 
-export function evaluateWritingChoice(item: WritingChoiceItem, selectedIndex: number): boolean {
-  return selectedIndex === item.correctIndex;
+export function evaluateWritingChoice(
+  target: Pick<WritingChoiceItem, 'correctIndex'>,
+  selectedIndex: number
+): boolean {
+  return selectedIndex === target.correctIndex;
 }
 
 export function evaluateSentenceBuild(item: WritingBuildItem, pickedIndices: readonly number[]): boolean {
