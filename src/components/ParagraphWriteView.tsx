@@ -275,7 +275,11 @@ export function ParagraphWriteView({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const scrolledPast = !entry.isIntersecting && root.scrollTop > 80;
+        const scrolledPast =
+          !entry.isIntersecting &&
+          (entry.rootBounds
+            ? entry.boundingClientRect.bottom <= entry.rootBounds.top + 1
+            : root.scrollTop > 80);
         setShowStickyRef(scrolledPast);
         if (!scrolledPast) setStickyRefExpanded(false);
       },
@@ -295,7 +299,9 @@ export function ParagraphWriteView({
     setShowPrevDraft(false);
     setShowOfflineDetails(false);
     setIsDirtyAfterCheck(false);
+    setShowStickyRef(false);
     setStickyRefExpanded(false);
+    scrollContainerRef.current?.scrollTo({ top: 0 });
     setRevisingFrom(null);
     setTimerSec(SOFT_TIMER_SEC);
     setTimerRunning(false);
@@ -546,13 +552,10 @@ export function ParagraphWriteView({
   const canAnalyze = liveWordCount >= MIN_PARAGRAPH_ANALYZE_WORDS;
 
   return (
-    <div
-      ref={scrollContainerRef}
-      className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-8 space-y-3"
-    >
-      {/* Sticky Mini-Reference Bar when prompt card scrolls away */}
+    <div className="relative flex-1 flex flex-col min-h-0">
+      {/* Floating Mini-Reference Bar when prompt card scrolls away */}
       {showStickyRef && (
-        <div className="sticky top-0 z-20 -mx-4 px-4 py-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2">
+        <div className="absolute top-0 inset-x-0 z-20 px-4 py-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[11px] font-bold tabular-nums min-w-0">
               <span
@@ -638,6 +641,11 @@ export function ParagraphWriteView({
           )}
         </div>
       )}
+
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-8 space-y-3"
+      >
       {/* Compact Single-Row Toolbar */}
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
@@ -1273,7 +1281,7 @@ export function ParagraphWriteView({
       {analysis && (
         <section
           ref={analysisSectionRef}
-          className="rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-3 shadow-sm scroll-mt-3"
+          className="rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-3 shadow-sm scroll-mt-14"
         >
           {isDirtyAfterCheck && (
             <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 px-3 py-2 flex items-center justify-between gap-2 text-[11px] font-bold text-amber-800 dark:text-amber-200">
@@ -1380,7 +1388,7 @@ export function ParagraphWriteView({
 
           {/* Prominent AI Examiner Grading Card / CTA */}
           {aiFeedback ? (
-            <div ref={aiFeedbackRef} className="scroll-mt-3">
+            <div ref={aiFeedbackRef} className="scroll-mt-14">
               <WritingFeedbackCard
                 feedback={aiFeedback}
                 taskType={currentItem.taskType}
@@ -1536,6 +1544,8 @@ export function ParagraphWriteView({
           </div>
         </section>
       )}
+
+      </div>
 
       <ParagraphPromptPickerDialog
         open={showPromptPicker}
