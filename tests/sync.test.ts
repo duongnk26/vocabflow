@@ -1,18 +1,29 @@
-import { describe, expect, it } from 'vitest';
+import 'fake-indexeddb/auto';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   mergeCardProgress,
   mergeCustomCard,
   mergeCustomDeck,
   mergePracticeSessions,
   mergeReviewLogs,
-  mergeUserProfile
+  mergeUserProfile,
+  sanitizeCardProgress,
+  toNullableInt,
+  toSafeInt
 } from '../server/syncLogic';
+import { sanitizeCustomDeck } from '../src/domain/customDecks';
+import { VocabFlowDB } from '../src/storage/db';
+import { SyncEngine } from '../src/storage/syncEngine';
 import type {
   CardProgress,
   CustomDeck,
   PracticeSessionLog,
   ReviewLog,
-  UserCustomCard
+  SyncMetaRecord,
+  SyncPayload,
+  SyncResponse,
+  UserCustomCard,
+  UserProfileRecord
 } from '../src/types/vocab';
 
 describe('Cloud sync conflict resolution', () => {
@@ -314,5 +325,425 @@ describe('Cloud sync conflict resolution', () => {
       }
     );
     expect(profileMerged.stats.lastComboBonusDate).toBe('2026-12-31');
+  });
+});
+
+describe('Integer/bigint sanitization helpers', () => {
+  it('coerces float, string, NaN, null, boolean, and out-of-range values safely', () => {
+    expect(toSafeInt(1798247255572.96, 100)).toBe(1798247255573);
+    expect(toSafeInt('42.7', 0)).toBe(43);
+    expect(toSafeInt(Number.NaN, 99.6)).toBe(100);
+    expect(toSafeInt(null, 5)).toBe(5);
+    expect(toSafeInt(undefined, 5)).toBe(5);
+    expect(toSafeInt('', 5)).toBe(5);
+    expect(toSafeInt(true, 5)).toBe(5);
+    expect(toSafeInt(10, 0, 1, 4)).toBe(4);
+    expect(toSafeInt(-3, 0, 0)).toBe(0);
+
+    expect(toNullableInt(1798247255572.4, 0)).toBe(1798247255572);
+    expect(toNullableInt(null, 0)).toBeNull();
+    expect(toNullableInt(undefined, 0)).toBeNull();
+    expect(toNullableInt('', 0)).toBeNull();
+    expect(toNullableInt(false, 0)).toBeNull();
+    expect(toNullableInt(Number.POSITIVE_INFINITY, 0)).toBeNull();
+  });
+
+  it('sanitizes the exact production poison cardProgress payload with decimal nextReview', () => {
+    const clean = sanitizeCardProgress(
+      {
+        cardId: 'ox3k:abstract',
+        repetitions: 3.2,
+        interval: 11.374646400000005,
+        easeFactor: 2.05,
+        nextReview: 1798247255572.96,
+        isNew: false,
+        lastReviewed: 1797264486124.6,
+        updatedAt: 1798735236845.2,
+        stepIndex: 1.8,
+        lapses: 0.4,
+        resetAt: 1798735200000.9
+      },
+      1798735999000
+    );
+
+    expect(clean.cardId).toBe('ox3k:abstract');
+    expect(clean.repetitions).toBe(3);
+    expect(clean.interval).toBeCloseTo(11.374646400000005);
+    expect(clean.nextReview).toBe(1798247255573);
+    expect(Number.isInteger(clean.nextReview)).toBe(true);
+    expect(clean.lastReviewed).toBe(1797264486125);
+    expect(clean.updatedAt).toBe(1798735236845);
+    expect(clean.stepIndex).toBe(2);
+    expect(clean.lapses).toBe(0);
+    expect(clean.resetAt).toBe(1798735200001);
+
+    // Explicit 0 stays 0 (valid bigint)
+    const zeroNext = sanitizeCardProgress({ cardId: 'ox3k:zero', nextReview: 0, isNew: true }, 5000);
+    expect(zeroNext.nextReview).toBe(0);
+  });
+
+  it('rounds float timestamps in sanitizeCustomDeck', () => {
+    const deck = sanitizeCustomDeck(
+      {
+        id: 'deck:float-test',
+        name: 'Float Test',
+        createdAt: 1798000000000.7,
+        updatedAt: 1798000005000.3
+      },
+      1798000009000.9
+    );
+    expect(deck?.createdAt).toBe(1798000000001);
+    expect(deck?.updatedAt).toBe(1798000005000);
+  });
+});
+
+describe('SyncEngine hardening & race condition regression tests', () => {
+  const createdDbs: VocabFlowDB[] = [];
+
+  async function makeTestDb(suffix: string): Promise<VocabFlowDB> {
+    const testDb = new VocabFlowDB(`VocabFlowDB_sync_test_${suffix}_${Math.random().toString(36).slice(2, 7)}`);
+    await testDb.delete();
+    await testDb.open();
+    createdDbs.push(testDb);
+    return testDb;
+  }
+
+  function baseProfile(updatedAt: number, accent: 'en-US' | 'en-GB' = 'en-US'): UserProfileRecord {
+    return {
+      key: 'profile',
+      stats: {
+        streak: 5,
+        lastStudyDate: '2026-12-30',
+        todayDate: '2026-12-30',
+        todayNewStudied: 2,
+        todayReviewedCount: 5
+      },
+      settings: {
+        accent,
+        autoPlay: false,
+        dailyNewLimit: 15,
+        theme: 'system'
+      },
+      updatedAt
+    };
+  }
+
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    while (createdDbs.length > 0) {
+      const db = createdDbs.pop()!;
+      await db.delete();
+      db.close();
+    }
+  });
+
+  it('rounds legacy float nextReview before POST /api/sync and self-heals IndexedDB after sync', async () => {
+    const testDb = await makeTestDb('selfheal');
+    const engine = new SyncEngine(testDb);
+
+    await testDb.cardProgress.put({
+      cardId: 'ox3k:abstract',
+      repetitions: 3,
+      interval: 11.374646400000005,
+      easeFactor: 2.05,
+      nextReview: 1798247255572.96,
+      isNew: false,
+      lastReviewed: 1797264486124,
+      updatedAt: 1798735236845,
+      state: 'review'
+    });
+    await testDb.meta.put(baseProfile(1000));
+    await testDb.meta.put({
+      key: 'sync',
+      lastSyncedAt: null,
+      userId: 'u1',
+      pendingProgressIds: ['ox3k:abstract'],
+      pendingCustomCardIds: [],
+      pendingReviewLogIds: [],
+      profileDirty: true,
+      lastError: 'old error'
+    });
+
+    const sentPayloads: SyncPayload[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        sentPayloads.push(JSON.parse(String(init?.body)) as SyncPayload);
+        const resp: SyncResponse = {
+          serverTime: 2000000,
+          profile: null,
+          progress: [],
+          customCards: [],
+          customDecks: [],
+          reviewLogs: [],
+          practiceSessions: []
+        };
+        return new Response(JSON.stringify(resp), { status: 200 });
+      })
+    );
+
+    const outcome = await engine.syncNow('u1', 'delta');
+    engine.cancelScheduled();
+
+    expect(outcome.ok).toBe(true);
+    expect(outcome.pulledRemoteChanges).toBe(false);
+    expect(sentPayloads[0]?.progress[0].nextReview).toBe(1798247255573);
+    expect(Number.isInteger(sentPayloads[0]?.progress[0].nextReview)).toBe(true);
+
+    const healed = await testDb.cardProgress.get('ox3k:abstract');
+    expect(healed?.nextReview).toBe(1798247255573);
+    expect(Number.isInteger(healed?.nextReview)).toBe(true);
+  });
+
+  it('preserves pending edits made while fetch is in flight', async () => {
+    const testDb = await makeTestDb('race');
+    const engine = new SyncEngine(testDb);
+
+    await testDb.cardProgress.put({
+      cardId: 'cardA',
+      repetitions: 1,
+      interval: 1,
+      easeFactor: 2.5,
+      nextReview: 10000,
+      isNew: false,
+      lastReviewed: 1000,
+      updatedAt: 1000,
+      state: 'review'
+    });
+    await testDb.meta.put(baseProfile(1000));
+    await testDb.meta.put({
+      key: 'sync',
+      lastSyncedAt: 500,
+      userId: 'u1',
+      pendingProgressIds: ['cardA'],
+      pendingCustomCardIds: [],
+      pendingReviewLogIds: [],
+      profileDirty: true,
+      lastError: null
+    });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        // Simulate user editing cardA again, reviewing cardB, adding a reviewLog, and updating profile during in-flight fetch
+        await testDb.cardProgress.put({
+          cardId: 'cardA',
+          repetitions: 2,
+          interval: 4,
+          easeFactor: 2.5,
+          nextReview: 50000,
+          isNew: false,
+          lastReviewed: 2000,
+          updatedAt: 2000,
+          state: 'review'
+        });
+        await testDb.cardProgress.put({
+          cardId: 'cardB',
+          repetitions: 1,
+          interval: 1,
+          easeFactor: 2.5,
+          nextReview: 20000,
+          isNew: false,
+          lastReviewed: 2100,
+          updatedAt: 2100,
+          state: 'review'
+        });
+        await testDb.reviewLogs.put({
+          id: 'rl_new',
+          cardId: 'cardB',
+          rating: 3,
+          intervalAfter: 1,
+          easeAfter: 2.5,
+          reviewedAt: 2100
+        });
+        await testDb.meta.put(baseProfile(2200, 'en-GB'));
+        await testDb.meta.put({
+          key: 'sync',
+          lastSyncedAt: 500,
+          userId: 'u1',
+          pendingProgressIds: ['cardA', 'cardB'],
+          pendingCustomCardIds: [],
+          pendingReviewLogIds: ['rl_new'],
+          profileDirty: true,
+          lastError: null
+        });
+
+        const resp: SyncResponse = {
+          serverTime: 1500,
+          profile: null,
+          progress: [],
+          customCards: [],
+          customDecks: [],
+          reviewLogs: [],
+          practiceSessions: []
+        };
+        return new Response(JSON.stringify(resp), { status: 200 });
+      })
+    );
+
+    const outcome = await engine.syncNow('u1', 'delta');
+    engine.cancelScheduled();
+
+    expect(outcome.ok).toBe(true);
+    const metaAfter = (await testDb.meta.get('sync')) as SyncMetaRecord;
+    expect(metaAfter.pendingProgressIds.sort()).toEqual(['cardA', 'cardB']);
+    expect(metaAfter.pendingReviewLogIds).toEqual(['rl_new']);
+    expect(metaAfter.profileDirty).toBe(true);
+    expect(metaAfter.lastError).toBeNull();
+  });
+
+  it('preserves pending IDs added during a failing fetch in recordSyncError', async () => {
+    const testDb = await makeTestDb('errpreserve');
+    const engine = new SyncEngine(testDb);
+
+    await testDb.meta.put(baseProfile(1000));
+    await testDb.meta.put({
+      key: 'sync',
+      lastSyncedAt: 500,
+      userId: 'u1',
+      pendingProgressIds: ['cardA'],
+      pendingCustomCardIds: [],
+      pendingReviewLogIds: [],
+      profileDirty: false,
+      lastError: null
+    });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        await testDb.meta.put({
+          key: 'sync',
+          lastSyncedAt: 500,
+          userId: 'u1',
+          pendingProgressIds: ['cardA', 'cardNewDuringError'],
+          pendingCustomCardIds: [],
+          pendingReviewLogIds: [],
+          profileDirty: true,
+          lastError: null
+        });
+        return new Response(JSON.stringify({ error: 'Sync failed on server.' }), { status: 500 });
+      })
+    );
+
+    const outcome = await engine.syncNow('u1', 'delta');
+    engine.cancelScheduled();
+
+    expect(outcome.ok).toBe(false);
+    expect(outcome.error).toBe('Sync failed on server.');
+    const metaAfter = (await testDb.meta.get('sync')) as SyncMetaRecord;
+    expect(metaAfter.pendingProgressIds).toEqual(['cardA', 'cardNewDuringError']);
+    expect(metaAfter.profileDirty).toBe(true);
+    expect(metaAfter.lastError).toBe('Sync failed on server.');
+  });
+
+  it('queues concurrent syncNow calls instead of returning an error', async () => {
+    const testDb = await makeTestDb('queue');
+    const engine = new SyncEngine(testDb);
+
+    await testDb.meta.put(baseProfile(1000));
+    await testDb.meta.put({
+      key: 'sync',
+      lastSyncedAt: 500,
+      userId: 'u1',
+      pendingProgressIds: [],
+      pendingCustomCardIds: [],
+      pendingReviewLogIds: [],
+      profileDirty: false,
+      lastError: null
+    });
+
+    let calls = 0;
+    let releaseFirst!: () => void;
+    const firstBlocked = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        calls += 1;
+        if (calls === 1) {
+          await firstBlocked;
+        }
+        const resp: SyncResponse = {
+          serverTime: 1000 + calls,
+          profile: null,
+          progress: [],
+          customCards: [],
+          customDecks: [],
+          reviewLogs: [],
+          practiceSessions: []
+        };
+        return new Response(JSON.stringify(resp), { status: 200 });
+      })
+    );
+
+    const p1 = engine.syncNow('u1', 'delta');
+    const p2 = engine.syncNow('u1', 'delta');
+    releaseFirst();
+
+    const [r1, r2] = await Promise.all([p1, p2]);
+    engine.cancelScheduled();
+
+    expect(calls).toBe(2);
+    expect(r1.ok).toBe(true);
+    expect(r2.ok).toBe(true);
+    expect(r1.error).toBeUndefined();
+    expect(r2.error).toBeUndefined();
+  });
+
+  it('reports pulledRemoteChanges accurately when server returns new remote data', async () => {
+    const testDb = await makeTestDb('pulled');
+    const engine = new SyncEngine(testDb);
+
+    await testDb.meta.put(baseProfile(1000));
+    await testDb.meta.put({
+      key: 'sync',
+      lastSyncedAt: 500,
+      userId: 'u1',
+      pendingProgressIds: [],
+      pendingCustomCardIds: [],
+      pendingReviewLogIds: [],
+      profileDirty: false,
+      lastError: null
+    });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        const resp: SyncResponse = {
+          serverTime: 2000,
+          profile: null,
+          progress: [
+            {
+              cardId: 'ox3k:remote',
+              repetitions: 2,
+              interval: 5,
+              easeFactor: 2.5,
+              nextReview: 999999,
+              isNew: false,
+              lastReviewed: 1800,
+              updatedAt: 1800,
+              state: 'review'
+            }
+          ],
+          customCards: [],
+          customDecks: [],
+          reviewLogs: [],
+          practiceSessions: []
+        };
+        return new Response(JSON.stringify(resp), { status: 200 });
+      })
+    );
+
+    const outcome1 = await engine.syncNow('u1', 'delta');
+    expect(outcome1.ok).toBe(true);
+    expect(outcome1.pulledRemoteChanges).toBe(true);
+
+    // Repeating same server response reports no new changes
+    const outcome2 = await engine.syncNow('u1', 'delta');
+    engine.cancelScheduled();
+    expect(outcome2.ok).toBe(true);
+    expect(outcome2.pulledRemoteChanges).toBe(false);
   });
 });

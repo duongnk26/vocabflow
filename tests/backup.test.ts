@@ -246,4 +246,47 @@ describe('Backup export/import (v1 & v2 compatibility)', () => {
     freshDb.close();
     testDb.close();
   });
+
+  it('rounds decimal nextReview timestamps when parsing a v2 backup JSON', () => {
+    const v2Json = JSON.stringify({
+      app: 'VocabFlow',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      data: {
+        stats: {
+          streak: 3,
+          lastStudyDate: '2026-12-30',
+          todayDate: '2026-12-30',
+          todayNewStudied: 0,
+          todayReviewedCount: 0
+        },
+        settings: {
+          accent: 'en-US',
+          autoPlay: false,
+          dailyNewLimit: 15,
+          theme: 'system'
+        },
+        progress: [
+          {
+            cardId: 'ox3k:abstract',
+            repetitions: 3,
+            interval: 11.374646400000005,
+            easeFactor: 2.05,
+            nextReview: 1798247255572.96,
+            isNew: false,
+            lastReviewed: 1797264486124.4,
+            updatedAt: 1798735236845.8
+          }
+        ],
+        customCards: [],
+        reviewLogs: []
+      }
+    });
+
+    const parsed = parseBackupJSON(v2Json, STATIC_CATALOG, 1798735999000);
+    expect(parsed.progress[0].nextReview).toBe(1798247255573);
+    expect(Number.isInteger(parsed.progress[0].nextReview)).toBe(true);
+    expect(parsed.progress[0].lastReviewed).toBe(1797264486124);
+    expect(parsed.progress[0].updatedAt).toBe(1798735236846);
+  });
 });

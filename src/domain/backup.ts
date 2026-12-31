@@ -1,3 +1,4 @@
+import { sanitizeCardProgress, toSafeInt } from '../../server/syncLogic';
 import type { StaticCatalog } from '../data/catalogCore';
 import { getLoadedCatalog } from '../data/catalogLoader';
 import { migrateV1PayloadToV2 } from '../storage/migration';
@@ -7,6 +8,7 @@ import type {
   CustomDeck,
   LegacyV1State,
   PracticeSessionLog,
+  Rating,
   ReviewLog,
   UserCustomCard,
   UserSettings,
@@ -109,11 +111,17 @@ export function parseBackupJSON(
     const nonOverrideCustomCount = data.customCards.filter((c) => !c.isOverride && !c.isDeleted).length;
     const totalWordCount = catalog.allCards.length - deletedCatalogIds.size + nonOverrideCustomCount;
 
+    const normalizedProgress = data.progress
+      .filter((p): p is CardProgress => Boolean(p && p.cardId))
+      .map((p) => sanitizeCardProgress(p, now));
+
     const normalizedCustomCards = data.customCards.map((c) => {
       const lexical = sanitizeLexicalEnrichment(c);
       return {
         ...c,
-        ...lexical
+        ...lexical,
+        createdAt: toSafeInt(c.createdAt, now, 0),
+        updatedAt: toSafeInt(c.updatedAt, now, 0)
       };
     });
 
@@ -123,15 +131,38 @@ export function parseBackupJSON(
           .filter((d): d is CustomDeck => Boolean(d))
       : [];
 
+    const normalizedReviewLogs = Array.isArray(data.reviewLogs)
+      ? data.reviewLogs
+          .filter((l): l is ReviewLog => Boolean(l && l.id && l.cardId))
+          .map((l) => ({
+            ...l,
+            rating: toSafeInt(l.rating, 3, 1, 4) as Rating,
+            reviewedAt: toSafeInt(l.reviewedAt, now, 0)
+          }))
+      : [];
+
+    const normalizedPracticeSessions = Array.isArray(data.practiceSessions)
+      ? data.practiceSessions
+          .filter((s): s is PracticeSessionLog => Boolean(s && s.id))
+          .map((s) => ({
+            ...s,
+            totalItems: toSafeInt(s.totalItems, 0, 0),
+            correctItems: toSafeInt(s.correctItems, 0, 0),
+            accuracyPct: toSafeInt(s.accuracyPct, 0, 0, 100),
+            durationSec: toSafeInt(s.durationSec, 0, 0),
+            completedAt: toSafeInt(s.completedAt, now, 0)
+          }))
+      : [];
+
     return {
       version: 2,
       stats: data.stats,
       settings: data.settings,
-      progress: data.progress,
+      progress: normalizedProgress,
       customCards: normalizedCustomCards,
       customDecks: normalizedCustomDecks,
-      reviewLogs: Array.isArray(data.reviewLogs) ? data.reviewLogs : [],
-      practiceSessions: Array.isArray(data.practiceSessions) ? data.practiceSessions : [],
+      reviewLogs: normalizedReviewLogs,
+      practiceSessions: normalizedPracticeSessions,
       totalWordCount: Math.max(0, totalWordCount),
       exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : undefined
     };

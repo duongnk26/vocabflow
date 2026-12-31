@@ -455,4 +455,39 @@ describe('Zero-breakage v1 -> v2 migration', () => {
 
     v2Db.close();
   });
+
+  it('rounds decimal v1 nextReview timestamps to integers during migration', async () => {
+    const v1State: LegacyV1State = {
+      cards: [
+        {
+          id: 'v1_abstract',
+          deck: 'oxford3000',
+          word: 'abstract',
+          pos: 'adj',
+          ipa: '/ˈæbstrækt/',
+          meaning: 'trừu tượng',
+          tag: 'Oxford 3000: B2',
+          repetitions: 3,
+          interval: 11.374646400000005,
+          easeFactor: 2.05,
+          nextReview: 1798247255572.96,
+          isNew: false,
+          lastReviewed: 1797264486124,
+          createdAt: 100
+        }
+      ],
+      updatedAt: 1798735236845.4
+    };
+
+    await seedLegacyIndexedDB(v1State);
+    const v2Db = new VocabFlowDB('VocabFlowDB_v2_test');
+    await runMigrationIfNeeded(v2Db, STATIC_CATALOG, 1798735999000);
+
+    const prog = await v2Db.cardProgress.get('ox3k:abstract');
+    expect(prog?.nextReview).toBe(1798247255573);
+    expect(Number.isInteger(prog?.nextReview)).toBe(true);
+    expect(Number.isInteger(prog?.updatedAt)).toBe(true);
+
+    v2Db.close();
+  });
 });

@@ -170,7 +170,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
         }
       } else {
         setSyncError(res.error || null);
-        setSaveState(navigator.onLine ? 'saved_local' : 'offline_pending');
+        setSaveState(navigator.onLine ? 'error' : 'offline_pending');
       }
       return res;
     },
@@ -314,12 +314,15 @@ export function useVocabStore(showToast: (msg: string) => void) {
         setLastSyncedAt(res.serverTime ?? Date.now());
         setSyncError(null);
         setSaveState('synced');
+        if (res.pulledRemoteChanges) {
+          void refreshFromRepo();
+        }
       } else {
         setSyncError(res.error || null);
-        setSaveState(navigator.onLine ? 'saved_local' : 'offline_pending');
+        setSaveState(navigator.onLine ? 'error' : 'offline_pending');
       }
     });
-  }, []);
+  }, [refreshFromRepo]);
 
   // Derived hardcore streak evaluation
   const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;

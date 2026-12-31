@@ -145,10 +145,15 @@ export function sanitizeCustomDeck(
     ? Math.min(9999, Math.max(0, Math.round(rawReview)))
     : 100;
 
+  const safeFallback = Number.isFinite(fallbackNow) ? Math.round(fallbackNow) : 0;
   const createdAt =
-    typeof raw.createdAt === 'number' && Number.isFinite(raw.createdAt) ? raw.createdAt : fallbackNow;
+    typeof raw.createdAt === 'number' && Number.isFinite(raw.createdAt)
+      ? Math.round(raw.createdAt)
+      : safeFallback;
   const updatedAt =
-    typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt) ? raw.updatedAt : fallbackNow;
+    typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt)
+      ? Math.round(raw.updatedAt)
+      : safeFallback;
 
   return {
     id: raw.id,

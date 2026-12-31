@@ -1,3 +1,4 @@
+import { toNullableInt, toSafeInt } from '../../server/syncLogic';
 import { createCustomCardId, type StaticCatalog } from '../data/catalogCore';
 import { getLoadedCatalog } from '../data/catalogLoader';
 import { extractUnitNumber } from '../data/decks';
@@ -144,9 +145,7 @@ export function migrateV1PayloadToV2(
   catalog: StaticCatalog = getLoadedCatalog(),
   now: number = Date.now()
 ): V2MigrationBundle {
-  const baseUpdatedAt = Number.isFinite(Number(legacyState.updatedAt))
-    ? Number(legacyState.updatedAt)
-    : now;
+  const baseUpdatedAt = toSafeInt(legacyState.updatedAt, now, 0);
 
   const progressMap = new Map<string, CardProgress>();
   const customCardsMap = new Map<string, UserCustomCard>();
@@ -167,11 +166,8 @@ export function migrateV1PayloadToV2(
     if (!matched && isUntouchedLegacyPlaceholderCard(raw)) {
       return;
     }
-    const createdAt = Number.isFinite(Number(raw.createdAt)) ? Number(raw.createdAt) : baseUpdatedAt + idx;
-    const lastReviewed =
-      raw.lastReviewed != null && Number.isFinite(Number(raw.lastReviewed))
-        ? Number(raw.lastReviewed)
-        : null;
+    const createdAt = toSafeInt(raw.createdAt, baseUpdatedAt + idx, 0);
+    const lastReviewed = toNullableInt(raw.lastReviewed, 0);
     const cardUpdatedAt = Math.max(lastReviewed ?? 0, baseUpdatedAt);
 
     let targetCardId: string;
@@ -227,10 +223,10 @@ export function migrateV1PayloadToV2(
     if (hasCardProgress(raw)) {
       const progress: CardProgress = {
         cardId: targetCardId,
-        repetitions: Number.isFinite(Number(raw.repetitions)) ? Number(raw.repetitions) : 0,
+        repetitions: toSafeInt(raw.repetitions, 0, 0),
         interval: Number.isFinite(Number(raw.interval)) ? Number(raw.interval) : 0,
         easeFactor: Number.isFinite(Number(raw.easeFactor)) ? Math.max(1.3, Number(raw.easeFactor)) : 2.5,
-        nextReview: Number.isFinite(Number(raw.nextReview)) ? Number(raw.nextReview) : now,
+        nextReview: toSafeInt(raw.nextReview, now, 0),
         isNew: false,
         lastReviewed,
         updatedAt: cardUpdatedAt
@@ -265,7 +261,7 @@ export function migrateV1PayloadToV2(
   }
 
   const rawStats = legacyState.stats;
-  const streak = Math.max(0, Number(rawStats?.streak || 0));
+  const streak = toSafeInt(rawStats?.streak, 0, 0);
   const todayLocal = getLocalDateStr(new Date(now));
   const rawTodayDate = rawStats?.todayDate || todayLocal;
   const isSameDay = rawTodayDate === todayLocal;
@@ -274,8 +270,8 @@ export function migrateV1PayloadToV2(
     streak,
     lastStudyDate: rawStats?.lastStudyDate || null,
     todayDate: todayLocal,
-    todayNewStudied: isSameDay ? Math.max(0, Number(rawStats?.todayNewStudied || 0)) : 0,
-    todayReviewedCount: isSameDay ? Math.max(0, Number(rawStats?.todayReviewedCount || 0)) : 0,
+    todayNewStudied: isSameDay ? toSafeInt(rawStats?.todayNewStudied, 0, 0) : 0,
+    todayReviewedCount: isSameDay ? toSafeInt(rawStats?.todayReviewedCount, 0, 0) : 0,
     utcMigrationGracePending: streak > 0
   };
 
@@ -283,7 +279,7 @@ export function migrateV1PayloadToV2(
   const settings: UserSettings = {
     accent: rawSettings?.accent === 'en-GB' ? 'en-GB' : 'en-US',
     autoPlay: Boolean(rawSettings?.autoPlay),
-    dailyNewLimit: Math.max(1, Number(rawSettings?.dailyNewLimit) || 15),
+    dailyNewLimit: toSafeInt(rawSettings?.dailyNewLimit, 15, 1),
     theme:
       rawSettings?.theme === 'light' || rawSettings?.theme === 'dark' || rawSettings?.theme === 'system'
         ? rawSettings.theme

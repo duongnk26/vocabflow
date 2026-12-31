@@ -19,6 +19,94 @@ export interface ProfileSnapshot {
 }
 
 /**
+ * Safely coerce an arbitrary value into a finite rounded integer suitable for
+ * PostgreSQL integer / smallint / bigint columns.
+ */
+export function toSafeInt(
+  v: unknown,
+  fallback: number,
+  min?: number,
+  max?: number
+): number {
+  const safeFallback = Math.round(fallback);
+  if (v === null || v === undefined || v === '' || typeof v === 'boolean') {
+    return safeFallback;
+  }
+  const n = typeof v === 'number' ? v : Number(v);
+  if (!Number.isFinite(n)) {
+    return safeFallback;
+  }
+  let rounded = Math.round(n);
+  if (min !== undefined && rounded < min) rounded = min;
+  if (max !== undefined && rounded > max) rounded = max;
+  return rounded;
+}
+
+/**
+ * Safely coerce an arbitrary value into a nullable finite rounded integer.
+ */
+export function toNullableInt(v: unknown, min?: number): number | null {
+  if (v === null || v === undefined || v === '' || typeof v === 'boolean') {
+    return null;
+  }
+  const n = typeof v === 'number' ? v : Number(v);
+  if (!Number.isFinite(n)) {
+    return null;
+  }
+  let rounded = Math.round(n);
+  if (min !== undefined && rounded < min) rounded = min;
+  return rounded;
+}
+
+/**
+ * Normalize a CardProgress record so every integer/bigint column is guaranteed
+ * to be a finite integer (fixes legacy v1 float timestamps like 1798247255572.96).
+ */
+export function sanitizeCardProgress(
+  raw: Partial<CardProgress> & { cardId: string },
+  fallbackTime: number
+): CardProgress {
+  const safeFallbackTime = toSafeInt(fallbackTime, 0, 0);
+  const rawInterval = Number(raw.interval);
+  const rawEase = Number(raw.easeFactor);
+  const isNew = Boolean(raw.isNew);
+  const state =
+    raw.state === 'new' || raw.state === 'learning' || raw.state === 'relearning' || raw.state === 'review'
+      ? raw.state
+      : isNew
+        ? 'new'
+        : 'review';
+
+  const rawNextReviewNum =
+    raw.nextReview === null || raw.nextReview === undefined || raw.nextReview === ('' as unknown) || typeof raw.nextReview === 'boolean'
+      ? Number.NaN
+      : Number(raw.nextReview);
+  const nextReview =
+    Number.isFinite(rawNextReviewNum) && rawNextReviewNum >= 0
+      ? Math.round(rawNextReviewNum)
+      : toSafeInt(raw.nextReview, safeFallbackTime, 0);
+
+  return {
+    cardId: raw.cardId,
+    repetitions: toSafeInt(raw.repetitions, 0, 0),
+    interval: Number.isFinite(rawInterval) ? Math.max(0, rawInterval) : 0,
+    easeFactor: Number.isFinite(rawEase) ? Math.max(1.3, rawEase) : 2.5,
+    nextReview,
+    isNew,
+    lastReviewed: toNullableInt(raw.lastReviewed, 0),
+    updatedAt: toSafeInt(raw.updatedAt, safeFallbackTime, 0),
+    state,
+    stepIndex: toSafeInt(raw.stepIndex, 0, 0),
+    lapses: toSafeInt(raw.lapses, 0, 0),
+    stability: typeof raw.stability === 'number' && Number.isFinite(raw.stability) ? raw.stability : null,
+    difficulty: typeof raw.difficulty === 'number' && Number.isFinite(raw.difficulty) ? raw.difficulty : null,
+    isSuspended: Boolean(raw.isSuspended),
+    buriedUntil: typeof raw.buriedUntil === 'string' && raw.buriedUntil ? raw.buriedUntil : null,
+    resetAt: toNullableInt(raw.resetAt, 0)
+  };
+}
+
+/**
  * Last-write-wins for card progress: prefer the most recent user action timestamp
  * (`max(lastReviewed, resetAt)`) so explicit progress resets are never overwritten
  * by older reviewed records from another device or the cloud.
