@@ -14,10 +14,18 @@ import {
   getStudyDayStartMs
 } from '../domain/date';
 import {
+  applyIeltsComboShieldBonus,
   applyStudyActionToStreak,
   reconcileStreakForDay,
   type StreakMilestone
 } from '../domain/streak';
+import {
+  buildPracticeSessionLog,
+  computeSessionRewardDelta,
+  evaluateWeeklyIeltsProgress,
+  type PracticeSessionInput,
+  type PracticeSessionRewardDelta
+} from '../domain/practiceMotivation';
 import {
   createCustomDeckId,
   isCustomDeckId,
@@ -40,6 +48,7 @@ import type {
   EffectiveCard,
   IeltsBandTarget,
   MigrationMetaRecord,
+  PracticeSessionLog,
   Rating,
   ReviewAttemptMeta,
   ReviewLog,
@@ -70,6 +79,7 @@ export interface HydratedState {
   stats: UserStats;
   settings: UserSettings;
   reviewLogs: ReviewLog[];
+  practiceSessions: PracticeSessionLog[];
   profileUpdatedAt: number;
   migration: MigrationRunResult;
   migrationMeta: MigrationMetaRecord | null;
@@ -254,6 +264,7 @@ function defaultSyncMeta(): SyncMetaRecord {
     pendingCustomCardIds: [],
     pendingCustomDeckIds: [],
     pendingReviewLogIds: [],
+    pendingPracticeSessionIds: [],
     profileDirty: false,
     lastError: null
   };
@@ -266,12 +277,14 @@ async function markDirty(
     customCardIds?: string[];
     customDeckIds?: string[];
     reviewLogIds?: string[];
+    practiceSessionIds?: string[];
     profileDirty?: boolean;
   }
 ): Promise<SyncMetaRecord> {
   const existing = (await db.meta.get('sync')) as SyncMetaRecord | undefined;
   const current = existing || defaultSyncMeta();
   const prevDeckIds = current.pendingCustomDeckIds ?? [];
+  const prevSessionIds = current.pendingPracticeSessionIds ?? [];
 
   const next: SyncMetaRecord = {
     ...current,
@@ -287,6 +300,9 @@ async function markDirty(
     pendingReviewLogIds: patch.reviewLogIds
       ? Array.from(new Set([...current.pendingReviewLogIds, ...patch.reviewLogIds]))
       : current.pendingReviewLogIds,
+    pendingPracticeSessionIds: patch.practiceSessionIds
+      ? Array.from(new Set([...prevSessionIds, ...patch.practiceSessionIds]))
+      : prevSessionIds,
     profileDirty: patch.profileDirty ? true : current.profileDirty
   };
 
@@ -477,12 +493,13 @@ export class VocabRepository {
     isPersisted = false,
     needsOnboarding = false
   ): Promise<HydratedState> {
-    const [progressRows, customRows, customDeckRows, reviewLogs, profileRaw, migrationRaw, syncRaw] =
+    const [progressRows, customRows, customDeckRows, reviewLogs, practiceSessions, profileRaw, migrationRaw, syncRaw] =
       await Promise.all([
         this.db.cardProgress.toArray(),
         this.db.userCustomCards.toArray(),
         this.db.customDecks.toArray(),
         this.db.reviewLogs.toArray(),
+        this.db.practiceSessions.toArray(),
         this.db.meta.get('profile'),
         this.db.meta.get('migration'),
         this.db.meta.get('sync')
@@ -528,6 +545,7 @@ export class VocabRepository {
       stats: rolledStats,
       settings: profile.settings,
       reviewLogs,
+      practiceSessions: practiceSessions.sort((a, b) => a.completedAt - b.completedAt),
       profileUpdatedAt,
       migration,
       migrationMeta: (migrationRaw as MigrationMetaRecord | undefined) || null,
@@ -602,6 +620,85 @@ export class VocabRepository {
     return { stats: updatedStats, milestone };
   }
 
+  async getPracticeSessions(): Promise<PracticeSessionLog[]> {
+    const rows = await this.db.practiceSessions.toArray();
+    return rows.sort((a, b) => a.completedAt - b.completedAt);
+  }
+
+  async recordPracticeSession(
+    input: PracticeSessionInput,
+    nowMs: number = Date.now()
+  ): Promise<{
+    session: PracticeSessionLog;
+    stats: UserStats;
+    rewardDelta: PracticeSessionRewardDelta;
+    sessions: PracticeSessionLog[];
+  }> {
+    let session!: PracticeSessionLog;
+    let updatedStats!: UserStats;
+    let rewardDelta!: PracticeSessionRewardDelta;
+    let allSessions: PracticeSessionLog[] = [];
+
+    await this.db.transaction('rw', [this.db.practiceSessions, this.db.meta], async () => {
+      const [profileRaw, existingSessions] = await Promise.all([
+        this.db.meta.get('profile'),
+        this.db.practiceSessions.toArray()
+      ]);
+      const profile = profileRaw as UserProfileRecord | undefined;
+      const baseSettings = profile?.settings || { ...DEFAULT_SETTINGS };
+      const rolloverHour = baseSettings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+      const baseStats = profile?.stats || createDefaultStats(new Date(nowMs), rolloverHour);
+
+      const beforeEval = evaluateWeeklyIeltsProgress(existingSessions, {
+        now: nowMs,
+        rolloverHour
+      });
+
+      session = buildPracticeSessionLog(input, { now: nowMs, rolloverHour });
+      await this.db.practiceSessions.put(session);
+
+      allSessions = [...existingSessions.filter((s) => s.id !== session.id), session].sort(
+        (a, b) => a.completedAt - b.completedAt
+      );
+
+      const afterEval = evaluateWeeklyIeltsProgress(allSessions, {
+        now: nowMs,
+        rolloverHour
+      });
+
+      let comboResult = { awarded: false, forgedShield: false };
+      updatedStats = baseStats;
+
+      if (session.qualified) {
+        const combo = applyIeltsComboShieldBonus(
+          baseStats,
+          session.studyDate,
+          new Date(nowMs),
+          rolloverHour
+        );
+        if (combo.awarded) {
+          updatedStats = combo.stats;
+          comboResult = { awarded: true, forgedShield: combo.forgedShield };
+          await this.db.meta.put({
+            key: 'profile',
+            stats: updatedStats,
+            settings: baseSettings,
+            updatedAt: nowMs
+          });
+        }
+      }
+
+      await markDirty(this.db, {
+        practiceSessionIds: [session.id],
+        profileDirty: comboResult.awarded
+      });
+
+      rewardDelta = computeSessionRewardDelta(beforeEval, afterEval, session, comboResult);
+    });
+
+    return { session, stats: updatedStats, rewardDelta, sessions: allSessions };
+  }
+
   async recordReview(
     card: EffectiveCard,
     rating: Rating,
@@ -673,7 +770,13 @@ export class VocabRepository {
 
     await this.db.transaction(
       'rw',
-      [this.db.cardProgress, this.db.userCustomCards, this.db.reviewLogs, this.db.meta],
+      [
+        this.db.cardProgress,
+        this.db.userCustomCards,
+        this.db.reviewLogs,
+        this.db.practiceSessions,
+        this.db.meta
+      ],
       async () => {
         const profile = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
         previousStats = profile?.stats
@@ -747,6 +850,27 @@ export class VocabRepository {
         });
         updatedStats = applied.stats;
         milestone = applied.milestone;
+
+        // 2-way Combo Shield Bonus: if learner already finished a qualified IELTS session today,
+        // completing today's Vocab Daily Streak also awards +1 shield forge day.
+        if (milestone === 'earned_daily' || milestone === 'rescued_debt') {
+          const todayLocal = getStudyDateStr(new Date(nowMs), rolloverHour);
+          const todaySessions = await this.db.practiceSessions
+            .where('studyDate')
+            .equals(todayLocal)
+            .toArray();
+          if (todaySessions.some((s) => s.qualified)) {
+            const combo = applyIeltsComboShieldBonus(
+              updatedStats,
+              todayLocal,
+              new Date(nowMs),
+              rolloverHour
+            );
+            if (combo.awarded) {
+              updatedStats = combo.stats;
+            }
+          }
+        }
 
         if (wasNew) {
           updatedStats.todayNewStudied += 1;
@@ -1262,13 +1386,15 @@ export class VocabRepository {
     customCards: UserCustomCard[];
     customDecks: CustomDeck[];
     reviewLogs: ReviewLog[];
+    practiceSessions: PracticeSessionLog[];
   }> {
-    const [profileRaw, progress, customCards, customDecks, reviewLogs] = await Promise.all([
+    const [profileRaw, progress, customCards, customDecks, reviewLogs, practiceSessions] = await Promise.all([
       this.db.meta.get('profile'),
       this.db.cardProgress.toArray(),
       this.db.userCustomCards.toArray(),
       this.db.customDecks.toArray(),
-      this.db.reviewLogs.toArray()
+      this.db.reviewLogs.toArray(),
+      this.db.practiceSessions.toArray()
     ]);
     const profile = (profileRaw as UserProfileRecord | undefined) || {
       key: 'profile' as const,
@@ -1282,7 +1408,8 @@ export class VocabRepository {
       progress,
       customCards,
       customDecks,
-      reviewLogs
+      reviewLogs,
+      practiceSessions: practiceSessions.sort((a, b) => a.completedAt - b.completedAt)
     };
   }
 
@@ -1298,19 +1425,25 @@ export class VocabRepository {
         this.db.userCustomCards,
         this.db.customDecks,
         this.db.reviewLogs,
+        this.db.practiceSessions,
         this.db.meta
       ],
       async () => {
+        const incomingSessions = Array.isArray(backup.practiceSessions)
+          ? backup.practiceSessions
+          : [];
         if (mode === 'overwrite') {
           await this.db.cardProgress.clear();
           await this.db.userCustomCards.clear();
           await this.db.customDecks.clear();
           await this.db.reviewLogs.clear();
+          await this.db.practiceSessions.clear();
 
           if (backup.progress.length > 0) await this.db.cardProgress.bulkPut(backup.progress);
           if (backup.customCards.length > 0) await this.db.userCustomCards.bulkPut(backup.customCards);
           if (backup.customDecks.length > 0) await this.db.customDecks.bulkPut(backup.customDecks);
           if (backup.reviewLogs.length > 0) await this.db.reviewLogs.bulkPut(backup.reviewLogs);
+          if (incomingSessions.length > 0) await this.db.practiceSessions.bulkPut(incomingSessions);
 
           await this.db.meta.put({
             key: 'profile',
@@ -1327,6 +1460,7 @@ export class VocabRepository {
             customCardIds: backup.customCards.map((c) => c.cardId),
             customDeckIds: backup.customDecks.map((d) => d.id),
             reviewLogIds: backup.reviewLogs.map((r) => r.id),
+            practiceSessionIds: incomingSessions.map((s) => s.id),
             profileDirty: true
           });
           return;
@@ -1416,6 +1550,7 @@ export class VocabRepository {
         if (changedProgress.length > 0) await this.db.cardProgress.bulkPut(changedProgress);
         if (changedCustom.length > 0) await this.db.userCustomCards.bulkPut(changedCustom);
         if (backup.reviewLogs.length > 0) await this.db.reviewLogs.bulkPut(backup.reviewLogs);
+        if (incomingSessions.length > 0) await this.db.practiceSessions.bulkPut(incomingSessions);
 
         const currentProfile = (profileRaw as UserProfileRecord | undefined) || {
           key: 'profile' as const,
@@ -1439,6 +1574,7 @@ export class VocabRepository {
           customCardIds: changedCustom.map((c) => c.cardId),
           customDeckIds: changedDecks.map((d) => d.id),
           reviewLogIds: backup.reviewLogs.map((r) => r.id),
+          practiceSessionIds: incomingSessions.map((s) => s.id),
           profileDirty: true
         });
       }

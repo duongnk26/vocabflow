@@ -128,6 +128,10 @@ export function normalizeUserStats(
       typeof raw?.lastShieldUsedDate === 'string' && raw.lastShieldUsedDate
         ? raw.lastShieldUsedDate
         : null,
+    lastComboBonusDate:
+      typeof raw?.lastComboBonusDate === 'string' && raw.lastComboBonusDate
+        ? raw.lastComboBonusDate
+        : null,
     utcMigrationGracePending: Boolean(raw?.utcMigrationGracePending),
     brokenStreakCount: raw?.brokenStreakCount !== undefined ? toNonNegInt(raw.brokenStreakCount) : undefined,
     brokenStreakDate:
@@ -512,5 +516,48 @@ export function applyStudyActionToStreak(
       utcMigrationGracePending: false
     },
     milestone
+  };
+}
+
+/**
+ * Award +1 Discipline Shield forge day (at most once per study date) when the
+ * learner finishes BOTH today's Vocab Daily Streak and >= 1 qualified IELTS
+ * practice session. Pure & order-independent (Vocab->IELTS or IELTS->Vocab).
+ */
+export function applyIeltsComboShieldBonus(
+  rawStats: Partial<UserStats> | null | undefined,
+  studyDateStr: string,
+  now: Date = new Date(),
+  rolloverHour: number = DEFAULT_DAY_ROLLOVER_HOUR
+): { stats: UserStats; awarded: boolean; forgedShield: boolean } {
+  const stats = normalizeUserStats(rawStats, now, rolloverHour);
+
+  const earnedVocabToday = stats.streak > 0 && stats.lastStudyDate === studyDateStr;
+  const alreadyAwardedToday = stats.lastComboBonusDate === studyDateStr;
+  const shieldAlreadyFull = (stats.streakShields ?? 0) >= MAX_STREAK_SHIELDS;
+
+  if (!earnedVocabToday || alreadyAwardedToday || shieldAlreadyFull) {
+    return { stats, awarded: false, forgedShield: false };
+  }
+
+  let shieldProgressDays = (stats.shieldProgressDays ?? 0) + 1;
+  let streakShields = stats.streakShields ?? 0;
+  let forgedShield = false;
+
+  if (shieldProgressDays >= SHIELD_FORGE_DAYS) {
+    streakShields = MAX_STREAK_SHIELDS;
+    shieldProgressDays = 0;
+    forgedShield = true;
+  }
+
+  return {
+    stats: {
+      ...stats,
+      streakShields,
+      shieldProgressDays,
+      lastComboBonusDate: studyDateStr
+    },
+    awarded: true,
+    forgedShield
   };
 }

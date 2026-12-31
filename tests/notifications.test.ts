@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   computeSmartAlerts,
+  computeWeeklyDigestSummary,
   evaluatePushNotificationForUser,
+  formatWeeklyDigestShareText,
   generateReminderIcs,
   getLocalTimePartsInZone,
   getStudyDateInZone,
@@ -325,5 +327,76 @@ describe('Push sanitization, VAPID key decode & App Badging', () => {
 
     await syncAppBadge(0, true);
     expect(clearAppBadge).toHaveBeenCalledTimes(2);
+  });
+
+  it('includes IELTS weekly points and 4-skill balance in weekly digest share text', () => {
+    const now = new Date('2026-12-31T12:00:00Z').getTime();
+    const summary = computeWeeklyDigestSummary({
+      logs: [],
+      cards: [],
+      practiceSessions: [
+        {
+          id: 'p1',
+          skill: 'listening',
+          studyDate: '2026-12-28',
+          weekKey: '2026-W53',
+          totalItems: 10,
+          correctItems: 8,
+          accuracyPct: 80,
+          durationSec: 120,
+          qualified: true,
+          basePoints: 1,
+          completedAt: now - 3 * 86400_000
+        },
+        {
+          id: 'p2',
+          skill: 'speaking',
+          studyDate: '2026-12-29',
+          weekKey: '2026-W53',
+          totalItems: 1,
+          correctItems: 1,
+          accuracyPct: 100,
+          durationSec: 60,
+          qualified: true,
+          basePoints: 2,
+          completedAt: now - 2 * 86400_000
+        },
+        {
+          id: 'p3',
+          skill: 'reading',
+          studyDate: '2026-12-30',
+          weekKey: '2026-W53',
+          totalItems: 10,
+          correctItems: 9,
+          accuracyPct: 90,
+          durationSec: 120,
+          qualified: true,
+          basePoints: 1,
+          completedAt: now - 86400_000
+        },
+        {
+          id: 'p4',
+          skill: 'writing',
+          studyDate: '2026-12-31',
+          weekKey: '2026-W53',
+          totalItems: 5,
+          correctItems: 4,
+          accuracyPct: 80,
+          durationSec: 180,
+          qualified: true,
+          basePoints: 1.5,
+          completedAt: now
+        }
+      ],
+      streak: 7,
+      longestStreak: 14,
+      now
+    });
+
+    expect(summary.ielts?.weeklyPoints).toBe(5.5);
+    expect(summary.ielts?.allFourSkillsBalanced).toBe(true);
+    const shareText = formatWeeklyDigestShareText(summary);
+    expect(shareText).toContain('Luyện IELTS: 5.5/6 điểm');
+    expect(shareText).toContain('Cân bằng 4 kỹ năng');
   });
 });

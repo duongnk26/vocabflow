@@ -6,6 +6,7 @@ import type {
   CardProgress,
   CustomDeck,
   LegacyV1State,
+  PracticeSessionLog,
   ReviewLog,
   UserCustomCard,
   UserSettings,
@@ -23,6 +24,7 @@ export interface ParsedBackup {
   customCards: UserCustomCard[];
   customDecks: CustomDeck[];
   reviewLogs: ReviewLog[];
+  practiceSessions?: PracticeSessionLog[];
   totalWordCount: number;
   exportedAt?: string;
 }
@@ -34,6 +36,7 @@ export function createBackupV2Payload(data: {
   customCards: UserCustomCard[];
   customDecks?: CustomDeck[];
   reviewLogs: ReviewLog[];
+  practiceSessions?: PracticeSessionLog[];
 }): BackupV2Payload {
   return {
     app: 'VocabFlow',
@@ -128,6 +131,7 @@ export function parseBackupJSON(
       customCards: normalizedCustomCards,
       customDecks: normalizedCustomDecks,
       reviewLogs: Array.isArray(data.reviewLogs) ? data.reviewLogs : [],
+      practiceSessions: Array.isArray(data.practiceSessions) ? data.practiceSessions : [],
       totalWordCount: Math.max(0, totalWordCount),
       exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : undefined
     };
@@ -156,6 +160,7 @@ export function parseBackupJSON(
     customCards: migrated.customCards,
     customDecks: [],
     reviewLogs: [],
+    practiceSessions: [],
     totalWordCount: v1Data.cards.length,
     exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : undefined
   };

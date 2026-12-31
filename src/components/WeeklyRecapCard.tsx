@@ -8,7 +8,8 @@ import {
   Flame,
   Sparkles,
   TrendingDown,
-  TrendingUp
+  TrendingUp,
+  Trophy
 } from 'lucide-react';
 import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
 import {
@@ -17,12 +18,30 @@ import {
   formatWeeklyDigestShareText,
   normalizeNotificationSettings
 } from '../domain/notifications';
+import {
+  CORE_IELTS_SKILLS,
+  formatPointsVi
+} from '../domain/practiceMotivation';
 import type { StreakEvaluation } from '../domain/streak';
-import type { EffectiveCard, ReviewLog, UserSettings } from '../types/vocab';
+import type {
+  CoreIeltsSkillId,
+  EffectiveCard,
+  PracticeSessionLog,
+  ReviewLog,
+  UserSettings
+} from '../types/vocab';
+
+const SKILL_SHORT_LABEL: Record<CoreIeltsSkillId, string> = {
+  listening: 'Nghe',
+  speaking: 'Nói',
+  reading: 'Đọc',
+  writing: 'Viết'
+};
 
 interface WeeklyRecapCardProps {
   cards: EffectiveCard[];
   reviewLogs: ReviewLog[];
+  practiceSessions?: PracticeSessionLog[];
   streakEval: StreakEvaluation;
   settings: UserSettings;
   highlighted?: boolean;
@@ -33,6 +52,7 @@ interface WeeklyRecapCardProps {
 export function WeeklyRecapCard({
   cards,
   reviewLogs,
+  practiceSessions = [],
   streakEval,
   settings,
   highlighted = false,
@@ -52,6 +72,7 @@ export function WeeklyRecapCard({
       computeWeeklyDigestSummary({
         logs: reviewLogs,
         cards,
+        practiceSessions,
         streak: streakEval.stats.streak,
         longestStreak: streakEval.stats.longestStreak ?? streakEval.stats.streak,
         timezone: notif.timezone,
@@ -65,6 +86,7 @@ export function WeeklyRecapCard({
     [
       reviewLogs,
       cards,
+      practiceSessions,
       streakEval.stats.streak,
       streakEval.stats.longestStreak,
       notif.timezone,
@@ -226,6 +248,80 @@ export function WeeklyRecapCard({
           </div>
         </div>
       </div>
+
+      {/* IELTS Weekly Motivation block (for teacher/self reward check) */}
+      {summary.ielts && (
+        <div
+          className={`p-3 rounded-2xl border space-y-2 ${
+            summary.ielts.rewardTier === 'balanced_master'
+              ? 'bg-emerald-50/75 dark:bg-emerald-950/30 border-emerald-200/80 dark:border-emerald-800/60'
+              : summary.ielts.goalReached
+                ? 'bg-teal-50/70 dark:bg-teal-950/25 border-teal-200/75 dark:border-teal-800/55'
+                : 'bg-slate-50/90 dark:bg-slate-900/60 border-slate-200/70 dark:border-slate-700/70'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Trophy
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  summary.ielts.goalReached
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-indigo-500 dark:text-indigo-400'
+                }`}
+                aria-hidden="true"
+              />
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                Luyện thi IELTS tuần này
+              </span>
+            </div>
+            <span
+              className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                summary.ielts.rewardTier === 'balanced_master'
+                  ? 'bg-emerald-600 text-white'
+                  : summary.ielts.goalReached
+                    ? 'bg-teal-600 text-white'
+                    : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {summary.ielts.rewardTier === 'balanced_master'
+                ? 'Đủ 4 kỹ năng 🌟'
+                : summary.ielts.goalReached
+                  ? 'Đạt chuẩn ✓'
+                  : 'Chưa đạt 6đ'}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between text-xs gap-2">
+            <span className="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+              <strong className="text-slate-900 dark:text-white">
+                {formatPointsVi(summary.ielts.weeklyPoints)}/{summary.ielts.targetPoints}
+              </strong>{' '}
+              điểm • {summary.ielts.activeDaysThisWeek} ngày học
+            </span>
+            <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 tabular-nums shrink-0">
+              Chuỗi tuần: {summary.ielts.weeklyStreak} 🏆
+            </span>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1.5">
+            {CORE_IELTS_SKILLS.map((skill) => {
+              const done = summary.ielts!.coreSkillsCompleted[skill];
+              return (
+                <div
+                  key={skill}
+                  className={`py-1 px-1.5 rounded-lg text-center text-[10px] font-bold border ${
+                    done
+                      ? 'bg-white dark:bg-slate-800 border-emerald-300/80 dark:border-emerald-700/70 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-white/50 dark:bg-slate-800/40 border-dashed border-slate-300/70 dark:border-slate-700 text-slate-400 dark:text-slate-500'
+                  }`}
+                >
+                  {done ? '✅' : '○'} {SKILL_SHORT_LABEL[skill]}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Personalized insights strip */}
       <div className="space-y-2 pt-1 text-xs">

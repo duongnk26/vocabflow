@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, RotateCcw, Shuffle, Volume2, XCircle } from 'lucide-react';
+import type {
+  PracticeSessionInput,
+  PracticeSessionRewardDelta
+} from '../domain/practiceMotivation';
 import {
   buildParaphraseSession,
   buildRetrySession,
@@ -11,6 +15,7 @@ import {
 } from '../domain/paraphraseMatch';
 import { speakText } from '../domain/tts';
 import type { AccentPreference, AudioSourcePreference, DeckId, EffectiveCard } from '../types/vocab';
+import { PracticeRewardBanner } from './PracticeRewardBanner';
 
 interface ParaphraseMatchViewProps {
   cards: EffectiveCard[];
@@ -18,8 +23,9 @@ interface ParaphraseMatchViewProps {
   unitFilter: string;
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
-  onRecordPass: () => Promise<void>;
-  onCompleteSession?: () => void;
+  onCompleteSession?: (
+    result: Omit<PracticeSessionInput, 'skill'>
+  ) => Promise<PracticeSessionRewardDelta | null> | void;
   onClose: () => void;
   onToast: (msg: string) => void;
 }
@@ -32,7 +38,6 @@ export function ParaphraseMatchView({
   unitFilter,
   accent,
   audioSource,
-  onRecordPass,
   onCompleteSession,
   onClose,
   onToast
@@ -49,6 +54,9 @@ export function ParaphraseMatchView({
   const [bestCombo, setBestCombo] = useState(0);
   const [missedCards, setMissedCards] = useState<EffectiveCard[]>([]);
   const [finished, setFinished] = useState(false);
+  const [rewardDelta, setRewardDelta] = useState<PracticeSessionRewardDelta | null>(null);
+  const sessionStartMsRef = useRef<number>(Date.now());
+  const recordedSessionRef = useRef<boolean>(false);
 
   const scopedEligibleCount = useMemo(
     () => countEligibleInScope(cards, deckFilter, unitFilter),
@@ -83,6 +91,9 @@ export function ParaphraseMatchView({
     setBestCombo(0);
     setMissedCards([]);
     setFinished(false);
+    setRewardDelta(null);
+    sessionStartMsRef.current = Date.now();
+    recordedSessionRef.current = false;
   }, []);
 
   const startFreshSession = useCallback(() => {
@@ -112,7 +123,6 @@ export function ParaphraseMatchView({
           setBestCombo((best) => Math.max(best, next));
           return next;
         });
-        void onRecordPass();
       } else {
         setCombo(0);
         setMissedCards((prev) =>
@@ -122,19 +132,31 @@ export function ParaphraseMatchView({
         );
       }
     },
-    [currentQuestion, isAnswered, onRecordPass]
+    [currentQuestion, isAnswered]
   );
 
   const handleNext = useCallback(() => {
     if (!isAnswered) return;
     if (currentIndex + 1 >= questions.length) {
       setFinished(true);
-      onCompleteSession?.();
+      if (!recordedSessionRef.current) {
+        recordedSessionRef.current = true;
+        const durationSec = Math.max(1, Math.round((Date.now() - sessionStartMsRef.current) / 1000));
+        void Promise.resolve(
+          onCompleteSession?.({
+            totalItems: questions.length,
+            correctItems: correctCount,
+            durationSec
+          })
+        ).then((delta) => {
+          if (delta) setRewardDelta(delta);
+        });
+      }
     } else {
       setCurrentIndex((prev) => prev + 1);
       setSelectedOptionId(null);
     }
-  }, [currentIndex, isAnswered, onCompleteSession, questions.length]);
+  }, [correctCount, currentIndex, isAnswered, onCompleteSession, questions.length]);
 
   // Keyboard shortcuts: 1-4 pick option, Space/Enter next, R speak, Esc exit
   useEffect(() => {
@@ -318,9 +340,11 @@ export function ParaphraseMatchView({
                 Hoàn thành Paraphrase Match!
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Mỗi câu chọn đúng đã được cộng vào chuỗi kỷ luật (Hardcore Streak) mà không làm đổi lịch FSRS.
+                Luyện nhận diện cụm đồng nghĩa Reading không làm đổi lịch ôn từ vựng FSRS.
               </p>
             </div>
+
+            <PracticeRewardBanner delta={rewardDelta} />
 
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/50">

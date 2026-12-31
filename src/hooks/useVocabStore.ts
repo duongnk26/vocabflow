@@ -27,12 +27,20 @@ import {
 } from '../storage/repository';
 import type { OnboardingChoice } from '../components/OnboardingModal';
 import { authClient, fetchServerHealth, syncEngine } from '../storage/syncEngine';
+import { readPracticeHistory } from '../domain/practiceHub';
+import {
+  derivePracticeHistoryFromSessions,
+  evaluateWeeklyIeltsProgress,
+  type PracticeSessionInput,
+  type PracticeSessionRewardDelta
+} from '../domain/practiceMotivation';
 import type {
   ConcreteStudyMode,
   CustomDeck,
   DeckId,
   EffectiveCard,
   MigrationMetaRecord,
+  PracticeSessionLog,
   Rating,
   ReviewAttemptMeta,
   ReviewLog,
@@ -78,6 +86,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
   const [stats, setStats] = useState<UserStats>(() => createDefaultStats());
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [reviewLogs, setReviewLogs] = useState<ReviewLog[]>([]);
+  const [practiceSessions, setPracticeSessions] = useState<PracticeSessionLog[]>([]);
   const [isPersisted, setIsPersisted] = useState(false);
   const [migrationMeta, setMigrationMeta] = useState<MigrationMetaRecord | null>(null);
 
@@ -130,6 +139,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
     setStats(hydrated.stats);
     setSettings(hydrated.settings);
     setReviewLogs(hydrated.reviewLogs);
+    setPracticeSessions(hydrated.practiceSessions);
     setMigrationMeta(hydrated.migrationMeta);
     setLastSyncedAt(hydrated.syncMeta.lastSyncedAt);
     setSyncError(hydrated.syncMeta.lastError);
@@ -190,6 +200,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
         setStats(hydrated.stats);
         setSettings(hydrated.settings);
         setReviewLogs(hydrated.reviewLogs);
+        setPracticeSessions(hydrated.practiceSessions);
         setIsPersisted(hydrated.isPersisted);
         setMigrationMeta(hydrated.migrationMeta);
         setLastSyncedAt(hydrated.syncMeta.lastSyncedAt);
@@ -315,6 +326,16 @@ export function useVocabStore(showToast: (msg: string) => void) {
   const streakEval = useMemo(
     () => evaluateStreakStatus(stats, cards, new Date(nowTick), rolloverHour),
     [stats, cards, nowTick, rolloverHour]
+  );
+
+  const weeklyIeltsEval = useMemo(
+    () => evaluateWeeklyIeltsProgress(practiceSessions, { now: nowTick, rolloverHour }),
+    [practiceSessions, nowTick, rolloverHour]
+  );
+
+  const practiceHistory = useMemo(
+    () => derivePracticeHistoryFromSessions(practiceSessions, readPracticeHistory()),
+    [practiceSessions]
   );
 
   // Live day-rollover reconciliation (consumes shield / detects debt / resets expired streak)
@@ -646,6 +667,28 @@ export function useVocabStore(showToast: (msg: string) => void) {
     announceStreakMilestone(milestone, nextStats.streak);
     queueBackgroundSync();
   }, [announceStreakMilestone, cards, queueBackgroundSync]);
+
+  const recordPracticeSession = useCallback(
+    async (input: PracticeSessionInput): Promise<PracticeSessionRewardDelta> => {
+      const now = Date.now();
+      const res = await repository.recordPracticeSession(input, now);
+      setPracticeSessions(res.sessions);
+      setStats(res.stats);
+      setNowTick(now);
+      if (res.rewardDelta.comboShieldForged) {
+        showToast('🛡️ Combo Song Kiếm đã rèn thành công 1 Khiên kỷ luật!');
+      } else if (res.rewardDelta.justBalancedFourSkills && res.rewardDelta.justReachedWeeklyGoal) {
+        showToast('🏆 Tuần hoàn hảo: đạt chuẩn 6đ & sáng đủ 4 kỹ năng!');
+      } else if (res.rewardDelta.justReachedWeeklyGoal) {
+        showToast('🎯 Chúc mừng! Bạn đã đạt mục tiêu tuần IELTS 6/6đ!');
+      } else if (res.rewardDelta.justBalancedFourSkills) {
+        showToast('🌟 Tuyệt vời! Bạn đã luyện đủ 4 kỹ năng IELTS tuần này!');
+      }
+      queueBackgroundSync();
+      return res.rewardDelta;
+    },
+    [queueBackgroundSync, showToast]
+  );
 
   const completeOnboarding = useCallback(
     async (choice: OnboardingChoice) => {
@@ -1095,6 +1138,9 @@ export function useVocabStore(showToast: (msg: string) => void) {
     customDecks,
     stats,
     streakEval,
+    weeklyIeltsEval,
+    practiceSessions,
+    practiceHistory,
     settings,
     reviewLogs,
     isPersisted,
@@ -1131,6 +1177,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
     ensureParaphraseCatalog,
     ensureLexicalDrillCatalog,
     recordParaphrasePass,
+    recordPracticeSession,
     completeOnboarding,
     rateCard,
     undoLastReview,

@@ -56,14 +56,20 @@ import {
   type SpeakingTopicId
 } from '../domain/speakingDrill';
 import { prefetchPronunciation, speakText, stopSpeaking } from '../domain/tts';
+import type {
+  PracticeSessionInput,
+  PracticeSessionRewardDelta
+} from '../domain/practiceMotivation';
 import type { AccentPreference, AudioSourcePreference, EffectiveCard } from '../types/vocab';
+import { PracticeRewardBanner } from './PracticeRewardBanner';
 
 interface SpeakingViewProps {
   cards: EffectiveCard[];
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
-  onRecordPass: () => Promise<void>;
-  onCompleteSession?: () => void;
+  onCompleteSession?: (
+    result: Omit<PracticeSessionInput, 'skill'>
+  ) => Promise<PracticeSessionRewardDelta | null> | void;
   onClose?: () => void;
   onToast: (msg: string) => void;
 }
@@ -221,7 +227,6 @@ export function SpeakingView({
   cards,
   accent,
   audioSource,
-  onRecordPass,
   onCompleteSession,
   onClose,
   onToast
@@ -256,11 +261,14 @@ export function SpeakingView({
   const [analyzingSlot, setAnalyzingSlot] = useState<string | null>(null);
   const [feedbackNoticeBySlot, setFeedbackNoticeBySlot] = useState<Record<string, string>>({});
   const [expandedSummaryFeedback, setExpandedSummaryFeedback] = useState<string | null>(null);
+  const [rewardDelta, setRewardDelta] = useState<PracticeSessionRewardDelta | null>(null);
 
   const recorderRef = useRef<ShadowingRecorder | null>(null);
   const takesRef = useRef<Record<string, RecordedTake>>({});
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const analyzeRunIdRef = useRef(0);
+  const sessionStartMsRef = useRef<number>(Date.now());
+  const recordedSessionRef = useRef<boolean>(false);
   const supported = isShadowingSupported();
 
   const stopPrepTimer = useCallback(() => {
@@ -417,6 +425,9 @@ export function SpeakingView({
       setUsedPhrases(new Set());
       setCheckedItems(new Set());
       setPrepRemainingMs(EXAM_PREP_DURATION_MS);
+      setRewardDelta(null);
+      sessionStartMsRef.current = Date.now();
+      recordedSessionRef.current = false;
     },
     [cleanupSessionMedia]
   );
@@ -746,21 +757,6 @@ export function SpeakingView({
     }
   }, [disposeActiveRecorder, part3Idx, selectedCard, stopPlayback]);
 
-  const handleCompleteSession = useCallback(async () => {
-    if (!selectedCard) return;
-    const nextHistory = recordSpeakingCompletion(selectedCard.id, mode);
-    setHistory(nextHistory);
-    try {
-      await onRecordPass();
-    } catch {
-      // ignore streak pass errors so user can still return cleanly
-    }
-    onCompleteSession?.();
-    onToast('Đã lưu buổi luyện nói hôm nay!');
-    cleanupSessionMedia();
-    setSelectedCard(null);
-  }, [cleanupSessionMedia, mode, onCompleteSession, onRecordPass, onToast, selectedCard]);
-
   const summaryTakes = useMemo(() => {
     const order =
       mode === 'three_rounds'
@@ -768,6 +764,39 @@ export function SpeakingView({
         : ['exam-p2', 'p3-0', 'p3-1', 'p3-2'];
     return order.map((key) => takes[key]).filter((item): item is RecordedTake => Boolean(item));
   }, [mode, takes]);
+
+  const recordSpeakingIfNeeded = useCallback(async () => {
+    if (!selectedCard || recordedSessionRef.current) return;
+    recordedSessionRef.current = true;
+    const totalRecordedSec = Math.round(
+      summaryTakes.reduce((sum, t) => sum + t.recording.durationMs, 0) / 1000
+    );
+    const elapsedSec = Math.max(0, Math.round((Date.now() - sessionStartMsRef.current) / 1000));
+    const durationSec = Math.max(totalRecordedSec, elapsedSec);
+    const delta = await onCompleteSession?.({
+      totalItems: Math.max(1, summaryTakes.length),
+      correctItems: summaryTakes.length,
+      durationSec,
+      takesCount: summaryTakes.length
+    });
+    if (delta) setRewardDelta(delta);
+  }, [onCompleteSession, selectedCard, summaryTakes]);
+
+  useEffect(() => {
+    if (stage === 'summary' && selectedCard) {
+      void recordSpeakingIfNeeded();
+    }
+  }, [recordSpeakingIfNeeded, selectedCard, stage]);
+
+  const handleCompleteSession = useCallback(async () => {
+    if (!selectedCard) return;
+    const nextHistory = recordSpeakingCompletion(selectedCard.id, mode);
+    setHistory(nextHistory);
+    await recordSpeakingIfNeeded();
+    onToast('Đã lưu buổi luyện nói hôm nay!');
+    cleanupSessionMedia();
+    setSelectedCard(null);
+  }, [cleanupSessionMedia, mode, onToast, recordSpeakingIfNeeded, selectedCard]);
 
   const remainingMs = Math.max(0, currentDurationMs - elapsedMs);
   const progressPct = Math.min(100, (elapsedMs / currentDurationMs) * 100);
@@ -1684,6 +1713,7 @@ export function SpeakingView({
       {stage === 'summary' && (
         <>
           <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 no-scrollbar">
+            <PracticeRewardBanner delta={rewardDelta} />
             <div className="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 p-4 shadow-xs space-y-2">
               <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Tổng kết buổi nói

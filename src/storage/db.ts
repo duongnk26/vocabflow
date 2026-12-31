@@ -4,6 +4,7 @@ import type {
   CustomDeck,
   LegacySnapshotRecord,
   MigrationMetaRecord,
+  PracticeSessionLog,
   ReviewLog,
   SyncMetaRecord,
   UserCustomCard,
@@ -19,6 +20,7 @@ export class VocabFlowDB extends Dexie {
   userCustomCards!: Table<UserCustomCard, string>;
   customDecks!: Table<CustomDeck, string>;
   reviewLogs!: Table<ReviewLog, string>;
+  practiceSessions!: Table<PracticeSessionLog, string>;
   meta!: Table<MetaRecord, MetaRecord['key']>;
   legacySnapshots!: Table<LegacySnapshotRecord, string>;
 
@@ -36,6 +38,15 @@ export class VocabFlowDB extends Dexie {
       userCustomCards: 'cardId, deck, updatedAt, isDeleted',
       customDecks: 'id, updatedAt, isDeleted',
       reviewLogs: 'id, cardId, reviewedAt',
+      meta: 'key',
+      legacySnapshots: 'id'
+    });
+    this.version(3).stores({
+      cardProgress: 'cardId, updatedAt, nextReview',
+      userCustomCards: 'cardId, deck, updatedAt, isDeleted',
+      customDecks: 'id, updatedAt, isDeleted',
+      reviewLogs: 'id, cardId, reviewedAt',
+      practiceSessions: 'id, skill, studyDate, weekKey, completedAt',
       meta: 'key',
       legacySnapshots: 'id'
     });

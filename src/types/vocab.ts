@@ -29,6 +29,8 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 export type AccentPreference = 'en-US' | 'en-GB';
 export type AudioSourcePreference = 'online_first' | 'offline_only';
 export type TabId = 'study' | 'practice' | 'vocab' | 'progress' | 'settings';
+export type CoreIeltsSkillId = 'listening' | 'speaking' | 'reading' | 'writing';
+export type PracticeSkillId = CoreIeltsSkillId | 'colloc';
 export type StatusFilter = 'all' | CardCategory | 'suspended' | 'leech';
 export type NewCardOrder = 'reviews_first' | 'new_first' | 'mix';
 export type ReviewOrder = 'due_asc' | 'interval_asc';
@@ -172,6 +174,20 @@ export interface ReviewLog {
   spellingCorrect?: boolean;
 }
 
+export interface PracticeSessionLog {
+  id: string;
+  skill: PracticeSkillId;
+  studyDate: string; // YYYY-MM-DD (anchored to user's rolloverHour)
+  weekKey: string; // ISO week key e.g. "2026-W53"
+  totalItems: number;
+  correctItems: number;
+  accuracyPct: number; // 0..100
+  durationSec: number;
+  qualified: boolean;
+  basePoints: number; // 0 | 1 | 1.5 | 2
+  completedAt: number; // epoch ms
+}
+
 export interface UserStats {
   streak: number;
   lastStudyDate: string | null;
@@ -190,6 +206,7 @@ export interface UserStats {
   shieldProgressDays?: number;
   lastDebtRecoveryDate?: string | null;
   lastShieldUsedDate?: string | null;
+  lastComboBonusDate?: string | null;
   brokenStreakCount?: number;
   brokenStreakDate?: string | null;
 }
@@ -245,6 +262,7 @@ export interface SyncMetaRecord {
   pendingCustomCardIds: string[];
   pendingCustomDeckIds?: string[];
   pendingReviewLogIds: string[];
+  pendingPracticeSessionIds?: string[];
   profileDirty: boolean;
   lastError: string | null;
 }
@@ -294,6 +312,7 @@ export interface BackupV2Payload {
     customCards: UserCustomCard[];
     customDecks?: CustomDeck[];
     reviewLogs: ReviewLog[];
+    practiceSessions?: PracticeSessionLog[];
   };
 }
 
@@ -309,6 +328,7 @@ export interface SyncPayload {
   customCards: UserCustomCard[];
   customDecks?: CustomDeck[];
   reviewLogs: ReviewLog[];
+  practiceSessions?: PracticeSessionLog[];
 }
 
 export interface SyncResponse {
@@ -322,4 +342,5 @@ export interface SyncResponse {
   customCards: UserCustomCard[];
   customDecks?: CustomDeck[];
   reviewLogs: ReviewLog[];
+  practiceSessions?: PracticeSessionLog[];
 }

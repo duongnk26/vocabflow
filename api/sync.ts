@@ -5,6 +5,7 @@ import { getAuth } from '../server/auth.js';
 import { getDb, isDatabaseConfigured } from '../server/db/index.js';
 import {
   cardProgress,
+  practiceSessions,
   reviewLogs,
   userCustomCards,
   userDecks,
@@ -26,9 +27,15 @@ import {
   sanitizeLexicalEnrichment,
   unpackLexicalMetadata
 } from '../src/domain/lexical.js';
+import {
+  isValidPracticeSkill,
+  SKILL_BASE_POINTS,
+  VALID_BASE_POINTS
+} from '../src/domain/practiceMotivation.js';
 import type {
   CardProgress,
   CustomDeck,
+  PracticeSessionLog,
   Rating,
   ReviewLog,
   SyncPayload,
@@ -97,7 +104,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
                   streakShields: existingProfiles[0].streakShields,
                   shieldProgressDays: existingProfiles[0].shieldProgressDays,
                   lastDebtRecoveryDate: existingProfiles[0].lastDebtRecoveryDate,
-                  lastShieldUsedDate: existingProfiles[0].lastShieldUsedDate
+                  lastShieldUsedDate: existingProfiles[0].lastShieldUsedDate,
+                  lastComboBonusDate: existingProfiles[0].lastComboBonusDate
                 },
                 settings: existingProfiles[0].settings,
                 updatedAt: existingProfiles[0].updatedAt
@@ -122,6 +130,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
           shieldProgressDays: merged.stats.shieldProgressDays ?? 0,
           lastDebtRecoveryDate: merged.stats.lastDebtRecoveryDate ?? null,
           lastShieldUsedDate: merged.stats.lastShieldUsedDate ?? null,
+          lastComboBonusDate: merged.stats.lastComboBonusDate ?? null,
           settings: merged.settings,
           updatedAt: Math.max(merged.updatedAt, serverTime)
         })
@@ -140,6 +149,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
             shieldProgressDays: merged.stats.shieldProgressDays ?? 0,
             lastDebtRecoveryDate: merged.stats.lastDebtRecoveryDate ?? null,
             lastShieldUsedDate: merged.stats.lastShieldUsedDate ?? null,
+            lastComboBonusDate: merged.stats.lastComboBonusDate ?? null,
             settings: merged.settings,
             updatedAt: Math.max(merged.updatedAt, serverTime)
           }
@@ -442,13 +452,66 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       }
     }
 
+    // 4b. Append-only IELTS practice sessions
+    const incomingSessions = Array.isArray(body.practiceSessions) ? body.practiceSessions : [];
+    if (incomingSessions.length > 0) {
+      const validSessions = incomingSessions
+        .filter(
+          (s) =>
+            s &&
+            typeof s.id === 'string' &&
+            s.id.trim().length > 0 &&
+            isValidPracticeSkill(s.skill) &&
+            typeof s.studyDate === 'string' &&
+            /^\d{4}-\d{2}-\d{2}$/.test(s.studyDate) &&
+            typeof s.weekKey === 'string' &&
+            /^\d{4}-W\d{2}$/.test(s.weekKey)
+        )
+        .map((s) => {
+          const qualified = Boolean(s.qualified);
+          const rawPts = Number(s.basePoints);
+          const safePts = qualified
+            ? VALID_BASE_POINTS.has(rawPts) && rawPts > 0
+              ? rawPts
+              : SKILL_BASE_POINTS[s.skill]
+            : 0;
+          const totalItems = Math.max(0, Math.floor(Number(s.totalItems) || 0));
+          const correctItems = Math.max(
+            0,
+            Math.min(totalItems > 0 ? totalItems : Number.MAX_SAFE_INTEGER, Math.floor(Number(s.correctItems) || 0))
+          );
+          return {
+            id: s.id.trim(),
+            userId,
+            skill: s.skill,
+            studyDate: s.studyDate,
+            weekKey: s.weekKey,
+            totalItems,
+            correctItems,
+            accuracyPct: Math.max(0, Math.min(100, Math.round(Number(s.accuracyPct) || 0))),
+            durationSec: Math.max(0, Math.floor(Number(s.durationSec) || 0)),
+            qualified,
+            basePoints: safePts,
+            completedAt: isValidNumber(s.completedAt) ? s.completedAt : serverTime
+          };
+        });
+
+      if (validSessions.length > 0) {
+        await db
+          .insert(practiceSessions)
+          .values(validSessions)
+          .onConflictDoNothing({ target: practiceSessions.id });
+      }
+    }
+
     // 5. Pull delta rows (or full user snapshot when lastSyncedAt is null)
     const [
       serverProfileRows,
       serverProgressRows,
       serverCustomRows,
       serverDeckRows,
-      serverLogRows
+      serverLogRows,
+      serverSessionRows
     ] = await Promise.all([
       db.select().from(userProfiles).where(eq(userProfiles.userId, userId)),
       lastSyncedAt === null
@@ -476,7 +539,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         : db
             .select()
             .from(reviewLogs)
-            .where(and(eq(reviewLogs.userId, userId), gt(reviewLogs.reviewedAt, lastSyncedAt)))
+            .where(and(eq(reviewLogs.userId, userId), gt(reviewLogs.reviewedAt, lastSyncedAt))),
+      lastSyncedAt === null
+        ? db.select().from(practiceSessions).where(eq(practiceSessions.userId, userId))
+        : db
+            .select()
+            .from(practiceSessions)
+            .where(
+              and(eq(practiceSessions.userId, userId), gt(practiceSessions.completedAt, lastSyncedAt))
+            )
     ]);
 
     const response: SyncResponse = {
@@ -495,7 +566,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
               streakShields: serverProfileRows[0].streakShields,
               shieldProgressDays: serverProfileRows[0].shieldProgressDays,
               lastDebtRecoveryDate: serverProfileRows[0].lastDebtRecoveryDate,
-              lastShieldUsedDate: serverProfileRows[0].lastShieldUsedDate
+              lastShieldUsedDate: serverProfileRows[0].lastShieldUsedDate,
+              lastComboBonusDate: serverProfileRows[0].lastComboBonusDate
             },
             settings: serverProfileRows[0].settings,
             updatedAt: serverProfileRows[0].updatedAt
@@ -556,7 +628,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         intervalAfter: r.intervalAfter,
         easeAfter: r.easeAfter,
         reviewedAt: r.reviewedAt
-      }))
+      })),
+      practiceSessions: serverSessionRows
+        .filter((r) => isValidPracticeSkill(r.skill))
+        .map<PracticeSessionLog>((r) => ({
+          id: r.id,
+          skill: r.skill as PracticeSessionLog['skill'],
+          studyDate: r.studyDate,
+          weekKey: r.weekKey,
+          totalItems: r.totalItems,
+          correctItems: r.correctItems,
+          accuracyPct: r.accuracyPct,
+          durationSec: r.durationSec,
+          qualified: r.qualified,
+          basePoints: r.basePoints,
+          completedAt: r.completedAt
+        }))
     };
 
     res.status(200).json(response);

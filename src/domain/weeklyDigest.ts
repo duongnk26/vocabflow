@@ -5,6 +5,12 @@ import {
   getStudyDateInZone
 } from './notificationSchedule.js';
 import { analyzeStudyHabit, type StudyHabitInsight } from './studyHabit.js';
+import {
+  evaluateWeeklyIeltsProgress,
+  formatPointsVi,
+  type WeeklyIeltsProgress
+} from './practiceMotivation.js';
+import type { PracticeSessionLog } from '../types/vocab.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MATURE_DAYS = 21;
@@ -32,6 +38,7 @@ export interface WeeklyDigestCardInput {
 export interface WeeklyDigestInput {
   logs: WeeklyDigestLogInput[];
   cards: WeeklyDigestCardInput[];
+  practiceSessions?: PracticeSessionLog[];
   streak: number;
   longestStreak: number;
   timezone?: string;
@@ -73,6 +80,7 @@ export interface WeeklyDigestSummary {
   longestStreak: number;
   examDaysRemaining: number | null;
   habit: StudyHabitInsight;
+  ielts: WeeklyIeltsProgress | null;
   headline: string;
   coachingTip: string;
 }
@@ -247,6 +255,10 @@ export function computeWeeklyDigestSummary(input: WeeklyDigestInput): WeeklyDige
     now
   });
 
+  const ielts = Array.isArray(input.practiceSessions)
+    ? evaluateWeeklyIeltsProgress(input.practiceSessions, { now, rolloverHour })
+    : null;
+
   const activeDays = Math.min(7, activeDaySet.size);
   const reviewsDelta = totalReviews - prevWeekReviews;
 
@@ -305,6 +317,7 @@ export function computeWeeklyDigestSummary(input: WeeklyDigestInput): WeeklyDige
     examDaysRemaining:
       examDaysRemaining !== null && Number.isFinite(examDaysRemaining) ? examDaysRemaining : null,
     habit,
+    ielts,
     headline,
     coachingTip
   };
@@ -325,6 +338,24 @@ export function formatWeeklyDigestShareText(summary: WeeklyDigestSummary): strin
     `• Từ mới thuộc dài hạn: +${summary.newlyMasteredCount} (Tổng: ${summary.totalMasteredCount})`,
     `• Chuỗi kỷ luật: ${summary.currentStreak} ngày 🔥`
   ];
+  if (
+    summary.ielts &&
+    (summary.ielts.totalSessionsThisWeek > 0 || summary.ielts.weeklyStreak > 0)
+  ) {
+    const i = summary.ielts;
+    lines.push(
+      `• Luyện IELTS: ${formatPointsVi(i.weeklyPoints)}/${i.targetPoints} điểm (${i.activeDaysThisWeek} ngày học • Chuỗi tuần: ${i.weeklyStreak} 🏆)`
+    );
+    const skillStr = [
+      `${i.coreSkillsCompleted.listening ? '✅' : '⬜'} Nghe`,
+      `${i.coreSkillsCompleted.speaking ? '✅' : '⬜'} Nói`,
+      `${i.coreSkillsCompleted.reading ? '✅' : '⬜'} Đọc`,
+      `${i.coreSkillsCompleted.writing ? '✅' : '⬜'} Viết`
+    ].join(' · ');
+    lines.push(
+      `• 4 kỹ năng: ${skillStr}${i.allFourSkillsBalanced ? ' (Cân bằng 4 kỹ năng 🌟)' : ''}`
+    );
+  }
   if (summary.habit.peakHabitTime) {
     lines.push(`• Khung giờ học quen thuộc: ~${summary.habit.peakHabitTime}`);
   }

@@ -1,4 +1,6 @@
-export type PracticeSkillId = 'listening' | 'speaking' | 'reading' | 'writing' | 'colloc';
+import type { CoreIeltsSkillId, PracticeSkillId } from '../types/vocab.js';
+
+export type { CoreIeltsSkillId, PracticeSkillId };
 
 export interface PracticeSkillRecord {
   lastPracticedDate: string | null; // YYYY-MM-DD (studyDateStr)

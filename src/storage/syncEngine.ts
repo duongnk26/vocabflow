@@ -84,8 +84,9 @@ export class SyncEngine {
       const lastSyncedAt = isFullClaim ? null : (syncMeta?.lastSyncedAt ?? null);
 
       const pendingDeckIds = syncMeta?.pendingCustomDeckIds ?? [];
+      const pendingSessionIds = syncMeta?.pendingPracticeSessionIds ?? [];
 
-      const [progress, customCards, customDecks, reviewLogs, profileRaw] = await Promise.all([
+      const [progress, customCards, customDecks, reviewLogs, practiceSessions, profileRaw] = await Promise.all([
         isFullClaim
           ? this.db.cardProgress.toArray()
           : syncMeta && syncMeta.pendingProgressIds.length > 0
@@ -105,6 +106,11 @@ export class SyncEngine {
           ? this.db.reviewLogs.toArray()
           : syncMeta && syncMeta.pendingReviewLogIds.length > 0
             ? this.db.reviewLogs.bulkGet(syncMeta.pendingReviewLogIds).then((rows) => rows.filter((r): r is NonNullable<typeof r> => Boolean(r)))
+            : Promise.resolve([]),
+        isFullClaim
+          ? this.db.practiceSessions.toArray()
+          : pendingSessionIds.length > 0
+            ? this.db.practiceSessions.bulkGet(pendingSessionIds).then((rows) => rows.filter((r): r is NonNullable<typeof r> => Boolean(r)))
             : Promise.resolve([]),
         this.db.meta.get('profile')
       ]);
@@ -126,7 +132,8 @@ export class SyncEngine {
         progress,
         customCards,
         customDecks,
-        reviewLogs
+        reviewLogs,
+        practiceSessions
       };
 
       const res = await fetch('/api/sync', {
@@ -155,6 +162,7 @@ export class SyncEngine {
           this.db.userCustomCards,
           this.db.customDecks,
           this.db.reviewLogs,
+          this.db.practiceSessions,
           this.db.meta
         ],
         async () => {
@@ -214,6 +222,11 @@ export class SyncEngine {
             await this.db.reviewLogs.bulkPut(mergedLogs);
           }
 
+          const incomingSessions = Array.isArray(data.practiceSessions) ? data.practiceSessions : [];
+          if (incomingSessions.length > 0) {
+            await this.db.practiceSessions.bulkPut(incomingSessions);
+          }
+
           if (data.profile) {
             const curProfile = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
             const mergedProfile = curProfile
@@ -243,6 +256,7 @@ export class SyncEngine {
             pendingCustomCardIds: [],
             pendingCustomDeckIds: [],
             pendingReviewLogIds: [],
+            pendingPracticeSessionIds: [],
             profileDirty: false,
             lastError: null
           });
@@ -271,6 +285,7 @@ export class SyncEngine {
       pendingCustomCardIds: prev?.pendingCustomCardIds ?? [],
       pendingCustomDeckIds: prev?.pendingCustomDeckIds ?? [],
       pendingReviewLogIds: prev?.pendingReviewLogIds ?? [],
+      pendingPracticeSessionIds: prev?.pendingPracticeSessionIds ?? [],
       profileDirty: prev?.profileDirty ?? false,
       lastError: error
     });

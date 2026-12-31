@@ -2,6 +2,7 @@ import type {
   CardProgress,
   CustomDeck,
   DeckId,
+  PracticeSessionLog,
   ReviewLog,
   UserCustomCard,
   UserSettings,
@@ -95,6 +96,7 @@ export function mergeUserProfile(a: ProfileSnapshot, b: ProfileSnapshot): Profil
     statsB.lastDebtRecoveryDate
   );
   const lastShieldUsedDate = pickLatestDate(statsA.lastShieldUsedDate, statsB.lastShieldUsedDate);
+  const lastComboBonusDate = pickLatestDate(statsA.lastComboBonusDate, statsB.lastComboBonusDate);
 
   let streak = 0;
   let lastStudyDate: string | null = null;
@@ -218,6 +220,7 @@ export function mergeUserProfile(a: ProfileSnapshot, b: ProfileSnapshot): Profil
       shieldProgressDays,
       lastDebtRecoveryDate,
       lastShieldUsedDate,
+      lastComboBonusDate,
       brokenStreakCount,
       brokenStreakDate,
       utcMigrationGracePending:
@@ -242,4 +245,23 @@ export function mergeReviewLogs(existing: ReviewLog[], incoming: ReviewLog[]): R
     }
   }
   return Array.from(byId.values()).sort((a, b) => a.reviewedAt - b.reviewedAt);
+}
+
+/**
+ * Append-only union of IELTS practice session logs deduplicated by id.
+ */
+export function mergePracticeSessions(
+  existing: PracticeSessionLog[],
+  incoming: PracticeSessionLog[]
+): PracticeSessionLog[] {
+  const byId = new Map<string, PracticeSessionLog>();
+  for (const s of existing) {
+    byId.set(s.id, s);
+  }
+  for (const s of incoming) {
+    if (!byId.has(s.id)) {
+      byId.set(s.id, s);
+    }
+  }
+  return Array.from(byId.values()).sort((a, b) => a.completedAt - b.completedAt);
 }

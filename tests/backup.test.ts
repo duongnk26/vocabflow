@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { STATIC_CATALOG } from '../src/data/catalog';
 import { createBackupV2Payload, parseBackupJSON } from '../src/domain/backup';
+import { getStudyDateStr } from '../src/domain/date';
 import { VocabFlowDB } from '../src/storage/db';
 import { VocabRepository } from '../src/storage/repository';
 
@@ -18,10 +19,11 @@ describe('Backup export/import (v1 & v2 compatibility)', () => {
   });
 
   it('parses a legacy v1 JSON backup and preserves streak + card progress', async () => {
+    const todayStr = getStudyDateStr(new Date());
     const v1Json = JSON.stringify({
       app: 'VocabFlow',
       version: 1,
-      exportedAt: '2026-12-25T10:00:00.000Z',
+      exportedAt: new Date().toISOString(),
       data: {
         cards: [
           {
@@ -57,8 +59,8 @@ describe('Backup export/import (v1 & v2 compatibility)', () => {
         ],
         stats: {
           streak: 32,
-          lastStudyDate: '2026-12-25',
-          todayDate: '2026-12-25',
+          lastStudyDate: todayStr,
+          todayDate: todayStr,
           todayNewStudied: 5,
           todayReviewedCount: 12
         }
@@ -113,16 +115,18 @@ describe('Backup export/import (v1 & v2 compatibility)', () => {
   });
 
   it('cleans legacy placeholders and remaps real-word progress when importing a v2 backup', async () => {
-    const now = 1_766_700_000_000;
+    const now = Date.now();
+    const todayStr = getStudyDateStr(new Date(now));
+    const yesterdayStr = getStudyDateStr(new Date(now), undefined, -1);
     const v2Backup = JSON.stringify({
       app: 'VocabFlow',
       version: 2,
-      exportedAt: '2026-12-26T00:00:00.000Z',
+      exportedAt: new Date(now).toISOString(),
       data: {
         stats: {
           streak: 33,
-          lastStudyDate: '2026-12-25',
-          todayDate: '2026-12-26',
+          lastStudyDate: yesterdayStr,
+          todayDate: todayStr,
           todayNewStudied: 0,
           todayReviewedCount: 0
         },

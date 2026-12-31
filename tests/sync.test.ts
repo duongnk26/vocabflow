@@ -3,10 +3,17 @@ import {
   mergeCardProgress,
   mergeCustomCard,
   mergeCustomDeck,
+  mergePracticeSessions,
   mergeReviewLogs,
   mergeUserProfile
 } from '../server/syncLogic';
-import type { CardProgress, CustomDeck, ReviewLog, UserCustomCard } from '../src/types/vocab';
+import type {
+  CardProgress,
+  CustomDeck,
+  PracticeSessionLog,
+  ReviewLog,
+  UserCustomCard
+} from '../src/types/vocab';
 
 describe('Cloud sync conflict resolution', () => {
   it('merges cardProgress using newest lastReviewed timestamp', () => {
@@ -241,5 +248,71 @@ describe('Cloud sync conflict resolution', () => {
     expect(mergedBreak.stats.streakShields).toBe(0);
     expect(mergedBreak.stats.longestStreak).toBe(25);
     expect(mergedBreak.stats.brokenStreakCount).toBe(18);
+  });
+
+  it('merges append-only practiceSessions without duplicates and preserves lastComboBonusDate', () => {
+    const s1: PracticeSessionLog = {
+      id: 'ps_1',
+      skill: 'listening',
+      studyDate: '2026-12-30',
+      weekKey: '2026-W53',
+      totalItems: 10,
+      correctItems: 8,
+      accuracyPct: 80,
+      durationSec: 120,
+      qualified: true,
+      basePoints: 1,
+      completedAt: 1000
+    };
+    const s2: PracticeSessionLog = {
+      id: 'ps_2',
+      skill: 'speaking',
+      studyDate: '2026-12-31',
+      weekKey: '2026-W53',
+      totalItems: 1,
+      correctItems: 1,
+      accuracyPct: 100,
+      durationSec: 90,
+      qualified: true,
+      basePoints: 2,
+      completedAt: 2000
+    };
+
+    const merged = mergePracticeSessions([s2, s1], [s1]);
+    expect(merged.map((s) => s.id)).toEqual(['ps_1', 'ps_2']);
+
+    const baseSettings = {
+      accent: 'en-US' as const,
+      autoPlay: false,
+      dailyNewLimit: 15,
+      theme: 'system' as const
+    };
+    const profileMerged = mergeUserProfile(
+      {
+        stats: {
+          streak: 5,
+          lastStudyDate: '2026-12-31',
+          todayDate: '2026-12-31',
+          todayNewStudied: 0,
+          todayReviewedCount: 15,
+          lastComboBonusDate: '2026-12-30'
+        },
+        settings: baseSettings,
+        updatedAt: 1000
+      },
+      {
+        stats: {
+          streak: 5,
+          lastStudyDate: '2026-12-31',
+          todayDate: '2026-12-31',
+          todayNewStudied: 0,
+          todayReviewedCount: 15,
+          lastComboBonusDate: '2026-12-31'
+        },
+        settings: baseSettings,
+        updatedAt: 2000
+      }
+    );
+    expect(profileMerged.stats.lastComboBonusDate).toBe('2026-12-31');
   });
 });

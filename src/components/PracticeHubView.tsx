@@ -4,7 +4,6 @@ import {
   Check,
   ChevronRight,
   Headphones,
-  HelpCircle,
   Mic,
   PenLine,
   Puzzle,
@@ -18,9 +17,23 @@ import {
   type PracticeHistoryMap,
   type PracticeSkillId
 } from '../domain/practiceHub';
+import {
+  DAILY_IELTS_CAP_POINTS,
+  formatPointsVi,
+  isCoreIeltsSkill,
+  QUALITY_GATE_MIN_ACCURACY_PCT,
+  SKILL_BASE_POINTS,
+  SPEAKING_MIN_DURATION_SEC,
+  WEEKLY_IELTS_TARGET_POINTS,
+  type WeeklyIeltsProgress
+} from '../domain/practiceMotivation';
+import type { StreakEvaluation } from '../domain/streak';
+import { WeeklyIeltsCard } from './WeeklyIeltsCard';
 
 interface PracticeHubViewProps {
   history: PracticeHistoryMap;
+  weeklyEval: WeeklyIeltsProgress;
+  streakEval: StreakEvaluation;
   studyDateStr: string;
   writingEnabled: boolean;
   onSelectSkill: (skillId: PracticeSkillId) => void;
@@ -157,18 +170,23 @@ function PracticeHelpDialog({ open, onClose }: { open: boolean; onClose: () => v
             {[
               {
                 n: '1',
-                title: 'Ôn xong từ vựng trước',
-                desc: 'Hoàn thành mục tiêu từ vựng hằng ngày để giữ chuỗi học ổn định.'
+                title: `Chuẩn chung ${WEEKLY_IELTS_TARGET_POINTS} điểm/tuần`,
+                desc: 'Mỗi tuần reset vào Thứ 2. Tích điểm linh hoạt theo lịch học thay vì ép luyện hằng ngày như từ vựng.'
               },
               {
                 n: '2',
-                title: 'Chọn 1 bài ngắn 3–4 phút',
-                desc: 'Bấm thẻ Gợi ý hôm nay — app tự xoay đều các kỹ năng bạn lâu chưa luyện.'
+                title: 'Trọng số kỹ năng & 4 trụ IELTS',
+                desc: 'Nghe / Đọc / Cụm từ: +1đ · Viết: +1.5đ · Nói: +2đ. Chạm đủ Nghe–Nói–Đọc–Viết trong tuần để mở thưởng cân bằng.'
               },
               {
                 n: '3',
-                title: 'Xem đáp án ngay sau mỗi câu',
-                desc: 'Mỗi bài đều có giải thích ngắn gọn và dùng được ngay cả khi không có mạng.'
+                title: `Tối đa ${DAILY_IELTS_CAP_POINTS} điểm/ngày`,
+                desc: 'Luyện thêm vẫn lưu lịch sử, nhưng chỉ tính tối đa 3đ/ngày vào mục tiêu tuần để tránh cày dồn cuối tuần.'
+              },
+              {
+                n: '4',
+                title: 'Ngưỡng chất lượng & Combo Khiên',
+                desc: `Bài trắc nghiệm cần ≥ ${QUALITY_GATE_MIN_ACCURACY_PCT}% đúng (Nói: thu âm ≥ 1 lượt hoặc ≥ ${SPEAKING_MIN_DURATION_SEC}s). Giữ Vocab Streak + 1 bài IELTS cùng ngày được +1 ngày rèn Khiên!`
               }
             ].map((step) => (
               <div key={step.n} className="flex items-start gap-3">
@@ -201,6 +219,8 @@ function PracticeHelpDialog({ open, onClose }: { open: boolean; onClose: () => v
 
 export function PracticeHubView({
   history,
+  weeklyEval,
+  streakEval,
   studyDateStr,
   writingEnabled,
   onSelectSkill
@@ -231,26 +251,19 @@ export function PracticeHubView({
 
   return (
     <main className="flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-8 space-y-5">
-      {/* Compact 1-line Header */}
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-          Luyện thi
-        </h2>
-        <button
-          type="button"
-          onClick={() => setHelpOpen(true)}
-          aria-label="Cách luyện mỗi ngày"
-          className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center transition active:scale-95"
-        >
-          <HelpCircle className="w-4 h-4" aria-hidden="true" />
-        </button>
-      </div>
+      {/* Weekly IELTS Goal Hero Card (Ring + 4-Skill Pills + Weekly Streak) */}
+      <WeeklyIeltsCard
+        weeklyEval={weeklyEval}
+        streakEval={streakEval}
+        onSelectSkill={onSelectSkill}
+        onOpenHelp={() => setHelpOpen(true)}
+      />
 
       {/* Today's Recommendation Card (minimal: icon + title + duration + CTA) */}
-      <section className="rounded-3xl p-4 bg-gradient-to-br from-indigo-50 via-white to-violet-50/70 dark:from-indigo-950/55 dark:via-slate-800/90 dark:to-violet-950/40 border border-indigo-200/80 dark:border-indigo-800/60 shadow-sm space-y-3.5">
+      <section className="rounded-3xl p-4 bg-gradient-to-br from-indigo-50 via-white to-violet-50/70 dark:from-indigo-950/55 dark:via-slate-800/90 dark:to-violet-950/40 border border-indigo-200/80 dark:border-indigo-800/60 shadow-sm space-y-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
-            Gợi ý hôm nay · {recommendedMeta.durationLabel}
+            Gợi ý hôm nay · {recommendedMeta.durationLabel} · +{formatPointsVi(SKILL_BASE_POINTS[recommendedId])}đ
           </span>
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
             {doneTodayCount}/{availableSkills.length} xong
@@ -289,6 +302,11 @@ export function PracticeHubView({
             const style = SKILL_STYLE[skillId];
             const record = history[skillId];
             const doneToday = record?.lastPracticedDate === studyDateStr;
+            const doneThisWeek = isCoreIeltsSkill(skillId)
+              ? weeklyEval.coreSkillsCompleted[skillId]
+              : false;
+            const basePts = SKILL_BASE_POINTS[skillId];
+            const isBonusWeight = basePts > 1;
             const disabled = skillId === 'writing' && !writingEnabled;
 
             return (
@@ -321,18 +339,30 @@ export function PracticeHubView({
                       <Check className="w-3.5 h-3.5" strokeWidth={2.8} aria-hidden="true" />
                     </span>
                   ) : (
-                    <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
-                      {meta.durationLabel}
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${
+                        isBonusWeight
+                          ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60'
+                          : 'bg-slate-100 dark:bg-slate-700/70 text-slate-500 dark:text-slate-300'
+                      }`}
+                    >
+                      +{formatPointsVi(basePts)}đ
                     </span>
                   )}
                 </div>
 
                 <div className="mt-4 flex items-end justify-between gap-2">
-                  <span className="text-base font-extrabold text-slate-900 dark:text-white">
-                    {meta.label}
-                  </span>
+                  <div className="min-w-0">
+                    <span className="text-base font-extrabold text-slate-900 dark:text-white block leading-tight">
+                      {meta.label}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
+                      {meta.durationLabel}
+                      {doneThisWeek && !doneToday ? ' · Tuần này ✓' : ''}
+                    </span>
+                  </div>
                   {!disabled && record.sessionsCount > 0 && (
-                    <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
+                    <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
                       {record.sessionsCount} lượt
                     </span>
                   )}
@@ -359,9 +389,14 @@ export function PracticeHubView({
             >
               {renderSkillIcon('colloc', 'w-5 h-5')}
             </div>
-            <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
-              {PRACTICE_SKILL_META.colloc.label}
-            </span>
+            <div className="min-w-0">
+              <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate block">
+                {PRACTICE_SKILL_META.colloc.label}
+              </span>
+              <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
+                {PRACTICE_SKILL_META.colloc.durationLabel} · +{formatPointsVi(SKILL_BASE_POINTS.colloc)}đ
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">

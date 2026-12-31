@@ -18,9 +18,14 @@ import {
   type LexicalDrillScope,
   type LexicalInputMode
 } from '../domain/lexicalDrill';
+import type {
+  PracticeSessionInput,
+  PracticeSessionRewardDelta
+} from '../domain/practiceMotivation';
 import { evaluateSpelling, type SpellingEvaluation } from '../domain/studyModes';
 import { speakText } from '../domain/tts';
 import type { AccentPreference, AudioSourcePreference, DeckId, EffectiveCard } from '../types/vocab';
+import { PracticeRewardBanner } from './PracticeRewardBanner';
 
 interface LexicalDrillViewProps {
   cards: EffectiveCard[];
@@ -28,8 +33,9 @@ interface LexicalDrillViewProps {
   unitFilter: string;
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
-  onRecordPass: () => Promise<void>;
-  onCompleteSession?: () => void;
+  onCompleteSession?: (
+    result: Omit<PracticeSessionInput, 'skill'>
+  ) => Promise<PracticeSessionRewardDelta | null> | void;
   onClose: () => void;
   onToast: (msg: string) => void;
 }
@@ -42,7 +48,6 @@ export function LexicalDrillView({
   unitFilter,
   accent,
   audioSource,
-  onRecordPass,
   onCompleteSession,
   onClose,
   onToast
@@ -64,6 +69,9 @@ export function LexicalDrillView({
   const [bestCombo, setBestCombo] = useState(0);
   const [missedCards, setMissedCards] = useState<EffectiveCard[]>([]);
   const [finished, setFinished] = useState(false);
+  const [rewardDelta, setRewardDelta] = useState<PracticeSessionRewardDelta | null>(null);
+  const sessionStartMsRef = useRef<number>(Date.now());
+  const recordedSessionRef = useRef<boolean>(false);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -108,6 +116,9 @@ export function LexicalDrillView({
     setBestCombo(0);
     setMissedCards([]);
     setFinished(false);
+    setRewardDelta(null);
+    sessionStartMsRef.current = Date.now();
+    recordedSessionRef.current = false;
   }, []);
 
   const startFreshSession = useCallback(() => {
@@ -136,7 +147,6 @@ export function LexicalDrillView({
           setBestCombo((best) => Math.max(best, next));
           return next;
         });
-        void onRecordPass();
       } else {
         setCombo(0);
         setMissedCards((prev) =>
@@ -146,7 +156,7 @@ export function LexicalDrillView({
         );
       }
     },
-    [currentQuestion, onRecordPass]
+    [currentQuestion]
   );
 
   const handleSelectOption = useCallback(
@@ -175,14 +185,26 @@ export function LexicalDrillView({
     if (!isAnswered) return;
     if (currentIndex + 1 >= questions.length) {
       setFinished(true);
-      onCompleteSession?.();
+      if (!recordedSessionRef.current) {
+        recordedSessionRef.current = true;
+        const durationSec = Math.max(1, Math.round((Date.now() - sessionStartMsRef.current) / 1000));
+        void Promise.resolve(
+          onCompleteSession?.({
+            totalItems: questions.length,
+            correctItems: correctCount,
+            durationSec
+          })
+        ).then((delta) => {
+          if (delta) setRewardDelta(delta);
+        });
+      }
     } else {
       setCurrentIndex((prev) => prev + 1);
       setSelectedOptionId(null);
       setTypedAnswer('');
       setTypingEval(null);
     }
-  }, [currentIndex, isAnswered, onCompleteSession, questions.length]);
+  }, [correctCount, currentIndex, isAnswered, onCompleteSession, questions.length]);
 
   useEffect(() => {
     if (inputMode === 'typing' && !isAnswered && !finished && currentQuestion) {
@@ -487,6 +509,8 @@ export function LexicalDrillView({
                 Độ chính xác nâng cao Lexical Resource (Writing & Listening)
               </p>
             </div>
+
+            <PracticeRewardBanner delta={rewardDelta} />
 
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/60 p-3">

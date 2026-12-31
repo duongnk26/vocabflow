@@ -23,13 +23,19 @@ import {
   type WritingModeFilter,
   type WritingQuestion
 } from '../domain/writingTask2';
+import type {
+  PracticeSessionInput,
+  PracticeSessionRewardDelta
+} from '../domain/practiceMotivation';
 import type { AccentPreference, AudioSourcePreference } from '../types/vocab';
+import { PracticeRewardBanner } from './PracticeRewardBanner';
 
 interface WritingTask2ViewProps {
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
-  onRecordPass: () => Promise<void>;
-  onCompleteSession?: () => void;
+  onCompleteSession?: (
+    result: Omit<PracticeSessionInput, 'skill'>
+  ) => Promise<PracticeSessionRewardDelta | null> | void;
   onClose: () => void;
   onToast: (msg: string) => void;
 }
@@ -161,7 +167,6 @@ function WritingHelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
 export function WritingTask2View({
   accent,
   audioSource,
-  onRecordPass,
   onCompleteSession,
   onClose,
   onToast
@@ -181,6 +186,9 @@ export function WritingTask2View({
   const [records, setRecords] = useState<WritingAnswerRecord[]>([]);
   const [missedItems, setMissedItems] = useState<WritingItem[]>([]);
   const [finished, setFinished] = useState(false);
+  const [rewardDelta, setRewardDelta] = useState<PracticeSessionRewardDelta | null>(null);
+  const sessionStartMsRef = useRef<number>(Date.now());
+  const recordedSessionRef = useRef<boolean>(false);
 
   const generated = useMemo(
     () =>
@@ -213,6 +221,9 @@ export function WritingTask2View({
     setRecords([]);
     setMissedItems([]);
     setFinished(false);
+    setRewardDelta(null);
+    sessionStartMsRef.current = Date.now();
+    recordedSessionRef.current = false;
   }, []);
 
   const startFreshSession = useCallback(() => {
@@ -234,15 +245,13 @@ export function WritingTask2View({
     (item: WritingItem, correct: boolean) => {
       setIsCurrentCorrect(correct);
       setRecords((prev) => [...prev, { itemId: item.id, mode: item.mode, isCorrect: correct }]);
-      if (correct) {
-        void onRecordPass();
-      } else {
+      if (!correct) {
         setMissedItems((prev) =>
           prev.some((m) => m.id === item.id) ? prev : [...prev, item]
         );
       }
     },
-    [onRecordPass]
+    []
   );
 
   const handleSelectChoice = useCallback(
@@ -291,7 +300,19 @@ export function WritingTask2View({
     stopSpeaking();
     if (currentIndex + 1 >= questions.length) {
       setFinished(true);
-      onCompleteSession?.();
+      if (!recordedSessionRef.current) {
+        recordedSessionRef.current = true;
+        const durationSec = Math.max(1, Math.round((Date.now() - sessionStartMsRef.current) / 1000));
+        void Promise.resolve(
+          onCompleteSession?.({
+            totalItems: summary.total,
+            correctItems: summary.correct,
+            durationSec
+          })
+        ).then((delta) => {
+          if (delta) setRewardDelta(delta);
+        });
+      }
     } else {
       setCurrentIndex((prev) => prev + 1);
       setSelectedChoiceIdx(null);
@@ -299,7 +320,7 @@ export function WritingTask2View({
       setBuildChecked(false);
       setIsCurrentCorrect(null);
     }
-  }, [currentIndex, isAnswered, onCompleteSession, questions.length]);
+  }, [currentIndex, isAnswered, onCompleteSession, questions.length, summary.correct, summary.total]);
 
   const renderPromptWithHighlight = (text: string) => {
     const parts = text.split(/(\[[^\]]+\]|______)/g);
@@ -448,6 +469,9 @@ export function WritingTask2View({
               <p className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                 Đúng {summary.correct}/{summary.total} câu ({summary.accuracyPct}%)
               </p>
+            </div>
+            <div className="w-full max-w-xs">
+              <PracticeRewardBanner delta={rewardDelta} />
             </div>
             <div className="w-full max-w-xs flex flex-col gap-2.5 pt-2">
               {missedItems.length > 0 && (

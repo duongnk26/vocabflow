@@ -33,10 +33,16 @@ import {
   stopSpeaking,
   type SpeechTurn
 } from '../domain/tts';
+import type {
+  PracticeSessionInput,
+  PracticeSessionRewardDelta
+} from '../domain/practiceMotivation';
+import { PracticeRewardBanner } from './PracticeRewardBanner';
 
 interface ListeningDistractorViewProps {
-  onRecordPass: () => Promise<void>;
-  onCompleteSession?: () => void;
+  onCompleteSession?: (
+    result: Omit<PracticeSessionInput, 'skill'>
+  ) => Promise<PracticeSessionRewardDelta | null> | void;
   onClose: () => void;
   onToast: (msg: string) => void;
 }
@@ -45,7 +51,6 @@ const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 const PLAYBACK_SPEEDS = [0.85, 1.0, 1.15] as const;
 
 export function ListeningDistractorView({
-  onRecordPass,
   onCompleteSession,
   onClose,
   onToast
@@ -64,6 +69,9 @@ export function ListeningDistractorView({
   const [bestCombo, setBestCombo] = useState(0);
   const [missedItems, setMissedItems] = useState<ListeningDistractorItem[]>([]);
   const [finished, setFinished] = useState(false);
+  const [rewardDelta, setRewardDelta] = useState<PracticeSessionRewardDelta | null>(null);
+  const sessionStartMsRef = useRef<number>(Date.now());
+  const recordedSessionRef = useRef<boolean>(false);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeTurnIdx, setActiveTurnIdx] = useState<number | null>(null);
@@ -185,6 +193,9 @@ export function ListeningDistractorView({
     setBestCombo(0);
     setMissedItems([]);
     setFinished(false);
+    setRewardDelta(null);
+    sessionStartMsRef.current = Date.now();
+    recordedSessionRef.current = false;
   }, [stopAudio]);
 
   const startFreshSession = useCallback(() => {
@@ -223,7 +234,6 @@ export function ListeningDistractorView({
           setBestCombo((best) => Math.max(best, next));
           return next;
         });
-        void onRecordPass();
       } else {
         setCombo(0);
         setMissedItems((prev) =>
@@ -233,7 +243,7 @@ export function ListeningDistractorView({
         );
       }
     },
-    [currentQuestion, isAnswered, onRecordPass, stopAudio]
+    [currentQuestion, isAnswered, stopAudio]
   );
 
   const handleNext = useCallback(() => {
@@ -241,12 +251,24 @@ export function ListeningDistractorView({
     stopAudio();
     if (currentIndex + 1 >= questions.length) {
       setFinished(true);
-      onCompleteSession?.();
+      if (!recordedSessionRef.current) {
+        recordedSessionRef.current = true;
+        const durationSec = Math.max(1, Math.round((Date.now() - sessionStartMsRef.current) / 1000));
+        void Promise.resolve(
+          onCompleteSession?.({
+            totalItems: summary.total,
+            correctItems: summary.correct,
+            durationSec
+          })
+        ).then((delta) => {
+          if (delta) setRewardDelta(delta);
+        });
+      }
     } else {
       setCurrentIndex((prev) => prev + 1);
       setSelectedOptionId(null);
     }
-  }, [currentIndex, isAnswered, onCompleteSession, questions.length, stopAudio]);
+  }, [currentIndex, isAnswered, onCompleteSession, questions.length, stopAudio, summary.correct, summary.total]);
 
   // Keyboard shortcuts: 1-4 answer, R play/replay, Space/Enter next, Esc close
   useEffect(() => {
@@ -482,6 +504,10 @@ export function ListeningDistractorView({
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
               Bạn đạt {summary.accuracyPct}% · Chuỗi đúng cao nhất: {bestCombo}
             </p>
+          </div>
+
+          <div className="w-full max-w-xs">
+            <PracticeRewardBanner delta={rewardDelta} />
           </div>
 
           <div className="grid grid-cols-3 gap-2 w-full max-w-xs">

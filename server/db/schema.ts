@@ -85,6 +85,7 @@ export const userProfiles = pgTable('user_profiles', {
   shieldProgressDays: integer('shield_progress_days').notNull().default(0),
   lastDebtRecoveryDate: text('last_debt_recovery_date'),
   lastShieldUsedDate: text('last_shield_used_date'),
+  lastComboBonusDate: text('last_combo_bonus_date'),
   settings: jsonb('settings').$type<UserSettings>().notNull(),
   updatedAt: bigint('updated_at', { mode: 'number' }).notNull()
 });
@@ -183,6 +184,30 @@ export const reviewLogs = pgTable(
     reviewedAt: bigint('reviewed_at', { mode: 'number' }).notNull()
   },
   (table) => [index('review_logs_user_reviewed_idx').on(table.userId, table.reviewedAt)]
+);
+
+export const practiceSessions = pgTable(
+  'practice_sessions',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    skill: text('skill').notNull(),
+    studyDate: text('study_date').notNull(),
+    weekKey: text('week_key').notNull(),
+    totalItems: integer('total_items').notNull().default(0),
+    correctItems: integer('correct_items').notNull().default(0),
+    accuracyPct: integer('accuracy_pct').notNull().default(0),
+    durationSec: integer('duration_sec').notNull().default(0),
+    qualified: boolean('qualified').notNull().default(false),
+    basePoints: doublePrecision('base_points').notNull().default(0),
+    completedAt: bigint('completed_at', { mode: 'number' }).notNull()
+  },
+  (table) => [
+    index('practice_sessions_user_completed_idx').on(table.userId, table.completedAt),
+    index('practice_sessions_user_week_idx').on(table.userId, table.weekKey)
+  ]
 );
 
 export const pushSubscriptions = pgTable(

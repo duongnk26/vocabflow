@@ -31,11 +31,10 @@ import {
 } from './domain/notifications';
 import {
   getRecommendedPracticeSkill,
-  readPracticeHistory,
   recordPracticeCompletion,
-  type PracticeHistoryMap,
   type PracticeSkillId
 } from './domain/practiceHub';
+import type { PracticeSessionInput } from './domain/practiceMotivation';
 import {
   dismissPushNudge,
   isPushNudgeDismissed,
@@ -58,9 +57,6 @@ export function App() {
   const [deckPickerOpen, setDeckPickerOpen] = useState(false);
   const [deckPickerMode, setDeckPickerMode] = useState<DeckPickerInitialMode>({ type: 'list' });
   const [activePracticeDrill, setActivePracticeDrill] = useState<PracticeSkillId | null>(null);
-  const [practiceHistory, setPracticeHistory] = useState<PracticeHistoryMap>(() =>
-    readPracticeHistory()
-  );
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -95,15 +91,21 @@ export function App() {
   );
 
   const recommendedSkillId = useMemo(
-    () => getRecommendedPracticeSkill(practiceHistory, studyDateStr, availablePracticeSkills),
-    [practiceHistory, studyDateStr, availablePracticeSkills]
+    () =>
+      getRecommendedPracticeSkill(
+        store.practiceHistory,
+        studyDateStr,
+        availablePracticeSkills
+      ),
+    [store.practiceHistory, studyDateStr, availablePracticeSkills]
   );
 
   const handlePracticeComplete = useCallback(
-    (skillId: PracticeSkillId) => {
-      setPracticeHistory(recordPracticeCompletion(skillId, studyDateStr));
+    async (skillId: PracticeSkillId, result: Omit<PracticeSessionInput, 'skill'>) => {
+      recordPracticeCompletion(skillId, studyDateStr);
+      return await store.recordPracticeSession({ ...result, skill: skillId });
     },
-    [studyDateStr]
+    [store, studyDateStr]
   );
 
   const ensureParaphraseCatalog = store.ensureParaphraseCatalog;
@@ -360,7 +362,9 @@ export function App() {
 
           {activeTab === 'practice' && activePracticeDrill === null && (
             <PracticeHubView
-              history={practiceHistory}
+              history={store.practiceHistory}
+              weeklyEval={store.weeklyIeltsEval}
+              streakEval={store.streakEval}
               studyDateStr={studyDateStr}
               writingEnabled={true}
               onSelectSkill={openPracticeSkill}
@@ -374,8 +378,7 @@ export function App() {
               unitFilter={store.studyUnitFilter}
               accent={store.settings.accent}
               audioSource={store.settings.audioSource}
-              onRecordPass={store.recordParaphrasePass}
-              onCompleteSession={() => handlePracticeComplete('reading')}
+              onCompleteSession={(result) => handlePracticeComplete('reading', result)}
               onClose={() => setActivePracticeDrill(null)}
               onToast={showToast}
             />
@@ -388,8 +391,7 @@ export function App() {
               unitFilter={store.studyUnitFilter}
               accent={store.settings.accent}
               audioSource={store.settings.audioSource}
-              onRecordPass={store.recordParaphrasePass}
-              onCompleteSession={() => handlePracticeComplete('colloc')}
+              onCompleteSession={(result) => handlePracticeComplete('colloc', result)}
               onClose={() => setActivePracticeDrill(null)}
               onToast={showToast}
             />
@@ -397,8 +399,7 @@ export function App() {
 
           {activeTab === 'practice' && activePracticeDrill === 'listening' && (
             <ListeningDistractorView
-              onRecordPass={store.recordParaphrasePass}
-              onCompleteSession={() => handlePracticeComplete('listening')}
+              onCompleteSession={(result) => handlePracticeComplete('listening', result)}
               onClose={() => setActivePracticeDrill(null)}
               onToast={showToast}
             />
@@ -409,8 +410,7 @@ export function App() {
               cards={store.cards}
               accent={store.settings.accent}
               audioSource={store.settings.audioSource}
-              onRecordPass={store.recordParaphrasePass}
-              onCompleteSession={() => handlePracticeComplete('speaking')}
+              onCompleteSession={(result) => handlePracticeComplete('speaking', result)}
               onClose={() => setActivePracticeDrill(null)}
               onToast={showToast}
             />
@@ -420,8 +420,7 @@ export function App() {
             <WritingTask2View
               accent={store.settings.accent}
               audioSource={store.settings.audioSource}
-              onRecordPass={store.recordParaphrasePass}
-              onCompleteSession={() => handlePracticeComplete('writing')}
+              onCompleteSession={(result) => handlePracticeComplete('writing', result)}
               onClose={() => setActivePracticeDrill(null)}
               onToast={showToast}
             />
@@ -480,6 +479,7 @@ export function App() {
               cards={store.cards}
               customDecks={store.customDecks}
               reviewLogs={store.reviewLogs}
+              practiceSessions={store.practiceSessions}
               streakEval={store.streakEval}
               settings={store.settings}
               activeStudyDeck={store.studyDeckFilter}
