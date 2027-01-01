@@ -301,6 +301,22 @@ export class AudioCacheManager {
     return true;
   }
 
+  async deleteAudioBlob(url: string): Promise<void> {
+    this.ensureHydrated();
+    this.memoryBlobs.delete(url);
+    this.blobManifest.delete(url);
+    this.persistBlobManifest();
+
+    if (this.cacheStorage) {
+      try {
+        const cache = await this.cacheStorage.open(this.cacheName);
+        await cache.delete(url);
+      } catch {
+        // ignore cache deletion errors
+      }
+    }
+  }
+
   private async evictIfNeeded(): Promise<void> {
     const entries = Array.from(this.blobManifest.values()).sort(
       (a, b) => a.lastAccessedAt - b.lastAccessedAt

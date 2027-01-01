@@ -157,6 +157,8 @@ export function ListeningDistractorView({
 
       if (res === 'unsupported') {
         onToast('Trình duyệt không hỗ trợ đọc hội thoại.');
+      } else if (res === 'failed') {
+        onToast('Không thể phát âm thanh. Hãy kiểm tra âm lượng hoặc bấm Phát đoạn nghe lại.');
       }
     },
     [currentQuestion, onToast, speed, turnProfiles]

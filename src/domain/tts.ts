@@ -24,9 +24,11 @@ export const DICTIONARY_API_BASE = 'https://api.dictionaryapi.dev/api/v2/entries
 export const LIVE_TTS_ENDPOINT = '/api/tts';
 export const LIVE_TTS_MAX_CHARS = 320;
 export const LOOKUP_TIMEOUT_MS = 2500;
-export const AUDIO_FETCH_TIMEOUT_MS = 3000;
+export const AUDIO_FETCH_TIMEOUT_MS = 8000;
 const LIVE_TTS_UNAVAILABLE_COOLDOWN_MS = 5 * 60 * 1000;
 const LIVE_TTS_RATE_LIMIT_COOLDOWN_MS = 30 * 1000;
+const SILENT_WAV_DATA_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 export function buildLiveTtsUrl(text: string, accent: SpeechAccent): string {
   const normalized = text.trim().replace(/\s+/g, ' ');
@@ -70,7 +72,7 @@ export interface SpeakSequenceOptions {
   onUnsupported?: (msg: string) => void;
 }
 
-export type SpeakSequenceResult = 'completed' | 'cancelled' | 'unsupported';
+export type SpeakSequenceResult = 'completed' | 'cancelled' | 'unsupported' | 'failed';
 
 export interface TtsRuntimeOverrides {
   fetchFn?: typeof fetch;
@@ -124,6 +126,7 @@ let preferredAudioSource: AudioSourcePreference = 'online_first';
 let activeSessionId = 0;
 let activeAbortController: AbortController | null = null;
 let sharedAudioEl: HTMLAudioElement | null = null;
+let audioElUnlocked = false;
 let activeObjectUrl: string | null = null;
 let liveTtsDisabledUntil = 0;
 
@@ -151,12 +154,56 @@ function revokeActiveObjectUrl(): void {
   activeObjectUrl = null;
 }
 
+function primeSharedAudioForUserGesture(): void {
+  if (audioElUnlocked || runtime.playAudio !== defaultPlayAudio || typeof Audio === 'undefined') {
+    return;
+  }
+  if (!sharedAudioEl) {
+    sharedAudioEl = new Audio();
+  }
+  const audio = sharedAudioEl;
+  audio.preload = 'auto';
+  try {
+    audio.muted = true;
+    audio.src = SILENT_WAV_DATA_URI;
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise.then(
+        () => {
+          audioElUnlocked = true;
+          if (audio.src === SILENT_WAV_DATA_URI) {
+            try {
+              audio.pause();
+            } catch {
+              // ignore
+            }
+            audio.muted = false;
+          }
+        },
+        () => {
+          if (audio.src === SILENT_WAV_DATA_URI) {
+            audio.muted = false;
+          }
+        }
+      );
+    } else {
+      audioElUnlocked = true;
+      if (audio.src === SILENT_WAV_DATA_URI) {
+        audio.muted = false;
+      }
+    }
+  } catch {
+    if (audio.src === SILENT_WAV_DATA_URI) {
+      audio.muted = false;
+    }
+  }
+}
+
 function stopAudioElement(): void {
   if (sharedAudioEl) {
     try {
       sharedAudioEl.pause();
       sharedAudioEl.currentTime = 0;
-      sharedAudioEl.removeAttribute('src');
     } catch {
       // ignore
     }
@@ -263,6 +310,7 @@ function defaultPlayAudio(
 
     try {
       audio.pause();
+      audio.muted = false;
       audio.src = src;
       audio.playbackRate = clampedRate;
       const pitchAudio = audio as HTMLAudioElement & {
@@ -278,6 +326,11 @@ function defaultPlayAudio(
       if (playPromise && typeof playPromise.then === 'function') {
         playPromise.then(
           () => {
+            try {
+              audio.playbackRate = clampedRate;
+            } catch {
+              // ignore
+            }
             if (!waitForEnd) {
               // Playback started; resolve immediately so callers aren't blocked waiting for audio end
               cleanup();
@@ -377,7 +430,9 @@ function defaultSpeakWebSpeechAsync(
     signal.addEventListener('abort', onAbort, { once: true });
 
     try {
-      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = accent;
       utterance.rate = clampRate(rate);
@@ -388,7 +443,7 @@ function defaultSpeakWebSpeechAsync(
       if (preferred) utterance.voice = preferred;
 
       utterance.onend = () => finish('completed');
-      utterance.onerror = () => finish(signal.aborted ? 'cancelled' : 'completed');
+      utterance.onerror = () => finish(signal.aborted ? 'cancelled' : 'failed');
 
       const timeoutMs = Math.max(4000, text.length * 140);
       safetyTimer = setTimeout(() => finish('completed'), timeoutMs);
@@ -422,6 +477,7 @@ export function __setTtsRuntimeForTests(overrides: TtsRuntimeOverrides): void {
     ...createDefaultRuntime(),
     ...overrides
   };
+  audioElUnlocked = false;
   liveTtsDisabledUntil = 0;
   inFlightLookups.clear();
   inFlightBlobFetches.clear();
@@ -431,6 +487,7 @@ export function __resetTtsRuntimeForTests(): void {
   stopSpeaking();
   preferredAudioSource = 'online_first';
   runtime = createDefaultRuntime();
+  audioElUnlocked = false;
   liveTtsDisabledUntil = 0;
   inFlightLookups.clear();
   inFlightBlobFetches.clear();
@@ -556,22 +613,34 @@ async function resolveDictionaryAudioUrl(
   return lookupPromise;
 }
 
+function isInvalidAudioContentType(contentType: string): boolean {
+  const normalized = contentType.trim().toLowerCase();
+  return (
+    normalized.startsWith('text/html') ||
+    normalized.startsWith('application/json') ||
+    normalized.startsWith('text/plain') ||
+    normalized.startsWith('application/xml') ||
+    normalized.startsWith('text/xml')
+  );
+}
+
 async function fetchAndCacheAudioBlob(
   audioUrl: string,
   signal?: AbortSignal
-): Promise<{ blob: Blob | null; corsBlocked: boolean }> {
+): Promise<{ blob: Blob | null; corsBlocked: boolean; canTryDirect: boolean }> {
   const isLive = isLiveTtsUrl(audioUrl);
   if (isLive && Date.now() < liveTtsDisabledUntil) {
-    return { blob: null, corsBlocked: false };
+    return { blob: null, corsBlocked: false, canTryDirect: false };
   }
 
   const existing = inFlightBlobFetches.get(audioUrl);
   if (existing) {
     const blob = await existing;
-    return { blob, corsBlocked: false };
+    return { blob, corsBlocked: false, canTryDirect: false };
   }
 
   let corsBlocked = false;
+  let canTryDirect = false;
   const fetchPromise = (async (): Promise<Blob | null> => {
     try {
       const res = await fetchWithTimeout(audioUrl, runtime.audioFetchTimeoutMs, signal);
@@ -586,9 +655,11 @@ async function fetchAndCacheAudioBlob(
         return null;
       }
       const contentType = (res.headers?.get?.('content-type') || '').toLowerCase();
-      if (isLive && (contentType.startsWith('text/html') || contentType.startsWith('application/json'))) {
-        // Plain vite dev SPA fallback or JSON payload — never cache/play as MP3
-        liveTtsDisabledUntil = Date.now() + LIVE_TTS_UNAVAILABLE_COOLDOWN_MS;
+      if (isInvalidAudioContentType(contentType)) {
+        // SPA fallback HTML or JSON/text payload — never cache/play as audio
+        if (isLive) {
+          liveTtsDisabledUntil = Date.now() + LIVE_TTS_UNAVAILABLE_COOLDOWN_MS;
+        }
         return null;
       }
       const blob = await res.blob();
@@ -598,6 +669,9 @@ async function fetchAndCacheAudioBlob(
     } catch (err) {
       if (err instanceof TypeError) {
         corsBlocked = true;
+        canTryDirect = true;
+      } else if (isAbortError(err) && !signal?.aborted) {
+        canTryDirect = !isLive;
       }
       return null;
     } finally {
@@ -607,7 +681,7 @@ async function fetchAndCacheAudioBlob(
 
   inFlightBlobFetches.set(audioUrl, fetchPromise);
   const blob = await fetchPromise;
-  return { blob, corsBlocked };
+  return { blob, corsBlocked, canTryDirect };
 }
 
 function isAbortError(err: unknown): boolean {
@@ -627,22 +701,37 @@ async function playCachedOrFetchAudio(
   if (sessionId !== activeSessionId || signal.aborted) return 'cancelled';
 
   if (cachedBlob) {
-    revokeActiveObjectUrl();
-    const src =
-      typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
-        ? URL.createObjectURL(cachedBlob)
-        : audioUrl;
-    if (src.startsWith('blob:')) {
-      activeObjectUrl = src;
-    }
-    try {
-      await runtime.playAudio(src, rate, signal, waitForEnd);
-      return 'cache';
-    } catch (err) {
-      if (isAbortError(err) || sessionId !== activeSessionId || signal.aborted) {
-        return 'cancelled';
+    if (isInvalidAudioContentType(cachedBlob.type || '')) {
+      void runtime.cache.deleteAudioBlob(audioUrl);
+    } else {
+      revokeActiveObjectUrl();
+      const src =
+        typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
+          ? URL.createObjectURL(cachedBlob)
+          : audioUrl;
+      if (src.startsWith('blob:')) {
+        activeObjectUrl = src;
       }
-      return 'failed';
+      try {
+        await runtime.playAudio(src, rate, signal, waitForEnd);
+        return 'cache';
+      } catch (err) {
+        if (isAbortError(err) || sessionId !== activeSessionId || signal.aborted) {
+          return 'cancelled';
+        }
+        if (src.startsWith('blob:') && runtime.isOnline()) {
+          void runtime.cache.deleteAudioBlob(audioUrl);
+          try {
+            await runtime.playAudio(audioUrl, rate, signal, waitForEnd);
+            return 'cache';
+          } catch (directErr) {
+            if (isAbortError(directErr) || sessionId !== activeSessionId || signal.aborted) {
+              return 'cancelled';
+            }
+          }
+        }
+        return 'failed';
+      }
     }
   }
 
@@ -652,7 +741,7 @@ async function playCachedOrFetchAudio(
   }
 
   // 3. Fetch audio, cache it, and play
-  const { blob, corsBlocked } = await fetchAndCacheAudioBlob(audioUrl, signal);
+  const { blob, corsBlocked, canTryDirect } = await fetchAndCacheAudioBlob(audioUrl, signal);
   if (sessionId !== activeSessionId || signal.aborted) return 'cancelled';
 
   if (blob) {
@@ -671,12 +760,22 @@ async function playCachedOrFetchAudio(
       if (isAbortError(err) || sessionId !== activeSessionId || signal.aborted) {
         return 'cancelled';
       }
+      if (src.startsWith('blob:')) {
+        try {
+          await runtime.playAudio(audioUrl, rate, signal, waitForEnd);
+          return onlineSourceLabel;
+        } catch (directErr) {
+          if (isAbortError(directErr) || sessionId !== activeSessionId || signal.aborted) {
+            return 'cancelled';
+          }
+        }
+      }
       return 'failed';
     }
   }
 
-  // 4. If CORS blocked blob fetch, try direct HTMLAudioElement playback
-  if (corsBlocked) {
+  // 4. If CORS blocked blob fetch or a static fetch timed out, try direct HTMLAudioElement playback
+  if (corsBlocked || canTryDirect) {
     try {
       await runtime.playAudio(audioUrl, rate, signal, waitForEnd);
       return onlineSourceLabel;
@@ -741,6 +840,7 @@ export async function speakText(
 
   // Cancel any previous playback / in-flight lookup
   stopSpeaking();
+  primeSharedAudioForUserGesture();
   const sessionId = activeSessionId;
   const controller = new AbortController();
   activeAbortController = controller;
@@ -761,6 +861,9 @@ export async function speakText(
       );
       if (sessionId !== activeSessionId || controller.signal.aborted || res === 'cancelled') {
         return { source: 'cancelled' };
+      }
+      if (res === 'failed') {
+        return { source: 'unsupported' };
       }
       return { source: res === 'completed' ? 'webspeech' : res };
     }
@@ -965,6 +1068,7 @@ export async function speakSequence(
   }
 
   stopSpeaking();
+  primeSharedAudioForUserGesture();
   const sessionId = activeSessionId;
   const controller = new AbortController();
   activeAbortController = controller;
@@ -1027,8 +1131,8 @@ export async function speakSequence(
       if (sessionId !== activeSessionId || controller.signal.aborted || result === 'cancelled') {
         return 'cancelled';
       }
-      if (result === 'unsupported') {
-        return 'unsupported';
+      if (result === 'unsupported' || result === 'failed') {
+        return result;
       }
     }
 

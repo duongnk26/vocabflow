@@ -469,12 +469,12 @@ describe('speakText orchestration (online, cache, offline fallback, cancellation
 
     const fetchMock = vi.fn((input: RequestInfo | URL) => {
       const url = String(input);
-      if (url.includes('/slow')) {
+      if (url.includes('dictionaryapi.dev') && url.includes('/slow')) {
         return new Promise<Response>((resolve) => {
           slowResolver.resolve = resolve;
         });
       }
-      if (url.includes('/fast')) {
+      if (url.includes('dictionaryapi.dev') && url.includes('/fast')) {
         return Promise.resolve(
           new Response(
             JSON.stringify([
@@ -488,7 +488,12 @@ describe('speakText orchestration (online, cache, offline fallback, cancellation
           )
         );
       }
-      return Promise.resolve(new Response(makeFakeAudioBlob(64), { status: 200 }));
+      return Promise.resolve(
+        new Response(makeFakeAudioBlob(64), {
+          status: 200,
+          headers: { 'Content-Type': 'audio/mpeg' }
+        })
+      );
     });
 
     __setTtsRuntimeForTests({
@@ -880,5 +885,184 @@ describe('Phase 1 IELTS pronunciation upgrades', () => {
     expect(phraseUs.audioUrl).toBe('/audio/ielts/words/ielts-w-001.mp3');
 
     clearStaticAudioManifest();
+  });
+
+  it('retries direct audioUrl when blob: playback fails (iOS Safari fallback)', async () => {
+    const turnAudioKey = 'listening:ld:ce:09:0';
+    const turnUrl = '/audio/listening/ld-ce-09-t0.mp3';
+    registerStaticAudioManifest({
+      version: 1,
+      entries: { [turnAudioKey]: turnUrl }
+    });
+
+    const origCreate = URL.createObjectURL;
+    const origRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(() => 'blob:mock-ios-url');
+    URL.revokeObjectURL = vi.fn();
+
+    try {
+      const attemptedSrcs: string[] = [];
+      const webSpeechSpy = vi.fn(async () => 'completed' as const);
+      const fetchMock = vi.fn(
+        async () =>
+          new Response(makeFakeAudioBlob(128), {
+            status: 200,
+            headers: { 'Content-Type': 'audio/mpeg' }
+          })
+      );
+
+      __setTtsRuntimeForTests({
+        fetchFn: fetchMock as unknown as typeof fetch,
+        cache,
+        isOnline: () => true,
+        playAudio: async (src) => {
+          attemptedSrcs.push(src);
+          if (src.startsWith('blob:')) {
+            throw new Error('AVFoundation blob decode error');
+          }
+        },
+        speakWebSpeechAsync: webSpeechSpy
+      });
+
+      const res = await speakSequence(
+        [{ text: "I'd love to volunteer this term.", accent: 'en-US', audioKey: turnAudioKey }],
+        { pauseMs: 0 }
+      );
+
+      expect(res).toBe('completed');
+      expect(attemptedSrcs).toEqual(['blob:mock-ios-url', turnUrl]);
+      expect(webSpeechSpy).not.toHaveBeenCalled();
+
+      // Subsequent play from cache also retries direct URL and purges the failing blob
+      attemptedSrcs.length = 0;
+      const res2 = await speakSequence(
+        [{ text: "I'd love to volunteer this term.", accent: 'en-US', audioKey: turnAudioKey }],
+        { pauseMs: 0 }
+      );
+      expect(res2).toBe('completed');
+      expect(attemptedSrcs).toEqual(['blob:mock-ios-url', turnUrl]);
+      expect(await cache.getAudioBlob(turnUrl)).toBeNull();
+      expect(webSpeechSpy).not.toHaveBeenCalled();
+    } finally {
+      URL.createObjectURL = origCreate;
+      URL.revokeObjectURL = origRevoke;
+    }
+  });
+
+  it('rejects non-audio static responses and purges poisoned cached blobs', async () => {
+    const turnAudioKey = 'listening:ld:ce:09:1';
+    const turnUrl = '/audio/listening/ld-ce-09-t1.mp3';
+    registerStaticAudioManifest({
+      version: 1,
+      entries: { [turnAudioKey]: turnUrl }
+    });
+
+    const htmlFetch = vi.fn(
+      async () =>
+        new Response('<!doctype html><html></html>', {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' }
+        })
+    );
+    const webSpeechSpy = vi.fn(async () => 'completed' as const);
+
+    __setTtsRuntimeForTests({
+      fetchFn: htmlFetch as unknown as typeof fetch,
+      cache,
+      isOnline: () => true,
+      playAudio: async () => {},
+      speakWebSpeechAsync: webSpeechSpy
+    });
+
+    const htmlRes = await speakSequence(
+      [{ text: 'Coordinator turn.', accent: 'en-GB', audioKey: turnAudioKey }],
+      { pauseMs: 0 }
+    );
+    expect(htmlRes).toBe('completed');
+    expect(webSpeechSpy).toHaveBeenCalledTimes(1);
+    expect(await cache.getAudioBlob(turnUrl)).toBeNull();
+
+    // Pre-existing poisoned HTML blob in cache gets purged and re-fetched
+    await cache.putAudioBlob(turnUrl, new Blob(['<html></html>'], { type: 'text/html' }), 'text/html');
+    const mp3Fetch = vi.fn(
+      async () =>
+        new Response(makeFakeAudioBlob(128), {
+          status: 200,
+          headers: { 'Content-Type': 'audio/mpeg' }
+        })
+    );
+    const playedSrcs: string[] = [];
+    webSpeechSpy.mockClear();
+
+    __setTtsRuntimeForTests({
+      fetchFn: mp3Fetch as unknown as typeof fetch,
+      cache,
+      isOnline: () => true,
+      playAudio: async (src) => {
+        playedSrcs.push(src);
+      },
+      speakWebSpeechAsync: webSpeechSpy
+    });
+
+    const recoveredRes = await speakSequence(
+      [{ text: 'Coordinator turn.', accent: 'en-GB', audioKey: turnAudioKey }],
+      { pauseMs: 0 }
+    );
+    expect(recoveredRes).toBe('completed');
+    expect(mp3Fetch).toHaveBeenCalledTimes(1);
+    expect(playedSrcs).toHaveLength(1);
+    expect(webSpeechSpy).not.toHaveBeenCalled();
+  });
+
+  it('falls back to direct audioUrl when static fetch times out while online', async () => {
+    const turnAudioKey = 'listening:ld:ce:09:timeout';
+    const turnUrl = '/audio/listening/ld-ce-09-t0.mp3';
+    registerStaticAudioManifest({
+      version: 1,
+      entries: { [turnAudioKey]: turnUrl }
+    });
+
+    const playedSrcs: string[] = [];
+    const webSpeechSpy = vi.fn(async () => 'completed' as const);
+    const timeoutFetch = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener(
+          'abort',
+          () => reject(Object.assign(new Error('Timeout'), { name: 'AbortError' })),
+          { once: true }
+        );
+      });
+    });
+
+    __setTtsRuntimeForTests({
+      fetchFn: timeoutFetch as unknown as typeof fetch,
+      cache,
+      isOnline: () => true,
+      audioFetchTimeoutMs: 20,
+      playAudio: async (src) => {
+        playedSrcs.push(src);
+      },
+      speakWebSpeechAsync: webSpeechSpy
+    });
+
+    const res = await speakSequence(
+      [{ text: 'Timeout fallback turn.', accent: 'en-US', audioKey: turnAudioKey }],
+      { pauseMs: 0 }
+    );
+
+    expect(res).toBe('completed');
+    expect(playedSrcs).toEqual([turnUrl]);
+    expect(webSpeechSpy).not.toHaveBeenCalled();
+  });
+
+  it('returns failed from speakSequence when speakWebSpeechAsync fails', async () => {
+    __setTtsRuntimeForTests({
+      cache,
+      isOnline: () => false,
+      speakWebSpeechAsync: async () => 'failed'
+    });
+
+    const res = await speakSequence([{ text: 'Blocked on iOS' }], { pauseMs: 0 });
+    expect(res).toBe('failed');
   });
 });
