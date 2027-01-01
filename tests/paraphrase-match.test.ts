@@ -5,8 +5,10 @@ import {
   buildParaphraseSession,
   buildRetrySession,
   getParaphraseEligibleCards,
+  matchesParaphraseBand,
   normalizePhrase
 } from '../src/domain/paraphraseMatch';
+import type { ReadingHistoryMap } from '../src/domain/readingProgress';
 import { composeEffectiveCards } from '../src/storage/repository';
 import type { EffectiveCard } from '../src/types/vocab';
 
@@ -134,7 +136,172 @@ describe('Paraphrase Match domain engine', () => {
     const qReverse = buildParaphraseQuestion(target, pool, 'paraphrase_to_word', () => 0.2);
     expect(qReverse?.correctAnswer).toBe('mitigate');
     expect(qReverse?.options.find((o) => o.isCorrect)?.text).toBe('mitigate');
+    expect(qReverse?.contextHighlight).not.toBeNull();
+    expect(qReverse?.contextHighlight?.matchedText.toLowerCase()).toBe('mitigate');
     expect(qReverse?.options).toHaveLength(4);
+  });
+
+  it('prevents 2-hop near-synonym distractor collisions when clean candidates exist', () => {
+    const target = makeCard({
+      id: 'c:sig',
+      word: 'significantly',
+      pos: 'adv',
+      tag: 'IELTS: Task 1',
+      synonyms: ['markedly', 'considerably']
+    });
+    const hop1 = makeCard({
+      id: 'c:hop1',
+      word: 'dramatically',
+      pos: 'adv',
+      tag: 'IELTS: Task 1',
+      synonyms: ['considerably', 'sharply']
+    });
+    const hop2 = makeCard({
+      id: 'c:hop2',
+      word: 'steeply',
+      pos: 'adv',
+      tag: 'IELTS: Task 1',
+      synonyms: ['sharply', 'abruptly']
+    });
+    const safe1 = makeCard({
+      id: 'c:grad',
+      word: 'gradually',
+      pos: 'adv',
+      tag: 'IELTS: Task 1',
+      synonyms: ['slowly', 'steadily']
+    });
+    const safe2 = makeCard({
+      id: 'c:slight',
+      word: 'slightly',
+      pos: 'adv',
+      tag: 'IELTS: Task 1',
+      synonyms: ['marginally', 'minimally']
+    });
+    const safe3 = makeCard({
+      id: 'c:even',
+      word: 'evenly',
+      pos: 'adv',
+      tag: 'IELTS: Task 1',
+      synonyms: ['uniformly', 'equally']
+    });
+
+    const pool = [target, hop1, hop2, safe1, safe2, safe3];
+    const q = buildParaphraseQuestion(target, pool, 'context_to_paraphrase', () => 0.1);
+    expect(q).not.toBeNull();
+    const distractorIds = q!.options.filter((o) => !o.isCorrect).map((o) => o.sourceCardId);
+    expect(distractorIds).not.toContain('c:hop1');
+    expect(distractorIds).not.toContain('c:hop2');
+    expect(new Set(distractorIds)).toEqual(new Set(['c:grad', 'c:slight', 'c:even']));
+  });
+
+  it('prefers synonyms that do not leak content words from the prompt', () => {
+    const target = makeCard({
+      id: 'c:plastic',
+      word: 'single-use plastic',
+      pos: 'noun phrase',
+      synonyms: ['disposable plastic', 'throwaway items']
+    });
+    const pool = [
+      target,
+      makeCard({ id: 'd1', word: 'landfill', pos: 'noun', synonyms: ['waste site'] }),
+      makeCard({ id: 'd2', word: 'deforestation', pos: 'noun', synonyms: ['forest loss'] }),
+      makeCard({ id: 'd3', word: 'emissions', pos: 'noun', synonyms: ['polluting gases'] })
+    ];
+
+    // Even with rng returning 0 (first index), it should pick 'throwaway items' over leaking 'disposable plastic'
+    const q = buildParaphraseQuestion(target, pool, 'context_to_paraphrase', () => 0);
+    expect(q?.correctAnswer).toBe('throwaway items');
+  });
+
+  it('filters by band and topic and orders questions using smart picker priority', () => {
+    const missed = makeCard({
+      id: 'c:missed',
+      word: 'alpha',
+      bandTarget: '5.0',
+      tag: 'IELTS: Education & Learning',
+      synonyms: ['first item'],
+      isNew: true
+    });
+    const unseenActive = makeCard({
+      id: 'c:active',
+      word: 'beta',
+      bandTarget: '5.0',
+      tag: 'IELTS: Education & Learning',
+      synonyms: ['second item'],
+      isNew: false
+    });
+    const unseenNew = makeCard({
+      id: 'c:new',
+      word: 'gamma',
+      bandTarget: '5.0',
+      tag: 'IELTS: Education & Learning',
+      synonyms: ['third item'],
+      isNew: true
+    });
+    const masteredOld = makeCard({
+      id: 'c:old',
+      word: 'delta',
+      bandTarget: '5.0',
+      tag: 'IELTS: Education & Learning',
+      synonyms: ['fourth item'],
+      isNew: false
+    });
+    const masteredNew = makeCard({
+      id: 'c:recent',
+      word: 'epsilon',
+      bandTarget: '5.0',
+      tag: 'IELTS: Education & Learning',
+      synonyms: ['fifth item'],
+      isNew: false
+    });
+    const otherBand = makeCard({
+      id: 'c:b6',
+      word: 'zeta',
+      bandTarget: '6.0',
+      tag: 'IELTS: Education & Learning',
+      synonyms: ['sixth item']
+    });
+    const otherTopic = makeCard({
+      id: 'c:env',
+      word: 'eta',
+      bandTarget: '5.0',
+      tag: 'IELTS: Environment & Climate',
+      synonyms: ['seventh item']
+    });
+
+    const history: ReadingHistoryMap = {
+      'c:missed': { kind: 'paraphrase', attempts: 1, correct: 0, lastResult: 'wrong', lastSeenAt: 500 },
+      'c:old': { kind: 'paraphrase', attempts: 2, correct: 2, lastResult: 'correct', lastSeenAt: 100 },
+      'c:recent': { kind: 'paraphrase', attempts: 2, correct: 2, lastResult: 'correct', lastSeenAt: 900 }
+    };
+
+    const session = buildParaphraseSession({
+      allCards: [masteredNew, unseenNew, otherBand, otherTopic, masteredOld, unseenActive, missed],
+      deckFilter: 'ielts4to6',
+      unitFilter: 'all',
+      scope: 'all_ielts',
+      bandFilter: '4.5-5.0',
+      topicFilter: 'education',
+      history,
+      count: 5,
+      rng: () => 0.42
+    });
+
+    expect(session.filteredEligibleCount).toBe(5);
+    expect(session.questions.map((q) => q.card.id)).toEqual([
+      'c:missed',
+      'c:active',
+      'c:new',
+      'c:old',
+      'c:recent'
+    ]);
+  });
+
+  it('has at least 100 Band 4.5-5.0 eligible paraphrase cards in the real catalog', () => {
+    const allCards = composeEffectiveCards(STATIC_CATALOG, [], []);
+    const eligible = getParaphraseEligibleCards(allCards);
+    const band45to50 = eligible.filter((c) => matchesParaphraseBand(c, '4.5-5.0'));
+    expect(band45to50.length).toBeGreaterThanOrEqual(100);
   });
 
   it('generates valid 4-option collision-free questions across the real ielts4to6 catalog (682 cards)', () => {

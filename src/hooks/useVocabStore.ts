@@ -653,7 +653,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
   }, [refreshFromRepo]);
 
   const ensureParaphraseCatalog = useCallback(async () => {
-    await repository.ensureDecksLoaded(['ielts4to6']);
+    await repository.ensureDecksLoaded(['ielts4to6', 'oxford3000']);
     await refreshFromRepo();
   }, [refreshFromRepo]);
 
@@ -661,15 +661,6 @@ export function useVocabStore(showToast: (msg: string) => void) {
     await repository.ensureDecksLoaded(['ielts4to6', 'oxford3000']);
     await refreshFromRepo();
   }, [refreshFromRepo]);
-
-  const recordParaphrasePass = useCallback(async () => {
-    const now = Date.now();
-    const { stats: nextStats, milestone } = await repository.recordPracticePass(cards, now);
-    setStats(nextStats);
-    setNowTick(now);
-    announceStreakMilestone(milestone, nextStats.streak);
-    queueBackgroundSync();
-  }, [announceStreakMilestone, cards, queueBackgroundSync]);
 
   const recordPracticeSession = useCallback(
     async (input: PracticeSessionInput): Promise<PracticeSessionRewardDelta> => {
@@ -1179,7 +1170,6 @@ export function useVocabStore(showToast: (msg: string) => void) {
     ensureAllCatalogLoaded,
     ensureParaphraseCatalog,
     ensureLexicalDrillCatalog,
-    recordParaphrasePass,
     recordPracticeSession,
     completeOnboarding,
     rateCard,

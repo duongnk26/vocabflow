@@ -118,7 +118,10 @@ const TEMPLATE_PREFIXES = [
   'affect',
   'change',
   'highly',
-  'increasingly'
+  'increasingly',
+  'growing',
+  'need to',
+  'in practice,'
 ] as const;
 
 const TEMPLATE_SUFFIXES = ['factor', 'significantly'] as const;

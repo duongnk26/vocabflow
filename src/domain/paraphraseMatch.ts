@@ -1,9 +1,40 @@
 import { inferDeck, matchesUnitFilter } from './deckHelpers';
+import type { ReadingHistoryMap } from './readingProgress';
 import { buildClozeSentence } from './studyModes';
 import type { DeckId, EffectiveCard } from '../types/vocab';
 
 export type ParaphraseDirection = 'context_to_paraphrase' | 'paraphrase_to_word';
 export type ParaphraseScope = 'current_deck' | 'all_ielts';
+export type ParaphraseBandFilter = 'all' | '4.5-5.0' | '5.5' | '6.0';
+export type ParaphraseTopicFilter = 'all' | string;
+
+const CONTENT_STOPWORDS = new Set<string>([
+  'with',
+  'from',
+  'that',
+  'this',
+  'into',
+  'over',
+  'more',
+  'most',
+  'some',
+  'such',
+  'make',
+  'take',
+  'have',
+  'been',
+  'also',
+  'than',
+  'then',
+  'very',
+  'when',
+  'what',
+  'ones',
+  'your',
+  'they',
+  'them',
+  'will'
+]);
 
 export interface ParaphraseOption {
   id: string;
@@ -62,6 +93,17 @@ export function getCleanSynonyms(card: EffectiveCard): string[] {
   return out;
 }
 
+export function matchesParaphraseBand(
+  card: EffectiveCard,
+  bandFilter: ParaphraseBandFilter
+): boolean {
+  if (bandFilter === 'all') return true;
+  if (bandFilter === '4.5-5.0') {
+    return card.bandTarget === '4.5' || card.bandTarget === '5.0';
+  }
+  return card.bandTarget === bandFilter;
+}
+
 export function getParaphraseEligibleCards(cards: EffectiveCard[]): EffectiveCard[] {
   return cards.filter((c) => !c.isSuspended && getCleanSynonyms(c).length > 0);
 }
@@ -74,6 +116,19 @@ export function countEligibleInScope(
   return getParaphraseEligibleCards(cards).filter(
     (c) => inferDeck(c) === deckFilter && matchesUnitFilter(c, unitFilter)
   ).length;
+}
+
+function getContentTokens(phrase: string): string[] {
+  return normalizePhrase(phrase)
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((tok) => tok.length >= 4 && !CONTENT_STOPWORDS.has(tok));
+}
+
+function sharesContentToken(a: string, b: string): boolean {
+  const aTokens = new Set(getContentTokens(a));
+  if (aTokens.size === 0) return false;
+  return getContentTokens(b).some((tok) => aTokens.has(tok));
 }
 
 function shuffleWithRng<T>(items: readonly T[], rng: () => number): T[] {
@@ -96,6 +151,25 @@ function buildForbiddenSet(card: EffectiveCard): Set<string> {
   return set;
 }
 
+function buildTwoHopForbiddenTerms(
+  target: EffectiveCard,
+  pool: EffectiveCard[]
+): Set<string> {
+  const oneHop = buildForbiddenSet(target);
+  const twoHop = new Set<string>(oneHop);
+  for (const cand of pool) {
+    if (cand.id === target.id) continue;
+    if (!cardsCollideSemantically(oneHop, cand)) continue;
+    const candWord = normalizePhrase(cand.word);
+    if (candWord) twoHop.add(candWord);
+    for (const s of getCleanSynonyms(cand)) {
+      const sNorm = normalizePhrase(s);
+      if (sNorm) twoHop.add(sNorm);
+    }
+  }
+  return twoHop;
+}
+
 function cardsCollideSemantically(targetForbidden: Set<string>, candidate: EffectiveCard): boolean {
   const candWord = normalizePhrase(candidate.word);
   if (candWord && targetForbidden.has(candWord)) return true;
@@ -105,14 +179,14 @@ function cardsCollideSemantically(targetForbidden: Set<string>, candidate: Effec
   return false;
 }
 
-function pickDistractors(
+function selectDistractorsWithForbidden(
   target: EffectiveCard,
   distractorPool: EffectiveCard[],
   direction: ParaphraseDirection,
   correctNorm: string,
+  forbidden: Set<string>,
   rng: () => number
 ): ParaphraseOption[] {
-  const forbidden = buildForbiddenSet(target);
   const targetPos = normalizePosGroup(target.pos);
   const targetTag = normalizePhrase(target.tag);
 
@@ -175,6 +249,36 @@ function pickDistractors(
   return distractors;
 }
 
+function pickDistractors(
+  target: EffectiveCard,
+  distractorPool: EffectiveCard[],
+  direction: ParaphraseDirection,
+  correctNorm: string,
+  rng: () => number
+): ParaphraseOption[] {
+  const twoHopForbidden = buildTwoHopForbiddenTerms(target, distractorPool);
+  const strict = selectDistractorsWithForbidden(
+    target,
+    distractorPool,
+    direction,
+    correctNorm,
+    twoHopForbidden,
+    rng
+  );
+  if (strict.length >= 3) return strict;
+
+  // Fallback for tiny synthetic pools: relax to direct 1-hop exclusion
+  const oneHopForbidden = buildForbiddenSet(target);
+  return selectDistractorsWithForbidden(
+    target,
+    distractorPool,
+    direction,
+    correctNorm,
+    oneHopForbidden,
+    rng
+  );
+}
+
 export function buildParaphraseQuestion(
   target: EffectiveCard,
   distractorPool: EffectiveCard[],
@@ -184,7 +288,9 @@ export function buildParaphraseQuestion(
   const syns = getCleanSynonyms(target);
   if (syns.length === 0) return null;
 
-  const chosenSyn = syns[Math.floor(rng() * syns.length)] || syns[0];
+  const nonLeakingSyns = syns.filter((s) => !sharesContentToken(target.word, s));
+  const candidateSyns = nonLeakingSyns.length > 0 ? nonLeakingSyns : syns;
+  const chosenSyn = candidateSyns[Math.floor(rng() * candidateSyns.length)] || candidateSyns[0];
   const correctAnswer =
     direction === 'context_to_paraphrase' ? chosenSyn : target.word.trim();
   const promptText =
@@ -207,10 +313,7 @@ export function buildParaphraseQuestion(
 
   const options = shuffleWithRng([correctOption, ...distractors], rng);
 
-  const cloze =
-    direction === 'context_to_paraphrase' && target.exampleEn
-      ? buildClozeSentence(target.word, target.exampleEn)
-      : null;
+  const cloze = target.exampleEn ? buildClozeSentence(target.word, target.exampleEn) : null;
 
   return {
     id: `pm:${target.id}:${direction}:${Math.floor(rng() * 1e6)}`,
@@ -234,6 +337,9 @@ export interface BuildParaphraseSessionOptions {
   deckFilter: DeckId;
   unitFilter: string;
   scope: ParaphraseScope;
+  bandFilter?: ParaphraseBandFilter;
+  topicFilter?: ParaphraseTopicFilter;
+  history?: ReadingHistoryMap;
   count?: number;
   rng?: () => number;
 }
@@ -242,12 +348,16 @@ export function buildParaphraseSession(options: BuildParaphraseSessionOptions): 
   questions: ParaphraseQuestion[];
   effectiveScope: ParaphraseScope;
   totalEligibleInScope: number;
+  filteredEligibleCount: number;
 } {
   const {
     allCards,
     deckFilter,
     unitFilter,
     scope,
+    bandFilter = 'all',
+    topicFilter = 'all',
+    history = {},
     count = 10,
     rng = Math.random
   } = options;
@@ -262,19 +372,58 @@ export function buildParaphraseSession(options: BuildParaphraseSessionOptions): 
 
   const sourcePool = effectiveScope === 'current_deck' ? scopedEligible : allEligible;
   if (sourcePool.length === 0) {
-    return { questions: [], effectiveScope, totalEligibleInScope: 0 };
+    return {
+      questions: [],
+      effectiveScope,
+      totalEligibleInScope: 0,
+      filteredEligibleCount: 0
+    };
   }
 
-  // Prioritize active learning/review cards while keeping variety via shuffle
-  const activeCards = shuffleWithRng(
-    sourcePool.filter((c) => !c.isNew),
-    rng
+  const filteredPool = sourcePool.filter((c) => {
+    if (!matchesParaphraseBand(c, bandFilter)) return false;
+    if (topicFilter !== 'all' && !matchesUnitFilter(c, topicFilter)) return false;
+    return true;
+  });
+
+  if (filteredPool.length === 0) {
+    return {
+      questions: [],
+      effectiveScope,
+      totalEligibleInScope: sourcePool.length,
+      filteredEligibleCount: 0
+    };
+  }
+
+  // Smart picker priority: missed -> unseen active FSRS -> unseen new -> mastered (oldest first)
+  const missed: EffectiveCard[] = [];
+  const unseenActive: EffectiveCard[] = [];
+  const unseenNew: EffectiveCard[] = [];
+  const mastered: EffectiveCard[] = [];
+
+  for (const card of filteredPool) {
+    const entry = history[card.id];
+    if (entry?.lastResult === 'wrong') {
+      missed.push(card);
+    } else if (!entry) {
+      if (!card.isNew) unseenActive.push(card);
+      else unseenNew.push(card);
+    } else {
+      mastered.push(card);
+    }
+  }
+
+  // Shuffle mastered first to randomize ties, then sort oldest lastSeenAt first
+  const sortedMastered = shuffleWithRng(mastered, rng).sort(
+    (a, b) => (history[a.id]?.lastSeenAt ?? 0) - (history[b.id]?.lastSeenAt ?? 0)
   );
-  const newCards = shuffleWithRng(
-    sourcePool.filter((c) => c.isNew),
-    rng
-  );
-  const ordered = [...activeCards, ...newCards];
+
+  const ordered = [
+    ...shuffleWithRng(missed, rng),
+    ...shuffleWithRng(unseenActive, rng),
+    ...shuffleWithRng(unseenNew, rng),
+    ...sortedMastered
+  ];
 
   const questions: ParaphraseQuestion[] = [];
   for (const card of ordered) {
@@ -292,7 +441,8 @@ export function buildParaphraseSession(options: BuildParaphraseSessionOptions): 
   return {
     questions,
     effectiveScope,
-    totalEligibleInScope: sourcePool.length
+    totalEligibleInScope: sourcePool.length,
+    filteredEligibleCount: filteredPool.length
   };
 }
 
