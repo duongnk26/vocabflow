@@ -1,13 +1,16 @@
 import {
-  FALLBACK_GEMINI_MODELS,
-  GeminiFeedbackError,
-  getGeminiModel
-} from './speakingFeedback.js';
+  getGeminiModel,
+  getGeminiThinkingLevel,
+  hasExplicitGeminiModel,
+  requestGeminiJson,
+  type GeminiThinkingLevel
+} from './geminiClient.js';
 
 export const MIN_WRITING_WORDS = 20;
 export const MAX_WRITING_CHARS = 1500;
 export const MAX_PROMPT_CHARS = 500;
 export const MAX_VISUAL_SUMMARY_CHARS = 450;
+export const WRITING_MAX_OUTPUT_TOKENS = 1_100;
 
 export type WritingFeedbackTaskType = 'task2_peel' | 'task1_overview';
 export type WritingFeedbackTargetBand = '4.5' | '5.5' | '6.0';
@@ -238,11 +241,12 @@ function buildWritingPromptAndSchema(req: ValidatedWritingFeedbackRequest): {
     '- lexical (Lexical Resource): accurate collocations, paraphrasing, avoiding word repetition.',
     '- grammar (Grammatical Range & Accuracy): mix of simple and complex sentences, accurate tenses/articles/subject-verb agreement/punctuation.',
     '',
-    'Instructions for output JSON:',
+    'Instructions for output JSON (keep Vietnamese crisp for mobile reading while citing real errors):',
     '- All explanation fields (strengthsVi, improvementsVi, reasonVi) MUST be concise, natural Vietnamese.',
-    '- Provide 2 strengthsVi and 2–3 concrete, actionable improvementsVi.',
-    '- Provide up to 2–3 sentenceUpgrades quoting the learner\'s actual sentences (original), rewriting them naturally at Band 6.0–6.5 (upgraded), with a short Vietnamese reason (reasonVi).',
-    '- Provide upgradedParagraphEn: a clean Band 6.0–6.5 rewrite preserving the learner\'s core ideas and keeping it concise (around 60–95 words).'
+    '- strengthsVi: 2 items, 1 short sentence each (<= 15 Vietnamese words).',
+    '- improvementsVi: 2–3 highest-impact actionable items citing real errors from the paragraph, 1 short sentence each (<= 18 Vietnamese words).',
+    '- sentenceUpgrades: up to 2 highest-impact sentences from the learner (original -> natural Band 6.0–6.5 upgraded), with reasonVi in 1 short phrase (<= 14 Vietnamese words).',
+    "- upgradedParagraphEn: a clean Band 6.0–6.5 rewrite preserving the learner's core ideas (60–80 words)."
   ]
     .filter((line) => line !== '')
     .join('\n');
@@ -294,33 +298,15 @@ function buildWritingPromptAndSchema(req: ValidatedWritingFeedbackRequest): {
   return { prompt, responseSchema };
 }
 
-function extractCandidateJsonText(payload: unknown): string {
-  if (!payload || typeof payload !== 'object') {
-    throw new GeminiFeedbackError('Gemini returned empty response', 502);
-  }
-  const candidates = (payload as { candidates?: unknown }).candidates;
-  if (!Array.isArray(candidates) || candidates.length === 0) {
-    throw new GeminiFeedbackError('Gemini returned no candidates', 502);
-  }
-  const first = candidates[0] as { content?: { parts?: Array<{ text?: unknown }> } };
-  const parts = first?.content?.parts;
-  if (!Array.isArray(parts)) {
-    throw new GeminiFeedbackError('Gemini candidate missing content parts', 502);
-  }
-  const textPart = parts.find((p) => typeof p?.text === 'string' && p.text.trim().length > 0);
-  if (!textPart || typeof textPart.text !== 'string') {
-    throw new GeminiFeedbackError('Gemini candidate missing JSON text', 502);
-  }
-  return textPart.text.trim();
-}
-
 export interface CallGeminiWritingFeedbackOptions {
   req: ValidatedWritingFeedbackRequest;
   apiKey: string;
   model?: string;
+  thinkingLevel?: GeminiThinkingLevel;
   allowFallbackModels?: boolean;
   fetchFn?: typeof fetch;
   timeoutMs?: number;
+  attemptTimeoutMs?: number;
 }
 
 export async function callGeminiWritingFeedback(
@@ -329,86 +315,30 @@ export async function callGeminiWritingFeedback(
   const {
     req,
     apiKey,
-    model = getGeminiModel(),
-    allowFallbackModels = !process.env.GEMINI_MODEL?.trim(),
+    model = getGeminiModel(process.env, 'writing'),
+    thinkingLevel = getGeminiThinkingLevel(),
+    allowFallbackModels = !hasExplicitGeminiModel(process.env, 'writing'),
     fetchFn = fetch,
-    timeoutMs = 28_000
+    timeoutMs = 26_000,
+    attemptTimeoutMs = 10_000
   } = options;
 
-  const trimmedKey = apiKey.trim();
-  if (!trimmedKey) {
-    throw new GeminiFeedbackError('AI writing feedback not configured', 503);
-  }
-
   const { prompt, responseSchema } = buildWritingPromptAndSchema(req);
-  const modelsToTry = allowFallbackModels
-    ? [model, ...FALLBACK_GEMINI_MODELS.filter((m) => m !== model)]
-    : [model];
 
-  let lastError: GeminiFeedbackError | null = null;
+  const { parsed, modelUsed } = await requestGeminiJson({
+    parts: [{ text: prompt }],
+    responseSchema,
+    apiKey,
+    model,
+    thinkingLevel,
+    allowFallbackModels,
+    fetchFn,
+    timeoutMs,
+    attemptTimeoutMs,
+    maxOutputTokens: WRITING_MAX_OUTPUT_TOKENS,
+    temperature: 0.2,
+    notConfiguredMessage: 'AI writing feedback not configured'
+  });
 
-  for (let i = 0; i < modelsToTry.length; i++) {
-    const activeModel = modelsToTry[i];
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent?key=${encodeURIComponent(trimmedKey)}`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-    let res: Response;
-    try {
-      res = await fetchFn(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8'
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [{ text: prompt }]
-            }
-          ],
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: 'application/json',
-            responseSchema
-          }
-        }),
-        signal: controller.signal
-      });
-    } catch (err) {
-      const rawMsg = err instanceof Error ? err.message : 'network error';
-      throw new GeminiFeedbackError(
-        `Gemini request failed: ${rawMsg.replaceAll(trimmedKey, '[REDACTED]')}`,
-        502
-      );
-    } finally {
-      clearTimeout(timer);
-    }
-
-    if (res.ok) {
-      const payload = (await res.json()) as unknown;
-      const jsonText = extractCandidateJsonText(payload);
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(jsonText);
-      } catch {
-        throw new GeminiFeedbackError('Gemini returned malformed JSON feedback', 502);
-      }
-      return normalizeWritingFeedbackResponse(parsed, req.text, activeModel);
-    }
-
-    const bodyText = await res.text().catch(() => '');
-    const safeBody = bodyText.replaceAll(trimmedKey, '[REDACTED]').slice(0, 260);
-    if (res.status === 404 && i < modelsToTry.length - 1) {
-      lastError = new GeminiFeedbackError(
-        `Gemini model "${activeModel}" not found (HTTP 404)`,
-        502
-      );
-      continue;
-    }
-
-    const status = res.status === 429 ? 429 : 502;
-    throw new GeminiFeedbackError(`Gemini HTTP ${res.status}: ${safeBody}`, status);
-  }
-
-  throw lastError ?? new GeminiFeedbackError('Gemini request failed', 502);
+  return normalizeWritingFeedbackResponse(parsed, req.text, modelUsed);
 }

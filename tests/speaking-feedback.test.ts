@@ -1,19 +1,24 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  buildShadowingPromptAndSchema,
   callGeminiAudioFeedback,
   computeWordCount,
   computeWpm,
   DEFAULT_GEMINI_MODEL,
+  DEFAULT_GEMINI_THINKING_LEVEL,
   detectUsedCollocations,
   FALLBACK_GEMINI_MODELS,
   GeminiFeedbackError,
   getGeminiModel,
+  getGeminiThinkingLevel,
   isGeminiConfigured,
   MAX_AUDIO_BYTES,
   normalizeAudioMimeType,
   normalizeShadowingResponse,
   normalizeSpeakingResponse,
   roundToHalfBand,
+  SHADOWING_MAX_OUTPUT_TOKENS,
+  SPEAKING_MAX_OUTPUT_TOKENS,
   validateSpeakingFeedbackRequest,
   type ValidatedShadowingRequest,
   type ValidatedSpeakingRequest
@@ -24,12 +29,26 @@ function makeBase64Audio(byteLen = 400): string {
 }
 
 describe('server/speakingFeedback validation & helpers', () => {
-  it('uses gemini-flash-latest as default active model (never gemini-2.5-flash)', () => {
-    expect(DEFAULT_GEMINI_MODEL).toBe('gemini-flash-latest');
+  it('uses gemini-3.1-flash-lite with low thinking level as default (never gemini-2.5-flash)', () => {
+    expect(DEFAULT_GEMINI_MODEL).toBe('gemini-3.1-flash-lite');
     expect(DEFAULT_GEMINI_MODEL).not.toContain('2.5-flash');
+    expect(FALLBACK_GEMINI_MODELS).toEqual(['gemini-3.5-flash-lite', 'gemini-3-flash-preview']);
     expect(FALLBACK_GEMINI_MODELS.join(',')).not.toContain('2.5-flash');
-    expect(getGeminiModel({})).toBe('gemini-flash-latest');
+    expect(getGeminiModel({}, 'speaking')).toBe('gemini-3.1-flash-lite');
     expect(getGeminiModel({ GEMINI_MODEL: 'gemini-3.8-flash' })).toBe('gemini-3.8-flash');
+    expect(
+      getGeminiModel(
+        {
+          GEMINI_SPEAKING_MODEL: 'gemini-3-flash-preview',
+          GEMINI_MODEL: 'gemini-3.5-flash-lite'
+        },
+        'speaking'
+      )
+    ).toBe('gemini-3-flash-preview');
+    expect(DEFAULT_GEMINI_THINKING_LEVEL).toBe('low');
+    expect(getGeminiThinkingLevel({})).toBe('low');
+    expect(getGeminiThinkingLevel({ GEMINI_THINKING_LEVEL: 'minimal' })).toBe('minimal');
+    expect(getGeminiThinkingLevel({ GEMINI_THINKING_LEVEL: 'invalid' })).toBe('low');
     expect(isGeminiConfigured({})).toBe(false);
     expect(isGeminiConfigured({ GEMINI_API_KEY: 'abc' })).toBe(true);
   });
@@ -215,13 +234,15 @@ describe('server/speakingFeedback callGeminiAudioFeedback', () => {
     targetType: 'sentence'
   };
 
-  it('sends inlineData + responseSchema to gemini-flash-latest and parses response', async () => {
+  it('sends inlineData + responseSchema + thinkingConfig to gemini-3.1-flash-lite and parses response', async () => {
     const fetchMock = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
-      expect(String(url)).toContain('/models/gemini-flash-latest:generateContent');
+      expect(String(url)).toContain('/models/gemini-3.1-flash-lite:generateContent');
       const body = JSON.parse(String(init?.body ?? '{}'));
       expect(body.contents[0].parts[1].inlineData.mimeType).toBe('audio/webm');
       expect(body.generationConfig.responseMimeType).toBe('application/json');
       expect(body.generationConfig.responseSchema).toBeDefined();
+      expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' });
+      expect(body.generationConfig.maxOutputTokens).toBe(SHADOWING_MAX_OUTPUT_TOKENS);
 
       return new Response(
         JSON.stringify({
@@ -258,21 +279,77 @@ describe('server/speakingFeedback callGeminiAudioFeedback', () => {
       allowFallbackModels: true
     });
     expect(out.mode).toBe('shadowing');
-    expect(out.modelUsed).toBe('gemini-flash-latest');
+    expect(out.modelUsed).toBe('gemini-3.1-flash-lite');
     if (out.mode === 'shadowing') {
       expect(out.overallScore).toBe(86);
     }
   });
 
-  it('falls back to gemini-3.8-flash when primary model returns HTTP 404', async () => {
+  it('omits noteVi for correct words in shadowing prompt and sets speaking maxOutputTokens', async () => {
+    const { prompt } = buildShadowingPromptAndSchema(sampleReq);
+    expect(prompt).toContain('Omit noteVi for "correct" words');
+    expect(prompt).not.toContain('empty string for "correct"');
+
+    const speakingReq: ValidatedSpeakingRequest = {
+      mode: 'speaking',
+      audioBase64: makeBase64Audio(400),
+      mimeType: 'audio/webm',
+      durationMs: 45_000,
+      accent: 'en-GB',
+      part: 'part2',
+      prompt: 'Describe a useful skill you learned.',
+      bullets: ['what it is'],
+      targetCollocations: ['practical skills']
+    };
+
+    const fetchMock = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}'));
+      expect(body.generationConfig.maxOutputTokens).toBe(SPEAKING_MAX_OUTPUT_TOKENS);
+      expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' });
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      transcript: 'I learned practical skills at school.',
+                      scores: { fluency: 6, lexical: 6, grammar: 6, pronunciation: 6 },
+                      detectedCollocations: ['practical skills'],
+                      strengthsVi: ['Phát âm rõ ràng'],
+                      improvementsVi: ['Kéo dài câu trả lời hơn'],
+                      upgradedSentences: []
+                    })
+                  }
+                ]
+              }
+            }
+          ]
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+
+    const out = await callGeminiAudioFeedback({
+      req: speakingReq,
+      apiKey: 'AIza_TEST_KEY',
+      fetchFn: fetchMock as unknown as typeof fetch,
+      allowFallbackModels: true
+    });
+    expect(out.mode).toBe('speaking');
+    expect(out.modelUsed).toBe('gemini-3.1-flash-lite');
+  });
+
+  it('falls back to gemini-3.5-flash-lite when primary model returns HTTP 404', async () => {
     const calledModels: string[] = [];
     const fetchMock = vi.fn(async (url: RequestInfo | URL) => {
       const s = String(url);
-      if (s.includes('gemini-flash-latest')) {
-        calledModels.push('gemini-flash-latest');
+      if (s.includes('gemini-3.1-flash-lite')) {
+        calledModels.push('gemini-3.1-flash-lite');
         return new Response('model not found', { status: 404 });
       }
-      calledModels.push('gemini-3.8-flash');
+      calledModels.push('gemini-3.5-flash-lite');
       return new Response(
         JSON.stringify({
           candidates: [
@@ -304,11 +381,127 @@ describe('server/speakingFeedback callGeminiAudioFeedback', () => {
       fetchFn: fetchMock as unknown as typeof fetch,
       allowFallbackModels: true
     });
-    expect(calledModels).toEqual(['gemini-flash-latest', 'gemini-3.8-flash']);
-    expect(out.modelUsed).toBe('gemini-3.8-flash');
+    expect(calledModels).toEqual(['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite']);
+    expect(out.modelUsed).toBe('gemini-3.5-flash-lite');
   });
 
-  it('redacts GEMINI_API_KEY on HTTP error responses', async () => {
+  it('falls back to gemini-3.5-flash-lite on HTTP 503 and skips thought parts', async () => {
+    const calledModels: string[] = [];
+    const fetchMock = vi.fn(async (url: RequestInfo | URL) => {
+      const s = String(url);
+      if (s.includes('gemini-3.1-flash-lite')) {
+        calledModels.push('gemini-3.1-flash-lite');
+        return new Response('high demand', { status: 503 });
+      }
+      calledModels.push('gemini-3.5-flash-lite');
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  { thought: true, text: 'internal reasoning not json' },
+                  {
+                    text: JSON.stringify({
+                      overallScore: 81,
+                      verdictLabel: 'Khá tốt',
+                      transcript: 'sustainable energy',
+                      words: [{ word: 'sustainable', status: 'correct' }],
+                      pronunciationTipsVi: [],
+                      encouragementVi: 'Làm tốt lắm!'
+                    })
+                  }
+                ]
+              }
+            }
+          ]
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+
+    const out = await callGeminiAudioFeedback({
+      req: sampleReq,
+      apiKey: 'AIza_TEST_KEY',
+      fetchFn: fetchMock as unknown as typeof fetch,
+      allowFallbackModels: true
+    });
+    expect(calledModels).toEqual(['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite']);
+    expect(out.modelUsed).toBe('gemini-3.5-flash-lite');
+    if (out.mode === 'shadowing') {
+      expect(out.overallScore).toBe(81);
+    }
+  });
+
+  it('falls back to gemini-3.5-flash-lite when primary attempt times out', async () => {
+    const calledModels: string[] = [];
+    const fetchMock = vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
+      const s = String(url);
+      if (s.includes('gemini-3.1-flash-lite')) {
+        calledModels.push('gemini-3.1-flash-lite');
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            const abortErr = new Error('The operation was aborted.');
+            abortErr.name = 'AbortError';
+            reject(abortErr);
+          });
+        });
+      }
+      calledModels.push('gemini-3.5-flash-lite');
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        overallScore: 84,
+                        verdictLabel: 'Rất rõ ràng',
+                        transcript: 'sustainable energy',
+                        words: [{ word: 'sustainable', status: 'correct' }],
+                        pronunciationTipsVi: [],
+                        encouragementVi: 'Rất tốt!'
+                      })
+                    }
+                  ]
+                }
+              }
+            ]
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+    });
+
+    const out = await callGeminiAudioFeedback({
+      req: sampleReq,
+      apiKey: 'AIza_TEST_KEY',
+      fetchFn: fetchMock as unknown as typeof fetch,
+      allowFallbackModels: true,
+      attemptTimeoutMs: 30,
+      timeoutMs: 5_000
+    });
+    expect(calledModels).toEqual(['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite']);
+    expect(out.modelUsed).toBe('gemini-3.5-flash-lite');
+  });
+
+  it('does not fallback on HTTP 429 or 403 and redacts GEMINI_API_KEY', async () => {
+    const rateLimitMock = vi.fn(
+      async () => new Response('quota exceeded', { status: 429 })
+    );
+
+    await expect(
+      callGeminiAudioFeedback({
+        req: sampleReq,
+        apiKey: 'AIza_TEST_KEY',
+        fetchFn: rateLimitMock as unknown as typeof fetch,
+        allowFallbackModels: true
+      })
+    ).rejects.toMatchObject({ name: 'GeminiFeedbackError', status: 429 });
+    expect(rateLimitMock).toHaveBeenCalledTimes(1);
+
     const secret = 'AIza_SUPER_SECRET_999';
     const fetchMock = vi.fn(
       async () => new Response(`bad key ${secret}`, { status: 403 })
@@ -319,9 +512,10 @@ describe('server/speakingFeedback callGeminiAudioFeedback', () => {
         req: sampleReq,
         apiKey: secret,
         fetchFn: fetchMock as unknown as typeof fetch,
-        allowFallbackModels: false
+        allowFallbackModels: true
       })
     ).rejects.toThrow(GeminiFeedbackError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
 
     try {
       await callGeminiAudioFeedback({

@@ -1,10 +1,36 @@
-export const DEFAULT_GEMINI_MODEL = 'gemini-flash-latest';
-export const FALLBACK_GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.1-flash-lite'] as const;
+import {
+  DEFAULT_GEMINI_MODEL,
+  DEFAULT_GEMINI_THINKING_LEVEL,
+  FALLBACK_GEMINI_MODELS,
+  GeminiFeedbackError,
+  getGeminiModel,
+  getGeminiThinkingLevel,
+  hasExplicitGeminiModel,
+  isGeminiConfigured,
+  requestGeminiJson,
+  type GeminiFeedbackScope,
+  type GeminiThinkingLevel
+} from './geminiClient.js';
+
+export {
+  DEFAULT_GEMINI_MODEL,
+  DEFAULT_GEMINI_THINKING_LEVEL,
+  FALLBACK_GEMINI_MODELS,
+  GeminiFeedbackError,
+  getGeminiModel,
+  getGeminiThinkingLevel,
+  hasExplicitGeminiModel,
+  isGeminiConfigured,
+  type GeminiFeedbackScope,
+  type GeminiThinkingLevel
+};
 
 export const MAX_AUDIO_BYTES = 3 * 1024 * 1024; // 3 MB decoded (~4 MB base64 JSON)
 export const MIN_AUDIO_BYTES = 200;
 export const MIN_DURATION_MS = 400;
 export const MAX_DURATION_MS = 180_000; // 3 minutes
+export const SHADOWING_MAX_OUTPUT_TOKENS = 1_000;
+export const SPEAKING_MAX_OUTPUT_TOKENS = 1_400;
 
 export const ALLOWED_AUDIO_MIME_TYPES = [
   'audio/webm',
@@ -90,14 +116,6 @@ export interface SpeakingFeedbackResult {
 }
 
 export type GeminiFeedbackResponse = ShadowingFeedbackResult | SpeakingFeedbackResult;
-
-export function getGeminiModel(env: NodeJS.ProcessEnv = process.env): string {
-  return env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
-}
-
-export function isGeminiConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
-  return Boolean(env.GEMINI_API_KEY?.trim());
-}
 
 export function normalizeAudioMimeType(raw: string): string | null {
   if (typeof raw !== 'string') return null;
@@ -350,9 +368,9 @@ export function buildShadowingPromptAndSchema(req: ValidatedShadowingRequest): {
     `   - "correct": clear and intelligible`,
     `   - "warning": stressed wrongly, unclear vowel, dropped ending sound (-s/-ed), or slight mispronunciation`,
     `   - "missing": skipped or completely unrecognizable`,
-    `   Include a concise Vietnamese noteVi for "warning" or "missing" words (empty string for "correct").`,
-    `5. Give 1-3 concise, practical Vietnamese tips in pronunciationTipsVi tailored to Vietnamese speakers.`,
-    `6. End with 1 short warm encouragementVi sentence in Vietnamese.`
+    `   Omit noteVi for "correct" words; include a crisp Vietnamese noteVi (<= 8 words) ONLY for "warning" or "missing" words.`,
+    `5. Give 1-2 concise, practical Vietnamese tips in pronunciationTipsVi (<= 15 Vietnamese words each) tailored to Vietnamese speakers.`,
+    `6. End with 1 short warm encouragementVi sentence in Vietnamese (<= 12 words).`
   ].join('\n');
 
   const responseSchema = {
@@ -414,9 +432,9 @@ export function buildSpeakingPromptAndSchema(req: ValidatedSpeakingRequest): {
     `   - grammar (Grammatical Range & Accuracy)`,
     `   - pronunciation (Pronunciation — based on actual audio: clarity, word stress, intonation, final sounds)`,
     `3. List detectedCollocations matching the exact strings from the Target collocations list that the speaker used.`,
-    `4. Give 2 short strengthsVi in Vietnamese.`,
-    `5. Give 2-3 specific, actionable improvementsVi in Vietnamese (mention real pronunciation, grammar, or coherence observations from the audio).`,
-    `6. Give 1-2 upgradedSentences showing: original (a sentence the learner said), upgraded (natural Band 6.5+ IELTS rewrite), and reasonVi (short Vietnamese explanation).`,
+    `4. Give 2 short strengthsVi in Vietnamese (1 short sentence each, <= 15 words).`,
+    `5. Give 2-3 specific, actionable improvementsVi in Vietnamese citing real pronunciation, grammar, or coherence observations from the audio (1 short sentence each, <= 18 words).`,
+    `6. Give 1-2 upgradedSentences showing: original (a sentence the learner said), upgraded (natural Band 6.5+ IELTS rewrite), and reasonVi (<= 14 Vietnamese words).`,
     `Be realistic, constructive, and concise for mobile reading.`
   ]
     .filter(Boolean)
@@ -584,43 +602,15 @@ export function normalizeSpeakingResponse(
   };
 }
 
-export class GeminiFeedbackError extends Error {
-  readonly status: number;
-
-  constructor(message: string, status = 502) {
-    super(message);
-    this.name = 'GeminiFeedbackError';
-    this.status = status;
-  }
-}
-
 export interface CallGeminiAudioFeedbackOptions {
   req: ValidatedSpeakingFeedbackRequest;
   apiKey: string;
   model?: string;
+  thinkingLevel?: GeminiThinkingLevel;
   allowFallbackModels?: boolean;
   fetchFn?: typeof fetch;
   timeoutMs?: number;
-}
-
-function extractCandidateJsonText(payload: unknown): string {
-  if (!payload || typeof payload !== 'object') {
-    throw new GeminiFeedbackError('Gemini returned empty response', 502);
-  }
-  const candidates = (payload as { candidates?: unknown }).candidates;
-  if (!Array.isArray(candidates) || candidates.length === 0) {
-    throw new GeminiFeedbackError('Gemini returned no candidates', 502);
-  }
-  const first = candidates[0] as { content?: { parts?: Array<{ text?: unknown }> } };
-  const parts = first?.content?.parts;
-  if (!Array.isArray(parts)) {
-    throw new GeminiFeedbackError('Gemini candidate missing content parts', 502);
-  }
-  const textPart = parts.find((p) => typeof p?.text === 'string' && p.text.trim().length > 0);
-  if (!textPart || typeof textPart.text !== 'string') {
-    throw new GeminiFeedbackError('Gemini candidate missing JSON text', 502);
-  }
-  return textPart.text.trim();
+  attemptTimeoutMs?: number;
 }
 
 export async function callGeminiAudioFeedback(
@@ -629,100 +619,44 @@ export async function callGeminiAudioFeedback(
   const {
     req,
     apiKey,
-    model = getGeminiModel(),
-    allowFallbackModels = !process.env.GEMINI_MODEL?.trim(),
+    model = getGeminiModel(process.env, 'speaking'),
+    thinkingLevel = getGeminiThinkingLevel(),
+    allowFallbackModels = !hasExplicitGeminiModel(process.env, 'speaking'),
     fetchFn = fetch,
-    timeoutMs = 28_000
+    timeoutMs = 26_000,
+    attemptTimeoutMs = 14_000
   } = options;
-
-  const trimmedKey = apiKey.trim();
-  if (!trimmedKey) {
-    throw new GeminiFeedbackError('AI speaking feedback not configured', 503);
-  }
 
   const { prompt, responseSchema } =
     req.mode === 'shadowing'
       ? buildShadowingPromptAndSchema(req)
       : buildSpeakingPromptAndSchema(req);
 
-  const modelsToTry = allowFallbackModels
-    ? [model, ...FALLBACK_GEMINI_MODELS.filter((m) => m !== model)]
-    : [model];
-
-  let lastError: GeminiFeedbackError | null = null;
-
-  for (let i = 0; i < modelsToTry.length; i++) {
-    const activeModel = modelsToTry[i];
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent?key=${encodeURIComponent(trimmedKey)}`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-    let res: Response;
-    try {
-      res = await fetchFn(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8'
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: prompt },
-                {
-                  inlineData: {
-                    mimeType: req.mimeType,
-                    data: req.audioBase64
-                  }
-                }
-              ]
-            }
-          ],
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: 'application/json',
-            responseSchema
-          }
-        }),
-        signal: controller.signal
-      });
-    } catch (err) {
-      const rawMsg = err instanceof Error ? err.message : 'network error';
-      throw new GeminiFeedbackError(
-        `Gemini request failed: ${rawMsg.replaceAll(trimmedKey, '[REDACTED]')}`,
-        502
-      );
-    } finally {
-      clearTimeout(timer);
-    }
-
-    if (res.ok) {
-      const payload = (await res.json()) as unknown;
-      const jsonText = extractCandidateJsonText(payload);
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(jsonText);
-      } catch {
-        throw new GeminiFeedbackError('Gemini returned malformed JSON feedback', 502);
+  const { parsed, modelUsed } = await requestGeminiJson({
+    parts: [
+      { text: prompt },
+      {
+        inlineData: {
+          mimeType: req.mimeType,
+          data: req.audioBase64
+        }
       }
-      return req.mode === 'shadowing'
-        ? normalizeShadowingResponse(parsed, req, activeModel)
-        : normalizeSpeakingResponse(parsed, req, activeModel);
-    }
+    ],
+    responseSchema,
+    apiKey,
+    model,
+    thinkingLevel,
+    allowFallbackModels,
+    fetchFn,
+    timeoutMs,
+    attemptTimeoutMs,
+    maxOutputTokens:
+      req.mode === 'shadowing' ? SHADOWING_MAX_OUTPUT_TOKENS : SPEAKING_MAX_OUTPUT_TOKENS,
+    temperature: 0.2,
+    notConfiguredMessage: 'AI speaking feedback not configured'
+  });
 
-    const bodyText = await res.text().catch(() => '');
-    const safeBody = bodyText.replaceAll(trimmedKey, '[REDACTED]').slice(0, 260);
-    if (res.status === 404 && i < modelsToTry.length - 1) {
-      lastError = new GeminiFeedbackError(
-        `Gemini model "${activeModel}" not found (HTTP 404)`,
-        502
-      );
-      continue;
-    }
-
-    const status = res.status === 429 ? 429 : 502;
-    throw new GeminiFeedbackError(`Gemini HTTP ${res.status}: ${safeBody}`, status);
-  }
-
-  throw lastError ?? new GeminiFeedbackError('Gemini request failed', 502);
+  return req.mode === 'shadowing'
+    ? normalizeShadowingResponse(parsed, req, modelUsed)
+    : normalizeSpeakingResponse(parsed, req, modelUsed);
 }

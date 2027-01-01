@@ -1,12 +1,14 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   callGeminiWritingFeedback,
   MAX_WRITING_CHARS,
   normalizeWritingFeedbackResponse,
-  validateWritingFeedbackRequest
+  validateWritingFeedbackRequest,
+  WRITING_MAX_OUTPUT_TOKENS
 } from '../server/writingFeedback';
 import { GeminiFeedbackError } from '../server/speakingFeedback';
 import {
+  clearWritingFeedbackCache,
   formatTask1VisualSummary,
   requestWritingFeedback,
   WritingFeedbackError
@@ -149,7 +151,12 @@ describe('server/writingFeedback', () => {
 
     const fallbackFetch = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(new Response('not found', { status: 404 }))
+      .mockImplementationOnce(async (_url, init) => {
+        const body = JSON.parse(String(init?.body ?? '{}'));
+        expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' });
+        expect(body.generationConfig.maxOutputTokens).toBe(WRITING_MAX_OUTPUT_TOKENS);
+        return new Response('not found', { status: 404 });
+      })
       .mockResolvedValueOnce(
         new Response(JSON.stringify(geminiPayload), {
           status: 200,
@@ -160,13 +167,33 @@ describe('server/writingFeedback', () => {
     const okRes = await callGeminiWritingFeedback({
       req,
       apiKey: 'secret-test-key',
-      model: 'primary-model',
+      model: 'gemini-3.1-flash-lite',
       allowFallbackModels: true,
       fetchFn: fallbackFetch
     });
     expect(fallbackFetch).toHaveBeenCalledTimes(2);
     expect(okRes.estimatedBand).toBe(6.0);
-    expect(okRes.modelUsed).toBe('gemini-3.8-flash');
+    expect(okRes.modelUsed).toBe('gemini-3.5-flash-lite');
+
+    const serviceUnavailableFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response('high demand', { status: 503 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(geminiPayload), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        })
+      );
+
+    const fallback503Res = await callGeminiWritingFeedback({
+      req,
+      apiKey: 'secret-test-key',
+      model: 'gemini-3.1-flash-lite',
+      allowFallbackModels: true,
+      fetchFn: serviceUnavailableFetch
+    });
+    expect(serviceUnavailableFetch).toHaveBeenCalledTimes(2);
+    expect(fallback503Res.modelUsed).toBe('gemini-3.5-flash-lite');
 
     const rateLimitFetch = vi
       .fn<typeof fetch>()
@@ -202,6 +229,112 @@ describe('server/writingFeedback', () => {
 });
 
 describe('domain/writingFeedback', () => {
+  beforeEach(() => {
+    clearWritingFeedbackCache();
+  });
+
+  it('caches successful responses by normalized request key and skips caching errors', async () => {
+    const okPayload = {
+      estimatedBand: 6.0,
+      scores: { taskResponse: 6.0, coherence: 6.0, lexical: 6.0, grammar: 6.0 },
+      wordCount: 30,
+      strengthsVi: ['Ý rõ ràng'],
+      improvementsVi: ['Đa dạng từ nối'],
+      sentenceUpgrades: [],
+      upgradedParagraphEn: SAMPLE_PARAGRAPH,
+      modelUsed: 'gemini-3.1-flash-lite'
+    };
+
+    const okFetch = vi.fn<typeof fetch>().mockImplementation(
+      async () =>
+        new Response(JSON.stringify(okPayload), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        })
+    );
+
+    const first = await requestWritingFeedback(
+      {
+        taskType: 'task2_peel',
+        promptEn: 'Explain why practical skills matter.',
+        text: `  ${SAMPLE_PARAGRAPH}  `
+      },
+      okFetch
+    );
+    const second = await requestWritingFeedback(
+      {
+        taskType: 'task2_peel',
+        promptEn: 'Explain why practical skills matter.',
+        text: SAMPLE_PARAGRAPH.replace(' ', '  ')
+      },
+      okFetch
+    );
+    expect(okFetch).toHaveBeenCalledTimes(1);
+    expect(second).toEqual(first);
+
+    // Editing one word invalidates cache hit
+    await requestWritingFeedback(
+      {
+        taskType: 'task2_peel',
+        promptEn: 'Explain why practical skills matter.',
+        text: `${SAMPLE_PARAGRAPH} Extra sentence.`
+      },
+      okFetch
+    );
+    expect(okFetch).toHaveBeenCalledTimes(2);
+
+    // bypassCache forces a fresh fetch
+    await requestWritingFeedback(
+      {
+        taskType: 'task2_peel',
+        promptEn: 'Explain why practical skills matter.',
+        text: SAMPLE_PARAGRAPH,
+        bypassCache: true
+      },
+      okFetch
+    );
+    expect(okFetch).toHaveBeenCalledTimes(3);
+
+    // Errors are never cached
+    clearWritingFeedbackCache();
+    const flakyFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ code: 'rate_limited' }), {
+          status: 429,
+          headers: { 'Content-Type': 'application/json' }
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(okPayload), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        })
+      );
+
+    await expect(
+      requestWritingFeedback(
+        {
+          taskType: 'task2_peel',
+          promptEn: 'Explain why practical skills matter.',
+          text: SAMPLE_PARAGRAPH
+        },
+        flakyFetch
+      )
+    ).rejects.toMatchObject({ code: 'rate_limited' });
+
+    const retry = await requestWritingFeedback(
+      {
+        taskType: 'task2_peel',
+        promptEn: 'Explain why practical skills matter.',
+        text: SAMPLE_PARAGRAPH
+      },
+      flakyFetch
+    );
+    expect(flakyFetch).toHaveBeenCalledTimes(2);
+    expect(retry.estimatedBand).toBe(6.0);
+  });
+
   it('formats Task 1 visual summary for single- and dual-series data', () => {
     expect(
       formatTask1VisualSummary({

@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import {
   GeminiFeedbackError,
   getGeminiModel,
+  hasExplicitGeminiModel,
   isGeminiConfigured
 } from '../server/speakingFeedback.js';
 import {
@@ -60,7 +61,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const result = await callGeminiWritingFeedback({
       req: validation.data,
       apiKey: process.env.GEMINI_API_KEY ?? '',
-      model: getGeminiModel()
+      model: getGeminiModel(process.env, 'writing'),
+      allowFallbackModels: !hasExplicitGeminiModel(process.env, 'writing')
     });
 
     res.setHeader('Cache-Control', 'no-store');

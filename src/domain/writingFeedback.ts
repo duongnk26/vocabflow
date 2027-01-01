@@ -2,6 +2,13 @@ import type { ParagraphTaskType } from './writingParagraph';
 import type { Task1Visual, WritingBand } from './writingTask2';
 
 export const WRITING_FEEDBACK_ENDPOINT = '/api/writing-feedback';
+export const MAX_WRITING_FEEDBACK_CACHE_ENTRIES = 20;
+
+const writingFeedbackCache = new Map<string, WritingFeedback>();
+
+export function clearWritingFeedbackCache(): void {
+  writingFeedbackCache.clear();
+}
 
 export type WritingFeedbackErrorCode =
   | 'offline'
@@ -83,12 +90,41 @@ export interface RequestWritingFeedbackParams {
   targetBand?: WritingBand;
   targetWords?: readonly string[];
   visual?: Task1Visual;
+  bypassCache?: boolean;
+}
+
+export function buildWritingFeedbackCacheKey(params: RequestWritingFeedbackParams): string {
+  const normPrompt = params.promptEn.trim().replace(/\s+/g, ' ');
+  const normText = params.text.trim().replace(/\s+/g, ' ');
+  const normTargets = (params.targetWords ?? [])
+    .map((w) => w.trim().replace(/\s+/g, ' ').toLowerCase())
+    .filter(Boolean)
+    .join(',');
+  const visualSummary = formatTask1VisualSummary(params.visual);
+  return JSON.stringify([
+    params.taskType,
+    normPrompt,
+    normText,
+    params.targetBand ?? '6.0',
+    normTargets,
+    visualSummary
+  ]);
 }
 
 export async function requestWritingFeedback(
   params: RequestWritingFeedbackParams,
   fetchFn: typeof fetch = fetch
 ): Promise<WritingFeedback> {
+  const cacheKey = buildWritingFeedbackCacheKey(params);
+  if (!params.bypassCache) {
+    const cached = writingFeedbackCache.get(cacheKey);
+    if (cached) {
+      writingFeedbackCache.delete(cacheKey);
+      writingFeedbackCache.set(cacheKey, cached);
+      return cached;
+    }
+  }
+
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     throw new WritingFeedbackError('offline');
   }
@@ -137,5 +173,14 @@ export async function requestWritingFeedback(
     throw new WritingFeedbackError('provider_error');
   }
 
-  return data as WritingFeedback;
+  const result = data as WritingFeedback;
+  writingFeedbackCache.delete(cacheKey);
+  writingFeedbackCache.set(cacheKey, result);
+  while (writingFeedbackCache.size > MAX_WRITING_FEEDBACK_CACHE_ENTRIES) {
+    const oldestKey = writingFeedbackCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    writingFeedbackCache.delete(oldestKey);
+  }
+
+  return result;
 }

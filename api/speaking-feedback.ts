@@ -3,6 +3,7 @@ import {
   callGeminiAudioFeedback,
   GeminiFeedbackError,
   getGeminiModel,
+  hasExplicitGeminiModel,
   isGeminiConfigured,
   validateSpeakingFeedbackRequest
 } from '../server/speakingFeedback.js';
@@ -58,7 +59,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     const result = await callGeminiAudioFeedback({
       req: validation.data,
       apiKey: process.env.GEMINI_API_KEY ?? '',
-      model: getGeminiModel()
+      model: getGeminiModel(process.env, 'speaking'),
+      allowFallbackModels: !hasExplicitGeminiModel(process.env, 'speaking')
     });
 
     res.setHeader('Cache-Control', 'no-store');

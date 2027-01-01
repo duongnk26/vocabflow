@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { STATIC_CATALOG } from '../src/data/catalog';
 import {
   hasLexicalEnrichment,
@@ -10,9 +10,13 @@ import {
   unpackLexicalMetadata
 } from '../src/domain/lexical';
 import {
+  createConfiguredMediaRecorder,
+  createShadowingRecorder,
   formatRecordingDuration,
   mapRecordingError,
-  pickSupportedAudioMimeType
+  pickSupportedAudioMimeType,
+  SPEECH_AUDIO_BITS_PER_SECOND,
+  SPEECH_AUDIO_TRACK_CONSTRAINTS
 } from '../src/domain/shadowing';
 import { VocabFlowDB } from '../src/storage/db';
 import { composeEffectiveCards, VocabRepository } from '../src/storage/repository';
@@ -143,5 +147,140 @@ describe('Shadowing recorder helpers', () => {
     expect(mapRecordingError({ name: 'NotFoundError' })).toContain('Không tìm thấy micro');
     expect(mapRecordingError({ name: 'NotReadableError' })).toContain('ứng dụng khác');
     expect(mapRecordingError(new Error('unknown'))).toContain('Không thể ghi âm');
+  });
+
+  it('creates MediaRecorder with speech bitrate and falls back safely when unsupported', () => {
+    const fakeStream = {} as MediaStream;
+    const calls: Array<MediaRecorderOptions | undefined> = [];
+
+    class SupportedRecorder {
+      options?: MediaRecorderOptions;
+      constructor(_stream: MediaStream, opts?: MediaRecorderOptions) {
+        calls.push(opts);
+        this.options = opts;
+      }
+    }
+
+    createConfiguredMediaRecorder(
+      fakeStream,
+      'audio/webm;codecs=opus',
+      SPEECH_AUDIO_BITS_PER_SECOND,
+      SupportedRecorder as unknown as typeof MediaRecorder
+    );
+    expect(calls).toEqual([
+      { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32_000 }
+    ]);
+
+    const fallbackCalls: Array<MediaRecorderOptions | undefined> = [];
+    class RejectBitrateRecorder {
+      constructor(_stream: MediaStream, opts?: MediaRecorderOptions) {
+        fallbackCalls.push(opts);
+        if (opts && 'audioBitsPerSecond' in opts) {
+          const err = new Error('bitrate unsupported');
+          err.name = 'NotSupportedError';
+          throw err;
+        }
+      }
+    }
+
+    createConfiguredMediaRecorder(
+      fakeStream,
+      'audio/mp4',
+      SPEECH_AUDIO_BITS_PER_SECOND,
+      RejectBitrateRecorder as unknown as typeof MediaRecorder
+    );
+    expect(fallbackCalls).toEqual([
+      { mimeType: 'audio/mp4', audioBitsPerSecond: 32_000 },
+      { mimeType: 'audio/mp4' }
+    ]);
+
+    const defaultFallbackCalls: Array<MediaRecorderOptions | undefined> = [];
+    class RejectAllOptionsRecorder {
+      constructor(_stream: MediaStream, opts?: MediaRecorderOptions) {
+        defaultFallbackCalls.push(opts);
+        if (opts) {
+          const err = new Error('options unsupported');
+          err.name = 'NotSupportedError';
+          throw err;
+        }
+      }
+    }
+
+    createConfiguredMediaRecorder(
+      fakeStream,
+      'audio/mp4',
+      SPEECH_AUDIO_BITS_PER_SECOND,
+      RejectAllOptionsRecorder as unknown as typeof MediaRecorder
+    );
+    expect(defaultFallbackCalls).toEqual([
+      { mimeType: 'audio/mp4', audioBitsPerSecond: 32_000 },
+      { mimeType: 'audio/mp4' },
+      undefined
+    ]);
+  });
+
+  it('requests speech track constraints and retries with { audio: true } on OverconstrainedError', async () => {
+    const stopTrack = vi.fn();
+    const fakeStream = { getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream;
+    const getUserMedia = vi.fn<MediaDevices['getUserMedia']>();
+    const recorderOpts: Array<MediaRecorderOptions | undefined> = [];
+
+    class MockMediaRecorder {
+      static isTypeSupported = (m: string) => m === 'audio/webm;codecs=opus';
+      state = 'inactive';
+      mimeType = 'audio/webm;codecs=opus';
+      ondataavailable: ((ev: BlobEvent) => void) | null = null;
+      onerror: (() => void) | null = null;
+      onstop: (() => void) | null = null;
+      constructor(_stream: MediaStream, opts?: MediaRecorderOptions) {
+        recorderOpts.push(opts);
+      }
+      start() {
+        this.state = 'recording';
+      }
+      stop() {
+        this.state = 'inactive';
+      }
+    }
+
+    const originalMediaDevices = navigator.mediaDevices;
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: { getUserMedia },
+      configurable: true
+    });
+    vi.stubGlobal('MediaRecorder', MockMediaRecorder);
+
+    try {
+      getUserMedia.mockResolvedValueOnce(fakeStream);
+      const recorder = createShadowingRecorder();
+      const started = await recorder.start();
+      expect(started).toBe(true);
+      expect(getUserMedia).toHaveBeenCalledWith({ audio: SPEECH_AUDIO_TRACK_CONSTRAINTS });
+      expect(recorderOpts[0]).toEqual({
+        mimeType: 'audio/webm;codecs=opus',
+        audioBitsPerSecond: SPEECH_AUDIO_BITS_PER_SECOND
+      });
+      recorder.dispose();
+
+      getUserMedia.mockClear();
+      const overconstrained = new Error('mono unsupported');
+      overconstrained.name = 'OverconstrainedError';
+      getUserMedia
+        .mockRejectedValueOnce(overconstrained)
+        .mockResolvedValueOnce(fakeStream);
+
+      const fallbackRecorder = createShadowingRecorder();
+      const fallbackStarted = await fallbackRecorder.start();
+      expect(fallbackStarted).toBe(true);
+      expect(getUserMedia).toHaveBeenNthCalledWith(1, { audio: SPEECH_AUDIO_TRACK_CONSTRAINTS });
+      expect(getUserMedia).toHaveBeenNthCalledWith(2, { audio: true });
+      fallbackRecorder.dispose();
+    } finally {
+      Object.defineProperty(navigator, 'mediaDevices', {
+        value: originalMediaDevices,
+        configurable: true
+      });
+      vi.unstubAllGlobals();
+    }
   });
 });

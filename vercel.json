@@ -3,6 +3,7 @@
   "framework": "vite",
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist",
+  "regions": ["sin1"],
   "functions": {
     "api/schedules/push-reminders.ts": {
       "experimentalTriggers": [

@@ -1,4 +1,12 @@
 export const MAX_SHADOWING_DURATION_MS = 12_000;
+export const SPEECH_AUDIO_BITS_PER_SECOND = 32_000;
+
+export const SPEECH_AUDIO_TRACK_CONSTRAINTS: MediaTrackConstraints = {
+  channelCount: { ideal: 1 },
+  echoCancellation: true,
+  noiseSuppression: true,
+  autoGainControl: true
+};
 
 const CANDIDATE_AUDIO_MIME_TYPES = [
   'audio/webm;codecs=opus',
@@ -16,6 +24,7 @@ export interface ShadowingRecording {
 
 export interface ShadowingRecorderOptions {
   maxDurationMs?: number;
+  audioBitsPerSecond?: number;
   onElapsedMs?: (ms: number) => void;
   onAutoStop?: (recording: ShadowingRecording) => void;
   onError?: (msg: string) => void;
@@ -81,10 +90,38 @@ export function mapRecordingError(err: unknown): string {
   return 'Không thể ghi âm lúc này. Vui lòng thử lại.';
 }
 
+export function createConfiguredMediaRecorder(
+  stream: MediaStream,
+  mimeType?: string,
+  audioBitsPerSecond: number = SPEECH_AUDIO_BITS_PER_SECOND,
+  RecorderCtor: typeof MediaRecorder = MediaRecorder
+): MediaRecorder {
+  const withBitrate: MediaRecorderOptions = mimeType
+    ? { mimeType, audioBitsPerSecond }
+    : { audioBitsPerSecond };
+
+  try {
+    return new RecorderCtor(stream, withBitrate);
+  } catch {
+    // Fallback for browsers (e.g. older Safari/iOS WebKit) rejecting audioBitsPerSecond
+  }
+
+  if (mimeType) {
+    try {
+      return new RecorderCtor(stream, { mimeType });
+    } catch {
+      // Fallback to browser default options
+    }
+  }
+
+  return new RecorderCtor(stream);
+}
+
 export function createShadowingRecorder(
   options: ShadowingRecorderOptions = {}
 ): ShadowingRecorder {
   const maxDurationMs = options.maxDurationMs ?? MAX_SHADOWING_DURATION_MS;
+  const audioBitsPerSecond = options.audioBitsPerSecond ?? SPEECH_AUDIO_BITS_PER_SECOND;
 
   let stream: MediaStream | null = null;
   let recorder: MediaRecorder | null = null;
@@ -162,7 +199,25 @@ export function createShadowingRecorder(
     }
 
     try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      let mediaStream: MediaStream;
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: SPEECH_AUDIO_TRACK_CONSTRAINTS
+        });
+      } catch (constraintErr) {
+        const errName =
+          constraintErr &&
+          typeof constraintErr === 'object' &&
+          'name' in constraintErr &&
+          typeof constraintErr.name === 'string'
+            ? constraintErr.name
+            : '';
+        if (errName === 'OverconstrainedError' || errName === 'TypeError') {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } else {
+          throw constraintErr;
+        }
+      }
       if (disposed) {
         for (const t of mediaStream.getTracks()) {
           try {
@@ -179,9 +234,11 @@ export function createShadowingRecorder(
       wasAutoStopped = false;
 
       const mimeType = pickSupportedAudioMimeType();
-      const mediaRecorder = mimeType
-        ? new MediaRecorder(mediaStream, { mimeType })
-        : new MediaRecorder(mediaStream);
+      const mediaRecorder = createConfiguredMediaRecorder(
+        mediaStream,
+        mimeType,
+        audioBitsPerSecond
+      );
 
       recorder = mediaRecorder;
       recording = true;

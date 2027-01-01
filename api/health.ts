@@ -1,7 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { isDatabaseConfigured } from '../server/db/index.js';
 import { getVapidConfig } from '../server/push.js';
-import { getGeminiModel, isGeminiConfigured } from '../server/speakingFeedback.js';
+import {
+  getGeminiModel,
+  getGeminiThinkingLevel,
+  isGeminiConfigured
+} from '../server/speakingFeedback.js';
 import { isTtsConfigured } from '../server/tts.js';
 
 export default function handler(_req: VercelRequest, res: VercelResponse): void {
@@ -18,6 +22,8 @@ export default function handler(_req: VercelRequest, res: VercelResponse): void 
     vapidPublicKey: vapid?.publicKey ?? null,
     ttsConfigured: isTtsConfigured(),
     speakingFeedbackConfigured: isGeminiConfigured(),
-    geminiModel: getGeminiModel()
+    geminiModel: getGeminiModel(),
+    geminiThinkingLevel: getGeminiThinkingLevel(),
+    region: process.env.VERCEL_REGION ?? null
   });
 }
