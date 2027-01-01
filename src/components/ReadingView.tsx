@@ -275,35 +275,55 @@ export function ReadingView({
             activeWorkspace === 'drill' ? 'flex-1 flex flex-col min-h-0' : 'hidden'
           }
         >
-          {/* Compact sub-mode switcher */}
-          <div className="shrink-0 px-4 pt-2 flex items-center gap-1.5">
+          {/* Calm underline sub-mode switcher */}
+          <div
+            role="tablist"
+            aria-label="Chế độ luyện Paraphrase và Câu"
+            className="shrink-0 px-4 bg-white/70 dark:bg-slate-900/70 border-b border-slate-200/80 dark:border-slate-800 grid grid-cols-2"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={drillSubMode === 'paraphrase'}
               onClick={() => {
                 stopSpeaking();
                 setDrillSubMode('paraphrase');
               }}
-              className={`flex-1 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              className={`relative py-2.5 text-xs font-extrabold transition ${
                 drillSubMode === 'paraphrase'
-                  ? 'bg-indigo-600 text-white shadow-2xs'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80'
+                  ? 'text-indigo-600 dark:text-indigo-300'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              Paraphrase từ vựng
+              <span>Paraphrase từ vựng</span>
+              {drillSubMode === 'paraphrase' && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-indigo-500 dark:bg-indigo-400"
+                />
+              )}
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={drillSubMode === 'sentence'}
               onClick={() => {
                 stopSpeaking();
                 setDrillSubMode('sentence');
               }}
-              className={`flex-1 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              className={`relative py-2.5 text-xs font-extrabold transition ${
                 drillSubMode === 'sentence'
-                  ? 'bg-sky-600 text-white shadow-2xs'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80'
+                  ? 'text-sky-600 dark:text-sky-300'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              Câu phức & Quy chiếu
+              <span>Câu phức & Quy chiếu</span>
+              {drillSubMode === 'sentence' && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-sky-500 dark:bg-sky-400"
+                />
+              )}
             </button>
           </div>
 

@@ -6,9 +6,11 @@ import {
   computeReadingWpm,
   evaluateGapFillAnswer,
   filterPassages,
+  groupPassageParagraphs,
   highlightQuoteInSentence,
   pickNextPassage,
   READING_TOPICS,
+  TFNG_TRAP_META,
   type GapFillQuestion,
   type HeadingMatchQuestion,
   type ReadingPassageItem
@@ -156,6 +158,88 @@ describe('Reading Micro-Passage domain engine', () => {
           expect(check.isCorrect, `${q.id} primary answer invalid`).toBe(true);
           expect(check.exceededWordLimit, `${q.id} exceeds maxWords`).toBe(false);
         }
+      }
+    }
+  });
+
+  it('keeps TFNG trap labels pedagogically consistent across all 36 passages', () => {
+    const extremePattern =
+      /\b(all|every|only|never|always|sole|purely|completely|entire|permanently|alone|most)\b/i;
+
+    for (const p of PASSAGES) {
+      for (const q of p.questions) {
+        if (q.type !== 'tfng') continue;
+        expect(TFNG_TRAP_META[q.trapType], `${q.id} unknown trapType`).toBeDefined();
+
+        if (q.answer === 'TRUE' || q.answer === 'YES') {
+          expect(q.trapType, `${q.id} TRUE/YES must use paraphrase_true`).toBe('paraphrase_true');
+        } else {
+          expect(q.trapType, `${q.id} non-TRUE cannot use paraphrase_true`).not.toBe(
+            'paraphrase_true'
+          );
+        }
+
+        if (q.answer === 'NOT GIVEN') {
+          expect(q.trapType, `${q.id} NOT GIVEN must use false_vs_not_given`).toBe(
+            'false_vs_not_given'
+          );
+        } else {
+          expect(q.trapType, `${q.id} FALSE/NO cannot use false_vs_not_given`).not.toBe(
+            'false_vs_not_given'
+          );
+        }
+
+        if (q.trapType === 'qualifier_extreme') {
+          expect(
+            q.prompt,
+            `${q.id} qualifier_extreme missing extreme qualifier in prompt`
+          ).toMatch(extremePattern);
+        }
+      }
+    }
+  });
+
+  it('groups all 36 passages into balanced readable paragraphs and supports explicit paragraph tags', () => {
+    for (const p of PASSAGES) {
+      const paras = groupPassageParagraphs(p.sentences);
+      expect(paras.length, `${p.id} should split into at least 2 paragraphs`).toBeGreaterThanOrEqual(
+        2
+      );
+      for (const para of paras) {
+        expect(para.length, `${p.id} paragraph should have >= 2 sentences`).toBeGreaterThanOrEqual(
+          2
+        );
+      }
+      expect(paras.flat().map((s) => s.id)).toEqual(p.sentences.map((s) => s.id));
+    }
+
+    const explicit = groupPassageParagraphs([
+      { id: 'a', text: 'First.', paragraph: 1 },
+      { id: 'b', text: 'Second.', paragraph: 1 },
+      { id: 'c', text: 'Third.', paragraph: 2 },
+      { id: 'd', text: 'Fourth.', paragraph: 3 }
+    ]);
+    expect(explicit.map((g) => g.map((s) => s.id))).toEqual([['a', 'b'], ['c'], ['d']]);
+  });
+
+  it('provides explicit contradiction mappings for all FALSE/NO TFNG questions', () => {
+    const falseQuestions = PASSAGES.flatMap((p) =>
+      p.questions.filter(
+        (q) => q.type === 'tfng' && (q.answer === 'FALSE' || q.answer === 'NO')
+      )
+    );
+    expect(falseQuestions.length).toBe(30);
+
+    for (const q of falseQuestions) {
+      const map = q.paraphraseMap ?? [];
+      const contradictions = map.filter((m) => m.relation === 'contradiction');
+      expect(
+        contradictions.length,
+        `${q.id} missing contradiction entry in paraphraseMap`
+      ).toBeGreaterThanOrEqual(1);
+      for (const c of contradictions) {
+        expect(c.passagePhrase.trim().length, `${q.id} empty passagePhrase`).toBeGreaterThan(0);
+        expect(c.questionPhrase.trim().length, `${q.id} empty questionPhrase`).toBeGreaterThan(0);
       }
     }
   });

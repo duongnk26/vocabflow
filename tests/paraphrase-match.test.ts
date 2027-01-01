@@ -4,10 +4,14 @@ import {
   buildParaphraseQuestion,
   buildParaphraseSession,
   buildRetrySession,
+  endsWithTrailingPreposition,
+  getCleanSynonyms,
   getParaphraseEligibleCards,
   matchesParaphraseBand,
-  normalizePhrase
+  normalizePhrase,
+  sharesContentToken
 } from '../src/domain/paraphraseMatch';
+import { buildClozeSentence } from '../src/domain/studyModes';
 import type { ReadingHistoryMap } from '../src/domain/readingProgress';
 import { composeEffectiveCards } from '../src/storage/repository';
 import type { EffectiveCard } from '../src/types/vocab';
@@ -348,5 +352,152 @@ describe('Paraphrase Match domain engine', () => {
 
     expect(res.effectiveScope).toBe('all_ielts');
     expect(res.questions).toHaveLength(5);
+  });
+
+  it('avoids context-word leaks and trailing-preposition distractors for pursue higher education', () => {
+    const target = makeCard({
+      id: 'c:pursue',
+      word: 'pursue higher education',
+      pos: 'verb phrase',
+      tag: 'IELTS: Education & Learning',
+      exampleEn:
+        'Many rural students move to major cities to pursue higher education at reputable universities.',
+      synonyms: ['attend university', 'continue to tertiary study']
+    });
+    const pool = [
+      target,
+      makeCard({
+        id: 'd:uni',
+        word: 'graduate',
+        pos: 'verb phrase',
+        tag: 'IELTS: Education & Learning',
+        synonyms: ['finish university']
+      }),
+      makeCard({
+        id: 'd:prep',
+        word: 'keep pace with',
+        pos: 'verb phrase',
+        tag: 'IELTS: Education & Learning',
+        synonyms: ['keep up with', 'stay abreast of']
+      }),
+      makeCard({
+        id: 'd:clean1',
+        word: 'acquire practical skills',
+        pos: 'verb phrase',
+        tag: 'IELTS: Education & Learning',
+        synonyms: ['develop job-ready abilities']
+      }),
+      makeCard({
+        id: 'd:clean2',
+        word: 'bridge the gap',
+        pos: 'verb phrase',
+        tag: 'IELTS: Education & Learning',
+        synonyms: ['narrow the divide']
+      }),
+      makeCard({
+        id: 'd:clean3',
+        word: 'absorb information',
+        pos: 'verb phrase',
+        tag: 'IELTS: Education & Learning',
+        synonyms: ['assimilate facts']
+      })
+    ];
+
+    const q = buildParaphraseQuestion(target, pool, 'context_to_paraphrase', () => 0);
+    expect(q).not.toBeNull();
+    expect(q!.correctAnswer).toBe('continue to tertiary study');
+
+    const distractors = q!.options.filter((o) => !o.isCorrect).map((o) => o.text);
+    expect(distractors).not.toContain('finish university');
+    expect(distractors).not.toContain('keep up with');
+    expect(distractors).not.toContain('stay abreast of');
+    expect(distractors.every((d) => !endsWithTrailingPreposition(d))).toBe(true);
+  });
+
+  it('aligns trailing-preposition shape between answer and distractors', () => {
+    const target = makeCard({
+      id: 'c:drop',
+      word: 'drop out of',
+      pos: 'phrasal verb',
+      tag: 'IELTS: Education & Learning',
+      exampleEn: 'Financial hardship forces teenagers to drop out of school.',
+      synonyms: ['withdraw from']
+    });
+    const pool = [
+      target,
+      makeCard({
+        id: 'p1',
+        word: 'keep pace with',
+        pos: 'phrasal verb',
+        tag: 'IELTS: Education & Learning',
+        synonyms: ['stay abreast of']
+      }),
+      makeCard({
+        id: 'p2',
+        word: 'crack down on',
+        pos: 'phrasal verb',
+        tag: 'IELTS: Education & Learning',
+        synonyms: ['clamp down on']
+      }),
+      makeCard({
+        id: 'p3',
+        word: 'rely heavily on',
+        pos: 'phrasal verb',
+        tag: 'IELTS: Education & Learning',
+        synonyms: ['depend strongly on']
+      }),
+      makeCard({
+        id: 'np1',
+        word: 'bridge the gap',
+        pos: 'phrasal verb',
+        tag: 'IELTS: Education & Learning',
+        synonyms: ['narrow the divide']
+      }),
+      makeCard({
+        id: 'np2',
+        word: 'earn a degree',
+        pos: 'phrasal verb',
+        tag: 'IELTS: Education & Learning',
+        synonyms: ['obtain a diploma']
+      }),
+      makeCard({
+        id: 'np3',
+        word: 'refresh memory',
+        pos: 'phrasal verb',
+        tag: 'IELTS: Education & Learning',
+        synonyms: ['review notes']
+      })
+    ];
+
+    const q = buildParaphraseQuestion(target, pool, 'context_to_paraphrase', () => 0.1);
+    expect(q).not.toBeNull();
+    expect(endsWithTrailingPreposition(q!.correctAnswer)).toBe(true);
+    const distractors = q!.options.filter((o) => !o.isCorrect).map((o) => o.text);
+    expect(distractors.every((d) => endsWithTrailingPreposition(d))).toBe(true);
+  });
+
+  it('ensures every eligible card in the real catalog has at least one non-leaking synonym', () => {
+    const allCards = composeEffectiveCards(STATIC_CATALOG, [], []);
+    const eligible = getParaphraseEligibleCards(allCards);
+    expect(eligible.length).toBeGreaterThanOrEqual(800);
+
+    const leakingCards: Array<{ id: string; word: string; syns: string[]; context: string }> = [];
+    for (const card of eligible) {
+      const cloze = card.exampleEn ? buildClozeSentence(card.word, card.exampleEn) : null;
+      if (!cloze) continue;
+      const surroundingContext = `${cloze.before} ${cloze.after}`;
+      const syns = getCleanSynonyms(card);
+      const hasCleanSyn = syns.some((s) => !sharesContentToken(surroundingContext, s));
+      if (!hasCleanSyn) {
+        leakingCards.push({
+          id: card.id,
+          word: card.word,
+          syns,
+          context: surroundingContext
+        });
+      }
+    }
+
+    expect(leakingCards).toEqual([]);
   });
 });

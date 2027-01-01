@@ -118,14 +118,46 @@ export function countEligibleInScope(
   ).length;
 }
 
+const TRAILING_PREP_RE =
+  /\b(of|to|with|for|in|on|at|from|by|into|about|over|upon|against|between|through|under|towards?)$/;
+
+function stemToken(tok: string): string {
+  const t = tok.replace(/[^a-z]/g, '');
+  if (t.endsWith('ies') && t.length > 4) return `${t.slice(0, -3)}y`;
+  if (
+    t.endsWith('es') &&
+    t.length > 4 &&
+    !t.endsWith('tes') &&
+    !t.endsWith('res') &&
+    !t.endsWith('nes') &&
+    !t.endsWith('les') &&
+    !t.endsWith('ces') &&
+    !t.endsWith('ges') &&
+    !t.endsWith('ves')
+  ) {
+    return t.slice(0, -2);
+  }
+  if (t.endsWith('s') && t.length > 4 && !t.endsWith('ss') && !t.endsWith('us') && !t.endsWith('is')) {
+    return t.slice(0, -1);
+  }
+  if (t.endsWith('ing') && t.length > 5) return t.slice(0, -3);
+  if (t.endsWith('ed') && t.length > 4) return t.slice(0, -2);
+  return t;
+}
+
+export function endsWithTrailingPreposition(phrase: string): boolean {
+  return TRAILING_PREP_RE.test(normalizePhrase(phrase));
+}
+
 function getContentTokens(phrase: string): string[] {
   return normalizePhrase(phrase)
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter((tok) => tok.length >= 4 && !CONTENT_STOPWORDS.has(tok));
+    .filter((tok) => tok.length >= 4 && !CONTENT_STOPWORDS.has(tok))
+    .map(stemToken);
 }
 
-function sharesContentToken(a: string, b: string): boolean {
+export function sharesContentToken(a: string, b: string): boolean {
   const aTokens = new Set(getContentTokens(a));
   if (aTokens.size === 0) return false;
   return getContentTokens(b).some((tok) => aTokens.has(tok));
@@ -183,12 +215,15 @@ function selectDistractorsWithForbidden(
   target: EffectiveCard,
   distractorPool: EffectiveCard[],
   direction: ParaphraseDirection,
+  correctAnswer: string,
   correctNorm: string,
+  surroundingContext: string,
   forbidden: Set<string>,
   rng: () => number
 ): ParaphraseOption[] {
   const targetPos = normalizePosGroup(target.pos);
   const targetTag = normalizePhrase(target.tag);
+  const expectedTrailingPrep = endsWithTrailingPreposition(correctAnswer);
 
   // Partition non-colliding candidates into 4 plausibility tiers
   const tier1: EffectiveCard[] = []; // same POS + same topic
@@ -217,33 +252,75 @@ function selectDistractorsWithForbidden(
   ];
 
   const usedTexts = new Set<string>([correctNorm, ...forbidden]);
+  const usedCardIds = new Set<string>();
   const distractors: ParaphraseOption[] = [];
 
+  const getOptionCandidates = (cand: EffectiveCard): string[] => {
+    if (direction === 'context_to_paraphrase') {
+      return shuffleWithRng(getCleanSynonyms(cand), rng);
+    }
+    const w = cand.word.trim();
+    return w ? [w] : [];
+  };
+
+  // Pass 1 (strict): avoid sharing stems with correctAnswer or surroundingContext, match trailing prep
   for (const cand of orderedCandidates) {
     if (distractors.length >= 3) break;
 
-    let optionText = '';
-    if (direction === 'context_to_paraphrase') {
-      const syns = shuffleWithRng(getCleanSynonyms(cand), rng);
-      const valid = syns.find((s) => !usedTexts.has(normalizePhrase(s)));
-      if (!valid) continue;
-      optionText = valid;
-    } else {
-      const w = cand.word.trim();
-      if (!w || usedTexts.has(normalizePhrase(w))) continue;
-      optionText = w;
-    }
+    const valid = getOptionCandidates(cand).find((opt) => {
+      if (usedTexts.has(normalizePhrase(opt))) return false;
+      if (sharesContentToken(opt, correctAnswer)) return false;
+      if (
+        direction === 'context_to_paraphrase' &&
+        surroundingContext &&
+        sharesContentToken(opt, surroundingContext)
+      ) {
+        return false;
+      }
+      if (endsWithTrailingPreposition(opt) !== expectedTrailingPrep) return false;
+      return true;
+    });
+    if (!valid) continue;
 
-    const optNorm = normalizePhrase(optionText);
-    usedTexts.add(optNorm);
+    usedTexts.add(normalizePhrase(valid));
+    usedCardIds.add(cand.id);
     distractors.push({
       id: `opt:${cand.id}:${distractors.length}`,
-      text: optionText,
+      text: valid,
       isCorrect: false,
       sourceCardId: cand.id,
       sourceWord: cand.word,
       sourceMeaning: cand.meaning
     });
+  }
+
+  // Pass 2 (relaxed fallback for tiny synthetic pools): prefer options without answer stem overlap
+  if (distractors.length < 3) {
+    for (const avoidAnswerStem of [true, false]) {
+      if (distractors.length >= 3) break;
+      for (const cand of orderedCandidates) {
+        if (distractors.length >= 3) break;
+        if (usedCardIds.has(cand.id)) continue;
+
+        const valid = getOptionCandidates(cand).find((opt) => {
+          if (usedTexts.has(normalizePhrase(opt))) return false;
+          if (avoidAnswerStem && sharesContentToken(opt, correctAnswer)) return false;
+          return true;
+        });
+        if (!valid) continue;
+
+        usedTexts.add(normalizePhrase(valid));
+        usedCardIds.add(cand.id);
+        distractors.push({
+          id: `opt:${cand.id}:${distractors.length}`,
+          text: valid,
+          isCorrect: false,
+          sourceCardId: cand.id,
+          sourceWord: cand.word,
+          sourceMeaning: cand.meaning
+        });
+      }
+    }
   }
 
   return distractors;
@@ -253,7 +330,9 @@ function pickDistractors(
   target: EffectiveCard,
   distractorPool: EffectiveCard[],
   direction: ParaphraseDirection,
+  correctAnswer: string,
   correctNorm: string,
+  surroundingContext: string,
   rng: () => number
 ): ParaphraseOption[] {
   const twoHopForbidden = buildTwoHopForbiddenTerms(target, distractorPool);
@@ -261,7 +340,9 @@ function pickDistractors(
     target,
     distractorPool,
     direction,
+    correctAnswer,
     correctNorm,
+    surroundingContext,
     twoHopForbidden,
     rng
   );
@@ -273,7 +354,9 @@ function pickDistractors(
     target,
     distractorPool,
     direction,
+    correctAnswer,
     correctNorm,
+    surroundingContext,
     oneHopForbidden,
     rng
   );
@@ -288,8 +371,21 @@ export function buildParaphraseQuestion(
   const syns = getCleanSynonyms(target);
   if (syns.length === 0) return null;
 
-  const nonLeakingSyns = syns.filter((s) => !sharesContentToken(target.word, s));
-  const candidateSyns = nonLeakingSyns.length > 0 ? nonLeakingSyns : syns;
+  const cloze = target.exampleEn ? buildClozeSentence(target.word, target.exampleEn) : null;
+  const surroundingContext = cloze ? `${cloze.before} ${cloze.after}` : '';
+
+  const nonLeakingBoth = syns.filter(
+    (s) =>
+      !sharesContentToken(target.word, s) &&
+      (!surroundingContext || !sharesContentToken(surroundingContext, s))
+  );
+  const nonLeakingWord = syns.filter((s) => !sharesContentToken(target.word, s));
+  const candidateSyns =
+    nonLeakingBoth.length > 0
+      ? nonLeakingBoth
+      : nonLeakingWord.length > 0
+        ? nonLeakingWord
+        : syns;
   const chosenSyn = candidateSyns[Math.floor(rng() * candidateSyns.length)] || candidateSyns[0];
   const correctAnswer =
     direction === 'context_to_paraphrase' ? chosenSyn : target.word.trim();
@@ -299,7 +395,15 @@ export function buildParaphraseQuestion(
   const correctNorm = normalizePhrase(correctAnswer);
   if (!correctNorm) return null;
 
-  const distractors = pickDistractors(target, distractorPool, direction, correctNorm, rng);
+  const distractors = pickDistractors(
+    target,
+    distractorPool,
+    direction,
+    correctAnswer,
+    correctNorm,
+    surroundingContext,
+    rng
+  );
   if (distractors.length < 3) return null;
 
   const correctOption: ParaphraseOption = {
@@ -312,8 +416,6 @@ export function buildParaphraseQuestion(
   };
 
   const options = shuffleWithRng([correctOption, ...distractors], rng);
-
-  const cloze = target.exampleEn ? buildClozeSentence(target.word, target.exampleEn) : null;
 
   return {
     id: `pm:${target.id}:${direction}:${Math.floor(rng() * 1e6)}`,

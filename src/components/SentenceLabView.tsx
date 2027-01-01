@@ -339,39 +339,56 @@ export function SentenceLabView({
           </span>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {combo >= 2 && !finished && (
             <span className="px-1.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
               🔥{combo}
             </span>
           )}
-          {([5, 10] as const).map((n) => (
+          {!retryQuestions && (
             <button
-              key={n}
               type="button"
-              onClick={() =>
-                runWithSessionGuard(() => {
-                  setQuestionCount(n);
-                  setRetryQuestions(null);
-                  refreshSnapshot();
-                  resetProgress();
-                })
-              }
-              className={`px-2 py-1 rounded-lg text-[11px] font-bold transition ${
-                questionCount === n && !retryQuestions
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-              }`}
+              onClick={() => setShowFilters((v) => !v)}
+              className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-500 dark:text-slate-400 text-[11px] font-semibold transition active:scale-95"
+              title="Đổi số câu mỗi lượt trong bộ lọc"
             >
-              {n} câu
+              {questionCount} câu
             </button>
-          ))}
+          )}
         </div>
       </div>
 
       {/* Expandable Filters */}
       {showFilters && (
-        <div className="shrink-0 mb-2.5 p-3 rounded-2xl bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 space-y-2 shadow-2xs">
+        <div className="shrink-0 mb-2.5 p-3 rounded-2xl bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5 shadow-2xs max-h-[45vh] overflow-y-auto overscroll-contain">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              Số câu mỗi lượt
+            </span>
+            <div className="flex items-center gap-1">
+              {([5, 10] as const).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() =>
+                    runWithSessionGuard(() => {
+                      setQuestionCount(n);
+                      setRetryQuestions(null);
+                      refreshSnapshot();
+                      resetProgress();
+                    })
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                    questionCount === n && !retryQuestions
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {n} câu
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="space-y-1">
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">
               Dạng bài
@@ -433,7 +450,7 @@ export function SentenceLabView({
       )}
 
       {/* Progress Bar */}
-      <div className="shrink-0 w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+      <div className="shrink-0 w-full h-1.5 bg-slate-200/90 dark:bg-slate-700/70 rounded-full overflow-hidden mb-3">
         <div
           className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full transition-all duration-300"
           style={{ width: `${progressPct}%` }}
@@ -542,47 +559,49 @@ export function SentenceLabView({
         <div className="flex-1 flex flex-col min-h-0 overflow-y-auto no-scrollbar space-y-3 pb-3">
           {/* Sentence Card */}
           <div className="bg-white dark:bg-slate-800/95 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-3">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800/60">
-                  {SENTENCE_TRANSFORM_META[currentQuestion.item.transformTag].label}
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
-                  Band {currentQuestion.item.band}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  void speakText(currentQuestion.item.sentenceEn, {
-                    accent,
-                    rate: 0.95,
-                    audioSource,
-                    audioScope: 'sentence',
-                    onUnsupported: onToast
-                  })
-                }
-                aria-label="Nghe câu tiếng Anh"
-                className="p-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-indigo-600 dark:text-indigo-300 active:scale-90 shrink-0"
-              >
-                <Volume2 className="w-4 h-4" />
-              </button>
+            <div className="flex items-center justify-between gap-2">
+              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 truncate">
+                {SENTENCE_TRANSFORM_META[currentQuestion.item.transformTag].label}
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 shrink-0">
+                Band {currentQuestion.item.band}
+              </span>
             </div>
 
-            <p className="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-900/70 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/70">
-              {highlightSeg ? (
-                <>
-                  {highlightSeg.before}
-                  <mark className="px-1 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/70 text-amber-900 dark:text-amber-100 font-bold">
-                    {highlightSeg.match}
-                  </mark>
-                  {highlightSeg.after}
-                </>
-              ) : (
-                currentQuestion.item.sentenceEn
-              )}
-            </p>
+            <div className="bg-slate-50 dark:bg-slate-900/70 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/70 space-y-2">
+              <p className="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100">
+                {highlightSeg ? (
+                  <>
+                    {highlightSeg.before}
+                    <mark className="px-1 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/70 text-amber-900 dark:text-amber-100 font-bold">
+                      {highlightSeg.match}
+                    </mark>
+                    {highlightSeg.after}
+                  </>
+                ) : (
+                  currentQuestion.item.sentenceEn
+                )}
+              </p>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() =>
+                    void speakText(currentQuestion.item.sentenceEn, {
+                      accent,
+                      rate: 0.95,
+                      audioSource,
+                      audioScope: 'sentence',
+                      onUnsupported: onToast
+                    })
+                  }
+                  aria-label="Nghe câu tiếng Anh"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[11px] font-bold text-sky-600 dark:text-sky-300 active:scale-95 transition"
+                >
+                  <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Nghe câu</span>
+                </button>
+              </div>
+            </div>
 
             <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
               {currentQuestion.item.prompt}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookmarkPlus,
@@ -6,7 +6,9 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Eraser,
   Eye,
+  Highlighter,
   Loader2,
   RotateCcw,
   SlidersHorizontal,
@@ -24,6 +26,7 @@ import {
   countAnswerWords,
   evaluateGapFillAnswer,
   filterPassages,
+  groupPassageParagraphs,
   highlightQuoteInSentence,
   pickNextPassage,
   READING_QUESTION_TYPE_META,
@@ -31,6 +34,7 @@ import {
   READING_TOPICS,
   TFNG_TRAP_META,
   type GapFillEvaluation,
+  type ParaphraseBridge,
   type PassageAnswerRecord,
   type ReadingBandFilter,
   type ReadingKeyVocab,
@@ -77,7 +81,65 @@ const QTYPE_TABS: ReadonlyArray<{ id: ReadingQuestionTypeFilter; label: string }
   { id: 'heading_match', label: 'Heading' },
   { id: 'mcq_detail', label: 'Chi tiết' }
 ];
-const FONT_SIZE_CLASSES = ['text-[13px]', 'text-[14.5px]', 'text-[16px]'] as const;
+interface QuestionAttemptState {
+  selectedTfng: string | null;
+  selectedChoiceId: string | null;
+  gapInput: string;
+  gapEval: GapFillEvaluation | null;
+  isCorrect: boolean | null;
+  fellForTrap: boolean;
+}
+
+const EMPTY_ATTEMPT: QuestionAttemptState = {
+  selectedTfng: null,
+  selectedChoiceId: null,
+  gapInput: '',
+  gapEval: null,
+  isCorrect: null,
+  fellForTrap: false
+};
+
+function renderInteractiveText(
+  text: string,
+  sentId: string,
+  baseCharOffset: number,
+  highlightMode: boolean,
+  highlightedTokens: Set<string>,
+  onToggleToken: (key: string) => void
+) {
+  if (!text) return null;
+  const parts = text.split(/(\s+)/);
+  let cursor = baseCharOffset;
+  return parts.map((part, idx) => {
+    const start = cursor;
+    cursor += part.length;
+    if (/^\s+$/.test(part) || part.length === 0) {
+      return <Fragment key={`${sentId}:ws:${start}`}>{part}</Fragment>;
+    }
+    const key = `${sentId}:${start}`;
+    const isMarked = highlightedTokens.has(key);
+    if (!isMarked && !highlightMode) {
+      return <Fragment key={`${key}:${idx}`}>{part}</Fragment>;
+    }
+    return (
+      <span
+        key={`${key}:${idx}`}
+        onClick={highlightMode ? () => onToggleToken(key) : undefined}
+        className={`rounded-[3px] transition-colors ${
+          isMarked
+            ? 'bg-amber-200/85 dark:bg-amber-500/35 text-slate-900 dark:text-amber-50 px-0.5 box-decoration-clone'
+            : ''
+        } ${
+          highlightMode
+            ? 'cursor-pointer select-none hover:bg-amber-100/80 dark:hover:bg-amber-500/20'
+            : ''
+        }`}
+      >
+        {part}
+      </span>
+    );
+  });
+}
 
 function formatElapsed(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
@@ -104,7 +166,8 @@ export function MicroPassageView({
     initialQuestionTypeFilter ?? 'all'
   );
   const [timedMode, setTimedMode] = useState(false);
-  const [fontScaleIdx, setFontScaleIdx] = useState<0 | 1 | 2>(1);
+  const [highlightMode, setHighlightMode] = useState(false);
+  const [highlightedTokens, setHighlightedTokens] = useState<Set<string>>(() => new Set());
   const [passageCollapsed, setPassageCollapsed] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
@@ -117,19 +180,18 @@ export function MicroPassageView({
   const [optionShuffleSeed, setOptionShuffleSeed] = useState(0);
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedTfng, setSelectedTfng] = useState<string | null>(null);
-  const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
-  const [gapInput, setGapInput] = useState('');
-  const [gapEval, setGapEval] = useState<GapFillEvaluation | null>(null);
-  const [isCurrentCorrect, setIsCurrentCorrect] = useState<boolean | null>(null);
-  const [records, setRecords] = useState<PassageAnswerRecord[]>([]);
+  const [attemptsById, setAttemptsById] = useState<Record<string, QuestionAttemptState>>({});
   const [finished, setFinished] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [rewardDelta, setRewardDelta] = useState<PracticeSessionRewardDelta | null>(null);
   const [savingVocab, setSavingVocab] = useState(false);
   const [savedPassageIds, setSavedPassageIds] = useState<Set<string>>(() => new Set());
+  const [savingBridgeKey, setSavingBridgeKey] = useState<string | null>(null);
+  const [savedBridgeKeys, setSavedBridgeKeys] = useState<Set<string>>(() => new Set());
 
   const sentenceRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
+  const passageBodyRef = useRef<HTMLDivElement | null>(null);
+  const questionBodyRef = useRef<HTMLDivElement | null>(null);
   const sessionStartMsRef = useRef<number>(Date.now());
   const recordedSessionRef = useRef<boolean>(false);
 
@@ -179,13 +241,50 @@ export function MicroPassageView({
 
   const currentQuestion = activeQuestions[currentIndex] ?? null;
 
+  const currentAttempt = currentQuestion
+    ? (attemptsById[currentQuestion.id] ?? EMPTY_ATTEMPT)
+    : EMPTY_ATTEMPT;
+  const selectedTfng = currentAttempt.selectedTfng;
+  const selectedChoiceId = currentAttempt.selectedChoiceId;
+  const gapInput = currentAttempt.gapInput;
+  const gapEval = currentAttempt.gapEval;
+  const isCurrentCorrect = currentAttempt.isCorrect;
+
+  const records = useMemo<PassageAnswerRecord[]>(() => {
+    const list: PassageAnswerRecord[] = [];
+    for (const q of activeQuestions) {
+      const att = attemptsById[q.id];
+      if (att && att.isCorrect !== null) {
+        list.push({
+          questionId: q.id,
+          questionType: q.type,
+          isCorrect: att.isCorrect,
+          fellForTrap: att.fellForTrap
+        });
+      }
+    }
+    return list;
+  }, [activeQuestions, attemptsById]);
+
+  const shuffledChoicesById = useMemo<Record<string, ShuffledReadingOption[]>>(() => {
+    const map: Record<string, ShuffledReadingOption[]> = {};
+    for (const q of activeQuestions) {
+      if (q.type === 'heading_match' || q.type === 'mcq_detail') {
+        map[q.id] = buildShuffledChoiceOptions(q);
+      }
+    }
+    return map;
+  }, [activeQuestions, optionShuffleSeed]);
+
   const shuffledChoices = useMemo<ShuffledReadingOption[]>(() => {
     if (!currentQuestion) return [];
-    if (currentQuestion.type !== 'heading_match' && currentQuestion.type !== 'mcq_detail') {
-      return [];
-    }
-    return buildShuffledChoiceOptions(currentQuestion);
-  }, [currentQuestion, optionShuffleSeed]);
+    return shuffledChoicesById[currentQuestion.id] ?? [];
+  }, [currentQuestion, shuffledChoicesById]);
+
+  const paragraphs = useMemo(
+    () => (activePassage ? groupPassageParagraphs(activePassage.sentences) : []),
+    [activePassage]
+  );
 
   const readPassageCount = useMemo(() => {
     if (!passages) return 0;
@@ -202,19 +301,28 @@ export function MicroPassageView({
   }, [activePassage, finished]);
 
   const isAnswered = isCurrentCorrect !== null;
-  const hasActiveProgress = !finished && (currentIndex > 0 || isAnswered);
+  const allQuestionsAnswered =
+    activeQuestions.length > 0 && records.length >= activeQuestions.length;
+  const hasActiveProgress = !finished && (records.length > 0 || currentIndex > 0);
+
+  const toggleHighlightToken = useCallback((key: string) => {
+    setHighlightedTokens((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
 
   const resetAttemptState = useCallback(() => {
     setCurrentIndex(0);
-    setSelectedTfng(null);
-    setSelectedChoiceId(null);
-    setGapInput('');
-    setGapEval(null);
-    setIsCurrentCorrect(null);
-    setRecords([]);
+    setAttemptsById({});
     setFinished(false);
     setElapsedSec(0);
     setRewardDelta(null);
+    setHighlightMode(false);
+    setHighlightedTokens(new Set());
+    setSavingBridgeKey(null);
     setPassageCollapsed(false);
     setOptionShuffleSeed((s) => s + 1);
     sessionStartMsRef.current = Date.now();
@@ -259,13 +367,22 @@ export function MicroPassageView({
   );
 
   const recordQuestionOutcome = useCallback(
-    (q: ReadingQuestion, isCorrect: boolean, fellForTrap: boolean) => {
+    (
+      q: ReadingQuestion,
+      isCorrect: boolean,
+      fellForTrap: boolean,
+      patch: Partial<QuestionAttemptState>
+    ) => {
       if (!activePassage) return;
-      setIsCurrentCorrect(isCorrect);
-      setRecords((prev) => [
+      setAttemptsById((prev) => ({
         ...prev,
-        { questionId: q.id, questionType: q.type, isCorrect, fellForTrap }
-      ]);
+        [q.id]: {
+          ...(prev[q.id] ?? EMPTY_ATTEMPT),
+          ...patch,
+          isCorrect,
+          fellForTrap
+        }
+      }));
       const nextHist = recordReadingItemResult(q.id, isCorrect, {
         kind: 'question',
         questionType: q.type,
@@ -279,7 +396,6 @@ export function MicroPassageView({
   const handleAnswerTfng = useCallback(
     (choice: string) => {
       if (!currentQuestion || currentQuestion.type !== 'tfng' || isAnswered) return;
-      setSelectedTfng(choice);
       const isCorrect = choice === currentQuestion.answer;
       const fellForTrap =
         !isCorrect &&
@@ -287,7 +403,7 @@ export function MicroPassageView({
           (currentQuestion.answer === 'NOT GIVEN' && choice === 'FALSE') ||
           (currentQuestion.answer === 'NO' && choice === 'NOT GIVEN') ||
           (currentQuestion.answer === 'NOT GIVEN' && choice === 'NO'));
-      recordQuestionOutcome(currentQuestion, isCorrect, fellForTrap);
+      recordQuestionOutcome(currentQuestion, isCorrect, fellForTrap, { selectedTfng: choice });
     },
     [currentQuestion, isAnswered, recordQuestionOutcome]
   );
@@ -295,10 +411,25 @@ export function MicroPassageView({
   const handleAnswerChoice = useCallback(
     (opt: ShuffledReadingOption) => {
       if (!currentQuestion || isAnswered) return;
-      setSelectedChoiceId(opt.id);
-      recordQuestionOutcome(currentQuestion, opt.isCorrect, !opt.isCorrect && opt.isTrap);
+      recordQuestionOutcome(currentQuestion, opt.isCorrect, !opt.isCorrect && opt.isTrap, {
+        selectedChoiceId: opt.id
+      });
     },
     [currentQuestion, isAnswered, recordQuestionOutcome]
+  );
+
+  const handleGapInputChange = useCallback(
+    (value: string) => {
+      if (!currentQuestion || isAnswered) return;
+      setAttemptsById((prev) => ({
+        ...prev,
+        [currentQuestion.id]: {
+          ...(prev[currentQuestion.id] ?? EMPTY_ATTEMPT),
+          gapInput: value
+        }
+      }));
+    },
+    [currentQuestion, isAnswered]
   );
 
   const handleSubmitGapFill = useCallback(() => {
@@ -312,8 +443,10 @@ export function MicroPassageView({
       onToast(`Vượt giới hạn! Tối đa ${currentQuestion.maxWords} từ.`);
       return;
     }
-    setGapEval(evaluation);
-    recordQuestionOutcome(currentQuestion, evaluation.isCorrect, false);
+    recordQuestionOutcome(currentQuestion, evaluation.isCorrect, false, {
+      gapInput,
+      gapEval: evaluation
+    });
   }, [currentQuestion, gapInput, isAnswered, onToast, recordQuestionOutcome]);
 
   const scrollToEvidence = useCallback(() => {
@@ -322,51 +455,88 @@ export function MicroPassageView({
     const firstId = currentQuestion.evidenceSentenceIds[0];
     window.setTimeout(() => {
       const el = sentenceRefs.current.get(firstId);
-      if (el && typeof el.scrollIntoView === 'function') {
+      const container = passageBodyRef.current;
+      if (el && container && typeof container.scrollTo === 'function') {
+        const elRect = el.getBoundingClientRect();
+        const containerRect = container.getBoundingClientRect();
+        const targetTop =
+          container.scrollTop +
+          (elRect.top - containerRect.top) -
+          container.clientHeight / 2 +
+          elRect.height / 2;
+        container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+      } else if (el && typeof el.scrollIntoView === 'function') {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }, 60);
   }, [currentQuestion]);
 
+  useEffect(() => {
+    if (isAnswered && !passageCollapsed) {
+      scrollToEvidence();
+    }
+  }, [isAnswered, passageCollapsed, scrollToEvidence]);
+
+  useEffect(() => {
+    if (questionBodyRef.current && typeof questionBodyRef.current.scrollTo === 'function') {
+      questionBodyRef.current.scrollTo({ top: 0 });
+    }
+  }, [currentIndex, activePassageId]);
+
+  useEffect(() => {
+    if (passageBodyRef.current && typeof passageBodyRef.current.scrollTo === 'function') {
+      passageBodyRef.current.scrollTo({ top: 0 });
+    }
+  }, [activePassageId]);
+
   const handleNext = useCallback(() => {
     if (!isAnswered || !activePassage) return;
-    if (currentIndex + 1 >= activeQuestions.length) {
-      const finalDuration = Math.max(1, Math.round((Date.now() - sessionStartMsRef.current) / 1000));
-      setElapsedSec(finalDuration);
-      setFinished(true);
 
-      const finalCorrect = records.filter((r) => r.isCorrect).length;
-      const accuracyPct = Math.round((finalCorrect / Math.max(1, records.length)) * 100);
-
-      if (!isRetrySession && !recordedSessionRef.current) {
-        recordedSessionRef.current = true;
-        const nextHist = recordReadingItemResult(
-          activePassage.id,
-          accuracyPct >= 60,
-          { kind: 'passage', band: activePassage.band }
-        );
-        setReadingHistory(nextHist);
-        void Promise.resolve(
-          onCompleteSession?.({
-            totalItems: records.length,
-            correctItems: finalCorrect,
-            durationSec: finalDuration
-          })
-        ).then((delta) => {
-          if (delta) setRewardDelta(delta);
-        });
+    // Look for the next unanswered question (wrap around if user jumped earlier)
+    let nextUnansweredIdx = -1;
+    for (let offset = 1; offset < activeQuestions.length; offset++) {
+      const idx = (currentIndex + offset) % activeQuestions.length;
+      const q = activeQuestions[idx];
+      if (!attemptsById[q.id] || attemptsById[q.id].isCorrect === null) {
+        nextUnansweredIdx = idx;
+        break;
       }
-    } else {
-      setCurrentIndex((i) => i + 1);
-      setSelectedTfng(null);
-      setSelectedChoiceId(null);
-      setGapInput('');
-      setGapEval(null);
-      setIsCurrentCorrect(null);
+    }
+
+    if (nextUnansweredIdx !== -1) {
+      setCurrentIndex(nextUnansweredIdx);
+      return;
+    }
+
+    const finalDuration = Math.max(1, Math.round((Date.now() - sessionStartMsRef.current) / 1000));
+    setElapsedSec(finalDuration);
+    setFinished(true);
+
+    const finalCorrect = records.filter((r) => r.isCorrect).length;
+    const accuracyPct = Math.round((finalCorrect / Math.max(1, records.length)) * 100);
+
+    if (!isRetrySession && !recordedSessionRef.current) {
+      recordedSessionRef.current = true;
+      const nextHist = recordReadingItemResult(
+        activePassage.id,
+        accuracyPct >= 60,
+        { kind: 'passage', band: activePassage.band }
+      );
+      setReadingHistory(nextHist);
+      void Promise.resolve(
+        onCompleteSession?.({
+          totalItems: records.length,
+          correctItems: finalCorrect,
+          durationSec: finalDuration
+        })
+      ).then((delta) => {
+        if (delta) setRewardDelta(delta);
+      });
     }
   }, [
     activePassage,
-    activeQuestions.length,
+    activeQuestions,
+    attemptsById,
     currentIndex,
     isAnswered,
     isRetrySession,
@@ -398,6 +568,42 @@ export function MicroPassageView({
       setSavingVocab(false);
     }
   }, [activePassage, onSaveKeyVocab, savingVocab]);
+
+  const handleSaveBridgePair = useCallback(
+    async (pair: ParaphraseBridge) => {
+      if (!activePassage || !onSaveKeyVocab || savingBridgeKey) return;
+      const key = `${pair.passagePhrase.trim().toLowerCase()}::${pair.questionPhrase.trim().toLowerCase()}`;
+      if (savedBridgeKeys.has(key)) return;
+      setSavingBridgeKey(key);
+      try {
+        const pLower = pair.passagePhrase.trim().toLowerCase();
+        const qLower = pair.questionPhrase.trim().toLowerCase();
+        const matched = activePassage.keyVocab.find(
+          (kv) =>
+            kv.word.trim().toLowerCase() === pLower ||
+            kv.paraphraseInQuestion?.trim().toLowerCase() === qLower
+        );
+        await onSaveKeyVocab(
+          [
+            {
+              word: pair.passagePhrase.trim(),
+              paraphraseInQuestion: pair.questionPhrase.trim(),
+              meaningVi: matched?.meaningVi || `Paraphrase: ${pair.questionPhrase.trim()}`
+            }
+          ],
+          activePassage.title
+        );
+        setSavedBridgeKeys((prev) => {
+          const next = new Set(prev);
+          next.add(key);
+          return next;
+        });
+      } finally {
+        setSavingBridgeKey(null);
+      }
+    },
+    [activePassage, onSaveKeyVocab, savedBridgeKeys, savingBridgeKey]
+  );
 
   const isVocabSavedForActive = activePassage ? savedPassageIds.has(activePassage.id) : false;
 
@@ -492,7 +698,7 @@ export function MicroPassageView({
 
       {/* Expandable Filter Panel */}
       {showFilters && (
-        <div className="shrink-0 mb-2.5 p-3 rounded-2xl bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5 shadow-2xs">
+        <div className="shrink-0 mb-2.5 p-3 rounded-2xl bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5 shadow-2xs max-h-[42vh] overflow-y-auto overscroll-contain">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
               Mục tiêu Band
@@ -781,140 +987,227 @@ export function MicroPassageView({
           </div>
         </div>
       ) : (
-        /* Active Reading Workspace: Collapsible Passage + Single Question Card */
-        <div className="flex-1 flex flex-col min-h-0 overflow-hidden gap-2.5">
-          {/* Progress Bar */}
-          <div className="shrink-0 w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-emerald-500 to-sky-500 rounded-full transition-all duration-300"
-              style={{
-                width: `${Math.round(
-                  ((currentIndex + (isAnswered ? 1 : 0)) / Math.max(1, activeQuestions.length)) *
-                    100
-                )}%`
-              }}
-            />
+        /* Active Reading Workspace: Independent Split-Pane Passage + Docked Question Card */
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden gap-2">
+          {/* Quick Question Navigator (1 · 2 · 3 · 4) */}
+          <div
+            role="tablist"
+            aria-label="Chuyển nhanh câu hỏi"
+            className="shrink-0 flex items-center gap-1.5"
+          >
+            {activeQuestions.map((q, idx) => {
+              const att = attemptsById[q.id];
+              const answered = att && att.isCorrect !== null;
+              const isCurrent = idx === currentIndex;
+              const toneClass = answered
+                ? att.isCorrect
+                  ? 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/70'
+                  : 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-400/70'
+                : 'bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400 border-slate-200/80 dark:border-slate-700/80';
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  aria-label={`Câu ${idx + 1}${answered ? (att.isCorrect ? ' — đúng' : ' — sai') : ''}`}
+                  onClick={() => setCurrentIndex(idx)}
+                  className={`flex-1 h-7 rounded-xl border text-[11px] font-extrabold tabular-nums transition active:scale-95 flex items-center justify-center gap-1 ${toneClass} ${
+                    isCurrent ? 'ring-2 ring-indigo-500 dark:ring-indigo-400' : ''
+                  }`}
+                >
+                  <span>{idx + 1}</span>
+                  {answered && <span aria-hidden="true">{att.isCorrect ? '✓' : '✗'}</span>}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2.5 pb-3">
-            {/* Collapsible Passage Reader */}
-            <section className="bg-white dark:bg-slate-800/95 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs overflow-hidden">
-              <div className="px-3.5 py-2.5 bg-slate-50/90 dark:bg-slate-900/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
-                      Band {activePassage.band}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
-                      {READING_TOPIC_LABEL_MAP[activePassage.topic]}
-                    </span>
-                    <span className="text-[10px] font-semibold text-slate-400">
-                      {activePassage.wordCount} từ
-                    </span>
-                  </div>
-                  <h3 className="text-[13px] font-extrabold text-slate-900 dark:text-white truncate mt-0.5">
-                    {activePassage.title}
-                  </h3>
+          {/* Top Pane: Collapsible Passage Reader */}
+          <section
+            className={`${
+              passageCollapsed ? 'shrink-0' : 'flex-1 min-h-[136px]'
+            } flex flex-col bg-white dark:bg-slate-800/95 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs overflow-hidden`}
+          >
+            <div className="shrink-0 px-3.5 py-2 bg-slate-50/90 dark:bg-slate-900/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
+                    Band {activePassage.band}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
+                    {READING_TOPIC_LABEL_MAP[activePassage.topic]}
+                  </span>
+                  <span className="text-[10px] font-semibold text-slate-400">
+                    {activePassage.wordCount} từ
+                  </span>
                 </div>
-
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    aria-label="Giảm cỡ chữ"
-                    onClick={() => setFontScaleIdx((i) => (i > 0 ? ((i - 1) as 0 | 1 | 2) : 0))}
-                    className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[10px] font-extrabold text-slate-600 dark:text-slate-300"
-                  >
-                    A-
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Tăng cỡ chữ"
-                    onClick={() => setFontScaleIdx((i) => (i < 2 ? ((i + 1) as 0 | 1 | 2) : 2))}
-                    className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[11px] font-extrabold text-slate-600 dark:text-slate-300"
-                  >
-                    A+
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={passageCollapsed ? 'Mở rộng đoạn đọc' : 'Thu gọn đoạn đọc'}
-                    onClick={() => setPassageCollapsed((v) => !v)}
-                    className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300"
-                  >
-                    {passageCollapsed ? (
-                      <ChevronDown className="w-3.5 h-3.5" />
-                    ) : (
-                      <ChevronUp className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                </div>
+                <h3 className="text-[13px] font-extrabold text-slate-900 dark:text-white truncate mt-0.5">
+                  {activePassage.title}
+                </h3>
               </div>
 
-              {!passageCollapsed && (
-                <div
-                  className={`p-3.5 leading-relaxed text-slate-800 dark:text-slate-100 ${FONT_SIZE_CLASSES[fontScaleIdx]}`}
+              <div className="flex items-center gap-1 shrink-0">
+                {highlightedTokens.size > 0 && (
+                  <button
+                    type="button"
+                    aria-label="Xóa toàn bộ highlight"
+                    title="Xóa toàn bộ highlight"
+                    onClick={() => setHighlightedTokens(new Set())}
+                    className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 hover:text-rose-500 transition active:scale-95"
+                  >
+                    <Eraser className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label={highlightMode ? 'Tắt bút highlight' : 'Bật bút highlight'}
+                  aria-pressed={highlightMode}
+                  title={highlightMode ? 'Tắt bút highlight' : 'Bật bút highlight từ khóa'}
+                  onClick={() => setHighlightMode((v) => !v)}
+                  className={`w-7 h-7 rounded-lg border flex items-center justify-center transition active:scale-95 ${
+                    highlightMode
+                      ? 'bg-amber-100 dark:bg-amber-900/50 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
+                      : 'bg-white dark:bg-slate-800 border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                  }`}
                 >
-                  {activePassage.sentences.map((sent, idx) => {
-                    const isEvidence = evidenceSet.has(sent.id);
-                    const seg =
-                      isEvidence && currentQuestion
-                        ? highlightQuoteInSentence(sent.text, currentQuestion.evidenceQuote)
-                        : null;
-                    return (
-                      <span
-                        key={sent.id}
-                        ref={(el) => {
-                          if (el) sentenceRefs.current.set(sent.id, el);
-                          else sentenceRefs.current.delete(sent.id);
-                        }}
-                        className={
-                          isEvidence
-                            ? 'bg-amber-100/90 dark:bg-amber-900/45 rounded px-0.5 transition-colors'
-                            : undefined
-                        }
-                      >
-                        {seg ? (
-                          <>
-                            {seg.before}
-                            <mark className="bg-emerald-200/90 dark:bg-emerald-800/70 text-slate-900 dark:text-white font-bold rounded px-0.5">
-                              {seg.match}
-                            </mark>
-                            {seg.after}
-                          </>
-                        ) : (
-                          sent.text
-                        )}
-                        {idx < activePassage.sentences.length - 1 ? ' ' : ''}
-                      </span>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-
-            {/* Active Question Card */}
-            {currentQuestion && (
-              <section className="bg-white dark:bg-slate-800/95 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">
-                      {READING_QUESTION_TYPE_META[currentQuestion.type].shortLabel}
-                    </span>
-                    <span className="text-[11px] font-bold text-slate-400 tabular-nums">
-                      Câu {currentIndex + 1}/{activeQuestions.length}
-                    </span>
-                  </div>
-                  {isAnswered && (
-                    <button
-                      type="button"
-                      onClick={scrollToEvidence}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[11px] font-bold border border-amber-200/70 dark:border-amber-800/50"
-                    >
-                      <Eye className="w-3 h-3" />
-                      <span>Xem bằng chứng ↑</span>
-                    </button>
+                  <Highlighter className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={passageCollapsed ? 'Mở rộng đoạn đọc' : 'Thu gọn đoạn đọc'}
+                  onClick={() => setPassageCollapsed((v) => !v)}
+                  className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition active:scale-95"
+                >
+                  {passageCollapsed ? (
+                    <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
-                </div>
+                </button>
+              </div>
+            </div>
 
+            {!passageCollapsed && (
+              <div
+                ref={passageBodyRef}
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3.5 bg-stone-50/75 dark:bg-slate-900/40 text-[14.5px] leading-[1.72] text-slate-800 dark:text-slate-200"
+              >
+                {highlightMode && (
+                  <div className="mb-2.5 text-[10.5px] font-semibold text-amber-700 dark:text-amber-300/90 flex items-center gap-1">
+                    <Highlighter className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    <span>Chạm vào từ để tô vàng từ khóa</span>
+                  </div>
+                )}
+                {paragraphs.map((para, pIdx) => (
+                  <p key={pIdx} className="mb-3 last:mb-0">
+                    {para.map((sent, sIdx) => {
+                      const isEvidence = evidenceSet.has(sent.id);
+                      const seg =
+                        isEvidence && currentQuestion
+                          ? highlightQuoteInSentence(sent.text, currentQuestion.evidenceQuote)
+                          : null;
+                      return (
+                        <Fragment key={sent.id}>
+                          <span
+                            ref={(el) => {
+                              if (el) sentenceRefs.current.set(sent.id, el);
+                              else sentenceRefs.current.delete(sent.id);
+                            }}
+                            className={
+                              isEvidence
+                                ? 'bg-emerald-500/12 dark:bg-emerald-400/15 text-slate-900 dark:text-emerald-50 rounded-sm px-0.5 box-decoration-clone transition-colors'
+                                : undefined
+                            }
+                          >
+                            {seg ? (
+                              <>
+                                {renderInteractiveText(
+                                  seg.before,
+                                  sent.id,
+                                  0,
+                                  highlightMode,
+                                  highlightedTokens,
+                                  toggleHighlightToken
+                                )}
+                                <mark className="bg-emerald-300/60 dark:bg-emerald-500/35 text-emerald-950 dark:text-white font-bold underline decoration-emerald-600/80 dark:decoration-emerald-300 underline-offset-[3px] rounded-sm px-0.5 box-decoration-clone">
+                                  {renderInteractiveText(
+                                    seg.match,
+                                    sent.id,
+                                    seg.before.length,
+                                    highlightMode,
+                                    highlightedTokens,
+                                    toggleHighlightToken
+                                  )}
+                                </mark>
+                                {renderInteractiveText(
+                                  seg.after,
+                                  sent.id,
+                                  seg.before.length + seg.match.length,
+                                  highlightMode,
+                                  highlightedTokens,
+                                  toggleHighlightToken
+                                )}
+                              </>
+                            ) : (
+                              renderInteractiveText(
+                                sent.text,
+                                sent.id,
+                                0,
+                                highlightMode,
+                                highlightedTokens,
+                                toggleHighlightToken
+                              )
+                            )}
+                          </span>
+                          {sIdx < para.length - 1 ? ' ' : ''}
+                        </Fragment>
+                      );
+                    })}
+                  </p>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Bottom Pane: Docked Question Card */}
+          {currentQuestion && (
+            <section
+              className={`${
+                passageCollapsed
+                  ? 'flex-1 min-h-0'
+                  : isAnswered
+                    ? 'shrink-0 max-h-[58%]'
+                    : 'shrink-0 max-h-[52%]'
+              } flex flex-col bg-white dark:bg-slate-800/95 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm overflow-hidden`}
+            >
+              {/* Fixed Question Header */}
+              <div className="shrink-0 px-3.5 pt-3 pb-2 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">
+                    {READING_QUESTION_TYPE_META[currentQuestion.type].shortLabel}
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-400 tabular-nums">
+                    Câu {currentIndex + 1}/{activeQuestions.length}
+                  </span>
+                </div>
+                {isAnswered && (
+                  <button
+                    type="button"
+                    onClick={scrollToEvidence}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold border border-slate-200/80 dark:border-slate-700 transition active:scale-95"
+                  >
+                    <Eye className="w-3 h-3" />
+                    <span>Xem bằng chứng ↑</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Scrollable Question Body */}
+              <div
+                ref={questionBodyRef}
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 pb-3 space-y-2.5"
+              >
                 <p className="text-[13.5px] font-bold text-slate-900 dark:text-white leading-snug">
                   {currentQuestion.prompt}
                 </p>
@@ -988,7 +1281,7 @@ export function MicroPassageView({
                         <input
                           type="text"
                           value={gapInput}
-                          onChange={(e) => setGapInput(e.target.value)}
+                          onChange={(e) => handleGapInputChange(e.target.value)}
                           placeholder="Gõ từ nguyên mẫu từ bài đọc..."
                           autoComplete="off"
                           autoCorrect="off"
@@ -1105,46 +1398,103 @@ export function MicroPassageView({
                       )}
                     </div>
 
-                    {currentQuestion.paraphraseMap && currentQuestion.paraphraseMap.length > 0 && (
-                      <div className="p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/60 dark:border-emerald-800/50 space-y-1">
-                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                          Paraphrase Bridge
-                        </div>
-                        {currentQuestion.paraphraseMap.map((pair, i) => (
-                          <div
-                            key={`${pair.passagePhrase}-${i}`}
-                            className="text-[11.5px] text-slate-700 dark:text-slate-200"
-                          >
-                            <span className="font-bold text-slate-900 dark:text-white">
-                              "{pair.passagePhrase}"
-                            </span>{' '}
-                            ↔{' '}
-                            <span className="font-semibold text-emerald-700 dark:text-emerald-300">
-                              "{pair.questionPhrase}"
-                            </span>
+                    {currentQuestion.paraphraseMap && currentQuestion.paraphraseMap.length > 0 && (() => {
+                      const hasContradiction = currentQuestion.paraphraseMap.some(
+                        (pair) => pair.relation === 'contradiction'
+                      );
+                      return (
+                        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            {hasContradiction ? 'Paraphrase & Đối chiếu' : 'Paraphrase Bridge'}
                           </div>
-                        ))}
-                      </div>
-                    )}
+                          {currentQuestion.paraphraseMap.map((pair, i) => {
+                            const isContradiction = pair.relation === 'contradiction';
+                            const pairKey = `${pair.passagePhrase.trim().toLowerCase()}::${pair.questionPhrase.trim().toLowerCase()}`;
+                            const isSaved = savedBridgeKeys.has(pairKey);
+                            const isSaving = savingBridgeKey === pairKey;
+                            if (isContradiction) {
+                              return (
+                                <div
+                                  key={`${pairKey}-${i}`}
+                                  className="px-2 py-1.5 rounded-lg bg-rose-50/75 dark:bg-rose-950/30 border border-rose-200/60 dark:border-rose-900/50 text-[11.5px] leading-snug space-y-0.5"
+                                >
+                                  <span className="inline-block text-[9.5px] font-extrabold uppercase tracking-wide text-rose-600 dark:text-rose-400">
+                                    Mâu thuẫn
+                                  </span>
+                                  <div className="text-slate-700 dark:text-slate-200">
+                                    <span className="font-bold text-slate-900 dark:text-white">
+                                      "{pair.passagePhrase}"
+                                    </span>{' '}
+                                    <span className="font-extrabold text-rose-600 dark:text-rose-400" aria-hidden="true">
+                                      ✖
+                                    </span>{' '}
+                                    <span className="font-semibold text-rose-700 dark:text-rose-300">
+                                      "{pair.questionPhrase}"
+                                    </span>
+                                  </div>
+                                </div>
+                              );
+                            }
+                            return (
+                              <div
+                                key={`${pairKey}-${i}`}
+                                className="px-2 py-1.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/60 dark:border-emerald-800/50 flex items-start justify-between gap-2 text-[11.5px] leading-snug"
+                              >
+                                <div className="text-slate-700 dark:text-slate-200 min-w-0 flex-1">
+                                  <span className="font-bold text-slate-900 dark:text-white">
+                                    "{pair.passagePhrase}"
+                                  </span>{' '}
+                                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                                    ↔
+                                  </span>{' '}
+                                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                                    "{pair.questionPhrase}"
+                                  </span>
+                                </div>
+                                {onSaveKeyVocab && (
+                                  <button
+                                    type="button"
+                                    disabled={isSaved || isSaving}
+                                    onClick={() => void handleSaveBridgePair(pair)}
+                                    className={`shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold transition active:scale-95 disabled:opacity-80 ${
+                                      isSaved
+                                        ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300'
+                                        : 'bg-white dark:bg-slate-800 border border-emerald-300/70 dark:border-emerald-700/70 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/70'
+                                    }`}
+                                  >
+                                    {isSaved ? 'Đã lưu ✓' : isSaving ? '...' : '+ Lưu'}
+                                  </button>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
 
                     <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
                       {currentQuestion.explanationVi}
                     </p>
-
-                    <button
-                      type="button"
-                      onClick={handleNext}
-                      className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition active:scale-[0.98]"
-                    >
-                      {currentIndex + 1 >= activeQuestions.length
-                        ? 'Xem kết quả & từ vựng →'
-                        : 'Câu tiếp theo →'}
-                    </button>
                   </div>
                 )}
-              </section>
-            )}
-          </div>
+              </div>
+
+              {/* Pinned Post-Answer Footer CTA */}
+              {isAnswered && (
+                <div className="shrink-0 px-3.5 pb-3 pt-2 border-t border-slate-100 dark:border-slate-700/70 bg-white dark:bg-slate-800/95">
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition active:scale-[0.98]"
+                  >
+                    {allQuestionsAnswered
+                      ? 'Xem kết quả & từ vựng →'
+                      : 'Câu tiếp theo →'}
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
         </div>
       )}
 

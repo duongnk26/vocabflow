@@ -42,7 +42,7 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "time_or_scope_shift",
+        "trapType": "direct_contradiction",
         "prompt": "Students must pay a small fee to attend the afternoon reading clubs.",
         "evidenceSentenceIds": [
           "s1"
@@ -51,7 +51,8 @@
         "paraphraseMap": [
           {
             "passagePhrase": "free afternoon reading clubs",
-            "questionPhrase": "must pay a small fee"
+            "questionPhrase": "must pay a small fee",
+            "relation": "contradiction"
           }
         ],
         "explanationVi": "FALSE vì câu s1 ghi rõ câu lạc bộ đọc sách miễn phí ('free'), trái ngược trực tiếp với 'must pay a small fee'."
@@ -185,8 +186,14 @@
         "evidenceQuote": "capping nightly study tasks rather than abolishing them entirely",
         "paraphraseMap": [
           {
-            "passagePhrase": "capping nightly study tasks",
-            "questionPhrase": "limiting evening homework"
+            "passagePhrase": "nightly study tasks",
+            "questionPhrase": "homework",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "capping ... rather than abolishing them entirely",
+            "questionPhrase": "eliminate all ... permanently",
+            "relation": "contradiction"
           }
         ],
         "explanationVi": "FALSE (bẫy từ cực đoan 'eliminate all'): hội đồng trường chỉ đề xuất giới hạn khối lượng ('capping') chứ KHÔNG bãi bỏ hoàn toàn ('rather than abolishing them entirely')."
@@ -341,14 +348,26 @@
         "type": "tfng",
         "mode": "ynng",
         "answer": "NO",
-        "trapType": "cause_effect_swap",
+        "trapType": "direct_contradiction",
         "prompt": "Students naturally prefer spaced retrieval because it produces fewer errors during the very first study session.",
         "evidenceSentenceIds": [
           "s4",
           "s5"
         ],
         "evidenceQuote": "initially yields more mistakes",
-        "explanationVi": "NO: bài nói rõ tự kiểm tra ban đầu gây nhiều lỗi hơn ('yields more mistakes') và học sinh hiếm khi tự áp dụng ('rarely adopt ... spontaneously')."
+        "explanationVi": "NO: bài nói rõ tự kiểm tra ban đầu gây nhiều lỗi hơn ('yields more mistakes') và học sinh hiếm khi tự áp dụng ('rarely adopt ... spontaneously').",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "self-testing",
+            "questionPhrase": "spaced retrieval",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "initially yields more mistakes / rarely adopt",
+            "questionPhrase": "naturally prefer / produces fewer errors",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:edu:03:q3",
@@ -603,8 +622,14 @@
         "evidenceQuote": "easily pass through conventional water filters",
         "paraphraseMap": [
           {
-            "passagePhrase": "conventional",
-            "questionPhrase": "standard"
+            "passagePhrase": "conventional water filters",
+            "questionPhrase": "standard home water filters",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "easily pass through",
+            "questionPhrase": "successfully trap all",
+            "relation": "contradiction"
           }
         ],
         "explanationVi": "FALSE: bài khẳng định các sợi vi nhựa dễ dàng đi qua ('easily pass through') bộ lọc thông thường chứ KHÔNG bị giữ lại toàn bộ."
@@ -732,13 +757,20 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "qualifier_extreme",
-        "prompt": "Peatlands occupy a larger share of Earth's land area than tropical rainforests.",
+        "trapType": "direct_contradiction",
+        "prompt": "Waterlogged peatlands store less soil carbon globally than tropical rainforests.",
         "evidenceSentenceIds": [
           "s1"
         ],
-        "evidenceQuote": "covering only three percent of Earth's land surface",
-        "explanationVi": "FALSE: đất than bùn chỉ chiếm 3% bề mặt đất liền ('only three percent') dù trữ lượng carbon đất cao gấp đôi rừng nhiệt đới."
+        "evidenceQuote": "store roughly twice as much soil carbon globally",
+        "explanationVi": "FALSE: bài đọc khẳng định đất than bùn trữ lượng carbon đất cao gấp đôi ('roughly twice as much') rừng nhiệt đới chứ không phải ít hơn.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "store roughly twice as much soil carbon",
+            "questionPhrase": "store less soil carbon",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:env:03:q2",
@@ -864,7 +896,7 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "time_or_scope_shift",
+        "trapType": "direct_contradiction",
         "prompt": "Workers had their monthly pay reduced by twenty percent during the three-month trial.",
         "evidenceSentenceIds": [
           "s2"
@@ -872,8 +904,14 @@
         "evidenceQuote": "received their normal monthly salaries",
         "paraphraseMap": [
           {
-            "passagePhrase": "normal monthly salaries",
-            "questionPhrase": "pay reduced"
+            "passagePhrase": "staff members",
+            "questionPhrase": "workers",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "received their normal monthly salaries",
+            "questionPhrase": "monthly pay reduced by twenty percent",
+            "relation": "contradiction"
           }
         ],
         "explanationVi": "FALSE: bài ghi rõ nhân viên vẫn nhận nguyên lương tháng bình thường ('normal monthly salaries')."
@@ -1012,7 +1050,19 @@
           "s3"
         ],
         "evidenceQuote": "For recent graduates, however, the picture is considerably more complex",
-        "explanationVi": "NO: nhân viên giàu kinh nghiệm hưởng lợi từ sự tập trung, trong khi sinh viên mới ra trường gặp khó khăn hơn nhiều."
+        "explanationVi": "NO: nhân viên giàu kinh nghiệm hưởng lợi từ sự tập trung, trong khi sinh viên mới ra trường gặp khó khăn hơn nhiều.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "experienced professionals",
+            "questionPhrase": "experienced staff",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "for recent graduates ... considerably more complex",
+            "questionPhrase": "identical learning benefits",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:wrk:02:q2",
@@ -1129,13 +1179,25 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "false_vs_not_given",
+        "trapType": "direct_contradiction",
         "prompt": "The arrival of cash machines caused the total number of bank branches to decline sharply in the 1980s.",
         "evidenceSentenceIds": [
           "s4"
         ],
         "evidenceQuote": "allowed banks to open far more neighborhood locations",
-        "explanationVi": "FALSE: bài khẳng định chi phí vận hành giảm đã giúp ngân hàng mở THÊM nhiều chi nhánh địa phương chứ không giảm mạnh."
+        "explanationVi": "FALSE: bài khẳng định chi phí vận hành giảm đã giúp ngân hàng mở THÊM nhiều chi nhánh địa phương chứ không giảm mạnh.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "neighborhood locations",
+            "questionPhrase": "bank branches",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "open far more neighborhood locations",
+            "questionPhrase": "total number ... decline sharply",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:wrk:03:q2",
@@ -1260,7 +1322,7 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "qualifier_extreme",
+        "trapType": "direct_contradiction",
         "prompt": "Staff discuss confidential patient records outdoors while walking through the park.",
         "evidenceSentenceIds": [
           "s5"
@@ -1269,10 +1331,16 @@
         "paraphraseMap": [
           {
             "passagePhrase": "private patient files",
-            "questionPhrase": "confidential patient records"
+            "questionPhrase": "confidential patient records",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "behind closed doors inside the hospital",
+            "questionPhrase": "outdoors while walking through the park",
+            "relation": "contradiction"
           }
         ],
-        "explanationVi": "FALSE: hồ sơ bệnh nhân riêng tư vẫn bắt buộc thảo luận sau cửa đóng kín trong bệnh viện."
+        "explanationVi": "FALSE: hồ sơ bệnh nhân riêng tư vẫn diễn ra sau cửa đóng kín bên trong bệnh viện, không phải ngoài trời hay trong công viên."
       },
       {
         "id": "rp:hlt:01:q2",
@@ -1399,7 +1467,19 @@
           "s4"
         ],
         "evidenceQuote": "accounts for only part of the disruption",
-        "explanationVi": "FALSE (bẫy 'the sole cause'): thí nghiệm cho thấy ánh sáng màn hình chỉ chiếm một phần; sự kích thích tâm lý từ nội dung mới là yếu tố ngang bằng."
+        "explanationVi": "FALSE (bẫy 'the sole cause'): thí nghiệm cho thấy ánh sáng màn hình chỉ chiếm một phần; sự kích thích tâm lý từ nội dung mới là yếu tố ngang bằng.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "screen brightness",
+            "questionPhrase": "screen light",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "accounts for only part of the disruption",
+            "questionPhrase": "the sole cause",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:hlt:02:q2",
@@ -1522,7 +1602,7 @@
         "type": "tfng",
         "mode": "ynng",
         "answer": "NO",
-        "trapType": "false_vs_not_given",
+        "trapType": "direct_contradiction",
         "prompt": "The writer believes handing out more health brochures is an effective way to raise screening rates among hourly workers.",
         "evidenceSentenceIds": [
           "s4"
@@ -1531,7 +1611,13 @@
         "paraphraseMap": [
           {
             "passagePhrase": "printed leaflets",
-            "questionPhrase": "health brochures"
+            "questionPhrase": "health brochures",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "rarely resolves these practical constraints",
+            "questionPhrase": "an effective way to raise screening rates",
+            "relation": "contradiction"
           }
         ],
         "explanationVi": "NO: tác giả nói phát thêm tờ rơi hiếm khi giải quyết được các rào cản thực tế ('rarely resolves')."
@@ -1666,13 +1752,25 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "time_or_scope_shift",
+        "trapType": "direct_contradiction",
         "prompt": "The smart bins require heavy underground electricity cables to power their presses.",
         "evidenceSentenceIds": [
           "s1"
         ],
         "evidenceQuote": "solar-powered waste bins",
-        "explanationVi": "FALSE: các thùng rác chạy bằng năng lượng mặt trời ('solar-powered'), không cần dây điện ngầm."
+        "explanationVi": "FALSE: các thùng rác chạy bằng năng lượng mặt trời ('solar-powered'), không cần dây điện ngầm.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "waste bins",
+            "questionPhrase": "smart bins",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "solar-powered",
+            "questionPhrase": "require heavy underground electricity cables",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:tec:01:q3",
@@ -1917,13 +2015,25 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "cause_effect_swap",
+        "trapType": "direct_contradiction",
         "prompt": "Hiring algorithms invent unfair preferences completely independently of previous human records.",
         "evidenceSentenceIds": [
           "s2"
         ],
         "evidenceQuote": "absorb the hidden preferences embedded in past human decisions",
-        "explanationVi": "FALSE: thuật toán KHÔNG tự nghĩ ra thiên kiến độc lập mà học lại ('absorb') những ưu tiên ẩn có sẵn trong dữ liệu tuyển dụng cũ của con người."
+        "explanationVi": "FALSE: thuật toán KHÔNG tự nghĩ ra thiên kiến độc lập mà học lại ('absorb') những ưu tiên ẩn có sẵn trong dữ liệu tuyển dụng cũ của con người.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "historical hiring records",
+            "questionPhrase": "previous human records",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "absorb the hidden preferences embedded in past human decisions",
+            "questionPhrase": "invent unfair preferences completely independently",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:tec:03:q2",
@@ -2057,13 +2167,25 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "time_or_scope_shift",
+        "trapType": "direct_contradiction",
         "prompt": "Students living with retired hosts pay full commercial apartment rents every month.",
         "evidenceSentenceIds": [
           "s2"
         ],
         "evidenceQuote": "Instead of paying high commercial rent, the students contribute a modest monthly fee",
-        "explanationVi": "FALSE: sinh viên chỉ đóng một khoản phí nhỏ ('modest monthly fee') thay vì tiền thuê thị trường cao."
+        "explanationVi": "FALSE: sinh viên chỉ đóng một khoản phí nhỏ ('modest monthly fee') thay vì tiền thuê thị trường cao.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "high commercial rent",
+            "questionPhrase": "full commercial apartment rents",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "contribute a modest monthly fee",
+            "questionPhrase": "pay full commercial apartment rents",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:soc:01:q2",
@@ -2174,13 +2296,25 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "qualifier_extreme",
+        "trapType": "direct_contradiction",
         "prompt": "Sociologists classify private workplaces and living rooms as 'third places'.",
         "evidenceSentenceIds": [
           "s1"
         ],
         "evidenceQuote": "sit outside both home and work",
-        "explanationVi": "FALSE: 'third places' nằm NGOÀI cả nhà ở và nơi làm việc (ví dụ quán cà phê, thư viện)."
+        "explanationVi": "FALSE: 'third places' nằm NGOÀI cả nhà ở và nơi làm việc (ví dụ quán cà phê, thư viện).",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "home and work",
+            "questionPhrase": "private workplaces and living rooms",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "sit outside both home and work",
+            "questionPhrase": "classify private workplaces and living rooms as 'third places'",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:soc:02:q2",
@@ -2442,13 +2576,20 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "false_vs_not_given",
+        "trapType": "direct_contradiction",
         "prompt": "Café owners lost roughly twenty percent of their sales after private vehicles were banned on Sundays.",
         "evidenceSentenceIds": [
           "s4"
         ],
         "evidenceQuote": "total sales rose by nearly twenty percent",
-        "explanationVi": "FALSE: chủ quán ban đầu LO sẽ mất khách, nhưng thực tế doanh thu TĂNG gần 20% ('rose by nearly twenty percent')."
+        "explanationVi": "FALSE: chủ quán ban đầu LO sẽ mất khách, nhưng thực tế doanh thu TĂNG gần 20% ('rose by nearly twenty percent').",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "total sales rose by nearly twenty percent",
+            "questionPhrase": "lost roughly twenty percent of their sales",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:cit:01:q2",
@@ -2693,13 +2834,25 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "cause_effect_swap",
+        "trapType": "qualifier_extreme",
         "prompt": "Expanding highways usually keeps rush-hour congestion permanently low after several years.",
         "evidenceSentenceIds": [
           "s4"
         ],
         "evidenceQuote": "fills back to roughly its original level of congestion",
-        "explanationVi": "FALSE: sau vài năm, đường mở rộng lại ùn tắc gần như mức ban đầu do nhu cầu đi lại mới phát sinh."
+        "explanationVi": "FALSE: sau vài năm, đường mở rộng lại ùn tắc gần như mức ban đầu do nhu cầu đi lại mới phát sinh.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "expanded corridor",
+            "questionPhrase": "expanding highways",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "fills back to roughly its original level of congestion",
+            "questionPhrase": "keeps rush-hour congestion permanently low",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:cit:03:q2",
@@ -2837,7 +2990,19 @@
           "s5"
         ],
         "evidenceQuote": "prices are occasionally slightly higher than discount chains",
-        "explanationVi": "FALSE (bẫy 'Every single item'): giá đôi khi hơi cao hơn chuỗi siêu thị giảm giá."
+        "explanationVi": "FALSE (bẫy 'Every single item'): giá đôi khi hơi cao hơn chuỗi siêu thị giảm giá.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "discount chains",
+            "questionPhrase": "discount supermarkets",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "prices are occasionally slightly higher",
+            "questionPhrase": "every single item ... is cheaper",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:eco:01:q3",
@@ -3073,7 +3238,19 @@
           "s2"
         ],
         "evidenceQuote": "rarely mirrors the exact cost pressure felt by any single household",
-        "explanationVi": "NO: lạm phát trung bình hiếm khi phản ánh chính xác gánh nặng chi phí thực tế của từng hộ gia đình riêng lẻ."
+        "explanationVi": "NO: lạm phát trung bình hiếm khi phản ánh chính xác gánh nặng chi phí thực tế của từng hộ gia đình riêng lẻ.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "cost pressure",
+            "questionPhrase": "personal expenses",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "rarely mirrors the exact cost pressure felt by any single household",
+            "questionPhrase": "accurately reflects every household's personal expenses",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:eco:03:q2",
@@ -3312,7 +3489,19 @@
           "s6"
         ],
         "evidenceQuote": "memorizing isolated words alone cannot keep a language truly alive",
-        "explanationVi": "FALSE: bài nhấn mạnh ứng dụng giúp khơi dậy niềm tự hào và thực hành chào hỏi, nhưng từ vựng đơn lẻ không đủ nếu thiếu sử dụng hằng ngày."
+        "explanationVi": "FALSE: bài nhấn mạnh ứng dụng giúp khơi dậy niềm tự hào và thực hành chào hỏi, nhưng từ vựng đơn lẻ không đủ nếu thiếu sử dụng hằng ngày.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "keep a language truly alive",
+            "questionPhrase": "endangered languages will never be lost",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "memorizing isolated words alone cannot keep a language truly alive",
+            "questionPhrase": "digital apps alone guarantee ... will never be lost",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:cul:02:q2",
@@ -3430,7 +3619,19 @@
           "s6"
         ],
         "evidenceQuote": "Whether such compromises truly satisfy historical grievances remains contested",
-        "explanationVi": "NO: tác giả khẳng định việc các thỏa hiệp này có thực sự giải tỏa bất bình lịch sử hay không vẫn còn gây tranh cãi ('remains contested')."
+        "explanationVi": "NO: tác giả khẳng định việc các thỏa hiệp này có thực sự giải tỏa bất bình lịch sử hay không vẫn còn gây tranh cãi ('remains contested').",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "historical grievances",
+            "questionPhrase": "historical disputes",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "remains contested",
+            "questionPhrase": "permanently resolved all historical disputes",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:cul:03:q2",
@@ -3547,7 +3748,19 @@
           "s6"
         ],
         "evidenceQuote": "no scientific degree is required",
-        "explanationVi": "FALSE: bất kỳ tình nguyện viên phổ thông nào cũng tham gia được, không cần bằng cấp khoa học."
+        "explanationVi": "FALSE: bất kỳ tình nguyện viên phổ thông nào cũng tham gia được, không cần bằng cấp khoa học.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "scientific degree",
+            "questionPhrase": "trained university biologists",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "ordinary volunteers ... no scientific degree is required",
+            "questionPhrase": "only trained university biologists are allowed",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:sci:01:q2",
@@ -3682,7 +3895,19 @@
           "s6"
         ],
         "evidenceQuote": "profitable only with fast-growing specialty greens rather than staple grains like wheat or rice",
-        "explanationVi": "FALSE: trang trại thẳng đứng hiện chỉ có lãi với rau ăn lá đặc sản mọc nhanh, không phải ngũ cốc thiết yếu."
+        "explanationVi": "FALSE: trang trại thẳng đứng hiện chỉ có lãi với rau ăn lá đặc sản mọc nhanh, không phải ngũ cốc thiết yếu.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "indoor growers",
+            "questionPhrase": "indoor vertical farms",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "profitable only with fast-growing specialty greens rather than staple grains",
+            "questionPhrase": "produce wheat and rice more profitably",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:sci:02:q2",
@@ -3820,13 +4045,20 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "cause_effect_swap",
+        "trapType": "direct_contradiction",
         "prompt": "Failed replications prove that the scientific method is fundamentally unreliable and broken.",
         "evidenceSentenceIds": [
           "s5"
         ],
         "evidenceQuote": "Rather than signaling that science itself is broken, critics note that self-correction represents the method's core strength",
-        "explanationVi": "FALSE: bài khẳng định khả năng tự điều chỉnh ('self-correction') chính là điểm mạnh cốt lõi chứ KHÔNG phải khoa học bị hỏng."
+        "explanationVi": "FALSE: bài khẳng định khả năng tự điều chỉnh ('self-correction') chính là điểm mạnh cốt lõi chứ KHÔNG phải khoa học bị hỏng.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "self-correction represents the method's core strength",
+            "questionPhrase": "fundamentally unreliable and broken",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:sci:03:q3",
@@ -3932,13 +4164,20 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "false_vs_not_given",
+        "trapType": "direct_contradiction",
         "prompt": "Lending records proved that factory workers regularly ruined most borrowed books.",
         "evidenceSentenceIds": [
           "s5"
         ],
         "evidenceQuote": "thousands of readers treated the books carefully",
-        "explanationVi": "FALSE: sổ mượn sách cho thấy điều ngược lại — người lao động giữ gìn sách rất cẩn thận."
+        "explanationVi": "FALSE: sổ mượn sách cho thấy điều ngược lại — người lao động giữ gìn sách rất cẩn thận.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "treated the books carefully",
+            "questionPhrase": "regularly ruined most borrowed books",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:his:01:q2",
@@ -4074,7 +4313,19 @@
           "s5"
         ],
         "evidenceQuote": "shipped packed ice across oceans inside tightly sealed hulls",
-        "explanationVi": "FALSE: thương nhân còn vận chuyển đá đóng gói vượt đại dương tới tận cảng Calcutta."
+        "explanationVi": "FALSE: thương nhân còn vận chuyển đá đóng gói vượt đại dương tới tận cảng Calcutta.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "across oceans",
+            "questionPhrase": "overseas shipping",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "shipped packed ice across oceans ... as far south as Calcutta",
+            "questionPhrase": "could only be used locally",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:his:02:q3",
@@ -4178,7 +4429,19 @@
           "s3"
         ],
         "evidenceQuote": "Most merchants seldom traveled the entire continental span themselves",
-        "explanationVi": "FALSE: đa số thương nhân hiếm khi đi trọn tuyến đường mà trao đổi hàng qua nhiều khâu trung gian địa phương."
+        "explanationVi": "FALSE: đa số thương nhân hiếm khi đi trọn tuyến đường mà trao đổi hàng qua nhiều khâu trung gian địa phương.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "entire continental span",
+            "questionPhrase": "entire distance from China to the Mediterranean",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "seldom traveled ... themselves",
+            "questionPhrase": "personally crossed the entire distance",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:his:03:q2",
@@ -4313,13 +4576,25 @@
         "type": "tfng",
         "mode": "tfng",
         "answer": "FALSE",
-        "trapType": "false_vs_not_given",
+        "trapType": "time_or_scope_shift",
         "prompt": "Wild beavers lived continuously in Scottish valleys throughout the past four centuries.",
         "evidenceSentenceIds": [
           "s1"
         ],
         "evidenceQuote": "After disappearing from Scotland for roughly four hundred years",
-        "explanationVi": "FALSE: hải ly từng biến mất khỏi Scotland khoảng 400 năm rồi mới quay trở lại gần đây."
+        "explanationVi": "FALSE: hải ly từng biến mất khỏi Scotland khoảng 400 năm rồi mới quay trở lại gần đây.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "four hundred years",
+            "questionPhrase": "four centuries",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "disappearing from Scotland for roughly four hundred years",
+            "questionPhrase": "lived continuously ... throughout the past four centuries",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:nat:01:q3",
@@ -4436,7 +4711,19 @@
           "s6"
         ],
         "evidenceQuote": "caution against describing forests as purely cooperative families",
-        "explanationVi": "FALSE (bẫy 'All ecologists' / 'purely'): nhiều nhà nghiên cứu hoài nghi, cho biết nấm đôi khi giữ lại dinh dưỡng để ưu tiên sự sống còn của chính nó."
+        "explanationVi": "FALSE (bẫy 'All ecologists' / 'purely'): nhiều nhà nghiên cứu hoài nghi, cho biết nấm đôi khi giữ lại dinh dưỡng để ưu tiên sự sống còn của chính nó.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "purely cooperative",
+            "questionPhrase": "purely out of generosity",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "skeptical researchers caution ... sometimes withhold nutrients",
+            "questionPhrase": "all ecologists agree ... purely out of generosity",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:nat:02:q3",
@@ -4540,7 +4827,19 @@
           "s4"
         ],
         "evidenceQuote": "complete darkness is not always required",
-        "explanationVi": "FALSE: bài khẳng định không nhất thiết phải tắt sạch đèn ('complete darkness is not always required'), chỉ cần đổi màu bóng và che chắn hướng sáng."
+        "explanationVi": "FALSE: bài khẳng định không nhất thiết phải tắt sạch đèn ('complete darkness is not always required'), chỉ cần đổi màu bóng và che chắn hướng sáng.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "conservation trials",
+            "questionPhrase": "conservation studies",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "complete darkness is not always required",
+            "questionPhrase": "must turn off every single outdoor light",
+            "relation": "contradiction"
+          }
+        ]
       },
       {
         "id": "rp:nat:03:q2",

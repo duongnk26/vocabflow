@@ -423,39 +423,57 @@ export function ParaphraseMatchView({
           </span>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {embedded && combo >= 2 && !finished && (
             <span className="px-1.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
               🔥{combo}
             </span>
           )}
-          {([5, 10, 15] as const).map((n) => (
+          {!retryQuestions && (
             <button
-              key={n}
               type="button"
-              onClick={() =>
-                runWithSessionGuard(() => {
-                  setQuestionCount(n);
-                  setRetryQuestions(null);
-                  refreshSessionSnapshot();
-                  resetProgress();
-                })
-              }
-              className={`px-2 py-1 rounded-lg text-[11px] font-bold transition ${
-                questionCount === n && !retryQuestions
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-              }`}
+              onClick={() => setShowFilters((v) => !v)}
+              className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-500 dark:text-slate-400 text-[11px] font-semibold transition active:scale-95"
+              title="Đổi số câu mỗi lượt trong bộ lọc"
             >
-              {n} câu
+              {questionCount} câu
             </button>
-          ))}
+          )}
         </div>
       </div>
 
-      {/* Expandable Filters: Band, Topic, Scope */}
+      {/* Expandable Filters: Band, Topic, Scope, Count */}
       {showFilters && (
-        <div className="shrink-0 mb-2.5 p-3 rounded-2xl bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5 shadow-2xs">
+        <div className="shrink-0 mb-2.5 p-3 rounded-2xl bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5 shadow-2xs max-h-[45vh] overflow-y-auto overscroll-contain">
+          {/* Session Count */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              Số câu mỗi lượt
+            </span>
+            <div className="flex items-center gap-1">
+              {([5, 10, 15] as const).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() =>
+                    runWithSessionGuard(() => {
+                      setQuestionCount(n);
+                      setRetryQuestions(null);
+                      refreshSessionSnapshot();
+                      resetProgress();
+                    })
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                    questionCount === n && !retryQuestions
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {n} câu
+                </button>
+              ))}
+            </div>
+          </div>
           {/* Scope */}
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Nguồn</span>
@@ -581,7 +599,7 @@ export function ParaphraseMatchView({
       )}
 
       {/* Progress Bar */}
-      <div className="shrink-0 w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+      <div className="shrink-0 w-full h-1.5 bg-slate-200/90 dark:bg-slate-700/70 rounded-full overflow-hidden mb-3">
         <div
           className="h-full bg-gradient-to-r from-emerald-500 to-indigo-500 rounded-full transition-all duration-300"
           style={{ width: `${progressPct}%` }}
@@ -743,63 +761,85 @@ export function ParaphraseMatchView({
         <div className="flex-1 flex flex-col min-h-0 overflow-y-auto no-scrollbar space-y-3 pb-3">
           {/* Prompt Card */}
           <div className="bg-white dark:bg-slate-800/95 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-3">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
-                  {currentQuestion.direction === 'context_to_paraphrase'
-                    ? '📖 Ngữ cảnh → Paraphrase'
-                    : '🔄 Paraphrase → Từ học thuật'}
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300">
+            <div className="flex items-center justify-between gap-2">
+              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 truncate">
+                {currentQuestion.direction === 'context_to_paraphrase'
+                  ? 'Ngữ cảnh → Paraphrase'
+                  : 'Paraphrase → Từ gốc'}
+              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   {currentQuestion.card.pos}
                 </span>
                 {currentQuestion.card.bandTarget && (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
+                  <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
                     Band {currentQuestion.card.bandTarget}
                   </span>
                 )}
               </div>
-
-              <button
-                type="button"
-                onClick={() => speakPrompt(currentQuestion)}
-                className="p-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-indigo-600 dark:text-indigo-300 active:scale-90 shrink-0"
-                title="Nghe phát âm (Phím R)"
-              >
-                <Volume2 className="w-4 h-4" />
-              </button>
             </div>
 
             {currentQuestion.direction === 'context_to_paraphrase' ? (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Chọn cụm <strong>paraphrase đồng nghĩa</strong> sát nhất với từ được tô sáng trong câu Reading:
+                  Chọn cụm đồng nghĩa sát nhất với phần tô sáng:
                 </p>
                 {currentQuestion.contextHighlight ? (
-                  <p className="text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-900/70 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/70">
-                    {currentQuestion.contextHighlight.before}
-                    <mark className="px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/80 text-indigo-800 dark:text-indigo-200 font-extrabold">
-                      {currentQuestion.contextHighlight.matchedText}
-                    </mark>
-                    {currentQuestion.contextHighlight.after}
-                  </p>
+                  <div className="bg-slate-50 dark:bg-slate-900/70 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/70 space-y-2">
+                    <p className="text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100">
+                      {currentQuestion.contextHighlight.before}
+                      <mark className="px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/80 text-indigo-800 dark:text-indigo-200 font-extrabold">
+                        {currentQuestion.contextHighlight.matchedText}
+                      </mark>
+                      {currentQuestion.contextHighlight.after}
+                    </p>
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => speakPrompt(currentQuestion)}
+                        title="Nghe phát âm cụm từ (Phím R)"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[11px] font-bold text-indigo-600 dark:text-indigo-300 active:scale-95 transition"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Nghe cụm từ</span>
+                      </button>
+                    </div>
+                  </div>
                 ) : (
-                  <div className="text-center py-3 px-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70">
-                    <span className="text-2xl font-extrabold text-indigo-700 dark:text-indigo-300">
+                  <div className="flex items-center justify-between gap-2 py-3 px-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-700/70">
+                    <span className="text-xl sm:text-2xl font-extrabold text-indigo-700 dark:text-indigo-300">
                       {currentQuestion.promptText}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => speakPrompt(currentQuestion)}
+                      title="Nghe phát âm cụm từ (Phím R)"
+                      aria-label="Nghe phát âm cụm từ"
+                      className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-indigo-600 dark:text-indigo-300 active:scale-90 shrink-0 transition"
+                    >
+                      <Volume2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
                   </div>
                 )}
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Câu hỏi Reading dùng cụm diễn đạt bên dưới. Từ/cụm học thuật nào phù hợp với chỗ trống trong câu gốc?
+                  Chọn từ/cụm học thuật khớp với paraphrase và chỗ trống:
                 </p>
-                <div className="text-center py-2.5 px-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/70 dark:border-indigo-800/60">
-                  <div className="text-lg sm:text-xl font-extrabold text-indigo-800 dark:text-indigo-200">
+                <div className="flex items-center justify-between gap-2 py-2.5 px-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/70 dark:border-indigo-800/60">
+                  <div className="text-lg sm:text-xl font-extrabold text-indigo-800 dark:text-indigo-200 min-w-0">
                     "{currentQuestion.promptText}"
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => speakPrompt(currentQuestion)}
+                    title="Nghe cụm paraphrase (Phím R)"
+                    aria-label="Nghe cụm paraphrase"
+                    className="p-2 rounded-xl bg-white/90 dark:bg-slate-800 border border-indigo-200/70 dark:border-slate-700 text-indigo-600 dark:text-indigo-300 active:scale-90 shrink-0 transition"
+                  >
+                    <Volume2 className="w-4 h-4" aria-hidden="true" />
+                  </button>
                 </div>
                 {currentQuestion.contextHighlight && (
                   <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-900/70 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/70">

@@ -22,6 +22,7 @@ export type ReadingQuestionType = 'tfng' | 'gap_fill' | 'heading_match' | 'mcq_d
 export type ReadingQuestionTypeFilter = 'all' | ReadingQuestionType;
 
 export type TfngTrapType =
+  | 'direct_contradiction'
   | 'false_vs_not_given'
   | 'qualifier_extreme'
   | 'cause_effect_swap'
@@ -31,6 +32,7 @@ export type TfngTrapType =
 export interface PassageSentence {
   id: string;
   text: string;
+  paragraph?: number;
 }
 
 export interface ReadingKeyVocab {
@@ -39,9 +41,12 @@ export interface ReadingKeyVocab {
   meaningVi: string;
 }
 
+export type ParaphraseBridgeRelation = 'paraphrase' | 'contradiction';
+
 export interface ParaphraseBridge {
   passagePhrase: string;
   questionPhrase: string;
+  relation?: ParaphraseBridgeRelation;
 }
 
 export interface BaseReadingQuestion {
@@ -189,13 +194,17 @@ export const READING_QUESTION_TYPE_META: Record<
 };
 
 export const TFNG_TRAP_META: Record<TfngTrapType, { label: string; tipVi: string }> = {
+  direct_contradiction: {
+    label: 'Trái ngược trực tiếp',
+    tipVi: 'Bài đọc khẳng định thông tin đối lập trực tiếp (địa điểm, chi phí, chiều hướng, định nghĩa) với câu hỏi.'
+  },
   false_vs_not_given: {
     label: 'Bẫy False vs Not Given',
-    tipVi: 'Chỉ chọn FALSE khi bài đọc khẳng định điều trái ngược rõ ràng.'
+    tipVi: 'Bài đọc không đề cập hoặc không đủ dữ kiện để kết luận đúng hay sai — đừng suy diễn thành FALSE.'
   },
   qualifier_extreme: {
     label: 'Bẫy từ định lượng cực đoan',
-    tipVi: 'Cẩn thận các từ only / all / never / always / completely / most.'
+    tipVi: 'Cẩn thận các từ only / all / never / always / sole / purely / permanently / completely / entire / most.'
   },
   cause_effect_swap: {
     label: 'Bẫy đảo nguyên nhân – kết quả',
@@ -393,6 +402,40 @@ export function highlightQuoteInSentence(
     match: cleanText.slice(idx, idx + cleanQuote.length),
     after: cleanText.slice(idx + cleanQuote.length)
   };
+}
+
+const PARAGRAPH_PIVOT_RE =
+  /^(However|In contrast|By contrast|Nevertheless|Yet|Still|Of course|Fortunately|In response|Instead|In practice|Meanwhile|At the same time|Over time|As a result|Consequently|Surprisingly|Even so|Rather than|For centuries|On the other hand|To mitigate|When |While |Although |Because )/i;
+
+export function groupPassageParagraphs(
+  sentences: readonly PassageSentence[]
+): PassageSentence[][] {
+  if (sentences.length === 0) return [];
+
+  if (sentences.some((s) => typeof s.paragraph === 'number')) {
+    const groups: PassageSentence[][] = [];
+    let currentGroupNum: number | undefined;
+    for (const s of sentences) {
+      const pNum = typeof s.paragraph === 'number' ? s.paragraph : 0;
+      if (groups.length === 0 || pNum !== currentGroupNum) {
+        groups.push([s]);
+        currentGroupNum = pNum;
+      } else {
+        groups[groups.length - 1].push(s);
+      }
+    }
+    return groups;
+  }
+
+  if (sentences.length < 4) {
+    return [[...sentences]];
+  }
+
+  const candidates = [3, 2, 4].filter((i) => i >= 2 && i <= sentences.length - 2);
+  const pivotIdx = candidates.find((i) => PARAGRAPH_PIVOT_RE.test(sentences[i].text));
+  const splitIdx = pivotIdx ?? Math.ceil(sentences.length / 2);
+
+  return [sentences.slice(0, splitIdx), sentences.slice(splitIdx)];
 }
 
 export function computeReadingWpm(wordCount: number, durationSec: number): number {
