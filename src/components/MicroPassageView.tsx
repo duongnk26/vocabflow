@@ -1,0 +1,1125 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  BookmarkPlus,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Eye,
+  Loader2,
+  RotateCcw,
+  SlidersHorizontal,
+  Volume2,
+  XCircle
+} from 'lucide-react';
+import { loadReadingPassages } from '../data/readingLoader';
+import type {
+  PracticeSessionInput,
+  PracticeSessionRewardDelta
+} from '../domain/practiceMotivation';
+import {
+  buildShuffledChoiceOptions,
+  computePassageAttemptSummary,
+  countAnswerWords,
+  evaluateGapFillAnswer,
+  filterPassages,
+  highlightQuoteInSentence,
+  pickNextPassage,
+  READING_QUESTION_TYPE_META,
+  READING_TOPIC_LABEL_MAP,
+  READING_TOPICS,
+  TFNG_TRAP_META,
+  type GapFillEvaluation,
+  type PassageAnswerRecord,
+  type ReadingBandFilter,
+  type ReadingKeyVocab,
+  type ReadingPassageItem,
+  type ReadingQuestion,
+  type ReadingQuestionTypeFilter,
+  type ReadingTopicId,
+  type ShuffledReadingOption
+} from '../domain/readingPassage';
+import {
+  readReadingHistory,
+  recordReadingItemResult,
+  type ReadingHistoryMap
+} from '../domain/readingProgress';
+import { speakText } from '../domain/tts';
+import type { AccentPreference, AudioSourcePreference } from '../types/vocab';
+import { ConfirmModal, type ConfirmState } from './ConfirmModal';
+import { PracticeRewardBanner } from './PracticeRewardBanner';
+
+interface MicroPassageViewProps {
+  accent: AccentPreference;
+  audioSource?: AudioSourcePreference;
+  onCompleteSession?: (
+    result: Omit<PracticeSessionInput, 'skill'>
+  ) => Promise<PracticeSessionRewardDelta | null> | void;
+  onSaveKeyVocab?: (vocabItems: ReadingKeyVocab[], passageTitle: string) => Promise<void> | void;
+  onClose: () => void;
+  onToast: (msg: string) => void;
+}
+
+const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
+const BAND_TABS: ReadonlyArray<{ id: ReadingBandFilter; label: string }> = [
+  { id: 'all', label: 'Tất cả' },
+  { id: '4.5-5.0', label: '4.5–5.0' },
+  { id: '5.5', label: '5.5' },
+  { id: '6.0', label: '6.0' }
+];
+const QTYPE_TABS: ReadonlyArray<{ id: ReadingQuestionTypeFilter; label: string }> = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'tfng', label: 'T/F/NG' },
+  { id: 'gap_fill', label: 'Điền từ' },
+  { id: 'heading_match', label: 'Heading' },
+  { id: 'mcq_detail', label: 'Chi tiết' }
+];
+const FONT_SIZE_CLASSES = ['text-[13px]', 'text-[14.5px]', 'text-[16px]'] as const;
+
+function formatElapsed(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  return `${m}:${String(s % 60).padStart(2, '0')}`;
+}
+
+export function MicroPassageView({
+  accent,
+  audioSource,
+  onCompleteSession,
+  onSaveKeyVocab,
+  onClose,
+  onToast
+}: MicroPassageViewProps) {
+  const [passages, setPassages] = useState<ReadingPassageItem[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [bandFilter, setBandFilter] = useState<ReadingBandFilter>('all');
+  const [topicFilter, setTopicFilter] = useState<'all' | ReadingTopicId>('all');
+  const [questionTypeFilter, setQuestionTypeFilter] = useState<ReadingQuestionTypeFilter>('all');
+  const [timedMode, setTimedMode] = useState(false);
+  const [fontScaleIdx, setFontScaleIdx] = useState<0 | 1 | 2>(1);
+  const [passageCollapsed, setPassageCollapsed] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
+
+  const [readingHistory, setReadingHistory] = useState<ReadingHistoryMap>(() =>
+    readReadingHistory()
+  );
+  const [activePassageId, setActivePassageId] = useState<string | null>(null);
+  const [retryQuestionIds, setRetryQuestionIds] = useState<string[] | null>(null);
+  const [optionShuffleSeed, setOptionShuffleSeed] = useState(0);
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedTfng, setSelectedTfng] = useState<string | null>(null);
+  const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
+  const [gapInput, setGapInput] = useState('');
+  const [gapEval, setGapEval] = useState<GapFillEvaluation | null>(null);
+  const [isCurrentCorrect, setIsCurrentCorrect] = useState<boolean | null>(null);
+  const [records, setRecords] = useState<PassageAnswerRecord[]>([]);
+  const [finished, setFinished] = useState(false);
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [rewardDelta, setRewardDelta] = useState<PracticeSessionRewardDelta | null>(null);
+  const [savingVocab, setSavingVocab] = useState(false);
+
+  const sentenceRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
+  const sessionStartMsRef = useRef<number>(Date.now());
+  const recordedSessionRef = useRef<boolean>(false);
+
+  const isRetrySession = retryQuestionIds !== null;
+
+  useEffect(() => {
+    let active = true;
+    loadReadingPassages()
+      .then((data) => {
+        if (!active) return;
+        setPassages(data);
+        const hist = readReadingHistory();
+        const first = pickNextPassage(data, hist);
+        setActivePassageId(first?.id ?? null);
+        sessionStartMsRef.current = Date.now();
+      })
+      .catch(() => {
+        if (active) setLoadError('Không tải được kho đoạn đọc IELTS. Vui lòng thử lại.');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredPassages = useMemo(() => {
+    if (!passages) return [];
+    return filterPassages(passages, { bandFilter, topicFilter, questionTypeFilter });
+  }, [passages, bandFilter, topicFilter, questionTypeFilter]);
+
+  const activePassage = useMemo(() => {
+    if (!passages || !activePassageId) return null;
+    return passages.find((p) => p.id === activePassageId) ?? null;
+  }, [passages, activePassageId]);
+
+  const activeQuestions = useMemo<ReadingQuestion[]>(() => {
+    if (!activePassage) return [];
+    if (retryQuestionIds) {
+      return activePassage.questions.filter((q) => retryQuestionIds.includes(q.id));
+    }
+    return activePassage.questions;
+  }, [activePassage, retryQuestionIds]);
+
+  const currentQuestion = activeQuestions[currentIndex] ?? null;
+
+  const shuffledChoices = useMemo<ShuffledReadingOption[]>(() => {
+    if (!currentQuestion) return [];
+    if (currentQuestion.type !== 'heading_match' && currentQuestion.type !== 'mcq_detail') {
+      return [];
+    }
+    return buildShuffledChoiceOptions(currentQuestion);
+  }, [currentQuestion, optionShuffleSeed]);
+
+  const readPassageCount = useMemo(() => {
+    if (!passages) return 0;
+    return passages.filter((p) => Boolean(readingHistory[p.id])).length;
+  }, [passages, readingHistory]);
+
+  // Soft timer while passage is active
+  useEffect(() => {
+    if (!activePassage || finished) return;
+    const id = window.setInterval(() => {
+      setElapsedSec(Math.floor((Date.now() - sessionStartMsRef.current) / 1000));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [activePassage, finished]);
+
+  const isAnswered = isCurrentCorrect !== null;
+  const hasActiveProgress = !finished && (currentIndex > 0 || isAnswered);
+
+  const resetAttemptState = useCallback(() => {
+    setCurrentIndex(0);
+    setSelectedTfng(null);
+    setSelectedChoiceId(null);
+    setGapInput('');
+    setGapEval(null);
+    setIsCurrentCorrect(null);
+    setRecords([]);
+    setFinished(false);
+    setElapsedSec(0);
+    setRewardDelta(null);
+    setPassageCollapsed(false);
+    setOptionShuffleSeed((s) => s + 1);
+    sessionStartMsRef.current = Date.now();
+    recordedSessionRef.current = false;
+  }, []);
+
+  const loadPassageByFilters = useCallback(
+    (
+      nextBand: ReadingBandFilter,
+      nextTopic: 'all' | ReadingTopicId,
+      nextQType: ReadingQuestionTypeFilter,
+      excludeCurrent?: string
+    ) => {
+      if (!passages) return;
+      const pool = filterPassages(passages, {
+        bandFilter: nextBand,
+        topicFilter: nextTopic,
+        questionTypeFilter: nextQType
+      });
+      const picked = pickNextPassage(pool, readReadingHistory(), excludeCurrent);
+      setRetryQuestionIds(null);
+      setActivePassageId(picked?.id ?? null);
+      resetAttemptState();
+    },
+    [passages, resetAttemptState]
+  );
+
+  const runWithGuard = useCallback(
+    (action: () => void) => {
+      if (hasActiveProgress) {
+        setConfirmState({
+          title: 'Đổi đoạn đọc?',
+          message: `Bạn đang làm đến câu ${Math.min(currentIndex + 1, activeQuestions.length)}/${activeQuestions.length}. Đổi đoạn sẽ bắt đầu lại từ đầu.`,
+          confirmLabel: 'Đổi đoạn',
+          onConfirm: action
+        });
+        return;
+      }
+      action();
+    },
+    [hasActiveProgress, currentIndex, activeQuestions.length]
+  );
+
+  const recordQuestionOutcome = useCallback(
+    (q: ReadingQuestion, isCorrect: boolean, fellForTrap: boolean) => {
+      if (!activePassage) return;
+      setIsCurrentCorrect(isCorrect);
+      setRecords((prev) => [
+        ...prev,
+        { questionId: q.id, questionType: q.type, isCorrect, fellForTrap }
+      ]);
+      const nextHist = recordReadingItemResult(q.id, isCorrect, {
+        kind: 'question',
+        questionType: q.type,
+        band: activePassage.band
+      });
+      setReadingHistory(nextHist);
+    },
+    [activePassage]
+  );
+
+  const handleAnswerTfng = useCallback(
+    (choice: string) => {
+      if (!currentQuestion || currentQuestion.type !== 'tfng' || isAnswered) return;
+      setSelectedTfng(choice);
+      const isCorrect = choice === currentQuestion.answer;
+      const fellForTrap =
+        !isCorrect &&
+        ((currentQuestion.answer === 'FALSE' && choice === 'NOT GIVEN') ||
+          (currentQuestion.answer === 'NOT GIVEN' && choice === 'FALSE') ||
+          (currentQuestion.answer === 'NO' && choice === 'NOT GIVEN') ||
+          (currentQuestion.answer === 'NOT GIVEN' && choice === 'NO'));
+      recordQuestionOutcome(currentQuestion, isCorrect, fellForTrap);
+    },
+    [currentQuestion, isAnswered, recordQuestionOutcome]
+  );
+
+  const handleAnswerChoice = useCallback(
+    (opt: ShuffledReadingOption) => {
+      if (!currentQuestion || isAnswered) return;
+      setSelectedChoiceId(opt.id);
+      recordQuestionOutcome(currentQuestion, opt.isCorrect, !opt.isCorrect && opt.isTrap);
+    },
+    [currentQuestion, isAnswered, recordQuestionOutcome]
+  );
+
+  const handleSubmitGapFill = useCallback(() => {
+    if (!currentQuestion || currentQuestion.type !== 'gap_fill' || isAnswered) return;
+    const evaluation = evaluateGapFillAnswer(gapInput, currentQuestion);
+    if (evaluation.isEmpty) {
+      onToast('Hãy nhập từ cần điền lấy trực tiếp từ đoạn văn.');
+      return;
+    }
+    if (evaluation.exceededWordLimit) {
+      onToast(`Vượt giới hạn! Tối đa ${currentQuestion.maxWords} từ.`);
+      return;
+    }
+    setGapEval(evaluation);
+    recordQuestionOutcome(currentQuestion, evaluation.isCorrect, false);
+  }, [currentQuestion, gapInput, isAnswered, onToast, recordQuestionOutcome]);
+
+  const scrollToEvidence = useCallback(() => {
+    if (!currentQuestion || currentQuestion.evidenceSentenceIds.length === 0) return;
+    setPassageCollapsed(false);
+    const firstId = currentQuestion.evidenceSentenceIds[0];
+    window.setTimeout(() => {
+      const el = sentenceRefs.current.get(firstId);
+      if (el && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 60);
+  }, [currentQuestion]);
+
+  const handleNext = useCallback(() => {
+    if (!isAnswered || !activePassage) return;
+    if (currentIndex + 1 >= activeQuestions.length) {
+      const finalDuration = Math.max(1, Math.round((Date.now() - sessionStartMsRef.current) / 1000));
+      setElapsedSec(finalDuration);
+      setFinished(true);
+
+      const finalCorrect = records.filter((r) => r.isCorrect).length;
+      const accuracyPct = Math.round((finalCorrect / Math.max(1, records.length)) * 100);
+
+      if (!isRetrySession && !recordedSessionRef.current) {
+        recordedSessionRef.current = true;
+        const nextHist = recordReadingItemResult(
+          activePassage.id,
+          accuracyPct >= 60,
+          { kind: 'passage', band: activePassage.band }
+        );
+        setReadingHistory(nextHist);
+        void Promise.resolve(
+          onCompleteSession?.({
+            totalItems: records.length,
+            correctItems: finalCorrect,
+            durationSec: finalDuration
+          })
+        ).then((delta) => {
+          if (delta) setRewardDelta(delta);
+        });
+      }
+    } else {
+      setCurrentIndex((i) => i + 1);
+      setSelectedTfng(null);
+      setSelectedChoiceId(null);
+      setGapInput('');
+      setGapEval(null);
+      setIsCurrentCorrect(null);
+    }
+  }, [
+    activePassage,
+    activeQuestions.length,
+    currentIndex,
+    isAnswered,
+    isRetrySession,
+    onCompleteSession,
+    records
+  ]);
+
+  const summary = useMemo(() => {
+    if (!activePassage) return null;
+    return computePassageAttemptSummary(records, activePassage.wordCount, elapsedSec);
+  }, [activePassage, elapsedSec, records]);
+
+  const missedQuestionIds = useMemo(
+    () => records.filter((r) => !r.isCorrect).map((r) => r.questionId),
+    [records]
+  );
+
+  const handleSaveVocab = useCallback(async () => {
+    if (!activePassage || !onSaveKeyVocab || savingVocab) return;
+    setSavingVocab(true);
+    try {
+      await onSaveKeyVocab(activePassage.keyVocab, activePassage.title);
+    } finally {
+      setSavingVocab(false);
+    }
+  }, [activePassage, onSaveKeyVocab, savingVocab]);
+
+  const evidenceSet = useMemo(
+    () => new Set(isAnswered && currentQuestion ? currentQuestion.evidenceSentenceIds : []),
+    [isAnswered, currentQuestion]
+  );
+
+  const activeFilterCount =
+    (bandFilter !== 'all' ? 1 : 0) +
+    (topicFilter !== 'all' ? 1 : 0) +
+    (questionTypeFilter !== 'all' ? 1 : 0);
+
+  const liveGapWords = countAnswerWords(gapInput);
+
+  if (loadError) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-2">
+        <div className="text-3xl">⚠️</div>
+        <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">{loadError}</p>
+      </div>
+    );
+  }
+
+  if (!passages) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center p-6 gap-2 text-slate-500 dark:text-slate-400">
+        <Loader2 className="w-5 h-5 animate-spin text-emerald-500" />
+        <p className="text-xs font-semibold">Đang nạp 36 đoạn đọc IELTS...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{ paddingBottom: 'max(12px, var(--sab))' }}
+      className="flex-1 flex flex-col min-h-0 overflow-hidden px-4 pt-2"
+    >
+      {/* Compact Control Row */}
+      <div className="shrink-0 flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setShowFilters((v) => !v)}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition active:scale-95 ${
+              showFilters || activeFilterCount > 0
+                ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                : 'bg-white dark:bg-slate-800 border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <SlidersHorizontal className="w-3 h-3" />
+            <span>Lọc{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+          </button>
+
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate tabular-nums">
+            Đã đọc {readPassageCount}/{passages.length}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {timedMode && activePassage && !finished && (
+            <span
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold tabular-nums ${
+                elapsedSec > activePassage.targetSeconds
+                  ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <Clock className="w-3 h-3" />
+              {formatElapsed(elapsedSec)}
+            </span>
+          )}
+          <button
+            type="button"
+            disabled={filteredPassages.length <= 1}
+            onClick={() =>
+              runWithGuard(() =>
+                loadPassageByFilters(
+                  bandFilter,
+                  topicFilter,
+                  questionTypeFilter,
+                  activePassage?.id
+                )
+              )
+            }
+            className="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 disabled:opacity-40 transition active:scale-95"
+          >
+            Đổi đoạn
+          </button>
+        </div>
+      </div>
+
+      {/* Expandable Filter Panel */}
+      {showFilters && (
+        <div className="shrink-0 mb-2.5 p-3 rounded-2xl bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              Mục tiêu Band
+            </span>
+            <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={timedMode}
+                onChange={(e) => setTimedMode(e.target.checked)}
+                className="accent-indigo-600 rounded"
+              />
+              <span>Canh giờ</span>
+            </label>
+          </div>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {BAND_TABS.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() =>
+                  runWithGuard(() => {
+                    setBandFilter(b.id);
+                    loadPassageByFilters(b.id, topicFilter, questionTypeFilter);
+                  })
+                }
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${
+                  bandFilter === b.id
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {b.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-1">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">
+              Ưu tiên dạng bài
+            </span>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {QTYPE_TABS.map((q) => (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() =>
+                    runWithGuard(() => {
+                      setQuestionTypeFilter(q.id);
+                      loadPassageByFilters(bandFilter, topicFilter, q.id);
+                    })
+                  }
+                  className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${
+                    questionTypeFilter === q.id
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {q.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">
+              Chủ đề ({filteredPassages.length} đoạn khớp)
+            </span>
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button
+                type="button"
+                onClick={() =>
+                  runWithGuard(() => {
+                    setTopicFilter('all');
+                    loadPassageByFilters(bandFilter, 'all', questionTypeFilter);
+                  })
+                }
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 transition ${
+                  topicFilter === 'all'
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                Tất cả chủ đề
+              </button>
+              {READING_TOPICS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() =>
+                    runWithGuard(() => {
+                      setTopicFilter(t.id);
+                      loadPassageByFilters(bandFilter, t.id, questionTypeFilter);
+                    })
+                  }
+                  className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 transition ${
+                    topicFilter === t.id
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!activePassage ? (
+        <div className="flex-1 flex flex-col items-center justify-center text-center p-6 bg-white dark:bg-slate-800/80 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+          <div className="text-3xl">📖</div>
+          <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+            Không có đoạn đọc phù hợp bộ lọc
+          </h3>
+          <button
+            type="button"
+            onClick={() => {
+              setBandFilter('all');
+              setTopicFilter('all');
+              setQuestionTypeFilter('all');
+              loadPassageByFilters('all', 'all', 'all');
+            }}
+            className="px-4 py-2 rounded-2xl bg-indigo-600 text-white text-xs font-bold"
+          >
+            Đặt lại bộ lọc
+          </button>
+        </div>
+      ) : finished && summary ? (
+        /* Passage Summary Screen */
+        <div className="flex-1 overflow-y-auto no-scrollbar pb-3">
+          <div className="bg-white dark:bg-slate-800/90 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-4">
+            <div className="text-center space-y-1.5">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 flex items-center justify-center text-3xl">
+                {summary.accuracyPct >= 75 ? '🎯' : summary.accuracyPct >= 50 ? '📘' : '💪'}
+              </div>
+              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                {isRetrySession ? 'Hoàn thành ôn câu sai!' : activePassage.title}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {isRetrySession
+                  ? 'Lượt ôn câu sai — không cộng thêm điểm tuần.'
+                  : `Band ${activePassage.band} · ${READING_TOPIC_LABEL_MAP[activePassage.topic]} · ${activePassage.wordCount} từ`}
+              </p>
+            </div>
+
+            {!isRetrySession && <PracticeRewardBanner delta={rewardDelta} />}
+
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/50">
+                <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {summary.correct}/{summary.total}
+                </div>
+                <div className="text-[11px] font-medium text-emerald-700/80 dark:text-emerald-300/80">
+                  Đúng ({summary.accuracyPct}%)
+                </div>
+              </div>
+              <div className="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200/60 dark:border-sky-800/50">
+                <div className="text-xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">
+                  {summary.wpm}
+                </div>
+                <div className="text-[11px] font-medium text-sky-700/80 dark:text-sky-300/80">
+                  Từ/phút (WPM)
+                </div>
+              </div>
+              <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-800/50">
+                <div className="text-xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">
+                  {formatElapsed(elapsedSec)}
+                </div>
+                <div className="text-[11px] font-medium text-amber-700/80 dark:text-amber-300/80">
+                  Mục tiêu {formatElapsed(activePassage.targetSeconds)}
+                </div>
+              </div>
+            </div>
+
+            {summary.fellForTraps > 0 && (
+              <div className="px-3 py-2 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200">
+                ⚠️ Bạn bị dính bẫy <strong>{summary.fellForTraps} câu</strong> (nhầm False/Not Given hoặc chi tiết phụ). Hãy bấm ôn lại để khắc sâu!
+              </div>
+            )}
+
+            {/* Key Academic Vocabulary from Passage */}
+            <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-700/70">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                  Từ vựng đắt giá trong bài ({activePassage.keyVocab.length})
+                </span>
+                {onSaveKeyVocab && (
+                  <button
+                    type="button"
+                    disabled={savingVocab}
+                    onClick={() => void handleSaveVocab()}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition active:scale-95 disabled:opacity-50"
+                  >
+                    <BookmarkPlus className="w-3.5 h-3.5" />
+                    <span>{savingVocab ? 'Đang lưu...' : 'Lưu FSRS'}</span>
+                  </button>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                {activePassage.keyVocab.map((kv) => (
+                  <div
+                    key={kv.word}
+                    className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                        {kv.word}
+                        {kv.paraphraseInQuestion && (
+                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                            {' '}↔ {kv.paraphraseInQuestion}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        {kv.meaningVi}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void speakText(kv.word, {
+                          accent,
+                          rate: 1.0,
+                          audioSource,
+                          audioScope: 'word',
+                          onUnsupported: onToast
+                        })
+                      }
+                      aria-label={`Nghe ${kv.word}`}
+                      className="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 shrink-0"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              {missedQuestionIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRetryQuestionIds(missedQuestionIds);
+                    resetAttemptState();
+                  }}
+                  className="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Ôn lại {missedQuestionIds.length} câu làm sai</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  loadPassageByFilters(
+                    bandFilter,
+                    topicFilter,
+                    questionTypeFilter,
+                    activePassage.id
+                  )
+                }
+                className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]"
+              >
+                <span>Đoạn đọc tiếp theo</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 font-semibold text-sm transition active:scale-[0.98]"
+              >
+                Quay lại Luyện thi
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Active Reading Workspace: Collapsible Passage + Single Question Card */
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden gap-2.5">
+          {/* Progress Bar */}
+          <div className="shrink-0 w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-emerald-500 to-sky-500 rounded-full transition-all duration-300"
+              style={{
+                width: `${Math.round(
+                  ((currentIndex + (isAnswered ? 1 : 0)) / Math.max(1, activeQuestions.length)) *
+                    100
+                )}%`
+              }}
+            />
+          </div>
+
+          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2.5 pb-3">
+            {/* Collapsible Passage Reader */}
+            <section className="bg-white dark:bg-slate-800/95 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs overflow-hidden">
+              <div className="px-3.5 py-2.5 bg-slate-50/90 dark:bg-slate-900/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
+                      Band {activePassage.band}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
+                      {READING_TOPIC_LABEL_MAP[activePassage.topic]}
+                    </span>
+                    <span className="text-[10px] font-semibold text-slate-400">
+                      {activePassage.wordCount} từ
+                    </span>
+                  </div>
+                  <h3 className="text-[13px] font-extrabold text-slate-900 dark:text-white truncate mt-0.5">
+                    {activePassage.title}
+                  </h3>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    aria-label="Giảm cỡ chữ"
+                    onClick={() => setFontScaleIdx((i) => (i > 0 ? ((i - 1) as 0 | 1 | 2) : 0))}
+                    className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[10px] font-extrabold text-slate-600 dark:text-slate-300"
+                  >
+                    A-
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Tăng cỡ chữ"
+                    onClick={() => setFontScaleIdx((i) => (i < 2 ? ((i + 1) as 0 | 1 | 2) : 2))}
+                    className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[11px] font-extrabold text-slate-600 dark:text-slate-300"
+                  >
+                    A+
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={passageCollapsed ? 'Mở rộng đoạn đọc' : 'Thu gọn đoạn đọc'}
+                    onClick={() => setPassageCollapsed((v) => !v)}
+                    className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300"
+                  >
+                    {passageCollapsed ? (
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    ) : (
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {!passageCollapsed && (
+                <div
+                  className={`p-3.5 leading-relaxed text-slate-800 dark:text-slate-100 ${FONT_SIZE_CLASSES[fontScaleIdx]}`}
+                >
+                  {activePassage.sentences.map((sent, idx) => {
+                    const isEvidence = evidenceSet.has(sent.id);
+                    const seg =
+                      isEvidence && currentQuestion
+                        ? highlightQuoteInSentence(sent.text, currentQuestion.evidenceQuote)
+                        : null;
+                    return (
+                      <span
+                        key={sent.id}
+                        ref={(el) => {
+                          if (el) sentenceRefs.current.set(sent.id, el);
+                          else sentenceRefs.current.delete(sent.id);
+                        }}
+                        className={
+                          isEvidence
+                            ? 'bg-amber-100/90 dark:bg-amber-900/45 rounded px-0.5 transition-colors'
+                            : undefined
+                        }
+                      >
+                        {seg ? (
+                          <>
+                            {seg.before}
+                            <mark className="bg-emerald-200/90 dark:bg-emerald-800/70 text-slate-900 dark:text-white font-bold rounded px-0.5">
+                              {seg.match}
+                            </mark>
+                            {seg.after}
+                          </>
+                        ) : (
+                          sent.text
+                        )}
+                        {idx < activePassage.sentences.length - 1 ? ' ' : ''}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            {/* Active Question Card */}
+            {currentQuestion && (
+              <section className="bg-white dark:bg-slate-800/95 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">
+                      {READING_QUESTION_TYPE_META[currentQuestion.type].shortLabel}
+                    </span>
+                    <span className="text-[11px] font-bold text-slate-400 tabular-nums">
+                      Câu {currentIndex + 1}/{activeQuestions.length}
+                    </span>
+                  </div>
+                  {isAnswered && (
+                    <button
+                      type="button"
+                      onClick={scrollToEvidence}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[11px] font-bold border border-amber-200/70 dark:border-amber-800/50"
+                    >
+                      <Eye className="w-3 h-3" />
+                      <span>Xem bằng chứng ↑</span>
+                    </button>
+                  )}
+                </div>
+
+                <p className="text-[13.5px] font-bold text-slate-900 dark:text-white leading-snug">
+                  {currentQuestion.prompt}
+                </p>
+
+                {/* Question Type: TFNG / YNNG */}
+                {currentQuestion.type === 'tfng' && (
+                  <div className="grid grid-cols-3 gap-2">
+                    {(currentQuestion.mode === 'ynng'
+                      ? (['YES', 'NO', 'NOT GIVEN'] as const)
+                      : (['TRUE', 'FALSE', 'NOT GIVEN'] as const)
+                    ).map((opt) => {
+                      const isPicked = selectedTfng === opt;
+                      const isRight = opt === currentQuestion.answer;
+                      let cls =
+                        'bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400';
+                      if (isAnswered) {
+                        if (isRight) {
+                          cls =
+                            'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200 ring-1 ring-emerald-400';
+                        } else if (isPicked) {
+                          cls =
+                            'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-800 dark:text-rose-200';
+                        } else {
+                          cls =
+                            'bg-slate-50 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 text-slate-400 opacity-65';
+                        }
+                      }
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          disabled={isAnswered}
+                          onClick={() => handleAnswerTfng(opt)}
+                          className={`py-2.5 px-2 rounded-2xl border text-[11px] font-extrabold tracking-tight transition active:scale-95 ${cls}`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Question Type: Gap-fill */}
+                {currentQuestion.type === 'gap_fill' && (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 text-[10px] font-bold">
+                        Tối đa {currentQuestion.maxWords} từ
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-violet-50 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 text-[10px] font-semibold">
+                        Gợi ý: {currentQuestion.expectedPosHint}
+                      </span>
+                    </div>
+
+                    <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/70 text-[13px] leading-relaxed text-slate-800 dark:text-slate-100">
+                      {currentQuestion.sentenceBefore}{' '}
+                      <span className="inline-block px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/70 text-indigo-800 dark:text-indigo-200 font-extrabold">
+                        {isAnswered ? currentQuestion.acceptedAnswers[0] : '________'}
+                      </span>{' '}
+                      {currentQuestion.sentenceAfter}
+                    </div>
+
+                    {!isAnswered ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleSubmitGapFill();
+                        }}
+                        className="flex items-center gap-2"
+                      >
+                        <input
+                          type="text"
+                          value={gapInput}
+                          onChange={(e) => setGapInput(e.target.value)}
+                          placeholder="Gõ từ nguyên mẫu từ bài đọc..."
+                          autoComplete="off"
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          className={`flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border text-sm font-semibold outline-none ${
+                            liveGapWords > currentQuestion.maxWords
+                              ? 'border-rose-400 text-rose-700 dark:text-rose-300'
+                              : 'border-slate-200 dark:border-slate-700 focus:border-indigo-500 text-slate-900 dark:text-white'
+                          }`}
+                        />
+                        <button
+                          type="submit"
+                          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shrink-0 transition active:scale-95"
+                        >
+                          Chấm
+                        </button>
+                      </form>
+                    ) : (
+                      <div
+                        className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                          gapEval?.isCorrect
+                            ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                            : 'bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200'
+                        }`}
+                      >
+                        {gapEval?.isCorrect ? (
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        ) : (
+                          <XCircle className="w-4 h-4 shrink-0" />
+                        )}
+                        <span>
+                          {gapEval?.isCorrect
+                            ? `Chính xác! "${gapInput.trim()}"`
+                            : `Bạn gõ "${gapInput.trim()}" — Đáp án đúng: "${currentQuestion.acceptedAnswers.join(' / ')}"`}
+                        </span>
+                      </div>
+                    )}
+                    {!isAnswered && liveGapWords > currentQuestion.maxWords && (
+                      <p className="text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                        ⚠️ Đã gõ {liveGapWords}/{currentQuestion.maxWords} từ — hãy rút gọn!
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Question Type: Heading Match / Detail MCQ */}
+                {(currentQuestion.type === 'heading_match' ||
+                  currentQuestion.type === 'mcq_detail') && (
+                  <div className="grid grid-cols-1 gap-2">
+                    {shuffledChoices.map((opt, idx) => {
+                      const isPicked = selectedChoiceId === opt.id;
+                      let cls =
+                        'bg-slate-50 dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-700/80 hover:border-indigo-400 text-slate-800 dark:text-slate-100';
+                      if (isAnswered) {
+                        if (opt.isCorrect) {
+                          cls =
+                            'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-100 ring-1 ring-emerald-400';
+                        } else if (isPicked) {
+                          cls =
+                            'bg-rose-50 dark:bg-rose-950/50 border-rose-400 dark:border-rose-700 text-rose-900 dark:text-rose-100';
+                        } else {
+                          cls =
+                            'bg-slate-50 dark:bg-slate-900/30 border-slate-200/50 dark:border-slate-800 text-slate-400 opacity-65';
+                        }
+                      }
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={isAnswered}
+                          onClick={() => handleAnswerChoice(opt)}
+                          className={`w-full px-3 py-2.5 rounded-2xl border text-left flex items-start gap-2.5 transition ${
+                            !isAnswered ? 'active:scale-[0.99]' : ''
+                          } ${cls}`}
+                        >
+                          <span
+                            className={`w-6 h-6 rounded-lg text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${
+                              isAnswered && opt.isCorrect
+                                ? 'bg-emerald-600 text-white'
+                                : isAnswered && isPicked
+                                  ? 'bg-rose-600 text-white'
+                                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                            }`}
+                          >
+                            {OPTION_LABELS[idx]}
+                          </span>
+                          <span className="text-[12.5px] font-semibold flex-1 leading-snug">
+                            {opt.text}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Post-Answer Explanation & Paraphrase Bridge */}
+                {isAnswered && (
+                  <div className="pt-2.5 border-t border-slate-100 dark:border-slate-700/70 space-y-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
+                          isCurrentCorrect
+                            ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300'
+                        }`}
+                      >
+                        {isCurrentCorrect ? '✓ Chính xác' : '✗ Chưa đúng'}
+                      </span>
+                      {currentQuestion.type === 'tfng' && (
+                        <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
+                          {TFNG_TRAP_META[currentQuestion.trapType].label}
+                        </span>
+                      )}
+                    </div>
+
+                    {currentQuestion.paraphraseMap && currentQuestion.paraphraseMap.length > 0 && (
+                      <div className="p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/60 dark:border-emerald-800/50 space-y-1">
+                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                          Paraphrase Bridge
+                        </div>
+                        {currentQuestion.paraphraseMap.map((pair, i) => (
+                          <div
+                            key={`${pair.passagePhrase}-${i}`}
+                            className="text-[11.5px] text-slate-700 dark:text-slate-200"
+                          >
+                            <span className="font-bold text-slate-900 dark:text-white">
+                              "{pair.passagePhrase}"
+                            </span>{' '}
+                            ↔{' '}
+                            <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                              "{pair.questionPhrase}"
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                      {currentQuestion.explanationVi}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={handleNext}
+                      className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition active:scale-[0.98]"
+                    >
+                      {currentIndex + 1 >= activeQuestions.length
+                        ? 'Xem kết quả & từ vựng →'
+                        : 'Câu tiếp theo →'}
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+          </div>
+        </div>
+      )}
+
+      <ConfirmModal state={confirmState} onCancel={() => setConfirmState(null)} />
+    </div>
+  );
+}

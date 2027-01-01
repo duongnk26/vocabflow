@@ -1,0 +1,4613 @@
+[
+  {
+    "id": "rp:edu:01",
+    "topic": "education",
+    "band": "4.5",
+    "title": "Afternoon Reading Clubs in Rural Schools",
+    "wordCount": 127,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Several rural primary schools in northern Vietnam have recently started free afternoon reading clubs for students aged seven to eleven."
+      },
+      {
+        "id": "s2",
+        "text": "Before these clubs opened, many village homes owned very few storybooks outside standard school textbooks."
+      },
+      {
+        "id": "s3",
+        "text": "Every Tuesday and Thursday, older pupils read aloud to younger children for forty minutes in the shaded courtyard."
+      },
+      {
+        "id": "s4",
+        "text": "Teachers noticed that shy learners became more willing to answer questions during regular morning lessons after joining the club."
+      },
+      {
+        "id": "s5",
+        "text": "Local parents also donated wooden shelves and repaired old chairs so the room felt welcoming."
+      },
+      {
+        "id": "s6",
+        "text": "However, the headmaster admitted that the schools still lack enough audio books for pupils who struggle with difficult vocabulary."
+      },
+      {
+        "id": "s7",
+        "text": "District volunteers are now collecting gentle second-hand storybooks so every child can borrow one title to read at home during weekends."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:edu:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "time_or_scope_shift",
+        "prompt": "Students must pay a small fee to attend the afternoon reading clubs.",
+        "evidenceSentenceIds": [
+          "s1"
+        ],
+        "evidenceQuote": "free afternoon reading clubs",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "free afternoon reading clubs",
+            "questionPhrase": "must pay a small fee"
+          }
+        ],
+        "explanationVi": "FALSE vì câu s1 ghi rõ câu lạc bộ đọc sách miễn phí ('free'), trái ngược trực tiếp với 'must pay a small fee'."
+      },
+      {
+        "id": "rp:edu:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "The reading clubs have raised students' national exam scores in mathematics.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "shy learners became more willing to answer questions",
+        "explanationVi": "NOT GIVEN: bài chỉ nói học sinh nhút nhát tự tin trả lời câu hỏi trên lớp hơn, không hề đề cập điểm thi toán quốc gia."
+      },
+      {
+        "id": "rp:edu:01:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Older students spend forty minutes reading in the",
+        "sentenceAfter": "twice a week.",
+        "expectedPosHint": "noun phrase (chỉ địa điểm)",
+        "acceptedAnswers": [
+          "shaded courtyard",
+          "courtyard"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "in the shaded courtyard",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "Every Tuesday and Thursday",
+            "questionPhrase": "twice a week"
+          }
+        ],
+        "explanationVi": "Cụm 'Every Tuesday and Thursday' được paraphrase thành 'twice a week'. Địa điểm nguyên mẫu trong bài là 'shaded courtyard'."
+      },
+      {
+        "id": "rp:edu:01:q4",
+        "type": "heading_match",
+        "prompt": "Choose the best title for this short passage.",
+        "options": [
+          "A community effort improving children's reading confidence",
+          "How wooden shelves are built by village carpenters",
+          "The government plan to replace printed school textbooks",
+          "Why audio books are banned in primary classrooms"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s1",
+          "s4",
+          "s5"
+        ],
+        "evidenceQuote": "more willing to answer questions",
+        "explanationVi": "Tiêu đề đúng bao quát cả hoạt động câu lạc bộ, sự chung tay của phụ huynh và hiệu quả giúp trẻ tự tin. Phương án bẫy chỉ xoáy vào chi tiết phụ 'wooden shelves'."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "willing to",
+        "paraphraseInQuestion": "more confident to",
+        "meaningVi": "sẵn lòng"
+      },
+      {
+        "word": "donate",
+        "meaningVi": "quyên góp, ủng hộ"
+      },
+      {
+        "word": "struggle with",
+        "meaningVi": "gặp khó khăn với"
+      },
+      {
+        "word": "headmaster",
+        "meaningVi": "hiệu trưởng"
+      }
+    ]
+  },
+  {
+    "id": "rp:edu:02",
+    "topic": "education",
+    "band": "5.5",
+    "title": "Reassessing Homework Loads for Teenagers",
+    "wordCount": 135,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "In recent years, education researchers have questioned whether heavy daily homework truly improves secondary students' academic performance."
+      },
+      {
+        "id": "s2",
+        "text": "A comparative survey of fourteen high schools found that pupils who spent around ninety minutes on evening assignments scored just as well as those studying for three hours."
+      },
+      {
+        "id": "s3",
+        "text": "Beyond that threshold, additional worksheets often produced fatigue, shorter sleep duration, and declining interest in science and literature."
+      },
+      {
+        "id": "s4",
+        "text": "Crucially, the quality of the task mattered far more than total volume; open-ended projects encouraged deeper understanding than repetitive drills."
+      },
+      {
+        "id": "s5",
+        "text": "Some parents initially worried that lighter homework schedules would leave teenagers unprepared for competitive university entrance exams."
+      },
+      {
+        "id": "s6",
+        "text": "Yet teachers who replaced routine exercises with structured weekly feedback reported fewer late submissions and stronger class participation."
+      },
+      {
+        "id": "s7",
+        "text": "As a result, several school boards now recommend capping nightly study tasks rather than abolishing them entirely."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:edu:02:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "Several school boards have decided to eliminate all homework permanently.",
+        "evidenceSentenceIds": [
+          "s7"
+        ],
+        "evidenceQuote": "capping nightly study tasks rather than abolishing them entirely",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "capping nightly study tasks",
+            "questionPhrase": "limiting evening homework"
+          }
+        ],
+        "explanationVi": "FALSE (bẫy từ cực đoan 'eliminate all'): hội đồng trường chỉ đề xuất giới hạn khối lượng ('capping') chứ KHÔNG bãi bỏ hoàn toàn ('rather than abolishing them entirely')."
+      },
+      {
+        "id": "rp:edu:02:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Students working ninety minutes each evening achieved results comparable to those working twice as long.",
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "ninety minutes on evening assignments scored just as well as those studying for three hours",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "three hours",
+            "questionPhrase": "twice as long"
+          },
+          {
+            "passagePhrase": "scored just as well as",
+            "questionPhrase": "achieved results comparable to"
+          }
+        ],
+        "explanationVi": "TRUE: 3 giờ = gấp đôi 90 phút ('twice as long'), và 'scored just as well as' = kết quả tương đương ('comparable')."
+      },
+      {
+        "id": "rp:edu:02:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the summary using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Giving students too many worksheets can lower their sleep and reduce their",
+        "sentenceAfter": "in subjects such as literature.",
+        "expectedPosHint": "noun (số ít)",
+        "acceptedAnswers": [
+          "interest",
+          "declining interest"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "declining interest in science and literature",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "Beyond that threshold, additional worksheets",
+            "questionPhrase": "too many worksheets"
+          }
+        ],
+        "explanationVi": "Cần điền danh từ sau 'their' và trước 'in subjects': từ nguyên mẫu trong s3 là 'interest'."
+      },
+      {
+        "id": "rp:edu:02:q4",
+        "type": "mcq_detail",
+        "prompt": "According to the passage, why did some parents resist reducing homework?",
+        "options": [
+          "They feared teenagers would be less ready for university entrance tests.",
+          "They believed repetitive worksheets were better for reducing fatigue.",
+          "They wanted teachers to stop giving weekly structured feedback.",
+          "They had no quiet rooms at home for ninety-minute projects."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 1,
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "leave teenagers unprepared for competitive university entrance exams",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "unprepared for",
+            "questionPhrase": "less ready for"
+          }
+        ],
+        "explanationVi": "Câu s5 nêu trực tiếp nỗi lo của phụ huynh: con cái có thể chưa sẵn sàng cho kỳ thi đại học cạnh tranh."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "threshold",
+        "meaningVi": "ngưỡng, mức giới hạn"
+      },
+      {
+        "word": "repetitive drills",
+        "meaningVi": "bài tập lặp đi lặp lại"
+      },
+      {
+        "word": "abolish",
+        "paraphraseInQuestion": "eliminate",
+        "meaningVi": "bãi bỏ"
+      },
+      {
+        "word": "capping",
+        "meaningVi": "đặt mức trần / giới hạn"
+      }
+    ]
+  },
+  {
+    "id": "rp:edu:03",
+    "topic": "education",
+    "band": "6.0",
+    "title": "Spaced Retrieval Versus Passive Re-reading",
+    "wordCount": 123,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Cognitive psychologists have long documented a striking gap between how effective study techniques feel and how reliably they build durable memory."
+      },
+      {
+        "id": "s2",
+        "text": "When undergraduates highlight textbook chapters repeatedly, the material appears familiar, creating an illusion of mastery that often fades within days."
+      },
+      {
+        "id": "s3",
+        "text": "By contrast, spaced retrieval—testing oneself on key concepts at gradually expanding intervals—forces the brain to reconstruct information actively."
+      },
+      {
+        "id": "s4",
+        "text": "Although self-testing feels noticeably more effortful and initially yields more mistakes, longitudinal trials show it nearly doubles recall after six weeks compared with passive review."
+      },
+      {
+        "id": "s5",
+        "text": "Nevertheless, learners rarely adopt retrieval practice spontaneously because immediate fluency acts as a misleading cue of competence."
+      },
+      {
+        "id": "s6",
+        "text": "Instructors seeking lasting outcomes therefore integrate brief low-stakes quizzes into lectures rather than leaving revision strategies solely to individual discretion."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:edu:03:q1",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "YES",
+        "trapType": "paraphrase_true",
+        "prompt": "Does the writer agree that repeated highlighting can make students overestimate how well they know a subject?",
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "creating an illusion of mastery that often fades within days",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "illusion of mastery",
+            "questionPhrase": "overestimate how well they know"
+          }
+        ],
+        "explanationVi": "YES: 'illusion of mastery' (ảo tưởng về sự thành thạo) khớp với việc đánh giá quá cao mức độ hiểu bài."
+      },
+      {
+        "id": "rp:edu:03:q2",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "NO",
+        "trapType": "cause_effect_swap",
+        "prompt": "Students naturally prefer spaced retrieval because it produces fewer errors during the very first study session.",
+        "evidenceSentenceIds": [
+          "s4",
+          "s5"
+        ],
+        "evidenceQuote": "initially yields more mistakes",
+        "explanationVi": "NO: bài nói rõ tự kiểm tra ban đầu gây nhiều lỗi hơn ('yields more mistakes') và học sinh hiếm khi tự áp dụng ('rarely adopt ... spontaneously')."
+      },
+      {
+        "id": "rp:edu:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Some teachers add short",
+        "sentenceAfter": "to classes to encourage better long-term learning.",
+        "expectedPosHint": "noun phrase (chỉ bài kiểm tra nhỏ)",
+        "acceptedAnswers": [
+          "low-stakes quizzes",
+          "quizzes"
+        ],
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "brief low-stakes quizzes",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "brief",
+            "questionPhrase": "short"
+          }
+        ],
+        "explanationVi": "Từ nguyên mẫu ngay sau 'brief' trong s6 là 'low-stakes quizzes' (các bài quiz nhỏ ít áp lực điểm số)."
+      },
+      {
+        "id": "rp:edu:03:q4",
+        "type": "heading_match",
+        "prompt": "Which heading best summarizes the main argument of the passage?",
+        "options": [
+          "Why harder active recall outperforms comfortable review habits",
+          "How to design colorful highlighting systems for thick textbooks",
+          "Evidence that undergraduate lectures should be reduced to six weeks",
+          "Why psychologists discourage testing students before final exams"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s1",
+          "s3",
+          "s4"
+        ],
+        "evidenceQuote": "nearly doubles recall after six weeks",
+        "explanationVi": "Ý chính so sánh active recall (khó hơn nhưng nhớ lâu) với đọc lại thụ động (dễ chịu nhưng mau quên)."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "durable memory",
+        "meaningVi": "trí nhớ bền vững"
+      },
+      {
+        "word": "illusion of mastery",
+        "meaningVi": "ảo tưởng đã thành thạo"
+      },
+      {
+        "word": "spontaneously",
+        "meaningVi": "một cách tự phát"
+      },
+      {
+        "word": "low-stakes",
+        "meaningVi": "ít áp lực điểm số"
+      }
+    ]
+  },
+  {
+    "id": "rp:env:01",
+    "topic": "environment",
+    "band": "4.5",
+    "title": "Rainwater Tanks for Community Gardens",
+    "wordCount": 122,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "In a dry coastal town in Australia, neighbors have installed large rainwater tanks beside three community vegetable gardens."
+      },
+      {
+        "id": "s2",
+        "text": "During heavy winter storms, gutters on the nearby hall roof guide clean water directly into the sealed plastic containers."
+      },
+      {
+        "id": "s3",
+        "text": "Each tank holds enough water to keep herbs, tomatoes, and beans alive through two months without rainfall."
+      },
+      {
+        "id": "s4",
+        "text": "Garden volunteers used to spend hours carrying buckets from a public tap located three streets away."
+      },
+      {
+        "id": "s5",
+        "text": "Now they simply attach a short hose to the tank valve, saving both physical effort and municipal water bills."
+      },
+      {
+        "id": "s6",
+        "text": "City officials plan to offer half-price tanks to twelve more neighborhoods next spring."
+      },
+      {
+        "id": "s7",
+        "text": "Teachers from the nearby primary school also bring classes over each month to observe how rainwater helps the vegetables flourish."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:env:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Before installing the tanks, volunteers had to collect water from a distant tap.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "carrying buckets from a public tap located three streets away",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "three streets away",
+            "questionPhrase": "distant"
+          }
+        ],
+        "explanationVi": "TRUE: trước đây tình nguyện viên phải xách xô từ vòi nước công cộng cách đó ba con phố."
+      },
+      {
+        "id": "rp:env:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "The community gardens sell all of their harvested vegetables at a Sunday market.",
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "keep herbs, tomatoes, and beans alive",
+        "explanationVi": "NOT GIVEN: bài nhắc tới trồng rau thơm, cà chua, đậu nhưng không hề nói về việc bán ở chợ Chủ nhật."
+      },
+      {
+        "id": "rp:env:01:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Using rainwater has helped volunteers lower their",
+        "sentenceAfter": "and save energy.",
+        "expectedPosHint": "noun phrase (chỉ hóa đơn/chi phí)",
+        "acceptedAnswers": [
+          "water bills",
+          "municipal water"
+        ],
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "saving both physical effort and municipal water bills",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "physical effort",
+            "questionPhrase": "energy"
+          }
+        ],
+        "explanationVi": "Đáp án lấy trực tiếp từ s5: 'water bills' (vừa ≤ 2 từ vừa đúng ngữ pháp sau 'their')."
+      },
+      {
+        "id": "rp:env:01:q4",
+        "type": "mcq_detail",
+        "prompt": "How will the city support twelve more neighborhoods next spring?",
+        "options": [
+          "By selling rainwater tanks at a fifty percent discount",
+          "By building three new community halls with bigger roofs",
+          "By delivering plastic buckets directly to volunteer homes",
+          "By charging higher water bills to town residents"
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 1,
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "offer half-price tanks",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "half-price",
+            "questionPhrase": "fifty percent discount"
+          }
+        ],
+        "explanationVi": "'half-price' = giảm giá 50% ('fifty percent discount')."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "gutter",
+        "meaningVi": "máng xối"
+      },
+      {
+        "word": "sealed",
+        "meaningVi": "được đậy kín"
+      },
+      {
+        "word": "valve",
+        "meaningVi": "van nước"
+      },
+      {
+        "word": "municipal",
+        "meaningVi": "thuộc đô thị / thành phố"
+      }
+    ]
+  },
+  {
+    "id": "rp:env:02",
+    "topic": "environment",
+    "band": "5.5",
+    "title": "The Hidden Footprint of Fast Fashion",
+    "wordCount": 132,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Over the past twenty years, garment manufacturers have doubled clothing output while cutting average retail prices through synthetic fabrics and rapid production cycles."
+      },
+      {
+        "id": "s2",
+        "text": "Yet the environmental expense rarely appears on a price tag."
+      },
+      {
+        "id": "s3",
+        "text": "Polyester fibers, derived largely from petroleum, release microscopic plastic threads every time a jacket or shirt is washed in a domestic machine."
+      },
+      {
+        "id": "s4",
+        "text": "These tiny fragments easily pass through conventional water filters and accumulate inside rivers and coastal shellfish."
+      },
+      {
+        "id": "s5",
+        "text": "Meanwhile, cotton production consumes vast quantities of freshwater, particularly in semi-arid regions where irrigation already strains local lakes."
+      },
+      {
+        "id": "s6",
+        "text": "Repair cafés and rental platforms are slowly gaining popularity among younger shoppers who wish to extend a garment's lifespan."
+      },
+      {
+        "id": "s7",
+        "text": "Still, analysts stress that voluntary recycling bins cannot offset the waste generated when consumers discard low-cost clothes after only a handful of wears."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:env:02:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "Standard home water filters successfully trap all microscopic plastic threads from synthetic clothes.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "easily pass through conventional water filters",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "conventional",
+            "questionPhrase": "standard"
+          }
+        ],
+        "explanationVi": "FALSE: bài khẳng định các sợi vi nhựa dễ dàng đi qua ('easily pass through') bộ lọc thông thường chứ KHÔNG bị giữ lại toàn bộ."
+      },
+      {
+        "id": "rp:env:02:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Analysts believe recycling bins alone are insufficient to solve fast fashion waste.",
+        "evidenceSentenceIds": [
+          "s7"
+        ],
+        "evidenceQuote": "voluntary recycling bins cannot offset the waste",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "cannot offset",
+            "questionPhrase": "are insufficient to solve"
+          }
+        ],
+        "explanationVi": "TRUE: 'cannot offset' = không thể bù đắp / không đủ giải quyết lượng rác thải quần áo giá rẻ."
+      },
+      {
+        "id": "rp:env:02:q3",
+        "type": "gap_fill",
+        "maxWords": 1,
+        "prompt": "Complete the sentence using ONE WORD from the passage.",
+        "sentenceBefore": "Most polyester fibers are originally made from",
+        "sentenceAfter": "before being turned into clothes.",
+        "expectedPosHint": "noun (nguyên liệu)",
+        "acceptedAnswers": [
+          "petroleum"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "derived largely from petroleum",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "derived largely from",
+            "questionPhrase": "originally made from"
+          }
+        ],
+        "explanationVi": "Động từ 'derived from' = được chiết xuất/làm từ. Đáp án 1 từ là 'petroleum' (dầu mỏ)."
+      },
+      {
+        "id": "rp:env:02:q4",
+        "type": "heading_match",
+        "prompt": "Select the heading that best captures the entire passage.",
+        "options": [
+          "Environmental costs hidden behind cheap, rapid clothing trends",
+          "Step-by-step advice for washing polyester jackets safely",
+          "Why cotton farms outperform synthetic factories worldwide",
+          "The rapid financial collapse of youth clothing rental apps"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s2",
+          "s3",
+          "s5",
+          "s7"
+        ],
+        "evidenceQuote": "environmental expense rarely appears on a price tag",
+        "explanationVi": "Cả đoạn nêu tác động môi trường ẩn sau thời trang nhanh (vi nhựa, nước tưới bông, giới hạn tái chế). Bẫy chỉ bám vào chi tiết giặt áo polyester."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "derived from",
+        "paraphraseInQuestion": "made from",
+        "meaningVi": "có nguồn gốc từ"
+      },
+      {
+        "word": "accumulate",
+        "meaningVi": "tích tụ dần"
+      },
+      {
+        "word": "semi-arid",
+        "meaningVi": "bán khô hạn"
+      },
+      {
+        "word": "offset",
+        "meaningVi": "bù đắp, trung hòa"
+      }
+    ]
+  },
+  {
+    "id": "rp:env:03",
+    "topic": "environment",
+    "band": "6.0",
+    "title": "Rewilding Peatlands to Trap Carbon",
+    "wordCount": 124,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Although tropical rainforests attract most public attention, waterlogged peatlands store roughly twice as much soil carbon globally despite covering only three percent of Earth's land surface."
+      },
+      {
+        "id": "s2",
+        "text": "For centuries, farmers and forestry agencies drained vast stretches of bog to create grazing pastures or extract fuel blocks."
+      },
+      {
+        "id": "s3",
+        "text": "Once exposed to oxygen, however, dried peat decomposes steadily, reversing its ecological role from a silent carbon sink into a persistent emitter of greenhouse gases."
+      },
+      {
+        "id": "s4",
+        "text": "Restoration teams now block historic drainage ditches with simple timber dams so water tables rise back to the surface."
+      },
+      {
+        "id": "s5",
+        "text": "Saturated moss recovers surprisingly quickly, suppressing microbial decay within a few wet seasons."
+      },
+      {
+        "id": "s6",
+        "text": "Nevertheless, ecological economists caution that landowners hesitate to flood productive farmland unless long-term carbon-credit schemes reliably compensate them for lost agricultural income."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:env:03:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "Peatlands occupy a larger share of Earth's land area than tropical rainforests.",
+        "evidenceSentenceIds": [
+          "s1"
+        ],
+        "evidenceQuote": "covering only three percent of Earth's land surface",
+        "explanationVi": "FALSE: đất than bùn chỉ chiếm 3% bề mặt đất liền ('only three percent') dù trữ lượng carbon đất cao gấp đôi rừng nhiệt đới."
+      },
+      {
+        "id": "rp:env:03:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "Timber dams built by restoration teams must be replaced every five years.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "block historic drainage ditches with simple timber dams",
+        "explanationVi": "NOT GIVEN: bài đề cập đập gỗ chặn rãnh thoát nước, nhưng không nói tới tuổi thọ hay chu kỳ thay thế 5 năm."
+      },
+      {
+        "id": "rp:env:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the summary using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "When dried peat reacts with oxygen, it changes from a carbon sink into a",
+        "sentenceAfter": "of greenhouse gases.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "persistent emitter",
+          "emitter"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "into a persistent emitter of greenhouse gases",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "reversing its ecological role from",
+            "questionPhrase": "changes from"
+          }
+        ],
+        "explanationVi": "Cụm nguyên mẫu sau 'into a' là 'persistent emitter' (nguồn phát thải dai dẳng)."
+      },
+      {
+        "id": "rp:env:03:q4",
+        "type": "mcq_detail",
+        "prompt": "What obstacle makes farmers reluctant to support peatland restoration?",
+        "options": [
+          "Potential loss of farm earnings without dependable financial compensation",
+          "The fear that saturated moss will stop water tables from rising",
+          "Strict laws banning the use of timber dams on private land",
+          "Rapid spread of greenhouse gases from healthy wet peat"
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 1,
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "unless long-term carbon-credit schemes reliably compensate them for lost agricultural income",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "hesitate to flood productive farmland",
+            "questionPhrase": "reluctant to support peatland restoration"
+          }
+        ],
+        "explanationVi": "Câu s6 chỉ rõ rào cản kinh tế: chủ đất e ngại mất thu nhập nông nghiệp nếu thiếu cơ chế tín chỉ carbon bồi thường lâu dài."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "waterlogged",
+        "meaningVi": "ngập úng nước"
+      },
+      {
+        "word": "decompose",
+        "meaningVi": "phân hủy"
+      },
+      {
+        "word": "carbon sink",
+        "meaningVi": "bể hấp thụ carbon"
+      },
+      {
+        "word": "compensate",
+        "meaningVi": "đền bù, bồi thường"
+      }
+    ]
+  },
+  {
+    "id": "rp:wrk:01",
+    "topic": "work",
+    "band": "4.5",
+    "title": "Four-Day Trial at a Design Studio",
+    "wordCount": 124,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Last autumn, a small graphic design studio in Bristol tested a four-day working week for three months."
+      },
+      {
+        "id": "s2",
+        "text": "Staff members received their normal monthly salaries while taking every Friday off to rest or run personal errands."
+      },
+      {
+        "id": "s3",
+        "text": "To keep client deadlines on schedule, the team shortened long morning meetings from one hour to twenty minutes."
+      },
+      {
+        "id": "s4",
+        "text": "At the end of the trial, managers counted slightly more completed projects than during the same season a year earlier."
+      },
+      {
+        "id": "s5",
+        "text": "Employees also reported feeling less stressed when arriving on Monday morning."
+      },
+      {
+        "id": "s6",
+        "text": "Only one urgent client request required a designer to answer emails for half an hour on a Friday afternoon."
+      },
+      {
+        "id": "s7",
+        "text": "Based on those encouraging numbers, the studio decided to extend the four-day schedule through the winter while reviewing workloads every quarter."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:wrk:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "time_or_scope_shift",
+        "prompt": "Workers had their monthly pay reduced by twenty percent during the three-month trial.",
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "received their normal monthly salaries",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "normal monthly salaries",
+            "questionPhrase": "pay reduced"
+          }
+        ],
+        "explanationVi": "FALSE: bài ghi rõ nhân viên vẫn nhận nguyên lương tháng bình thường ('normal monthly salaries')."
+      },
+      {
+        "id": "rp:wrk:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "The studio finished a higher number of projects than in the previous autumn.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "slightly more completed projects than during the same season a year earlier",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "same season a year earlier",
+            "questionPhrase": "previous autumn"
+          }
+        ],
+        "explanationVi": "TRUE: 'slightly more completed projects' khớp với 'a higher number of projects'."
+      },
+      {
+        "id": "rp:wrk:01:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "To finish work on time, the studio cut its",
+        "sentenceAfter": "down to twenty minutes.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "morning meetings",
+          "meetings"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "shortened long morning meetings from one hour to twenty minutes",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "keep client deadlines on schedule",
+            "questionPhrase": "finish work on time"
+          }
+        ],
+        "explanationVi": "Từ nguyên mẫu trong s3 là 'morning meetings' (hoặc 'meetings')."
+      },
+      {
+        "id": "rp:wrk:01:q4",
+        "type": "heading_match",
+        "prompt": "Choose the best heading for the passage.",
+        "options": [
+          "Positive results from a shorter working week experiment",
+          "Why graphic designers refuse to answer Friday emails",
+          "How Bristol studios cut monthly employee salaries",
+          "The best software tools for scheduling client meetings"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s1",
+          "s4",
+          "s5"
+        ],
+        "evidenceQuote": "feeling less stressed",
+        "explanationVi": "Cả đoạn nói về kết quả tích cực của thử nghiệm làm việc 4 ngày/tuần. Phương án bẫy chỉ xoáy vào chi tiết nhỏ ở câu cuối."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "personal errands",
+        "meaningVi": "việc vặt cá nhân"
+      },
+      {
+        "word": "on schedule",
+        "paraphraseInQuestion": "on time",
+        "meaningVi": "đúng tiến độ"
+      },
+      {
+        "word": "urgent",
+        "meaningVi": "khẩn cấp"
+      },
+      {
+        "word": "slightly",
+        "meaningVi": "hơi, một chút"
+      }
+    ]
+  },
+  {
+    "id": "rp:wrk:02",
+    "topic": "work",
+    "band": "5.5",
+    "title": "Mentoring Gaps in Hybrid Offices",
+    "wordCount": 115,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Hybrid work schedules, combining two or three office days with remote working, have become standard across many corporate sectors."
+      },
+      {
+        "id": "s2",
+        "text": "Survey data consistently shows that experienced professionals value the uninterrupted focus gained from working quietly at home."
+      },
+      {
+        "id": "s3",
+        "text": "For recent graduates, however, the picture is considerably more complex."
+      },
+      {
+        "id": "s4",
+        "text": "In traditional offices, newcomers absorbed unwritten habits simply by overhearing phone calls, watching colleagues negotiate, and asking quick desk-side questions."
+      },
+      {
+        "id": "s5",
+        "text": "When teams disperse onto separate screens, those spontaneous learning moments largely vanish unless managers intentionally schedule them."
+      },
+      {
+        "id": "s6",
+        "text": "Firms that paired junior hires with dedicated mentors and synchronized in-office days saw faster onboarding and lower first-year turnover."
+      },
+      {
+        "id": "s7",
+        "text": "Without deliberate coordination, hybrid flexibility risks trading long-term talent development for short-term convenience."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:wrk:02:q1",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "NO",
+        "trapType": "time_or_scope_shift",
+        "prompt": "According to the passage, hybrid work offers identical learning benefits to experienced staff and recent graduates.",
+        "evidenceSentenceIds": [
+          "s2",
+          "s3"
+        ],
+        "evidenceQuote": "For recent graduates, however, the picture is considerably more complex",
+        "explanationVi": "NO: nhân viên giàu kinh nghiệm hưởng lợi từ sự tập trung, trong khi sinh viên mới ra trường gặp khó khăn hơn nhiều."
+      },
+      {
+        "id": "rp:wrk:02:q2",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "Companies with synchronized office days pay higher starting salaries than fully remote firms.",
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "faster onboarding and lower first-year turnover",
+        "explanationVi": "NOT GIVEN: bài chỉ nói nhân viên mới hòa nhập nhanh hơn và ít nghỉ việc hơn, không nhắc tới mức lương khởi điểm."
+      },
+      {
+        "id": "rp:wrk:02:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the summary using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Assigning new employees to",
+        "sentenceAfter": "helped businesses reduce staff departures in year one.",
+        "expectedPosHint": "noun phrase (chỉ người)",
+        "acceptedAnswers": [
+          "dedicated mentors",
+          "mentors"
+        ],
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "paired junior hires with dedicated mentors",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "first-year turnover",
+            "questionPhrase": "staff departures in year one"
+          }
+        ],
+        "explanationVi": "'paired with' = 'assigning to'; 'first-year turnover' = tỷ lệ nghỉ việc năm đầu. Đáp án nguyên mẫu là 'dedicated mentors'."
+      },
+      {
+        "id": "rp:wrk:02:q4",
+        "type": "mcq_detail",
+        "prompt": "What does the writer warn could happen if companies ignore coordination in hybrid offices?",
+        "options": [
+          "Short-term comfort may harm the future growth of younger staff.",
+          "Senior staff will lose all uninterrupted focus time at home.",
+          "Corporate sectors will completely abandon remote working within a year.",
+          "Managers will forbid colleagues from speaking on the phone."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 1,
+        "evidenceSentenceIds": [
+          "s7"
+        ],
+        "evidenceQuote": "trading long-term talent development for short-term convenience",
+        "explanationVi": "Câu s7 cảnh báo sự tiện lợi ngắn hạn có thể đánh đổi sự phát triển nhân tài dài hạn."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "uninterrupted",
+        "meaningVi": "không bị gián đoạn"
+      },
+      {
+        "word": "spontaneous",
+        "meaningVi": "tự nhiên, tự phát"
+      },
+      {
+        "word": "onboarding",
+        "meaningVi": "hòa nhập nhân sự mới"
+      },
+      {
+        "word": "turnover",
+        "paraphraseInQuestion": "staff departures",
+        "meaningVi": "tỷ lệ nhân viên nghỉ việc"
+      }
+    ]
+  },
+  {
+    "id": "rp:wrk:03",
+    "topic": "work",
+    "band": "6.0",
+    "title": "Why Automation Shifts Skills Rather Than Erasing Jobs",
+    "wordCount": 121,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Public commentary frequently frames workplace automation as an imminent wave that will simply abolish entire occupations overnight."
+      },
+      {
+        "id": "s2",
+        "text": "Economic historians, however, point out that most technologies automate specific routine tasks rather than whole professions."
+      },
+      {
+        "id": "s3",
+        "text": "When automated teller machines spread rapidly across banks during the 1980s, experts initially predicted the disappearance of human bank clerks."
+      },
+      {
+        "id": "s4",
+        "text": "In practice, lower branch operating costs allowed banks to open far more neighborhood locations, where staff shifted toward advisory and relationship-building duties."
+      },
+      {
+        "id": "s5",
+        "text": "A similar reallocation is emerging today: software handles standardized data entry, leaving workers responsible for nuanced judgment, ethical oversight, and client negotiation."
+      },
+      {
+        "id": "s6",
+        "text": "The central policy challenge is therefore less about preventing job loss altogether than equipping mid-career employees with timely retraining opportunities before routine roles contract."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:wrk:03:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "false_vs_not_given",
+        "prompt": "The arrival of cash machines caused the total number of bank branches to decline sharply in the 1980s.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "allowed banks to open far more neighborhood locations",
+        "explanationVi": "FALSE: bài khẳng định chi phí vận hành giảm đã giúp ngân hàng mở THÊM nhiều chi nhánh địa phương chứ không giảm mạnh."
+      },
+      {
+        "id": "rp:wrk:03:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Historians suggest technology typically replaces individual tasks instead of complete careers.",
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "automate specific routine tasks rather than whole professions",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "whole professions",
+            "questionPhrase": "complete careers"
+          }
+        ],
+        "explanationVi": "TRUE: đồng nghĩa sát giữa 'specific routine tasks' và 'individual tasks', 'whole professions' và 'complete careers'."
+      },
+      {
+        "id": "rp:wrk:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Governments should focus on providing mid-career staff with",
+        "sentenceAfter": "before routine jobs shrink.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "retraining opportunities",
+          "timely retraining"
+        ],
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "timely retraining opportunities before routine roles contract",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "routine roles contract",
+            "questionPhrase": "routine jobs shrink"
+          }
+        ],
+        "explanationVi": "Cụm từ vựng nguyên mẫu trong s6: 'retraining opportunities' (hoặc 'timely retraining')."
+      },
+      {
+        "id": "rp:wrk:03:q4",
+        "type": "heading_match",
+        "prompt": "Choose the most accurate heading for the passage.",
+        "options": [
+          "How technological change reshapes human roles rather than ending them",
+          "The exact number of bank clerks fired after 1980",
+          "Why software should never be used for standardized data entry",
+          "A proposal to slow down workplace automation immediately"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s2",
+          "s5",
+          "s6"
+        ],
+        "evidenceQuote": "A similar reallocation is emerging today",
+        "explanationVi": "Trọng tâm bài là sự tái phân bổ kỹ năng và vai trò khi có tự động hóa (bằng chứng lịch sử ATM và hiện tại)."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "imminent",
+        "meaningVi": "sắp xảy ra, cận kề"
+      },
+      {
+        "word": "reallocation",
+        "meaningVi": "sự tái phân bổ"
+      },
+      {
+        "word": "nuanced judgment",
+        "meaningVi": "phán đoán tinh tế"
+      },
+      {
+        "word": "contract",
+        "paraphraseInQuestion": "shrink",
+        "meaningVi": "thu hẹp lại"
+      }
+    ]
+  },
+  {
+    "id": "rp:hlt:01",
+    "topic": "health",
+    "band": "4.5",
+    "title": "Walking Meetings at a City Hospital",
+    "wordCount": 113,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Doctors and administrators at a busy hospital in Dublin recently replaced some indoor desk meetings with short outdoor walks."
+      },
+      {
+        "id": "s2",
+        "text": "Teams of two or three colleagues walk along a quiet park path next to the building for twenty minutes while discussing weekly schedules."
+      },
+      {
+        "id": "s3",
+        "text": "Managers noticed that staff stayed more alert during afternoon shifts after spending a little time in daylight."
+      },
+      {
+        "id": "s4",
+        "text": "One nurse said that walking side by side made it easier to share honest suggestions than sitting across a formal conference table."
+      },
+      {
+        "id": "s5",
+        "text": "Of course, conversations involving private patient files still take place behind closed doors inside the hospital."
+      },
+      {
+        "id": "s6",
+        "text": "When it rains heavily, the group simply returns to a bright lounge on the fourth floor."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:hlt:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "Staff discuss confidential patient records outdoors while walking through the park.",
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "conversations involving private patient files still take place behind closed doors inside the hospital",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "private patient files",
+            "questionPhrase": "confidential patient records"
+          }
+        ],
+        "explanationVi": "FALSE: hồ sơ bệnh nhân riêng tư vẫn bắt buộc thảo luận sau cửa đóng kín trong bệnh viện."
+      },
+      {
+        "id": "rp:hlt:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "The Dublin hospital plans to close its fourth-floor lounge next year.",
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "returns to a bright lounge on the fourth floor",
+        "explanationVi": "NOT GIVEN: bài chỉ nói trời mưa thì lên phòng chờ tầng 4, không hề đề cập kế hoạch đóng cửa phòng này."
+      },
+      {
+        "id": "rp:hlt:01:q3",
+        "type": "gap_fill",
+        "maxWords": 1,
+        "prompt": "Complete the sentence using ONE WORD from the passage.",
+        "sentenceBefore": "Short outdoor walks helped employees feel more",
+        "sentenceAfter": "during their afternoon work.",
+        "expectedPosHint": "adjective (tính từ)",
+        "acceptedAnswers": [
+          "alert"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "stayed more alert during afternoon shifts",
+        "explanationVi": "Tính từ nguyên mẫu sau 'more' trong s3 là 'alert' (tỉnh táo)."
+      },
+      {
+        "id": "rp:hlt:01:q4",
+        "type": "mcq_detail",
+        "prompt": "Why did one nurse appreciate walking side by side during meetings?",
+        "options": [
+          "It encouraged more open feedback than a formal table.",
+          "It allowed staff to avoid discussing weekly schedules.",
+          "It kept conversations completely secret from other doctors.",
+          "It made rainy days much warmer for hospital visitors."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 2,
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "easier to share honest suggestions",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "honest suggestions",
+            "questionPhrase": "open feedback"
+          }
+        ],
+        "explanationVi": "Đi cạnh nhau tạo cảm giác thoải mái, dễ góp ý thẳng thắn hơn ngồi đối diện bàn họp trang trọng."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "shift",
+        "meaningVi": "ca làm việc"
+      },
+      {
+        "word": "alert",
+        "meaningVi": "tỉnh táo"
+      },
+      {
+        "word": "honest suggestions",
+        "paraphraseInQuestion": "open feedback",
+        "meaningVi": "góp ý thẳng thắn"
+      },
+      {
+        "word": "behind closed doors",
+        "meaningVi": "trong phòng kín, riêng tư"
+      }
+    ]
+  },
+  {
+    "id": "rp:hlt:02",
+    "topic": "health",
+    "band": "5.5",
+    "title": "Blue Light Myths and Evening Sleep",
+    "wordCount": 131,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "For nearly a decade, popular health articles have blamed phone screen light alone for rising insomnia among young adults."
+      },
+      {
+        "id": "s2",
+        "text": "Blue wavelengths certainly suppress melatonin, the hormone that signals the brain to prepare for rest, when devices are held close to the eyes at midnight."
+      },
+      {
+        "id": "s3",
+        "text": "However, recent sleep-laboratory experiments indicate that screen brightness accounts for only part of the disruption."
+      },
+      {
+        "id": "s4",
+        "text": "Equally influential is the psychological stimulation caused by fast-moving videos, heated comment threads, and late-night work emails."
+      },
+      {
+        "id": "s5",
+        "text": "Volunteers who read a calm, low-brightness e-book fell asleep only nine minutes later than those reading a printed novel."
+      },
+      {
+        "id": "s6",
+        "text": "In contrast, participants who browsed competitive games or breaking news stayed awake for nearly forty minutes longer."
+      },
+      {
+        "id": "s7",
+        "text": "Sleep clinicians therefore advise focusing not just on blue-light filters, but on the emotional intensity of evening screen habits."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:hlt:02:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "Recent experiments conclude that screen light is the sole cause of evening sleep disruption.",
+        "evidenceSentenceIds": [
+          "s3",
+          "s4"
+        ],
+        "evidenceQuote": "accounts for only part of the disruption",
+        "explanationVi": "FALSE (bẫy 'the sole cause'): thí nghiệm cho thấy ánh sáng màn hình chỉ chiếm một phần; sự kích thích tâm lý từ nội dung mới là yếu tố ngang bằng."
+      },
+      {
+        "id": "rp:hlt:02:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Reading calm digital text delayed sleep far less than viewing exciting online content.",
+        "evidenceSentenceIds": [
+          "s5",
+          "s6"
+        ],
+        "evidenceQuote": "only nine minutes later",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "competitive games or breaking news",
+            "questionPhrase": "exciting online content"
+          }
+        ],
+        "explanationVi": "TRUE: e-book nhẹ nhàng chỉ làm ngủ trễ 9 phút so với sách giấy, trong khi game/tin nóng kéo dài gần 40 phút."
+      },
+      {
+        "id": "rp:hlt:02:q3",
+        "type": "gap_fill",
+        "maxWords": 1,
+        "prompt": "Complete the sentence using ONE WORD from the passage.",
+        "sentenceBefore": "Blue screen wavelengths can reduce levels of",
+        "sentenceAfter": ", a hormone linked to sleep.",
+        "expectedPosHint": "noun (tên hormone)",
+        "acceptedAnswers": [
+          "melatonin"
+        ],
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "Blue wavelengths certainly suppress melatonin",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "suppress",
+            "questionPhrase": "reduce levels of"
+          }
+        ],
+        "explanationVi": "Động từ 'suppress' = làm ức chế/giảm. Tên hormone nguyên mẫu là 'melatonin'."
+      },
+      {
+        "id": "rp:hlt:02:q4",
+        "type": "heading_match",
+        "prompt": "Which heading best summarizes the passage?",
+        "options": [
+          "Why online content matters as much as screen light for sleep",
+          "The exact chemical formula of sleep-inducing melatonin",
+          "Reasons young adults should permanently stop reading e-books",
+          "How printed novels eliminate every form of chronic insomnia"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s4",
+          "s7"
+        ],
+        "evidenceQuote": "emotional intensity of evening screen habits",
+        "explanationVi": "Ý chính phá bỏ ngộ nhận chỉ có ánh sáng xanh gây mất ngủ, nhấn mạnh vai trò của cường độ cảm xúc từ nội dung xem ban đêm."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "suppress",
+        "meaningVi": "ức chế, làm giảm"
+      },
+      {
+        "word": "disruption",
+        "meaningVi": "sự gián đoạn"
+      },
+      {
+        "word": "psychological stimulation",
+        "meaningVi": "kích thích tâm lý"
+      },
+      {
+        "word": "emotional intensity",
+        "meaningVi": "cường độ cảm xúc"
+      }
+    ]
+  },
+  {
+    "id": "rp:hlt:03",
+    "topic": "health",
+    "band": "6.0",
+    "title": "Why Preventive Check-ups Miss Low-Income Patients",
+    "wordCount": 111,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Public health campaigns regularly urge adults to attend free annual screenings for blood pressure, diabetes, and early-stage cancers."
+      },
+      {
+        "id": "s2",
+        "text": "In practice, however, uptake remains markedly lower among hourly workers even when clinical examinations cost nothing directly."
+      },
+      {
+        "id": "s3",
+        "text": "Researchers interviewing factory and delivery staff discovered that hidden indirect barriers—unpaid leave, inconvenient weekday opening hours, and multi-bus journeys—frequently outweigh awareness deficits."
+      },
+      {
+        "id": "s4",
+        "text": "Simply distributing more printed leaflets rarely resolves these practical constraints."
+      },
+      {
+        "id": "s5",
+        "text": "By contrast, pilot clinics stationed inside busy community hubs with evening appointments and rapid drop-in testing doubled participation among previously unscreened residents."
+      },
+      {
+        "id": "s6",
+        "text": "Achieving equitable prevention therefore requires redesigning how services are delivered, rather than assuming low attendance stems solely from personal neglect."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:hlt:03:q1",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "NO",
+        "trapType": "false_vs_not_given",
+        "prompt": "The writer believes handing out more health brochures is an effective way to raise screening rates among hourly workers.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "Simply distributing more printed leaflets rarely resolves these practical constraints",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "printed leaflets",
+            "questionPhrase": "health brochures"
+          }
+        ],
+        "explanationVi": "NO: tác giả nói phát thêm tờ rơi hiếm khi giải quyết được các rào cản thực tế ('rarely resolves')."
+      },
+      {
+        "id": "rp:hlt:03:q2",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "Evening pilot clinics were funded entirely by private delivery companies.",
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "pilot clinics stationed inside busy community hubs",
+        "explanationVi": "NOT GIVEN: bài chỉ nói phòng khám thí điểm đặt ở trung tâm cộng đồng mở buổi tối, không nói nguồn tài trợ đến từ đâu."
+      },
+      {
+        "id": "rp:hlt:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the summary using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Low-wage workers often skip free screenings because taking time off means",
+        "sentenceAfter": "or long travel.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "unpaid leave"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "unpaid leave, inconvenient weekday opening hours",
+        "explanationVi": "Rào cản gián tiếp đầu tiên được liệt kê trong s3 là 'unpaid leave' (nghỉ không lương)."
+      },
+      {
+        "id": "rp:hlt:03:q4",
+        "type": "mcq_detail",
+        "prompt": "What is the writer's main conclusion about improving preventive healthcare access?",
+        "options": [
+          "Clinics must change service delivery to remove practical hurdles.",
+          "Free annual screenings should be restricted to weekend mornings.",
+          "Low participation proves most workers ignore medical risks.",
+          "Patients should cover indirect costs through higher insurance."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 2,
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "redesigning how services are delivered, rather than assuming low attendance stems solely from personal neglect",
+        "explanationVi": "Câu s6 bác bỏ quan điểm đổ lỗi do thiếu ý thức cá nhân và kêu gọi thiết kế lại cách cung cấp dịch vụ y tế."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "uptake",
+        "meaningVi": "tỷ lệ tham gia / tiếp nhận"
+      },
+      {
+        "word": "awareness deficit",
+        "meaningVi": "sự thiếu hụt nhận thức"
+      },
+      {
+        "word": "equitable",
+        "meaningVi": "công bằng"
+      },
+      {
+        "word": "drop-in testing",
+        "meaningVi": "xét nghiệm không cần hẹn trước"
+      }
+    ]
+  },
+  {
+    "id": "rp:tec:01",
+    "topic": "technology",
+    "band": "5.0",
+    "title": "Smart Bins Inside a Public Park",
+    "wordCount": 126,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "A central park in Singapore has installed twenty solar-powered waste bins to keep busy walking paths cleaner."
+      },
+      {
+        "id": "s2",
+        "text": "Each bin contains a small metal press that flattens plastic cups and food boxes whenever the container becomes full."
+      },
+      {
+        "id": "s3",
+        "text": "Because rubbish takes up less space inside, the bins can hold five times more waste than ordinary street baskets."
+      },
+      {
+        "id": "s4",
+        "text": "Sensors also send a short message to cleaning staff when a bin is eighty percent full."
+      },
+      {
+        "id": "s5",
+        "text": "As a result, garbage trucks make far fewer trips through the park each week, cutting both fuel use and noise."
+      },
+      {
+        "id": "s6",
+        "text": "Visitors say the lids open automatically when a hand waves nearby, keeping the handles clean."
+      },
+      {
+        "id": "s7",
+        "text": "Several nearby shopping streets have already asked the park team to share maintenance data before ordering similar units next year."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:tec:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Cleaners receive an alert before the smart bins become completely full.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "send a short message to cleaning staff when a bin is eighty percent full",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "eighty percent full",
+            "questionPhrase": "before ... completely full"
+          }
+        ],
+        "explanationVi": "TRUE: cảm biến nhắn tin khi thùng đầy 80%, tức là trước khi tràn đầy 100%."
+      },
+      {
+        "id": "rp:tec:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "time_or_scope_shift",
+        "prompt": "The smart bins require heavy underground electricity cables to power their presses.",
+        "evidenceSentenceIds": [
+          "s1"
+        ],
+        "evidenceQuote": "solar-powered waste bins",
+        "explanationVi": "FALSE: các thùng rác chạy bằng năng lượng mặt trời ('solar-powered'), không cần dây điện ngầm."
+      },
+      {
+        "id": "rp:tec:01:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Fewer visits by",
+        "sentenceAfter": "have lowered park noise and fuel consumption.",
+        "expectedPosHint": "noun phrase (phương tiện)",
+        "acceptedAnswers": [
+          "garbage trucks"
+        ],
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "garbage trucks make far fewer trips",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "fuel use",
+            "questionPhrase": "fuel consumption"
+          }
+        ],
+        "explanationVi": "Chủ thể ít phải vào công viên hơn trong s5 là 'garbage trucks' (xe thu gom rác)."
+      },
+      {
+        "id": "rp:tec:01:q4",
+        "type": "mcq_detail",
+        "prompt": "How do the bins hold five times more rubbish than regular baskets?",
+        "options": [
+          "An internal press crushes waste to save space.",
+          "Cleaning staff visit the park five times every day.",
+          "The containers are buried deep beneath the footpath.",
+          "Plastic cups are rejected by the automatic lid sensor."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 1,
+        "evidenceSentenceIds": [
+          "s2",
+          "s3"
+        ],
+        "evidenceQuote": "flattens plastic cups and food boxes",
+        "explanationVi": "Bộ ép kim loại bên trong làm bẹp rác để tiết kiệm diện tích chứa."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "flatten",
+        "meaningVi": "làm bẹp, ép phẳng"
+      },
+      {
+        "word": "take up space",
+        "meaningVi": "chiếm diện tích"
+      },
+      {
+        "word": "sensor",
+        "meaningVi": "cảm biến"
+      },
+      {
+        "word": "automatically",
+        "meaningVi": "một cách tự động"
+      }
+    ]
+  },
+  {
+    "id": "rp:tec:02",
+    "topic": "technology",
+    "band": "5.5",
+    "title": "The Rise of Right-to-Repair Laws",
+    "wordCount": 132,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Until recently, many laptop and smartphone makers discouraged independent repair shops by gluing batteries shut and restricting spare-part manuals."
+      },
+      {
+        "id": "s2",
+        "text": "When a minor component failed, consumers were frequently quoted repair bills almost as high as buying a brand-new model."
+      },
+      {
+        "id": "s3",
+        "text": "Environmental groups warned that this design pattern accelerated electronic waste, sending millions of still-usable devices to landfills annually."
+      },
+      {
+        "id": "s4",
+        "text": "In response, regulators in Europe and several US states introduced right-to-repair laws requiring manufacturers to supply affordable replacement parts and clear diagrams for up to ten years."
+      },
+      {
+        "id": "s5",
+        "text": "Some technology firms argued that amateur repairs could compromise battery safety or weaken waterproofing seals."
+      },
+      {
+        "id": "s6",
+        "text": "Yet independent technicians counter that licensed repair guides actually raise safety standards while giving households more economical choices."
+      },
+      {
+        "id": "s7",
+        "text": "Early retail data suggests consumers keep repaired devices an average of two years longer than previously."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:tec:02:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "Under European right-to-repair rules, smartphone makers must reduce retail prices by ten percent.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "supply affordable replacement parts and clear diagrams for up to ten years",
+        "explanationVi": "NOT GIVEN: con số 10 trong bài là 'ten years' (thời hạn cung cấp linh kiện), không phải giảm 10% giá bán điện thoại."
+      },
+      {
+        "id": "rp:tec:02:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Critics feared that difficult repairs led people to throw away devices that still worked.",
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "sending millions of still-usable devices to landfills annually",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "still-usable",
+            "questionPhrase": "still worked"
+          },
+          {
+            "passagePhrase": "sending ... to landfills",
+            "questionPhrase": "throw away"
+          }
+        ],
+        "explanationVi": "TRUE: thiết bị vẫn dùng được ('still-usable') bị vứt ra bãi rác mỗi năm."
+      },
+      {
+        "id": "rp:tec:02:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Some manufacturers claimed home repairs might threaten",
+        "sentenceAfter": "or water resistance.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "battery safety"
+        ],
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "compromise battery safety or weaken waterproofing seals",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "compromise",
+            "questionPhrase": "threaten"
+          },
+          {
+            "passagePhrase": "waterproofing seals",
+            "questionPhrase": "water resistance"
+          }
+        ],
+        "explanationVi": "Từ nguyên mẫu trong s5 khớp trực tiếp là 'battery safety'."
+      },
+      {
+        "id": "rp:tec:02:q4",
+        "type": "heading_match",
+        "prompt": "Choose the heading that best fits the passage.",
+        "options": [
+          "Legislation aiming to make electronics easier and cheaper to fix",
+          "How to glue replacement batteries safely inside laptops",
+          "Why independent shops refuse to read official repair diagrams",
+          "The decline of smartphone sales across European capitals"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s4",
+          "s6",
+          "s7"
+        ],
+        "evidenceQuote": "right-to-repair laws",
+        "explanationVi": "Toàn bài bàn về bối cảnh, quy định, tranh luận và tác động ban đầu của luật quyền được sửa chữa."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "component",
+        "meaningVi": "linh kiện"
+      },
+      {
+        "word": "accelerated",
+        "meaningVi": "làm tăng tốc"
+      },
+      {
+        "word": "compromise",
+        "paraphraseInQuestion": "threaten",
+        "meaningVi": "làm suy yếu, gây nguy hại"
+      },
+      {
+        "word": "economical",
+        "meaningVi": "tiết kiệm chi phí"
+      }
+    ]
+  },
+  {
+    "id": "rp:tec:03",
+    "topic": "technology",
+    "band": "6.0",
+    "title": "Algorithmic Bias in Hiring Software",
+    "wordCount": 122,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Automated screening tools promise overburdened recruiters a swift way to filter thousands of online job applications within seconds."
+      },
+      {
+        "id": "s2",
+        "text": "Trained on historical hiring records, however, these algorithms frequently absorb the hidden preferences embedded in past human decisions."
+      },
+      {
+        "id": "s3",
+        "text": "If a technology firm historically promoted few women into senior engineering roles, an unmonitored model may quietly penalize resumes mentioning women's colleges or related leadership clubs."
+      },
+      {
+        "id": "s4",
+        "text": "Because proprietary software rarely discloses how individual scores are weighted, rejected applicants seldom know whether an error or bias influenced the outcome."
+      },
+      {
+        "id": "s5",
+        "text": "To mitigate such opacity, emerging regulations now mandate periodic independent audits alongside mandatory human review for final shortlisting."
+      },
+      {
+        "id": "s6",
+        "text": "Even advocates of AI recruitment concede that efficiency gains lose legitimacy if automation simply reproduces yesterday's inequalities at digital scale."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:tec:03:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "cause_effect_swap",
+        "prompt": "Hiring algorithms invent unfair preferences completely independently of previous human records.",
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "absorb the hidden preferences embedded in past human decisions",
+        "explanationVi": "FALSE: thuật toán KHÔNG tự nghĩ ra thiên kiến độc lập mà học lại ('absorb') những ưu tiên ẩn có sẵn trong dữ liệu tuyển dụng cũ của con người."
+      },
+      {
+        "id": "rp:tec:03:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "New rules are trying to make automated hiring more transparent through external checks.",
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "mandate periodic independent audits alongside mandatory human review",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "mitigate such opacity",
+            "questionPhrase": "make ... more transparent"
+          },
+          {
+            "passagePhrase": "independent audits",
+            "questionPhrase": "external checks"
+          }
+        ],
+        "explanationVi": "TRUE: 'mitigate opacity' = tăng minh bạch; 'independent audits' = kiểm toán/kiểm tra độc lập bên ngoài."
+      },
+      {
+        "id": "rp:tec:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Companies are now required to include",
+        "sentenceAfter": "before finalizing their candidate shortlist.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "human review"
+        ],
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "mandatory human review for final shortlisting",
+        "explanationVi": "Đáp án nguyên mẫu sau 'mandatory' trong s5 là 'human review'."
+      },
+      {
+        "id": "rp:tec:03:q4",
+        "type": "mcq_detail",
+        "prompt": "Why do rejected candidates struggle to challenge algorithmic screening decisions?",
+        "options": [
+          "Private software rarely reveals how scores are calculated.",
+          "Recruiters destroy all online resumes within seconds.",
+          "Independent auditors prevent applicants from contacting firms.",
+          "AI systems only read paper applications mailed by post."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 2,
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "rarely discloses how individual scores are weighted",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "proprietary",
+            "questionPhrase": "private"
+          },
+          {
+            "passagePhrase": "discloses",
+            "questionPhrase": "reveals"
+          }
+        ],
+        "explanationVi": "Phần mềm độc quyền ('proprietary software') hiếm khi tiết lộ trọng số chấm điểm nên ứng viên khó biết có sai sót hay thiên kiến không."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "embedded",
+        "meaningVi": "ăn sâu, tích hợp sẵn"
+      },
+      {
+        "word": "proprietary",
+        "paraphraseInQuestion": "private",
+        "meaningVi": "độc quyền thương mại"
+      },
+      {
+        "word": "opacity",
+        "meaningVi": "sự thiếu minh bạch"
+      },
+      {
+        "word": "legitimacy",
+        "meaningVi": "tính chính đáng, hợp lệ"
+      }
+    ]
+  },
+  {
+    "id": "rp:soc:01",
+    "topic": "society",
+    "band": "5.0",
+    "title": "Intergenerational Housing in a Small City",
+    "wordCount": 129,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "In a pilot program in Nantes, twenty university students have moved into spare bedrooms owned by retired residents living alone."
+      },
+      {
+        "id": "s2",
+        "text": "Instead of paying high commercial rent, the students contribute a modest monthly fee and help with light tasks such as carrying groceries or fixing a tablet."
+      },
+      {
+        "id": "s3",
+        "text": "Both generations report unexpected benefits beyond saving money."
+      },
+      {
+        "id": "s4",
+        "text": "Older hosts say the house feels livelier during quiet winter evenings, while students appreciate sharing home-cooked dinners instead of eating instant noodles alone."
+      },
+      {
+        "id": "s5",
+        "text": "A local charity matches each pair carefully based on daily routines, sleep schedules, and pet preferences."
+      },
+      {
+        "id": "s6",
+        "text": "Organizers hope to expand the scheme to sixty households before the next academic year begins."
+      },
+      {
+        "id": "s7",
+        "text": "A social worker checks in with every matched household every two months to resolve small disagreements early and gather honest feedback."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:soc:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "time_or_scope_shift",
+        "prompt": "Students living with retired hosts pay full commercial apartment rents every month.",
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "Instead of paying high commercial rent, the students contribute a modest monthly fee",
+        "explanationVi": "FALSE: sinh viên chỉ đóng một khoản phí nhỏ ('modest monthly fee') thay vì tiền thuê thị trường cao."
+      },
+      {
+        "id": "rp:soc:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "The retired hosts must cook dinner for their student guests every single night.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "appreciate sharing home-cooked dinners",
+        "explanationVi": "NOT GIVEN: bài nói hai bên thích chia sẻ bữa tối tự nấu, không hề có quy định bắt buộc nấu mỗi tối."
+      },
+      {
+        "id": "rp:soc:01:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Pairs are matched by a",
+        "sentenceAfter": "that checks their habits and schedules.",
+        "expectedPosHint": "noun phrase (tổ chức)",
+        "acceptedAnswers": [
+          "local charity"
+        ],
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "A local charity matches each pair carefully",
+        "explanationVi": "Chủ thể ghép đôi trong s5 là 'local charity' (tổ chức từ thiện địa phương)."
+      },
+      {
+        "id": "rp:soc:01:q4",
+        "type": "heading_match",
+        "prompt": "Choose the best title for the passage.",
+        "options": [
+          "Shared housing bringing students and seniors closer together",
+          "Why retired residents refuse to learn tablet computers",
+          "The sharp rise of instant noodle sales on campus",
+          "A guide to finding expensive apartments in Nantes"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s1",
+          "s3",
+          "s4"
+        ],
+        "evidenceQuote": "unexpected benefits beyond saving money",
+        "explanationVi": "Cả bài xoay quanh mô hình ở ghép liên thế hệ mang lại lợi ích cả tài chính lẫn tinh thần."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "modest fee",
+        "meaningVi": "mức phí vừa phải"
+      },
+      {
+        "word": "livelier",
+        "meaningVi": "sôi nổi, ấm áp hơn"
+      },
+      {
+        "word": "daily routines",
+        "meaningVi": "thói quen sinh hoạt hằng ngày"
+      },
+      {
+        "word": "scheme",
+        "meaningVi": "chương trình, mô hình"
+      }
+    ]
+  },
+  {
+    "id": "rp:soc:02",
+    "topic": "society",
+    "band": "5.5",
+    "title": "The Decline of Informal Third Places",
+    "wordCount": 132,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Sociologists use the term 'third places' to describe welcoming public spaces—such as neighborhood cafés, bowling clubs, and town libraries—that sit outside both home and work."
+      },
+      {
+        "id": "s2",
+        "text": "Unlike online forums, these physical gathering spots allow neighbors from different income brackets and age groups to interact casually without needing an appointment."
+      },
+      {
+        "id": "s3",
+        "text": "Over the past decade, however, steep commercial rents and suburban car dependency have forced many independent cafés and community halls to shut down."
+      },
+      {
+        "id": "s4",
+        "text": "Residents increasingly commute directly between private homes and offices, ordering meals and entertainment through delivery apps."
+      },
+      {
+        "id": "s5",
+        "text": "While digital messaging preserves ties with close friends, it rarely produces the weak social connections that help newcomers feel anchored in a district."
+      },
+      {
+        "id": "s6",
+        "text": "Urban planners now warn that reviving affordable third places is essential for reducing loneliness and strengthening local trust."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:soc:02:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "Sociologists classify private workplaces and living rooms as 'third places'.",
+        "evidenceSentenceIds": [
+          "s1"
+        ],
+        "evidenceQuote": "sit outside both home and work",
+        "explanationVi": "FALSE: 'third places' nằm NGOÀI cả nhà ở và nơi làm việc (ví dụ quán cà phê, thư viện)."
+      },
+      {
+        "id": "rp:soc:02:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Online messaging is better at maintaining existing friendships than building casual neighborhood ties.",
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "preserves ties with close friends, it rarely produces the weak social connections",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "preserves ties with close friends",
+            "questionPhrase": "maintaining existing friendships"
+          },
+          {
+            "passagePhrase": "weak social connections",
+            "questionPhrase": "casual neighborhood ties"
+          }
+        ],
+        "explanationVi": "TRUE: tin nhắn số giữ mối liên hệ với bạn thân nhưng hiếm khi tạo ra các kết nối xã giao trong khu phố."
+      },
+      {
+        "id": "rp:soc:02:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "High",
+        "sentenceAfter": "and car-dependent suburbs have caused many local cafés to close.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "commercial rents"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "steep commercial rents and suburban car dependency",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "steep",
+            "questionPhrase": "high"
+          }
+        ],
+        "explanationVi": "'steep' = cao chót vót ('high'). Đáp án nguyên mẫu gồm 2 từ là 'commercial rents'."
+      },
+      {
+        "id": "rp:soc:02:q4",
+        "type": "mcq_detail",
+        "prompt": "According to urban planners, why should affordable third places be revived?",
+        "options": [
+          "They help lower loneliness and build trust among neighbors.",
+          "They encourage residents to cancel all delivery app accounts.",
+          "They replace commercial office buildings in crowded centers.",
+          "They require visitors to book appointments before entering."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 3,
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "reducing loneliness and strengthening local trust",
+        "explanationVi": "Câu s6 nêu trực tiếp hai lý do: giảm cô đơn và củng cố niềm tin cộng đồng."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "income brackets",
+        "meaningVi": "nhóm/bậc thu nhập"
+      },
+      {
+        "word": "steep",
+        "paraphraseInQuestion": "high",
+        "meaningVi": "rất cao (giá cả/chi phí)"
+      },
+      {
+        "word": "anchored",
+        "meaningVi": "gắn bó, có cảm giác thuộc về"
+      },
+      {
+        "word": "reviving",
+        "meaningVi": "khôi phục, làm sống lại"
+      }
+    ]
+  },
+  {
+    "id": "rp:soc:03",
+    "topic": "society",
+    "band": "6.0",
+    "title": "Why Generational Stereotypes Mislead Managers",
+    "wordCount": 125,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Management workshops routinely sort employees into neat generational boxes, portraying younger cohorts as impatient digital natives and older workers as cautious traditionalists."
+      },
+      {
+        "id": "s2",
+        "text": "Yet large-scale behavioral surveys find far greater variation in work attitudes within a single age group than between different generations."
+      },
+      {
+        "id": "s3",
+        "text": "What observers mistake for fixed generational traits often reflects life stage or shifting economic constraints."
+      },
+      {
+        "id": "s4",
+        "text": "A twenty-five-year-old renting an expensive apartment naturally switches jobs faster than a fifty-year-old supporting teenage children near retirement."
+      },
+      {
+        "id": "s5",
+        "text": "Similarly, mid-career employees today adopt collaborative software rapidly whenever companies provide practical incentives and training."
+      },
+      {
+        "id": "s6",
+        "text": "Treating colleagues as interchangeable labels therefore risks overlooking individual motivations and deepening unnecessary workplace friction."
+      },
+      {
+        "id": "s7",
+        "text": "Organizations that replace broad stereotypes with regular one-to-one check-ins generally see stronger retention across every career stage and income bracket."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:soc:03:q1",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "YES",
+        "trapType": "paraphrase_true",
+        "prompt": "Does the writer believe differences inside the same age group are wider than gaps across generations?",
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "far greater variation in work attitudes within a single age group than between different generations",
+        "explanationVi": "YES: khảo sát cho thấy khác biệt TRONG cùng độ tuổi lớn hơn nhiều so với giữa các thế hệ."
+      },
+      {
+        "id": "rp:soc:03:q2",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "Companies that abolish management workshops automatically double their annual profits.",
+        "evidenceSentenceIds": [
+          "s1",
+          "s6"
+        ],
+        "evidenceQuote": "deepening unnecessary workplace friction",
+        "explanationVi": "NOT GIVEN: bài phê phán cách gán nhãn thế hệ trong workshop nhưng không nói bỏ workshop sẽ tăng gấp đôi lợi nhuận."
+      },
+      {
+        "id": "rp:soc:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Behavior often labeled as generational actually mirrors a person's",
+        "sentenceAfter": "or financial situation.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "life stage"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "reflects life stage or shifting economic constraints",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "mirrors",
+            "questionPhrase": "reflects"
+          },
+          {
+            "passagePhrase": "economic constraints",
+            "questionPhrase": "financial situation"
+          }
+        ],
+        "explanationVi": "Đáp án nguyên mẫu là 'life stage' (giai đoạn cuộc đời)."
+      },
+      {
+        "id": "rp:soc:03:q4",
+        "type": "heading_match",
+        "prompt": "Select the heading that best summarizes the passage.",
+        "options": [
+          "Looking beyond age labels to understand workplace behavior",
+          "Why twenty-five-year-olds refuse to sign long apartment leases",
+          "Proof that older employees cannot master collaborative software",
+          "The history of management workshops in corporate training"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s2",
+          "s3",
+          "s6"
+        ],
+        "evidenceQuote": "risks overlooking individual motivations",
+        "explanationVi": "Ý chính cảnh báo sự sai lệch của định kiến thế hệ và khuyến khích nhìn vào hoàn cảnh sống, động lực cá nhân."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "cohorts",
+        "meaningVi": "nhóm người cùng đặc điểm/lứa tuổi"
+      },
+      {
+        "word": "life stage",
+        "meaningVi": "giai đoạn cuộc đời"
+      },
+      {
+        "word": "interchangeable",
+        "meaningVi": "có thể thay thế / rập khuôn như nhau"
+      },
+      {
+        "word": "friction",
+        "meaningVi": "sự mâu thuẫn, va chạm"
+      }
+    ]
+  },
+  {
+    "id": "rp:cit:01",
+    "topic": "cities",
+    "band": "5.0",
+    "title": "Car-Free Sundays in the Old Quarter",
+    "wordCount": 123,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Every Sunday morning, the local council closes six narrow streets in the old quarter to private cars and motorbikes."
+      },
+      {
+        "id": "s2",
+        "text": "From seven o'clock until noon, families stroll freely past historic bakeries, street musicians, and flower stalls without breathing exhaust fumes."
+      },
+      {
+        "id": "s3",
+        "text": "At first, several café owners worried they would lose weekend customers who normally parked directly outside their doors."
+      },
+      {
+        "id": "s4",
+        "text": "Surprisingly, total sales rose by nearly twenty percent because pedestrians stayed longer and browsed neighboring shops."
+      },
+      {
+        "id": "s5",
+        "text": "Parents particularly welcome the policy since young children can cycle safely along the flat stone lanes."
+      },
+      {
+        "id": "s6",
+        "text": "City buses continue operating along the wide ring road just two minutes away on foot."
+      },
+      {
+        "id": "s7",
+        "text": "Street sweepers wash down the stone lanes promptly at noon before regular traffic resumes smoothly across the surrounding district."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:cit:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "false_vs_not_given",
+        "prompt": "Café owners lost roughly twenty percent of their sales after private vehicles were banned on Sundays.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "total sales rose by nearly twenty percent",
+        "explanationVi": "FALSE: chủ quán ban đầu LO sẽ mất khách, nhưng thực tế doanh thu TĂNG gần 20% ('rose by nearly twenty percent')."
+      },
+      {
+        "id": "rp:cit:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Public buses remain accessible a short walk from the closed streets.",
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "operating along the wide ring road just two minutes away on foot",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "two minutes away on foot",
+            "questionPhrase": "a short walk"
+          }
+        ],
+        "explanationVi": "TRUE: xe buýt vẫn hoạt động trên đường vành đai cách đó 2 phút đi bộ."
+      },
+      {
+        "id": "rp:cit:01:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Pedestrians can enjoy Sunday walks without inhaling",
+        "sentenceAfter": "from cars.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "exhaust fumes"
+        ],
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "without breathing exhaust fumes",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "breathing",
+            "questionPhrase": "inhaling"
+          }
+        ],
+        "explanationVi": "'breathing' = 'inhaling'. Đáp án nguyên mẫu là 'exhaust fumes' (khí thải xe cộ)."
+      },
+      {
+        "id": "rp:cit:01:q4",
+        "type": "heading_match",
+        "prompt": "Choose the best title for the passage.",
+        "options": [
+          "How car-free Sundays boosted both safety and local trade",
+          "The best flower stalls near historic city bakeries",
+          "Why public buses were permanently cancelled on weekends",
+          "Complaints from parents about flat stone cycling lanes"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s4",
+          "s5"
+        ],
+        "evidenceQuote": "sales rose by nearly twenty percent",
+        "explanationVi": "Tiêu đề đúng gom cả hai kết quả: an toàn hơn cho gia đình và tăng doanh thu cho cửa hàng địa phương."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "stroll",
+        "meaningVi": "tản bộ, đi dạo"
+      },
+      {
+        "word": "exhaust fumes",
+        "meaningVi": "khí thải động cơ"
+      },
+      {
+        "word": "pedestrian",
+        "meaningVi": "người đi bộ"
+      },
+      {
+        "word": "ring road",
+        "meaningVi": "đường vành đai"
+      }
+    ]
+  },
+  {
+    "id": "rp:cit:02",
+    "topic": "cities",
+    "band": "5.5",
+    "title": "Cool Pavements Fighting Urban Heat",
+    "wordCount": 116,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Dark asphalt roads absorb solar radiation throughout hot afternoons, turning crowded downtown districts into 'urban heat islands' that stay several degrees warmer than surrounding villages."
+      },
+      {
+        "id": "s2",
+        "text": "In response, municipal engineers in Phoenix and Athens have coated selected residential streets with reflective pale-gray paint."
+      },
+      {
+        "id": "s3",
+        "text": "Early thermal readings indicate that treated road surfaces drop by roughly six degrees Celsius under midday sunshine."
+      },
+      {
+        "id": "s4",
+        "text": "However, pedestrian researchers discovered an unexpected side effect during initial trials."
+      },
+      {
+        "id": "s5",
+        "text": "Because reflected light bounces upward rather than staying trapped in the pavement, walkers without sunglasses occasionally experienced stronger glare and slightly higher body warmth at street level."
+      },
+      {
+        "id": "s6",
+        "text": "Planners therefore emphasize that reflective coatings work best when paired with shaded street trees that absorb bounced light naturally."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:cit:02:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Reflective street coatings successfully lowered the temperature of the asphalt surface itself.",
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "treated road surfaces drop by roughly six degrees Celsius",
+        "explanationVi": "TRUE: mặt đường được phủ sơn phản quang mát hơn khoảng 6°C vào buổi trưa."
+      },
+      {
+        "id": "rp:cit:02:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "Athens spent twice as much money on cool pavement paint as Phoenix did.",
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "municipal engineers in Phoenix and Athens",
+        "explanationVi": "NOT GIVEN: bài nhắc tới cả Phoenix và Athens nhưng không hề so sánh ngân sách chi tiêu giữa hai thành phố."
+      },
+      {
+        "id": "rp:cit:02:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the summary using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Engineers recommend combining reflective roads with",
+        "sentenceAfter": "to protect pedestrians from glare.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "street trees",
+          "shaded trees"
+        ],
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "paired with shaded street trees",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "paired with",
+            "questionPhrase": "combining ... with"
+          }
+        ],
+        "explanationVi": "Đáp án nguyên mẫu tối đa 2 từ là 'street trees' (cây xanh dọc đường)."
+      },
+      {
+        "id": "rp:cit:02:q4",
+        "type": "mcq_detail",
+        "prompt": "What drawback appeared when pale-gray coatings were tested alone?",
+        "options": [
+          "Bounced sunlight increased glare for pedestrians.",
+          "Dark asphalt began absorbing twice as much rainfall.",
+          "Cars lost tire grip whenever streets stayed cool.",
+          "Surrounding villages became warmer than downtown areas."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 3,
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "stronger glare and slightly higher body warmth at street level",
+        "explanationVi": "Ánh sáng phản chiếu hắt ngược lên gây chói mắt ('stronger glare') và hơi nóng hơn cho người đi bộ."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "solar radiation",
+        "meaningVi": "bức xạ mặt trời"
+      },
+      {
+        "word": "reflective",
+        "meaningVi": "có tính phản quang"
+      },
+      {
+        "word": "glare",
+        "meaningVi": "ánh sáng chói lòa"
+      },
+      {
+        "word": "paired with",
+        "paraphraseInQuestion": "combining with",
+        "meaningVi": "kết hợp cùng với"
+      }
+    ]
+  },
+  {
+    "id": "rp:cit:03",
+    "topic": "cities",
+    "band": "6.0",
+    "title": "The Paradox of Expanding Highways",
+    "wordCount": 111,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "When commuter queues lengthen, the most intuitive remedy appears to be widening congested highways with extra lanes."
+      },
+      {
+        "id": "s2",
+        "text": "Traffic analysts, however, have repeatedly observed a counterintuitive phenomenon known as 'induced demand'."
+      },
+      {
+        "id": "s3",
+        "text": "Initially, additional road capacity speeds up travel; yet within a few years, smoother journeys encourage drivers to abandon public transit, accept longer commutes, or schedule extra peak-hour trips."
+      },
+      {
+        "id": "s4",
+        "text": "Soon, the expanded corridor fills back to roughly its original level of congestion."
+      },
+      {
+        "id": "s5",
+        "text": "Cities that reclaimed waterfront expressways for pedestrian plazas and rapid bus lanes frequently discovered the reverse effect, often termed 'traffic evaporation'."
+      },
+      {
+        "id": "s6",
+        "text": "Rather than triggering total gridlock, overall vehicle volumes declined as travelers adapted routes, shared rides, or shifted to rail."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:cit:03:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "cause_effect_swap",
+        "prompt": "Expanding highways usually keeps rush-hour congestion permanently low after several years.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "fills back to roughly its original level of congestion",
+        "explanationVi": "FALSE: sau vài năm, đường mở rộng lại ùn tắc gần như mức ban đầu do nhu cầu đi lại mới phát sinh."
+      },
+      {
+        "id": "rp:cit:03:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Removing urban expressways did not always produce the severe jams critics might expect.",
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "Rather than triggering total gridlock, overall vehicle volumes declined",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "total gridlock",
+            "questionPhrase": "severe jams"
+          }
+        ],
+        "explanationVi": "TRUE: thay vì gây kẹt xe tê liệt ('total gridlock'), tổng lượng xe đã giảm nhờ người dân chuyển đổi phương tiện."
+      },
+      {
+        "id": "rp:cit:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "The decrease in cars after shrinking a road is called",
+        "sentenceAfter": "by urban planners.",
+        "expectedPosHint": "noun phrase (thuật ngữ)",
+        "acceptedAnswers": [
+          "traffic evaporation"
+        ],
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "often termed 'traffic evaporation'",
+        "explanationVi": "Thuật ngữ nguyên mẫu đối lập với 'induced demand' trong s5 là 'traffic evaporation'."
+      },
+      {
+        "id": "rp:cit:03:q4",
+        "type": "heading_match",
+        "prompt": "Which heading best captures the passage?",
+        "options": [
+          "Why adding more road lanes rarely cures urban traffic jams",
+          "How waterfront plazas damage local rail networks",
+          "A financial comparison of concrete versus asphalt highways",
+          "Why commuters refuse to travel during off-peak hours"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s2",
+          "s4",
+          "s6"
+        ],
+        "evidenceQuote": "counterintuitive phenomenon known as 'induced demand'",
+        "explanationVi": "Toàn bài giải thích nghịch lý mở rộng đường càng thu hút thêm xe (induced demand) và hiện tượng giảm xe ngược lại."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "intuitive",
+        "meaningVi": "thuận theo trực giác"
+      },
+      {
+        "word": "counterintuitive",
+        "meaningVi": "trái với trực giác thông thường"
+      },
+      {
+        "word": "gridlock",
+        "paraphraseInQuestion": "severe jams",
+        "meaningVi": "kẹt xe tê liệt"
+      },
+      {
+        "word": "evaporation",
+        "meaningVi": "sự bốc hơi / tiêu biến dần"
+      }
+    ]
+  },
+  {
+    "id": "rp:eco:01",
+    "topic": "economy",
+    "band": "5.0",
+    "title": "Weekly Markets Supporting Small Farmers",
+    "wordCount": 114,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Every Saturday, forty small family farms set up canvas tents in the central square to sell fresh fruit, honey, and cheese directly to residents."
+      },
+      {
+        "id": "s2",
+        "text": "Normally, growers earn less than half the supermarket price because wholesale buyers and transport firms take large shares."
+      },
+      {
+        "id": "s3",
+        "text": "By selling face to face at the weekend market, farmers keep most of the money paid by shoppers."
+      },
+      {
+        "id": "s4",
+        "text": "Customers also gain value because the produce is usually picked less than twenty-four hours before opening time."
+      },
+      {
+        "id": "s5",
+        "text": "Although prices are occasionally slightly higher than discount chains, regular visitors say the taste lasts much longer at home."
+      },
+      {
+        "id": "s6",
+        "text": "The town council waives stall fees during winter months so farmers can keep attending when harvests are smaller."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:eco:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Farmers usually retain a bigger portion of the profit when selling directly at the market.",
+        "evidenceSentenceIds": [
+          "s2",
+          "s3"
+        ],
+        "evidenceQuote": "keep most of the money paid by shoppers",
+        "explanationVi": "TRUE: bán trực tiếp giúp nông dân giữ lại phần lớn tiền hàng thay vì bị trung gian lấy bớt."
+      },
+      {
+        "id": "rp:eco:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "Every single item at the Saturday market is cheaper than discount supermarkets.",
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "prices are occasionally slightly higher than discount chains",
+        "explanationVi": "FALSE (bẫy 'Every single item'): giá đôi khi hơi cao hơn chuỗi siêu thị giảm giá."
+      },
+      {
+        "id": "rp:eco:01:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "During winter, the council does not charge",
+        "sentenceAfter": "to help smaller farms continue selling.",
+        "expectedPosHint": "noun phrase (chi phí)",
+        "acceptedAnswers": [
+          "stall fees"
+        ],
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "waives stall fees during winter months",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "waives",
+            "questionPhrase": "does not charge"
+          }
+        ],
+        "explanationVi": "'waives' = miễn thu ('does not charge'). Đáp án nguyên mẫu là 'stall fees' (phí gian hàng)."
+      },
+      {
+        "id": "rp:eco:01:q4",
+        "type": "mcq_detail",
+        "prompt": "Why do customers value produce from the weekend market?",
+        "options": [
+          "It is harvested very shortly before the market opens.",
+          "It is transported across several international borders.",
+          "It is stored in supermarket freezers for two weeks.",
+          "It comes exclusively from large industrial farms."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 2,
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "picked less than twenty-four hours before opening time",
+        "explanationVi": "Nông sản được thu hoạch chưa đầy 24 giờ trước khi bày bán nên rất tươi ngon."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "wholesale buyers",
+        "meaningVi": "thương lái / người mua sỉ"
+      },
+      {
+        "word": "produce",
+        "meaningVi": "nông sản tươi (danh từ)"
+      },
+      {
+        "word": "discount chains",
+        "meaningVi": "chuỗi siêu thị giảm giá"
+      },
+      {
+        "word": "waive",
+        "paraphraseInQuestion": "does not charge",
+        "meaningVi": "miễn (phí/lệ phí)"
+      }
+    ]
+  },
+  {
+    "id": "rp:eco:02",
+    "topic": "economy",
+    "band": "5.5",
+    "title": "The Shift Toward Subscription Spending",
+    "wordCount": 114,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Over the last ten years, businesses selling everything from software to razor blades have moved steadily toward monthly subscription models."
+      },
+      {
+        "id": "s2",
+        "text": "For companies, recurring billing creates predictable revenue streams that reassure investors and smooth out seasonal sales dips."
+      },
+      {
+        "id": "s3",
+        "text": "Consumers initially welcome the convenience of automatic deliveries and low upfront payments."
+      },
+      {
+        "id": "s4",
+        "text": "However, personal finance surveys reveal a growing phenomenon known as 'subscription creep'."
+      },
+      {
+        "id": "s5",
+        "text": "Small charges of five or ten dollars often escape close attention on monthly bank statements, quietly adding up to hundreds of dollars per year."
+      },
+      {
+        "id": "s6",
+        "text": "When budgets tighten, households frequently struggle to cancel forgotten services hidden behind complex menus."
+      },
+      {
+        "id": "s7",
+        "text": "Consumer advocates therefore recommend auditing digital payments every quarter before automatic renewals drain essential savings."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:eco:02:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Companies prefer subscriptions partly because they make future income easier to forecast.",
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "recurring billing creates predictable revenue streams",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "predictable revenue streams",
+            "questionPhrase": "future income easier to forecast"
+          }
+        ],
+        "explanationVi": "TRUE: doanh thu định kỳ giúp công ty dự báo thu nhập dễ dàng và ổn định hơn."
+      },
+      {
+        "id": "rp:eco:02:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "Governments have already banned companies from using complex cancellation menus.",
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "struggle to cancel forgotten services hidden behind complex menus",
+        "explanationVi": "NOT GIVEN: bài phàn nàn về menu hủy phức tạp nhưng không hề nói chính phủ đã ban hành lệnh cấm."
+      },
+      {
+        "id": "rp:eco:02:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the summary using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Small overlooked monthly fees accumulate quietly, a problem called",
+        "sentenceAfter": "by researchers.",
+        "expectedPosHint": "noun phrase (tên hiện tượng)",
+        "acceptedAnswers": [
+          "subscription creep"
+        ],
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "growing phenomenon known as 'subscription creep'",
+        "explanationVi": "Tên hiện tượng được đặt trong ngoặc kép ở s4: 'subscription creep'."
+      },
+      {
+        "id": "rp:eco:02:q4",
+        "type": "heading_match",
+        "prompt": "Select the best heading for the passage.",
+        "options": [
+          "Corporate benefits and hidden household costs of monthly subscriptions",
+          "How software designers earn bonuses from seasonal dips",
+          "Why automatic razor deliveries are banned in most banks",
+          "A complete guide to negotiating lower bank statement fees"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s2",
+          "s4",
+          "s5"
+        ],
+        "evidenceQuote": "quietly adding up to hundreds of dollars per year",
+        "explanationVi": "Bài cân bằng giữa lợi ích cho doanh nghiệp (doanh thu ổn định) và chi phí âm thầm đối với người tiêu dùng."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "recurring billing",
+        "meaningVi": "thanh toán định kỳ tự động"
+      },
+      {
+        "word": "upfront payment",
+        "meaningVi": "khoản trả trước"
+      },
+      {
+        "word": "auditing",
+        "meaningVi": "rà soát, kiểm tra"
+      },
+      {
+        "word": "drain savings",
+        "meaningVi": "rút cạn tiền tiết kiệm"
+      }
+    ]
+  },
+  {
+    "id": "rp:eco:03",
+    "topic": "economy",
+    "band": "6.0",
+    "title": "Why Headline Inflation Feels Personal",
+    "wordCount": 122,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Economists measure inflation by tracking a representative basket containing hundreds of goods, ranging from bread and electricity to airfares and televisions."
+      },
+      {
+        "id": "s2",
+        "text": "Consequently, an official annual figure of three percent rarely mirrors the exact cost pressure felt by any single household."
+      },
+      {
+        "id": "s3",
+        "text": "Lower-income families devote a disproportionate share of monthly earnings to non-negotiable staples such as rent and groceries, whose prices tend to climb faster during supply shocks."
+      },
+      {
+        "id": "s4",
+        "text": "By contrast, wealthier buyers spend relatively more on discretionary electronics or travel, categories that often stagnate or even fall in price."
+      },
+      {
+        "id": "s5",
+        "text": "This divergence helps explain why public frustration frequently remains acute even when headline statistics appear comfortably moderate."
+      },
+      {
+        "id": "s6",
+        "text": "Policymakers relying solely on national averages therefore risk underestimating how unevenly rising living costs burden different social groups."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:eco:03:q1",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "NO",
+        "trapType": "qualifier_extreme",
+        "prompt": "The writer suggests an official inflation figure accurately reflects every household's personal expenses.",
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "rarely mirrors the exact cost pressure felt by any single household",
+        "explanationVi": "NO: lạm phát trung bình hiếm khi phản ánh chính xác gánh nặng chi phí thực tế của từng hộ gia đình riêng lẻ."
+      },
+      {
+        "id": "rp:eco:03:q2",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "YES",
+        "trapType": "paraphrase_true",
+        "prompt": "Basic necessities often increase in price more rapidly than luxury electronics during supply disruptions.",
+        "evidenceSentenceIds": [
+          "s3",
+          "s4"
+        ],
+        "evidenceQuote": "non-negotiable staples such as rent and groceries, whose prices tend to climb faster",
+        "explanationVi": "YES: hàng thiết yếu tăng nhanh khi sốc nguồn cung, trong khi đồ điện tử tùy chọn thường chững lại hoặc giảm giá."
+      },
+      {
+        "id": "rp:eco:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Officials focusing only on",
+        "sentenceAfter": "may miss how differently inflation hurts citizens.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "national averages"
+        ],
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "relying solely on national averages",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "relying solely on",
+            "questionPhrase": "focusing only on"
+          }
+        ],
+        "explanationVi": "Đáp án nguyên mẫu tối đa 2 từ là 'national averages' (con số trung bình toàn quốc)."
+      },
+      {
+        "id": "rp:eco:03:q4",
+        "type": "mcq_detail",
+        "prompt": "What accounts for ongoing public anger when headline inflation looks mild?",
+        "options": [
+          "Essential living costs rise faster for lower-income households.",
+          "Supply shocks eliminate airfares from the official basket.",
+          "Wealthier buyers stop purchasing discretionary electronics.",
+          "Economists intentionally hide bread and electricity prices."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 3,
+        "evidenceSentenceIds": [
+          "s3",
+          "s5"
+        ],
+        "evidenceQuote": "This divergence helps explain why public frustration frequently remains acute",
+        "explanationVi": "Sự chênh lệch giá giữa nhóm hàng thiết yếu và tùy chọn lý giải vì sao người dân vẫn bức xúc dù số liệu chung ôn hòa."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "disproportionate",
+        "meaningVi": "không cân xứng, quá lớn"
+      },
+      {
+        "word": "non-negotiable staples",
+        "meaningVi": "nhu yếu phẩm không thể cắt giảm"
+      },
+      {
+        "word": "discretionary",
+        "meaningVi": "tùy chọn (không bắt buộc)"
+      },
+      {
+        "word": "divergence",
+        "meaningVi": "sự phân hóa, chênh lệch"
+      }
+    ]
+  },
+  {
+    "id": "rp:cul:01",
+    "topic": "culture",
+    "band": "5.0",
+    "title": "Reviving Traditional Hand-Weaving",
+    "wordCount": 119,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "In a mountain village near Chiang Mai, a group of grandmothers is teaching young women how to weave brightly patterned scarves on wooden looms."
+      },
+      {
+        "id": "s2",
+        "text": "Ten years ago, cheap factory cloth nearly replaced the local craft because handmade scarves required far more time to finish."
+      },
+      {
+        "id": "s3",
+        "text": "However, a small design cooperative helped the weavers photograph their work and share stories behind each traditional symbol online."
+      },
+      {
+        "id": "s4",
+        "text": "Travelers now book weekend workshops to learn how natural dyes are made from tree bark, flowers, and wild leaves."
+      },
+      {
+        "id": "s5",
+        "text": "Income from those classes allows younger villagers to stay near their families rather than moving far away for factory jobs."
+      },
+      {
+        "id": "s6",
+        "text": "Every scarf still takes roughly four days to complete, so shoppers must reserve popular colors in advance."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:cul:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Tourism workshops help younger residents earn money without leaving their village.",
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "allows younger villagers to stay near their families rather than moving far away",
+        "explanationVi": "TRUE: thu nhập từ lớp trải nghiệm giúp người trẻ ở lại quê nhà thay vì đi làm xa."
+      },
+      {
+        "id": "rp:cul:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "The wooden looms used in the village are over two hundred years old.",
+        "evidenceSentenceIds": [
+          "s1"
+        ],
+        "evidenceQuote": "wooden looms",
+        "explanationVi": "NOT GIVEN: bài chỉ nói khung cửi bằng gỗ ('wooden looms'), không hề đề cập tuổi đời 200 năm."
+      },
+      {
+        "id": "rp:cul:01:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Visitors learn to prepare",
+        "sentenceAfter": "using plants such as tree bark and leaves.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "natural dyes"
+        ],
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "how natural dyes are made from tree bark, flowers, and wild leaves",
+        "explanationVi": "Đáp án nguyên mẫu trong s4 là 'natural dyes' (thuốc nhuộm tự nhiên)."
+      },
+      {
+        "id": "rp:cul:01:q4",
+        "type": "mcq_detail",
+        "prompt": "Why did the local craft nearly disappear ten years ago?",
+        "options": [
+          "Factory-made fabric was cheaper and much faster to produce.",
+          "Shoppers refused to reserve scarves in advance.",
+          "Grandmothers forgot how to mix flower colors.",
+          "Tourists stopped visiting mountain villages altogether."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 1,
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "cheap factory cloth nearly replaced the local craft",
+        "explanationVi": "Vải công nghiệp giá rẻ và sản xuất nhanh từng khiến nghề dệt thủ công suýt mai một."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "loom",
+        "meaningVi": "khung cửi dệt vải"
+      },
+      {
+        "word": "cooperative",
+        "meaningVi": "hợp tác xã"
+      },
+      {
+        "word": "natural dyes",
+        "meaningVi": "thuốc nhuộm tự nhiên"
+      },
+      {
+        "word": "reserve in advance",
+        "meaningVi": "đặt trước"
+      }
+    ]
+  },
+  {
+    "id": "rp:cul:02",
+    "topic": "culture",
+    "band": "5.5",
+    "title": "Language Preservation Through Digital Apps",
+    "wordCount": 118,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Linguists estimate that nearly half of the world's seven thousand spoken languages could vanish before the end of this century."
+      },
+      {
+        "id": "s2",
+        "text": "Often, younger generations switch to national or global languages for schooling and employment, leaving grandparents as the last fluent speakers."
+      },
+      {
+        "id": "s3",
+        "text": "In response, community volunteers are recording everyday conversations, folk songs, and plant names inside free smartphone dictionary apps."
+      },
+      {
+        "id": "s4",
+        "text": "Unlike dusty printed archives locked inside university libraries, audio-based tools allow teenagers to hear exact pronunciation anytime on their phones."
+      },
+      {
+        "id": "s5",
+        "text": "Critics caution that memorizing isolated words alone cannot keep a language truly alive without daily social use."
+      },
+      {
+        "id": "s6",
+        "text": "Even so, developers report that digital dictionaries often spark renewed family pride, prompting children to practice short greetings at home with older relatives."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:cul:02:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "Developers claim digital apps alone guarantee that endangered languages will never be lost.",
+        "evidenceSentenceIds": [
+          "s5",
+          "s6"
+        ],
+        "evidenceQuote": "memorizing isolated words alone cannot keep a language truly alive",
+        "explanationVi": "FALSE: bài nhấn mạnh ứng dụng giúp khơi dậy niềm tự hào và thực hành chào hỏi, nhưng từ vựng đơn lẻ không đủ nếu thiếu sử dụng hằng ngày."
+      },
+      {
+        "id": "rp:cul:02:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Smartphone audio dictionaries are easier for teenagers to access than traditional university archives.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "Unlike dusty printed archives locked inside university libraries, audio-based tools allow teenagers to hear exact pronunciation anytime",
+        "explanationVi": "TRUE: đối lập trực tiếp giữa kho lưu trữ in ấn đóng kín và ứng dụng âm thanh truy cập mọi lúc."
+      },
+      {
+        "id": "rp:cul:02:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Volunteers record stories, songs, and",
+        "sentenceAfter": "to preserve local heritage.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "plant names",
+          "folk songs"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "everyday conversations, folk songs, and plant names",
+        "explanationVi": "Câu đã nhắc 'songs', nên cụm còn thiếu trong danh sách s3 là 'plant names'."
+      },
+      {
+        "id": "rp:cul:02:q4",
+        "type": "heading_match",
+        "prompt": "Choose the heading that best fits the passage.",
+        "options": [
+          "Opportunities and limits of apps in protecting endangered languages",
+          "How university libraries lock away fragile printed novels",
+          "Why national languages should replace minority dialects at school",
+          "A ranking of the world's seven thousand easiest languages"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s3",
+          "s5",
+          "s6"
+        ],
+        "evidenceQuote": "spark renewed family pride",
+        "explanationVi": "Bài nêu cả vai trò tích cực lẫn giới hạn của ứng dụng trong bảo tồn ngôn ngữ nguy cơ tuyệt chủng."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "vanish",
+        "meaningVi": "biến mất, mai một"
+      },
+      {
+        "word": "fluent",
+        "meaningVi": "thành thạo, trôi chảy"
+      },
+      {
+        "word": "isolated words",
+        "meaningVi": "từ vựng rời rạc, đơn lẻ"
+      },
+      {
+        "word": "renewed pride",
+        "meaningVi": "niềm tự hào được khơi dậy lại"
+      }
+    ]
+  },
+  {
+    "id": "rp:cul:03",
+    "topic": "culture",
+    "band": "6.0",
+    "title": "Should Museums Return Looted Artifacts?",
+    "wordCount": 117,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Major encyclopedic museums in Europe and North America increasingly confront calls to repatriate sculptures and manuscripts acquired during colonial periods."
+      },
+      {
+        "id": "s2",
+        "text": "Advocates of return argue that cultural objects hold living significance for descendant communities and should not remain permanently separated from their places of origin."
+      },
+      {
+        "id": "s3",
+        "text": "Opponents contend that universal museums safeguard fragile heritage under advanced climate controls while exposing millions of international visitors to shared human history."
+      },
+      {
+        "id": "s4",
+        "text": "Yet this debate is gradually moving beyond an all-or-nothing standoff."
+      },
+      {
+        "id": "s5",
+        "text": "Several institutions now negotiate shared ownership, rotating long-term loans alongside high-resolution digital replicas so both sides maintain educational access."
+      },
+      {
+        "id": "s6",
+        "text": "Whether such compromises truly satisfy historical grievances remains contested, though many curators view dialogue as far preferable to decades of legal silence."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:cul:03:q1",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "NO",
+        "trapType": "qualifier_extreme",
+        "prompt": "Does the passage suggest shared loans have permanently resolved all historical disputes over artifacts?",
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "Whether such compromises truly satisfy historical grievances remains contested",
+        "explanationVi": "NO: tác giả khẳng định việc các thỏa hiệp này có thực sự giải tỏa bất bình lịch sử hay không vẫn còn gây tranh cãi ('remains contested')."
+      },
+      {
+        "id": "rp:cul:03:q2",
+        "type": "tfng",
+        "mode": "ynng",
+        "answer": "YES",
+        "trapType": "paraphrase_true",
+        "prompt": "Critics of repatriation emphasize the protective environment and broad audiences offered by major museums.",
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "safeguard fragile heritage under advanced climate controls while exposing millions of international visitors",
+        "explanationVi": "YES: đối chiếu chính xác hai lập luận của phe phản đối trả cổ vật."
+      },
+      {
+        "id": "rp:cul:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the summary using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Some museums pair rotating loans with high-resolution",
+        "sentenceAfter": "to share artifacts across countries.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "digital replicas"
+        ],
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "alongside high-resolution digital replicas",
+        "explanationVi": "Cụm danh từ nguyên mẫu sau 'high-resolution' trong s5 là 'digital replicas' (bản sao số)."
+      },
+      {
+        "id": "rp:cul:03:q4",
+        "type": "mcq_detail",
+        "prompt": "What shift is currently happening in the museum repatriation debate?",
+        "options": [
+          "Institutions are testing compromise arrangements like shared ownership.",
+          "North American museums have returned every colonial manuscript.",
+          "Descendant communities refuse to accept rotating loan agreements.",
+          "European museums have closed their climate-controlled galleries."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 1,
+        "evidenceSentenceIds": [
+          "s4",
+          "s5"
+        ],
+        "evidenceQuote": "moving beyond an all-or-nothing standoff",
+        "explanationVi": "Cuộc tranh luận đang vượt khỏi thế đối đầu được–mất hoàn toàn bằng các mô hình đồng sở hữu và cho mượn luân phiên."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "repatriate",
+        "meaningVi": "hồi hương (cổ vật về nơi xuất xứ)"
+      },
+      {
+        "word": "descendant",
+        "meaningVi": "hậu duệ"
+      },
+      {
+        "word": "standoff",
+        "meaningVi": "thế bế tắc, giằng co"
+      },
+      {
+        "word": "grievances",
+        "meaningVi": "nỗi bất bình, khiếu nại"
+      }
+    ]
+  },
+  {
+    "id": "rp:sci:01",
+    "topic": "science",
+    "band": "5.0",
+    "title": "How Citizen Scientists Track Butterflies",
+    "wordCount": 119,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Every spring, thousands of ordinary volunteers in Britain join a nationwide count to monitor local butterfly numbers."
+      },
+      {
+        "id": "s2",
+        "text": "Participants simply choose a sunny park, garden, or roadside path and record every species they spot during fifteen quiet minutes."
+      },
+      {
+        "id": "s3",
+        "text": "Using a free phone app, they upload photos and locations directly to university biologists who lack enough staff to survey the whole country alone."
+      },
+      {
+        "id": "s4",
+        "text": "Over ten years, these simple public logs have revealed worrying drops in species that depend on wild meadow flowers."
+      },
+      {
+        "id": "s5",
+        "text": "At the same time, gardens planted with lavender and native herbs attract far more visiting insects than closely cut lawns."
+      },
+      {
+        "id": "s6",
+        "text": "Organizers say no scientific degree is required because clear picture guides inside the app help beginners identify wings accurately."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:sci:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "Only trained university biologists are allowed to submit butterfly sightings through the app.",
+        "evidenceSentenceIds": [
+          "s1",
+          "s6"
+        ],
+        "evidenceQuote": "no scientific degree is required",
+        "explanationVi": "FALSE: bất kỳ tình nguyện viên phổ thông nào cũng tham gia được, không cần bằng cấp khoa học."
+      },
+      {
+        "id": "rp:sci:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Short-mown grass lawns support fewer visiting insects than gardens with flowering herbs.",
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "attract far more visiting insects than closely cut lawns",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "closely cut lawns",
+            "questionPhrase": "short-mown grass lawns"
+          }
+        ],
+        "explanationVi": "TRUE: đảo chiều so sánh — vườn trồng hoa oải hương/thảo mộc thu hút nhiều côn trùng hơn bãi cỏ cắt sát."
+      },
+      {
+        "id": "rp:sci:01:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Butterflies that rely on",
+        "sentenceAfter": "have experienced noticeable declines over the past decade.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "meadow flowers"
+        ],
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "depend on wild meadow flowers",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "depend on",
+            "questionPhrase": "rely on"
+          },
+          {
+            "passagePhrase": "worrying drops",
+            "questionPhrase": "noticeable declines"
+          }
+        ],
+        "explanationVi": "Đáp án tối đa 2 từ nguyên mẫu từ s4 là 'meadow flowers'."
+      },
+      {
+        "id": "rp:sci:01:q4",
+        "type": "mcq_detail",
+        "prompt": "How does the app help new volunteers record insects correctly?",
+        "options": [
+          "It includes visual guides for identifying butterfly wings.",
+          "It automatically rewards participants with garden seeds.",
+          "It replaces all phone cameras with lab microscopes.",
+          "It limits surveys to indoor botanical greenhouses."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 1,
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "clear picture guides inside the app help beginners identify wings accurately",
+        "explanationVi": "Hướng dẫn bằng hình ảnh rõ ràng trong app giúp người mới nhận diện chính xác."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "monitor",
+        "meaningVi": "theo dõi, giám sát"
+      },
+      {
+        "word": "spot",
+        "meaningVi": "bắt gặp, phát hiện"
+      },
+      {
+        "word": "meadow",
+        "meaningVi": "đồng cỏ tự nhiên"
+      },
+      {
+        "word": "identify",
+        "meaningVi": "nhận diện, xác định"
+      }
+    ]
+  },
+  {
+    "id": "rp:sci:02",
+    "topic": "science",
+    "band": "5.5",
+    "title": "Testing Vertical Farms Against Real Costs",
+    "wordCount": 127,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Vertical farming stacks trays of lettuce, spinach, and herbs indoors under precisely tuned LED lights inside climate-controlled warehouses."
+      },
+      {
+        "id": "s2",
+        "text": "Advocates highlight impressive advantages: indoor shelves use up to ninety percent less water than open fields and avoid seasonal pest outbreaks without chemical sprays."
+      },
+      {
+        "id": "s3",
+        "text": "Because farms sit close to city supermarkets, leafy greens arrive crisp within hours of harvesting."
+      },
+      {
+        "id": "s4",
+        "text": "Nevertheless, financial reality has forced several high-profile vertical startups to pause expansion."
+      },
+      {
+        "id": "s5",
+        "text": "Running artificial lighting and humidity systems continuously consumes enormous electricity, making energy bills far larger than traditional sunlight."
+      },
+      {
+        "id": "s6",
+        "text": "As a result, most indoor growers remain profitable only with fast-growing specialty greens rather than staple grains like wheat or rice."
+      },
+      {
+        "id": "s7",
+        "text": "Engineers believe cheaper renewable power could eventually broaden the menu, yet field agriculture will remain indispensable for global calories."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:sci:02:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "time_or_scope_shift",
+        "prompt": "Indoor vertical farms currently produce wheat and rice more profitably than outdoor fields.",
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "profitable only with fast-growing specialty greens rather than staple grains like wheat or rice",
+        "explanationVi": "FALSE: trang trại thẳng đứng hiện chỉ có lãi với rau ăn lá đặc sản mọc nhanh, không phải ngũ cốc thiết yếu."
+      },
+      {
+        "id": "rp:sci:02:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "Supermarkets charge double the normal price for lettuce grown under LED lights.",
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "leafy greens arrive crisp within hours of harvesting",
+        "explanationVi": "NOT GIVEN: bài nói rau tươi hơn khi đến siêu thị nhưng không đề cập giá bán lẻ cao gấp đôi."
+      },
+      {
+        "id": "rp:sci:02:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the summary using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Continuous LED lighting and climate equipment lead to very high",
+        "sentenceAfter": "for indoor farms.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "energy bills"
+        ],
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "making energy bills far larger",
+        "explanationVi": "Đáp án nguyên mẫu gồm 2 từ trong s5: 'energy bills' (hóa đơn năng lượng)."
+      },
+      {
+        "id": "rp:sci:02:q4",
+        "type": "heading_match",
+        "prompt": "Select the best heading for the passage.",
+        "options": [
+          "Water savings versus high electricity costs in vertical farming",
+          "How to eliminate pest outbreaks using traditional chemical sprays",
+          "Why open fields waste ninety percent of global wheat harvests",
+          "A complete ban on LED lighting inside city warehouses"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s2",
+          "s5",
+          "s7"
+        ],
+        "evidenceQuote": "consumes enormous electricity",
+        "explanationVi": "Ý chính cân đối ưu điểm tiết kiệm nước/không thuốc trừ sâu với nhược điểm tiền điện cao của nông nghiệp thẳng đứng."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "precisely tuned",
+        "meaningVi": "được điều chỉnh chính xác"
+      },
+      {
+        "word": "outbreak",
+        "meaningVi": "sự bùng phát (dịch/sâu bệnh)"
+      },
+      {
+        "word": "staple grains",
+        "meaningVi": "ngũ cốc thiết yếu"
+      },
+      {
+        "word": "indispensable",
+        "meaningVi": "không thể thiếu"
+      }
+    ]
+  },
+  {
+    "id": "rp:sci:03",
+    "topic": "science",
+    "band": "6.0",
+    "title": "Why Replication Matters in Scientific Research",
+    "wordCount": 129,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "In academic publishing, novel and dramatic discoveries receive far greater prestige than quiet confirmation studies repeating an earlier experiment."
+      },
+      {
+        "id": "s2",
+        "text": "This incentive structure has inadvertently contributed to a 'replication crisis', particularly across psychology and biomedical research."
+      },
+      {
+        "id": "s3",
+        "text": "When independent laboratories later retest headline-grabbing findings using larger participant pools, a substantial fraction fail to reproduce the original effect size."
+      },
+      {
+        "id": "s4",
+        "text": "Statistical chance, tiny sample sizes, or selective reporting of favorable outcomes often exaggerate apparent breakthroughs."
+      },
+      {
+        "id": "s5",
+        "text": "Rather than signaling that science itself is broken, critics note that self-correction represents the method's core strength."
+      },
+      {
+        "id": "s6",
+        "text": "Leading journals now increasingly require researchers to pre-register study protocols and share raw datasets publicly before results are evaluated."
+      },
+      {
+        "id": "s7",
+        "text": "Although these transparency measures add modest administrative effort, supporters view them as essential safeguards for sustaining long-term public trust in empirical findings."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:sci:03:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Academic prestige tends to favor groundbreaking claims over studies that repeat previous tests.",
+        "evidenceSentenceIds": [
+          "s1"
+        ],
+        "evidenceQuote": "novel and dramatic discoveries receive far greater prestige than quiet confirmation studies",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "novel and dramatic",
+            "questionPhrase": "groundbreaking"
+          },
+          {
+            "passagePhrase": "confirmation studies",
+            "questionPhrase": "studies that repeat previous tests"
+          }
+        ],
+        "explanationVi": "TRUE: khớp trực tiếp về mặt nghĩa và cấu trúc so sánh."
+      },
+      {
+        "id": "rp:sci:03:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "cause_effect_swap",
+        "prompt": "Failed replications prove that the scientific method is fundamentally unreliable and broken.",
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "Rather than signaling that science itself is broken, critics note that self-correction represents the method's core strength",
+        "explanationVi": "FALSE: bài khẳng định khả năng tự điều chỉnh ('self-correction') chính là điểm mạnh cốt lõi chứ KHÔNG phải khoa học bị hỏng."
+      },
+      {
+        "id": "rp:sci:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Top journals now ask authors to release",
+        "sentenceAfter": "openly so others can verify results.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "raw datasets"
+        ],
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "share raw datasets publicly",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "share ... publicly",
+            "questionPhrase": "release ... openly"
+          }
+        ],
+        "explanationVi": "Đáp án nguyên mẫu gồm 2 từ là 'raw datasets' (bộ dữ liệu thô)."
+      },
+      {
+        "id": "rp:sci:03:q4",
+        "type": "mcq_detail",
+        "prompt": "Which factor is mentioned as a cause of exaggerated initial findings?",
+        "options": [
+          "Choosing to report only positive results",
+          "Using excessively large groups of participants",
+          "Pre-registering experimental steps in advance",
+          "Refusing to publish inside leading journals"
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 1,
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "selective reporting of favorable outcomes",
+        "explanationVi": "Báo cáo có chọn lọc chỉ những kết quả thuận lợi ('selective reporting of favorable outcomes') làm phóng đại hiệu ứng."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "prestige",
+        "meaningVi": "uy tín, danh tiếng"
+      },
+      {
+        "word": "inadvertently",
+        "meaningVi": "vô tình, không cố ý"
+      },
+      {
+        "word": "exaggerate",
+        "meaningVi": "phóng đại"
+      },
+      {
+        "word": "raw datasets",
+        "meaningVi": "bộ dữ liệu thô"
+      }
+    ]
+  },
+  {
+    "id": "rp:his:01",
+    "topic": "history",
+    "band": "4.5",
+    "title": "The First Public Libraries in Industrial Towns",
+    "wordCount": 128,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "During the late nineteenth century, factory towns across Britain grew rapidly as rural workers arrived looking for steady wages."
+      },
+      {
+        "id": "s2",
+        "text": "Most families lived in crowded rooms and could rarely afford expensive printed books or evening candles."
+      },
+      {
+        "id": "s3",
+        "text": "Seeing this need, wealthy donors and local councils began opening free public libraries near market squares."
+      },
+      {
+        "id": "s4",
+        "text": "At first, some critics claimed ordinary laborers would damage borrowed novels or return them late."
+      },
+      {
+        "id": "s5",
+        "text": "Yet lending records showed the opposite: thousands of readers treated the books carefully and borrowed manuals on engineering, gardening, and history."
+      },
+      {
+        "id": "s6",
+        "text": "Over time, evening reading rooms became warm community shelters where neighbors could study quietly after long factory shifts."
+      },
+      {
+        "id": "s7",
+        "text": "Many nineteenth-century town councils later funded dedicated children’s corners inside the same buildings to encourage lifelong reading habits from an early age."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:his:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "false_vs_not_given",
+        "prompt": "Lending records proved that factory workers regularly ruined most borrowed books.",
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "thousands of readers treated the books carefully",
+        "explanationVi": "FALSE: sổ mượn sách cho thấy điều ngược lại — người lao động giữ gìn sách rất cẩn thận."
+      },
+      {
+        "id": "rp:his:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "Every public library in Britain remained open past midnight on Sundays.",
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "evening reading rooms became warm community shelters",
+        "explanationVi": "NOT GIVEN: bài chỉ nói phòng đọc mở buổi tối, không nói giờ đóng cửa sau nửa đêm ngày Chủ nhật."
+      },
+      {
+        "id": "rp:his:01:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Free libraries were usually built close to",
+        "sentenceAfter": "so residents could walk there easily.",
+        "expectedPosHint": "noun phrase (địa điểm)",
+        "acceptedAnswers": [
+          "market squares"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "near market squares",
+        "explanationVi": "Đáp án nguyên mẫu trong s3 là 'market squares' (quảng trường chợ)."
+      },
+      {
+        "id": "rp:his:01:q4",
+        "type": "heading_match",
+        "prompt": "Choose the best heading for the passage.",
+        "options": [
+          "How free libraries served workers in growing industrial towns",
+          "The rising price of evening candles in rural Britain",
+          "Why nineteenth-century critics wrote gardening manuals",
+          "A history of factory wages in modern Britain"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s3",
+          "s5",
+          "s6"
+        ],
+        "evidenceQuote": "opening free public libraries",
+        "explanationVi": "Cả bài kể về sự ra đời và vai trò xã hội của thư viện công cộng thời công nghiệp hóa."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "steady wages",
+        "meaningVi": "tiền lương ổn định"
+      },
+      {
+        "word": "donors",
+        "meaningVi": "nhà tài trợ, mạnh thường quân"
+      },
+      {
+        "word": "lending records",
+        "meaningVi": "sổ ghi chép mượn trả"
+      },
+      {
+        "word": "community shelter",
+        "meaningVi": "nơi trú chân ấm áp của cộng đồng"
+      }
+    ]
+  },
+  {
+    "id": "rp:his:02",
+    "topic": "history",
+    "band": "5.5",
+    "title": "Ice Houses Before Electric Refrigeration",
+    "wordCount": 119,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Long before home refrigerators hummed inside kitchens, northern cities relied on a surprisingly organized winter ice trade."
+      },
+      {
+        "id": "s2",
+        "text": "Teams of laborers sawed thick rectangular blocks from frozen lakes in January and packed them inside thick timber warehouses insulated with sawdust."
+      },
+      {
+        "id": "s3",
+        "text": "Sawdust acted as an effective barrier, slowing melting so well that much of the ice survived intact throughout blistering summer months."
+      },
+      {
+        "id": "s4",
+        "text": "Horse-drawn wagons then delivered smaller chunks daily to restaurants, bakeries, and households owning zinc-lined wooden 'iceboxes'."
+      },
+      {
+        "id": "s5",
+        "text": "In the nineteenth century, merchants even shipped packed ice across oceans inside tightly sealed hulls to ports as far south as Calcutta."
+      },
+      {
+        "id": "s6",
+        "text": "Although electric cooling eventually made the trade obsolete, early urban food preservation proved far more sophisticated than modern readers typically assume."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:his:02:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Sawdust insulation enabled stored winter ice to last well into the hot season.",
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "survived intact throughout blistering summer months",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "blistering summer months",
+            "questionPhrase": "hot season"
+          }
+        ],
+        "explanationVi": "TRUE: mùn cưa giúp cách nhiệt tốt khiến đá giữ nguyên qua suốt mùa hè nóng bức."
+      },
+      {
+        "id": "rp:his:02:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "time_or_scope_shift",
+        "prompt": "Historic ice supplies could only be used locally because melting prevented overseas shipping.",
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "shipped packed ice across oceans inside tightly sealed hulls",
+        "explanationVi": "FALSE: thương nhân còn vận chuyển đá đóng gói vượt đại dương tới tận cảng Calcutta."
+      },
+      {
+        "id": "rp:his:02:q3",
+        "type": "gap_fill",
+        "maxWords": 1,
+        "prompt": "Complete the sentence using ONE WORD from the passage.",
+        "sentenceBefore": "Warehouses packed blocks of lake ice inside",
+        "sentenceAfter": "to slow down melting.",
+        "expectedPosHint": "noun (vật liệu cách nhiệt)",
+        "acceptedAnswers": [
+          "sawdust"
+        ],
+        "evidenceSentenceIds": [
+          "s2",
+          "s3"
+        ],
+        "evidenceQuote": "insulated with sawdust",
+        "explanationVi": "Vật liệu cách nhiệt 1 từ nguyên mẫu trong s2 là 'sawdust' (mùn cưa)."
+      },
+      {
+        "id": "rp:his:02:q4",
+        "type": "mcq_detail",
+        "prompt": "What finally ended the organized natural ice trade?",
+        "options": [
+          "The arrival of electric cooling technology",
+          "A severe shortage of wooden warehouses",
+          "A ban on horse-drawn wagons inside cities",
+          "A sudden warming of all northern lakes in January"
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 1,
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "electric cooling eventually made the trade obsolete",
+        "explanationVi": "Công nghệ làm lạnh bằng điện khiến ngành buôn đá tự nhiên trở nên lỗi thời ('obsolete')."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "insulated",
+        "meaningVi": "được cách nhiệt"
+      },
+      {
+        "word": "intact",
+        "meaningVi": "nguyên vẹn"
+      },
+      {
+        "word": "blistering",
+        "paraphraseInQuestion": "hot",
+        "meaningVi": "nóng gay gắt"
+      },
+      {
+        "word": "obsolete",
+        "meaningVi": "lỗi thời"
+      }
+    ]
+  },
+  {
+    "id": "rp:his:03",
+    "topic": "history",
+    "band": "6.0",
+    "title": "Re-evaluating the Silk Road Network",
+    "wordCount": 114,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "School maps often depict the ancient Silk Road as a single straight highway running cleanly from Chinese imperial capitals to Mediterranean ports."
+      },
+      {
+        "id": "s2",
+        "text": "Modern historians prefer a far messier image: a shifting web of desert tracks, mountain passes, and coastal sea lanes linked through countless regional bazaars."
+      },
+      {
+        "id": "s3",
+        "text": "Most merchants seldom traveled the entire continental span themselves; instead, goods changed hands repeatedly across local intermediaries who spoke different languages."
+      },
+      {
+        "id": "s4",
+        "text": "Nor was silk the sole commodity that mattered."
+      },
+      {
+        "id": "s5",
+        "text": "Glassware, spices, mathematical manuscripts, paper-making methods, and agricultural seeds moved alongside textiles, transforming daily habits across Eurasia."
+      },
+      {
+        "id": "s6",
+        "text": "Viewing the network solely as a luxury-cloth route therefore misses its deeper legacy as a decentralized engine of technological and cultural exchange."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:his:03:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "Most individual Silk Road traders personally crossed the entire distance from China to the Mediterranean.",
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "Most merchants seldom traveled the entire continental span themselves",
+        "explanationVi": "FALSE: đa số thương nhân hiếm khi đi trọn tuyến đường mà trao đổi hàng qua nhiều khâu trung gian địa phương."
+      },
+      {
+        "id": "rp:his:03:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "NOT GIVEN",
+        "trapType": "false_vs_not_given",
+        "prompt": "Sea lanes transported heavier cargo faster than mountain passes in every season.",
+        "evidenceSentenceIds": [
+          "s2"
+        ],
+        "evidenceQuote": "mountain passes, and coastal sea lanes",
+        "explanationVi": "NOT GIVEN: bài nhắc tới cả tuyến biển lẫn đường đèo nhưng không hề so sánh tải trọng hay tốc độ theo mùa."
+      },
+      {
+        "id": "rp:his:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Cargo was passed between",
+        "sentenceAfter": "who operated across separate regions and languages.",
+        "expectedPosHint": "noun phrase (chỉ người)",
+        "acceptedAnswers": [
+          "local intermediaries",
+          "intermediaries"
+        ],
+        "evidenceSentenceIds": [
+          "s3"
+        ],
+        "evidenceQuote": "across local intermediaries who spoke different languages",
+        "explanationVi": "Đáp án nguyên mẫu tối đa 2 từ: 'local intermediaries' (thương nhân trung gian địa phương)."
+      },
+      {
+        "id": "rp:his:03:q4",
+        "type": "heading_match",
+        "prompt": "Select the most accurate heading for the passage.",
+        "options": [
+          "The Silk Road as a complex web of trade and shared ideas",
+          "How Chinese capitals built a single straight stone highway",
+          "Why ancient merchants avoided learning foreign languages",
+          "The sudden replacement of silk with glassware in Eurasia"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s2",
+          "s5",
+          "s6"
+        ],
+        "evidenceQuote": "decentralized engine of technological and cultural exchange",
+        "explanationVi": "Bài bác bỏ hình ảnh con đường thẳng chỉ buôn lụa, nhấn mạnh mạng lưới phi tập trung lan truyền công nghệ và văn hóa."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "depict",
+        "meaningVi": "miêu tả, khắc họa"
+      },
+      {
+        "word": "intermediary",
+        "meaningVi": "bên trung gian"
+      },
+      {
+        "word": "commodity",
+        "meaningVi": "mặt hàng, hàng hóa"
+      },
+      {
+        "word": "decentralized",
+        "meaningVi": "phi tập trung"
+      }
+    ]
+  },
+  {
+    "id": "rp:nat:01",
+    "topic": "nature",
+    "band": "4.5",
+    "title": "Beavers Returning to Scottish Rivers",
+    "wordCount": 129,
+    "targetSeconds": 180,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "After disappearing from Scotland for roughly four hundred years, wild beavers have gradually returned to several quiet river valleys."
+      },
+      {
+        "id": "s2",
+        "text": "Using fallen branches and soft mud, these large rodents build sturdy dams that slow down fast-moving rainwater after winter storms."
+      },
+      {
+        "id": "s3",
+        "text": "The shallow ponds formed behind each dam create ideal habitats for frogs, dragonflies, and young trout seeking calm water."
+      },
+      {
+        "id": "s4",
+        "text": "Conservation teams report that downstream villages also experience fewer minor floods during heavy rainfall."
+      },
+      {
+        "id": "s5",
+        "text": "However, some lowland farmers complain when beaver dams block field drains and soak valuable potato crops."
+      },
+      {
+        "id": "s6",
+        "text": "Wildlife officers now install hidden pipes through problem dams so water levels remain balanced for both wildlife and agriculture."
+      },
+      {
+        "id": "s7",
+        "text": "Over the following years, ecologists plan to track river insect populations closely to measure how steadily these restored wetlands support local biodiversity."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:nat:01:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Beaver dams help reduce the frequency of small floods in nearby villages.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "experience fewer minor floods during heavy rainfall",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "fewer minor floods",
+            "questionPhrase": "reduce the frequency of small floods"
+          }
+        ],
+        "explanationVi": "TRUE: các làng hạ lưu ít gặp ngập lụt nhỏ hơn khi mưa lớn."
+      },
+      {
+        "id": "rp:nat:01:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "false_vs_not_given",
+        "prompt": "Wild beavers lived continuously in Scottish valleys throughout the past four centuries.",
+        "evidenceSentenceIds": [
+          "s1"
+        ],
+        "evidenceQuote": "After disappearing from Scotland for roughly four hundred years",
+        "explanationVi": "FALSE: hải ly từng biến mất khỏi Scotland khoảng 400 năm rồi mới quay trở lại gần đây."
+      },
+      {
+        "id": "rp:nat:01:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Officers place",
+        "sentenceAfter": "inside certain dams to prevent farm fields from flooding.",
+        "expectedPosHint": "noun phrase (vật dụng)",
+        "acceptedAnswers": [
+          "hidden pipes"
+        ],
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "install hidden pipes through problem dams",
+        "explanationVi": "Cụm danh từ nguyên mẫu trong s6 là 'hidden pipes' (ống dẫn nước ẩn)."
+      },
+      {
+        "id": "rp:nat:01:q4",
+        "type": "mcq_detail",
+        "prompt": "Why have some lowland farmers complained about the beavers?",
+        "options": [
+          "Blocked drains can flood areas growing potatoes.",
+          "Beavers eat large quantities of river trout.",
+          "Dragonflies damage wooden fences near farms.",
+          "Hidden pipes stop winter storms from forming."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 1,
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "block field drains and soak valuable potato crops",
+        "explanationVi": "Đập hải ly làm tắc rãnh thoát nước ruộng, gây úng khoai tây."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "rodent",
+        "meaningVi": "loài gặm nhấm"
+      },
+      {
+        "word": "sturdy",
+        "meaningVi": "chắc chắn, bền vững"
+      },
+      {
+        "word": "downstream",
+        "meaningVi": "vùng hạ lưu"
+      },
+      {
+        "word": "soak",
+        "meaningVi": "làm ngập úng, sũng nước"
+      }
+    ]
+  },
+  {
+    "id": "rp:nat:02",
+    "topic": "nature",
+    "band": "5.5",
+    "title": "The Secret Language of Forest Fungi",
+    "wordCount": 112,
+    "targetSeconds": 220,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "Beneath healthy woodland soil lies an intricate web of microscopic fungal threads linking the roots of neighboring trees."
+      },
+      {
+        "id": "s2",
+        "text": "Forest ecologists sometimes nickname this underground network the 'wood wide web' because it moves water and dissolved minerals between plants."
+      },
+      {
+        "id": "s3",
+        "text": "In controlled greenhouse studies, tall sunlit trees transferred tiny amounts of carbon sugars through fungal filaments toward shaded seedlings struggling to grow."
+      },
+      {
+        "id": "s4",
+        "text": "Some experiments even suggest damaged trees emit chemical warning signals that prompt nearby pines to boost defensive compounds against hungry beetles."
+      },
+      {
+        "id": "s5",
+        "text": "However, skeptical researchers caution against describing forests as purely cooperative families."
+      },
+      {
+        "id": "s6",
+        "text": "Field trials show fungi sometimes withhold nutrients from weak hosts or trade resources mostly where it increases their own survival."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:nat:02:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Underground fungi connect tree roots and help circulate water and minerals.",
+        "evidenceSentenceIds": [
+          "s1",
+          "s2"
+        ],
+        "evidenceQuote": "moves water and dissolved minerals between plants",
+        "explanationVi": "TRUE: mạng lưới sợi nấm dưới đất nối rễ cây và luân chuyển nước cùng khoáng chất hòa tan."
+      },
+      {
+        "id": "rp:nat:02:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "All ecologists agree that forest fungi distribute nutrients purely out of generosity.",
+        "evidenceSentenceIds": [
+          "s5",
+          "s6"
+        ],
+        "evidenceQuote": "caution against describing forests as purely cooperative families",
+        "explanationVi": "FALSE (bẫy 'All ecologists' / 'purely'): nhiều nhà nghiên cứu hoài nghi, cho biết nấm đôi khi giữ lại dinh dưỡng để ưu tiên sự sống còn của chính nó."
+      },
+      {
+        "id": "rp:nat:02:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the summary using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Signals sent from injured trees may help neighboring pines produce",
+        "sentenceAfter": "that deter beetles.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "defensive compounds"
+        ],
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "boost defensive compounds against hungry beetles",
+        "explanationVi": "Đáp án nguyên mẫu tối đa 2 từ: 'defensive compounds' (hợp chất phòng vệ)."
+      },
+      {
+        "id": "rp:nat:02:q4",
+        "type": "heading_match",
+        "prompt": "Choose the heading that best summarizes the passage.",
+        "options": [
+          "Underground fungal networks: cooperation and self-interest in forests",
+          "How beetles destroy pine seedlings inside dark greenhouses",
+          "Why dissolved minerals never travel through woodland soil",
+          "The easiest method for growing edible fungi in city gardens"
+        ],
+        "correctIndex": 0,
+        "detailTrapIndex": 1,
+        "evidenceSentenceIds": [
+          "s2",
+          "s3",
+          "s6"
+        ],
+        "evidenceQuote": "trade resources mostly where it increases their own survival",
+        "explanationVi": "Cả đoạn trình bày vai trò trao đổi chất/tín hiệu của mạng nấm lẫn góc nhìn khoa học thận trọng về lợi ích riêng."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "intricate",
+        "meaningVi": "phức tạp, tinh vi"
+      },
+      {
+        "word": "filament",
+        "meaningVi": "sợi mảnh"
+      },
+      {
+        "word": "skeptical",
+        "meaningVi": "hoài nghi"
+      },
+      {
+        "word": "withhold",
+        "meaningVi": "giữ lại, không cung cấp"
+      }
+    ]
+  },
+  {
+    "id": "rp:nat:03",
+    "topic": "nature",
+    "band": "6.0",
+    "title": "Why Artificial Light Confuses Sea Turtles",
+    "wordCount": 125,
+    "targetSeconds": 240,
+    "sentences": [
+      {
+        "id": "s1",
+        "text": "For millions of years, newly hatched sea turtles emerging at night navigated toward the ocean by following the brightest horizon—historically moonlight shimmering over open waves."
+      },
+      {
+        "id": "s2",
+        "text": "Along heavily developed coastlines, however, glowing hotel signs, streetlights, and beachfront cafés now overpower that subtle celestial cue."
+      },
+      {
+        "id": "s3",
+        "text": "Disoriented hatchlings frequently crawl inland toward busy highways instead of seaward, exposing them to dehydration, predators, and passing vehicles."
+      },
+      {
+        "id": "s4",
+        "text": "Fortunately, conservation trials demonstrate that complete darkness is not always required to prevent fatal misdirection."
+      },
+      {
+        "id": "s5",
+        "text": "Because marine turtles are markedly less sensitive to long-wavelength amber and red illumination than to crisp white LEDs, swapping beachfront bulbs drastically lowers inland wandering."
+      },
+      {
+        "id": "s6",
+        "text": "Paired with low shielded fixtures pointed downward, simple lighting adjustments protect coastal tourism while safeguarding one of the ocean's oldest journeys."
+      }
+    ],
+    "questions": [
+      {
+        "id": "rp:nat:03:q1",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "FALSE",
+        "trapType": "qualifier_extreme",
+        "prompt": "Conservation studies show beaches must turn off every single outdoor light to protect baby turtles.",
+        "evidenceSentenceIds": [
+          "s4"
+        ],
+        "evidenceQuote": "complete darkness is not always required",
+        "explanationVi": "FALSE: bài khẳng định không nhất thiết phải tắt sạch đèn ('complete darkness is not always required'), chỉ cần đổi màu bóng và che chắn hướng sáng."
+      },
+      {
+        "id": "rp:nat:03:q2",
+        "type": "tfng",
+        "mode": "tfng",
+        "answer": "TRUE",
+        "trapType": "paraphrase_true",
+        "prompt": "Amber and red lights disrupt hatchlings far less than bright white LED lamps.",
+        "evidenceSentenceIds": [
+          "s5"
+        ],
+        "evidenceQuote": "less sensitive to long-wavelength amber and red illumination than to crisp white LEDs",
+        "explanationVi": "TRUE: rùa biển ít nhạy cảm hơn với ánh sáng hổ phách/đỏ so với đèn LED trắng gắt."
+      },
+      {
+        "id": "rp:nat:03:q3",
+        "type": "gap_fill",
+        "maxWords": 2,
+        "prompt": "Complete the sentence using NO MORE THAN TWO WORDS from the passage.",
+        "sentenceBefore": "Hatchlings historically located the sea by heading toward the",
+        "sentenceAfter": "over the waves.",
+        "expectedPosHint": "noun phrase",
+        "acceptedAnswers": [
+          "brightest horizon"
+        ],
+        "evidenceSentenceIds": [
+          "s1"
+        ],
+        "evidenceQuote": "following the brightest horizon",
+        "explanationVi": "Đáp án nguyên mẫu tối đa 2 từ là 'brightest horizon' (đường chân trời sáng nhất)."
+      },
+      {
+        "id": "rp:nat:03:q4",
+        "type": "mcq_detail",
+        "prompt": "What benefit do low shielded amber fixtures offer coastal towns?",
+        "options": [
+          "They allow tourism businesses to stay lit while guiding turtles safely.",
+          "They attract inland predators away from dark sandy beaches.",
+          "They brighten highway signs using stronger white LED bulbs.",
+          "They force hatchlings to wait until midday before crawling."
+        ],
+        "correctIndex": 0,
+        "distractorIndex": 2,
+        "evidenceSentenceIds": [
+          "s6"
+        ],
+        "evidenceQuote": "protect coastal tourism while safeguarding one of the ocean's oldest journeys",
+        "explanationVi": "Giải pháp vừa đảm bảo hoạt động du lịch ven biển vừa bảo vệ rùa con ra biển an toàn."
+      }
+    ],
+    "keyVocab": [
+      {
+        "word": "hatchling",
+        "meaningVi": "con non mới nở (rùa/chim)"
+      },
+      {
+        "word": "disoriented",
+        "meaningVi": "mất phương hướng"
+      },
+      {
+        "word": "long-wavelength",
+        "meaningVi": "bước sóng dài"
+      },
+      {
+        "word": "shielded fixture",
+        "meaningVi": "đèn có chao che hướng sáng"
+      }
+    ]
+  }
+]

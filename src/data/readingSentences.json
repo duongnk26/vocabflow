@@ -1,0 +1,762 @@
+[
+  {
+    "id": "rs:sp:01",
+    "type": "sentence_paraphrase",
+    "band": "4.5",
+    "topic": "education",
+    "transformTag": "active_passive",
+    "sentenceEn": "The local council built three new community libraries last year to help children read more books after school.",
+    "targetPhrase": "The local council built three new community libraries",
+    "prompt": "Chọn câu diễn đạt lại (paraphrase) sát nghĩa nhất với câu gốc:",
+    "options": [
+      "Three new community libraries were constructed by the local council last year to encourage after-school reading among children.",
+      "Children built three libraries last year because the local council closed the old ones.",
+      "The local council plans to open three community libraries next year for young readers.",
+      "Only adults were allowed to borrow books from the three libraries built last year."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 2,
+    "explanationVi": "Câu gốc dùng chủ động 'built' trong quá khứ (last year). Đáp án đúng chuyển sang bị động 'were constructed'. Bẫy đổi thì sang tương lai ('plans to open next year')."
+  },
+  {
+    "id": "rs:sp:02",
+    "type": "sentence_paraphrase",
+    "band": "4.5",
+    "topic": "health",
+    "transformTag": "cause_effect",
+    "sentenceEn": "Eating too much sugary food on a regular basis can lead to tooth decay and weight gain among teenagers.",
+    "targetPhrase": "can lead to tooth decay and weight gain",
+    "prompt": "Chọn câu giữ đúng quan hệ nguyên nhân – kết quả:",
+    "options": [
+      "Tooth decay and weight gain in teenagers may result from frequently consuming high-sugar diets.",
+      "Teenagers eat more sugary food mainly because they already suffer from tooth decay.",
+      "Eating sweet snacks occasionally always causes severe weight gain in young people.",
+      "Avoiding sugar guarantees that teenagers will never experience dental problems."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'can lead to' = 'may result from' (đảo vị trí kết quả lên trước). Bẫy đảo ngược nguyên nhân–kết quả (nói sâu răng khiến ăn đồ ngọt)."
+  },
+  {
+    "id": "rs:sp:03",
+    "type": "sentence_paraphrase",
+    "band": "5.0",
+    "topic": "environment",
+    "transformTag": "active_passive",
+    "sentenceEn": "Volunteers cleaned nearly two tonnes of plastic bottles from the coastal beach before the summer tourist season began.",
+    "targetPhrase": "Volunteers cleaned nearly two tonnes of plastic bottles",
+    "prompt": "Chọn câu paraphrase đúng nhất:",
+    "options": [
+      "Almost two tonnes of plastic waste were removed from the shore by volunteers prior to the peak summer period.",
+      "Tourists collected two tonnes of plastic bottles on the beach during their summer holiday.",
+      "Over two tonnes of plastic remained on the beach because volunteers arrived too late.",
+      "Volunteers sold nearly two tonnes of plastic bottles to pay for the beach cleanup."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "nearly = almost; before = prior to; cleaned = were removed (bị động). Bẫy đánh tráo chủ thể ('Tourists collected' thay vì 'volunteers')."
+  },
+  {
+    "id": "rs:sp:04",
+    "type": "sentence_paraphrase",
+    "band": "5.0",
+    "topic": "cities",
+    "transformTag": "nominalization",
+    "sentenceEn": "Because more residents now ride bicycles to work, the city center experiences less morning traffic congestion.",
+    "targetPhrase": "Because more residents now ride bicycles to work",
+    "prompt": "Chọn câu biến đổi danh từ hóa đúng nghĩa:",
+    "options": [
+      "A rise in cycling among commuters has reduced morning traffic jams in the downtown area.",
+      "Heavy morning traffic has forced most cyclists to abandon bicycles in the city center.",
+      "The city center banned private cars so that residents would buy more bicycles.",
+      "Fewer commuters live in the downtown area because bike lanes take up too much road space."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "Mệnh đề động từ 'more residents ride bicycles' được danh từ hóa thành 'A rise in cycling'. Bẫy đổi chiều nhân–quả."
+  },
+  {
+    "id": "rs:sp:05",
+    "type": "sentence_paraphrase",
+    "band": "5.0",
+    "topic": "work",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "Although working from home saves daily travel time, many junior employees find it harder to learn from senior colleagues.",
+    "targetPhrase": "Although working from home saves daily travel time",
+    "prompt": "Chọn câu giữ đúng ý nhượng bộ (mặt lợi – mặt hại):",
+    "options": [
+      "Despite cutting commuting hours, remote work can make mentorship more challenging for younger staff.",
+      "Junior employees save travel time mainly by meeting senior colleagues online every evening.",
+      "Working from home eliminates commuting while improving training speed for all junior staff.",
+      "Senior colleagues prefer remote work even though it increases their daily commuting time."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 2,
+    "explanationVi": "Although + clause = Despite + V-ing; saves travel time = cutting commuting hours; harder to learn from senior colleagues = mentorship more challenging."
+  },
+  {
+    "id": "rs:sp:06",
+    "type": "sentence_paraphrase",
+    "band": "5.0",
+    "topic": "technology",
+    "transformTag": "cause_effect",
+    "sentenceEn": "The low cost of smartphones has allowed rural farmers to check daily weather forecasts and market prices instantly.",
+    "targetPhrase": "has allowed rural farmers to check",
+    "prompt": "Chọn câu diễn đạt lại chính xác:",
+    "options": [
+      "Affordable mobile devices now enable agricultural workers in remote areas to access real-time weather and price data.",
+      "Rural farmers have stopped checking weather forecasts because smartphones are still too expensive.",
+      "Checking daily market prices has caused smartphone costs to drop sharply in farming villages.",
+      "Only wealthy farmers in large cities can afford devices that display accurate weather forecasts."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 2,
+    "explanationVi": "low cost = affordable; allowed = enable; rural farmers = agricultural workers in remote areas; instantly = real-time."
+  },
+  {
+    "id": "rs:sp:07",
+    "type": "sentence_paraphrase",
+    "band": "5.0",
+    "topic": "culture",
+    "transformTag": "active_passive",
+    "sentenceEn": "Museums across Europe are digitizing fragile ancient manuscripts so that researchers worldwide can examine them safely online.",
+    "targetPhrase": "are digitizing fragile ancient manuscripts",
+    "prompt": "Chọn câu bị động đồng nghĩa:",
+    "options": [
+      "Delicate historical texts are being converted into digital formats to allow global scholars safe remote access.",
+      "Global scholars must travel to Europe because digital copies of ancient manuscripts are banned online.",
+      "Ancient manuscripts were completely replaced with printed books in European museums last decade.",
+      "Fragile historical texts can only be digitized after researchers pay a special viewing fee."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "are digitizing = are being converted into digital formats (hiện tại tiếp diễn bị động); fragile = delicate; researchers worldwide = global scholars."
+  },
+  {
+    "id": "rs:sp:08",
+    "type": "sentence_paraphrase",
+    "band": "5.0",
+    "topic": "science",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "While early solar panels were too costly for ordinary homes, recent manufacturing improvements have brought prices down dramatically.",
+    "targetPhrase": "While early solar panels were too costly",
+    "prompt": "Chọn câu paraphrase đúng nhất:",
+    "options": [
+      "Although first-generation solar panels were unaffordable for most households, production advances have sharply reduced their price.",
+      "Solar panels have become more expensive recently even though production factories are larger.",
+      "Ordinary homes bought early solar panels because they were cheaper than conventional electricity.",
+      "Recent solar panels produce far less power than earlier versions despite costing the same."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "While = Although; too costly = unaffordable; manufacturing improvements = production advances; brought prices down dramatically = sharply reduced their price."
+  },
+  {
+    "id": "rs:sp:09",
+    "type": "sentence_paraphrase",
+    "band": "5.5",
+    "topic": "economy",
+    "transformTag": "nominalization",
+    "sentenceEn": "When governments fail to invest steadily in public transport, suburban households tend to rely heavily on private cars.",
+    "targetPhrase": "fail to invest steadily in public transport",
+    "prompt": "Chọn câu danh từ hóa sát nghĩa nhất:",
+    "options": [
+      "Insufficient long-term funding for transit systems often drives greater dependence on personal vehicles in outer neighborhoods.",
+      "Heavy reliance on private vehicles always prevents governments from collecting enough tax to build railways.",
+      "Suburban families abandon their cars whenever governments publish plans for new bus routes.",
+      "Public transport receives far more funding than road maintenance in most suburban economies."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "fail to invest steadily -> insufficient long-term funding; rely heavily on -> drives greater dependence on; suburban -> outer neighborhoods."
+  },
+  {
+    "id": "rs:sp:10",
+    "type": "sentence_paraphrase",
+    "band": "5.5",
+    "topic": "society",
+    "transformTag": "cause_effect",
+    "sentenceEn": "Higher life expectancy combined with falling birth rates has produced a rapidly aging population in many industrialized nations.",
+    "targetPhrase": "has produced a rapidly aging population",
+    "prompt": "Chọn câu đồng nghĩa chuẩn IELTS Reading:",
+    "options": [
+      "Longer lifespans and declining fertility have accelerated demographic aging across numerous developed countries.",
+      "An aging population has forced people in developed countries to retire earlier and live shorter lives.",
+      "Rising birth rates in industrialized nations have balanced the impact of longer life expectancy.",
+      "Developing nations currently have higher life expectancy than all industrialized economies."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 2,
+    "explanationVi": "life expectancy = lifespans; falling birth rates = declining fertility; industrialized nations = developed countries."
+  },
+  {
+    "id": "rs:sp:11",
+    "type": "sentence_paraphrase",
+    "band": "5.5",
+    "topic": "education",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "Standardized exams measure factual recall effectively, yet they rarely capture a student's creativity or collaborative problem-solving ability.",
+    "targetPhrase": "yet they rarely capture a student's creativity",
+    "prompt": "Chọn câu diễn đạt lại đúng nhất:",
+    "options": [
+      "Although uniform tests assess memorized knowledge well, they seldom evaluate learners' originality or teamwork.",
+      "Standardized exams focus almost entirely on measuring creative thinking and group projects.",
+      "Students who score poorly on uniform tests usually memorize facts better than their peers.",
+      "Collaborative problem-solving can only be tested through national standardized examinations."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "standardized = uniform; factual recall = memorized knowledge; yet ... rarely = Although ... seldom; creativity = originality."
+  },
+  {
+    "id": "rs:sp:12",
+    "type": "sentence_paraphrase",
+    "band": "5.5",
+    "topic": "history",
+    "transformTag": "active_passive",
+    "sentenceEn": "Archaeologists uncovered bronze cooking vessels beside the ancient river harbor, suggesting that regular trade occurred far earlier than assumed.",
+    "targetPhrase": "Archaeologists uncovered bronze cooking vessels",
+    "prompt": "Chọn câu paraphrase giữ đúng mức độ chắc chắn ('suggesting'):",
+    "options": [
+      "The discovery of bronze cookware near the old port indicates that commerce may have started much earlier than previously thought.",
+      "Bronze cookware proves beyond doubt that ancient traders crossed the ocean every single winter.",
+      "Previous historians correctly predicted the exact year when regular river trade began.",
+      "Local fishermen accidentally threw away modern bronze pots near the ancient harbor."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "Chú ý hedging: 'suggesting' = 'indicates ... may have started', KHÁC với 'proves beyond doubt' (khẳng định tuyệt đối — bẫy thường gặp trong Reading)."
+  },
+  {
+    "id": "rs:sp:13",
+    "type": "sentence_paraphrase",
+    "band": "5.5",
+    "topic": "nature",
+    "transformTag": "nominalization",
+    "sentenceEn": "Migratory birds navigate thousands of kilometers without getting lost because they detect subtle shifts in Earth's magnetic field.",
+    "targetPhrase": "detect subtle shifts in Earth's magnetic field",
+    "prompt": "Chọn câu đồng nghĩa đúng cấu trúc:",
+    "options": [
+      "Sensitivity to minor magnetic variations enables migrating species to travel vast distances accurately.",
+      "Changes in Earth's magnetic field prevent migratory birds from returning to their breeding grounds.",
+      "Birds fly shorter distances each year so they no longer need magnetic navigation.",
+      "Only tropical birds rely on magnetic fields during seasonal migrations."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "detect subtle shifts = sensitivity to minor variations; navigate without getting lost = travel ... accurately."
+  },
+  {
+    "id": "rs:sp:14",
+    "type": "sentence_paraphrase",
+    "band": "5.5",
+    "topic": "environment",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "Forest restoration projects absorb far more carbon in the long term when planners plant diverse native trees rather than single-species rows.",
+    "targetPhrase": "rather than single-species rows",
+    "prompt": "Chọn câu so sánh đúng nghĩa:",
+    "options": [
+      "Planting a mix of local tree species stores considerably more carbon over time than monoculture plantations.",
+      "Single-species plantations capture carbon faster and store more overall than native forests.",
+      "Diverse native forests require far less land than single-species rows to exist.",
+      "Long-term carbon storage depends entirely on removing all native trees before replanting."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "diverse native trees = a mix of local tree species; single-species rows = monoculture plantations; far more = considerably more."
+  },
+  {
+    "id": "rs:sp:15",
+    "type": "sentence_paraphrase",
+    "band": "5.5",
+    "topic": "health",
+    "transformTag": "cause_effect",
+    "sentenceEn": "Chronic sleep deprivation weakens immune responses and impairs short-term concentration far more noticeably than most adults realize.",
+    "targetPhrase": "impairs short-term concentration",
+    "prompt": "Chọn câu diễn đạt lại chính xác:",
+    "options": [
+      "Long-term lack of rest harms immunity and reduces immediate focus to a greater degree than people generally assume.",
+      "Most adults sleep too much, which temporarily strengthens immunity while lowering focus.",
+      "Short-term memory loss is the only medical symptom linked to irregular sleep schedules.",
+      "Adults accurately estimate how strongly sleep loss affects their immune system."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 3,
+    "explanationVi": "chronic sleep deprivation = long-term lack of rest; impairs short-term concentration = reduces immediate focus; more than most adults realize = greater degree than people generally assume."
+  },
+  {
+    "id": "rs:sp:16",
+    "type": "sentence_paraphrase",
+    "band": "5.5",
+    "topic": "technology",
+    "transformTag": "nominalization",
+    "sentenceEn": "Automating repetitive warehouse tasks has shortened delivery schedules, yet critics worry that entry-level manual positions will gradually disappear.",
+    "targetPhrase": "Automating repetitive warehouse tasks",
+    "prompt": "Chọn câu danh từ hóa đúng nghĩa:",
+    "options": [
+      "The mechanization of routine storage jobs has sped up shipping, though some fear declining demand for low-skilled labor.",
+      "Critics believe warehouse automation slows down delivery schedules while creating thousands of manual jobs.",
+      "Routine storage jobs have completely disappeared from all warehouses worldwide.",
+      "Faster delivery schedules were achieved solely by hiring more entry-level warehouse staff."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "automating repetitive tasks = the mechanization of routine jobs; shortened delivery schedules = sped up shipping; critics worry = some fear."
+  },
+  {
+    "id": "rs:sp:17",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "economy",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "While GDP growth remained positive throughout the decade, household purchasing power stagnated once rising housing and healthcare costs were factored in.",
+    "targetPhrase": "once rising housing and healthcare costs were factored in",
+    "prompt": "Chọn câu paraphrase sát nghĩa nhất (Band 6.0):",
+    "options": [
+      "Despite continuous economic expansion, families saw little real income gain after accounting for steeper housing and medical expenses.",
+      "Rapidly rising healthcare bills forced the country's GDP to shrink sharply during the decade.",
+      "Housing prices fell steadily over ten years, boosting overall household purchasing power.",
+      "Positive GDP growth automatically guarantees higher living standards for every family."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 3,
+    "explanationVi": "GDP growth positive = continuous economic expansion; stagnated = little real gain; once ... factored in = after accounting for."
+  },
+  {
+    "id": "rs:sp:18",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "science",
+    "transformTag": "active_passive",
+    "sentenceEn": "Not until independent laboratories replicated the experiment across three continents did the wider scientific community accept the controversial finding.",
+    "targetPhrase": "Not until independent laboratories replicated the experiment",
+    "prompt": "Chọn câu diễn đạt lại đúng logic thời gian:",
+    "options": [
+      "The disputed result gained broad acceptance only after separate teams confirmed it in multiple regions.",
+      "Scientists immediately endorsed the finding before any other laboratory tested the method.",
+      "Three independent laboratories failed to reproduce the original experimental outcome.",
+      "The finding was rejected permanently even after global teams successfully repeated the study."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "Cấu trúc đảo ngữ 'Not until X did Y' = 'Y happened only after X'. replicated = confirmed/repeated; controversial = disputed."
+  },
+  {
+    "id": "rs:sp:19",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "cities",
+    "transformTag": "nominalization",
+    "sentenceEn": "By preserving shaded alleys and natural wind corridors, traditional Mediterranean towns remained remarkably cool without relying on mechanical air conditioning.",
+    "targetPhrase": "preserving shaded alleys and natural wind corridors",
+    "prompt": "Chọn câu paraphrase sát nghĩa nhất:",
+    "options": [
+      "The retention of narrow shade and airflow channels enabled older coastal settlements to stay cool passively.",
+      "Mediterranean towns installed mechanical cooling systems inside narrow alleys centuries ago.",
+      "Blocking natural wind corridors made traditional towns warmer during mild winter evenings.",
+      "Modern air conditioning is ineffective inside shaded historic neighborhoods."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "preserving = the retention of; without relying on mechanical air conditioning = passively."
+  },
+  {
+    "id": "rs:sp:20",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "work",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "Far from discouraging innovation, flexible autonomy often motivates experienced specialists to propose solutions beyond the limits of rigid procedures.",
+    "targetPhrase": "Far from discouraging innovation",
+    "prompt": "Chọn câu hiểu đúng nghĩa cụm 'Far from ...':",
+    "options": [
+      "Instead of stifling creativity, granting independence frequently prompts skilled staff to think outside strict rules.",
+      "Flexible work policies discourage experienced specialists from proposing creative ideas.",
+      "Strict company procedures consistently generate more original solutions than staff autonomy.",
+      "Only newly hired interns benefit from greater independence in rigid workplaces."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'Far from + V-ing' mang nghĩa phủ định mạnh = 'Instead of / Trái ngược với việc...'. Rất hay ra bẫy trong IELTS Reading Band 6.0."
+  },
+  {
+    "id": "rs:sp:21",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "society",
+    "transformTag": "cause_effect",
+    "sentenceEn": "A shortage of affordable childcare not only limits parents' career advancement but also narrows the pool of skilled talent available to employers.",
+    "targetPhrase": "not only limits parents' career advancement",
+    "prompt": "Chọn câu bao quát đủ CẢ HAI hệ quả:",
+    "options": [
+      "Inadequate access to low-cost childcare restricts both parental promotion prospects and businesses' recruitment supply.",
+      "Employers prefer hiring parents because childcare costs encourage staff to work longer hours.",
+      "Limited childcare mainly affects children's academic scores rather than adult employment.",
+      "Raising childcare fees expands the number of skilled applicants available to local firms."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 2,
+    "explanationVi": "Cấu trúc 'not only A but also B' = 'both A and B'. Phải giữ đủ cả 2 hệ quả: cơ hội thăng tiến của phụ huynh VÀ nguồn nhân lực cho doanh nghiệp."
+  },
+  {
+    "id": "rs:sp:22",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "culture",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "No longer confined to elite galleries, street murals have evolved into an accessible visual medium through which communities debate local history.",
+    "targetPhrase": "No longer confined to elite galleries",
+    "prompt": "Chọn câu paraphrase đúng nhất:",
+    "options": [
+      "Having moved beyond exclusive art spaces, public wall art now lets neighborhoods openly reflect on their past.",
+      "Street murals are banned from public spaces and displayed exclusively inside private galleries.",
+      "Communities rarely pay attention to local history when looking at outdoor artwork.",
+      "Elite galleries have replaced all paintings with community murals about recent politics."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'No longer confined to' = 'Having moved beyond' (không còn bị bó hẹp trong...). Bẫy giữ nghĩa cũ ngược lại ('exclusively inside private galleries')."
+  },
+  {
+    "id": "rs:sp:23",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "history",
+    "transformTag": "nominalization",
+    "sentenceEn": "Had the city archive not preserved nineteenth-century shipping ledgers, modern economists could scarcely reconstruct fluctuations in grain tariffs.",
+    "targetPhrase": "Had the city archive not preserved",
+    "prompt": "Chọn câu giải nghĩa đúng cấu trúc đảo điều kiện loại 3:",
+    "options": [
+      "Modern economists can analyze historic tariff shifts mainly because old trade records survived in the city archive.",
+      "Nineteenth-century shipping records were destroyed before economists could examine them.",
+      "Modern grain tariffs fluctuate less than those recorded in the nineteenth century.",
+      "City archives refuse to let economists study nineteenth-century commercial documents."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'Had X not preserved Y, Z could scarcely...' = nhờ X đã giữ lại Y nên Z mới có thể làm được."
+  },
+  {
+    "id": "rs:sp:24",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "nature",
+    "transformTag": "cause_effect",
+    "sentenceEn": "Coral bleaching intensifies when unusually warm ocean currents persist, depriving marine polyps of the microscopic algae that supply their color and nourishment.",
+    "targetPhrase": "depriving marine polyps of the microscopic algae",
+    "prompt": "Chọn câu diễn đạt đúng cơ chế trong câu:",
+    "options": [
+      "Prolonged ocean warming worsens coral bleaching by cutting corals off from the tiny algae that feed and color them.",
+      "Microscopic algae cause unusually warm ocean currents whenever corals lose their bright color.",
+      "Coral polyps turn brighter during extended periods of warm water because they absorb extra algae.",
+      "Brief drops in ocean temperature permanently destroy all algae living near coral reefs."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "depriving X of Y = cutting X off from Y (tước mất/cắt đứt nguồn tảo cung cấp thức ăn và màu sắc). Bẫy đảo ngược vai trò của tảo."
+  },
+  {
+    "id": "rs:pr:01",
+    "type": "pronoun_reference",
+    "band": "4.5",
+    "topic": "education",
+    "transformTag": "pronoun_they_it",
+    "sentenceEn": "Primary schools in rural districts often share a single mobile library truck. It visits each village once every fortnight to lend storybooks to young pupils.",
+    "targetPhrase": "It",
+    "prompt": "Từ 'It' ở câu thứ hai thay thế cho cụm nào?",
+    "options": [
+      "a single mobile library truck",
+      "rural districts",
+      "each village",
+      "storybooks"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 2,
+    "explanationVi": "'It' là đại từ số ít làm chủ ngữ cho động từ 'visits each village' — chỉ chiếc xe thư viện lưu động ('a single mobile library truck')."
+  },
+  {
+    "id": "rs:pr:02",
+    "type": "pronoun_reference",
+    "band": "4.5",
+    "topic": "health",
+    "transformTag": "pronoun_they_it",
+    "sentenceEn": "Nutritionists advise office workers to replace sweetened drinks with plain water during long meetings. They argue that small daily swaps prevent afternoon fatigue.",
+    "targetPhrase": "They",
+    "prompt": "Đại từ 'They' ở câu sau chỉ ai/cái gì?",
+    "options": [
+      "Nutritionists",
+      "office workers",
+      "sweetened drinks",
+      "long meetings"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "Động từ đi kèm là 'argue' (lập luận/nhận định) — phù hợp với chủ ngữ 'Nutritionists' (các chuyên gia dinh dưỡng), không phải 'office workers' hay đồ uống."
+  },
+  {
+    "id": "rs:pr:03",
+    "type": "pronoun_reference",
+    "band": "5.0",
+    "topic": "environment",
+    "transformTag": "pronoun_this",
+    "sentenceEn": "Coastal towns are planting wide belts of mangrove trees along muddy shorelines. This approach cushions storm waves while sheltering young fish populations.",
+    "targetPhrase": "This approach",
+    "prompt": "Cụm 'This approach' quy chiếu tới điều gì?",
+    "options": [
+      "planting wide belts of mangrove trees along shorelines",
+      "damaging muddy shorelines with strong waves",
+      "catching young fish near coastal towns",
+      "building concrete walls beside the ocean"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 3,
+    "explanationVi": "'This + danh từ tóm tắt (approach)' gom toàn bộ hành động trồng rừng ngập mặn ven biển ở câu trước."
+  },
+  {
+    "id": "rs:pr:04",
+    "type": "pronoun_reference",
+    "band": "5.0",
+    "topic": "cities",
+    "transformTag": "pronoun_this",
+    "sentenceEn": "Several European capitals have turned central parking lots into shaded pocket parks. These green conversions lower summer street temperatures by up to two degrees.",
+    "targetPhrase": "These green conversions",
+    "prompt": "Cụm 'These green conversions' ám chỉ điều gì?",
+    "options": [
+      "turning central parking lots into shaded pocket parks",
+      "building larger underground parking lots for cars",
+      "raising summer street temperatures in Europe",
+      "painting old office buildings dark green"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'conversion' = sự chuyển đổi công năng; ở đây là việc biến bãi đỗ xe thành công viên nhỏ có bóng mát."
+  },
+  {
+    "id": "rs:pr:05",
+    "type": "pronoun_reference",
+    "band": "5.0",
+    "topic": "work",
+    "transformTag": "pronoun_they_it",
+    "sentenceEn": "Modern factories depend on automated sensors to monitor machine heat around the clock. When they detect an abnormal spike, production stops automatically.",
+    "targetPhrase": "they",
+    "prompt": "Đại từ 'they' trong câu hai chỉ đối tượng nào?",
+    "options": [
+      "automated sensors",
+      "modern factories",
+      "machine heat",
+      "production lines"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'detect an abnormal spike' (phát hiện mức tăng nhiệt bất thường) là chức năng của 'automated sensors' (cảm biến tự động)."
+  },
+  {
+    "id": "rs:pr:06",
+    "type": "pronoun_reference",
+    "band": "5.0",
+    "topic": "technology",
+    "transformTag": "pronoun_this",
+    "sentenceEn": "Many teenagers check video clips for news instead of reading full newspaper articles. This shift has pushed publishers to produce shorter visual summaries.",
+    "targetPhrase": "This shift",
+    "prompt": "Cụm 'This shift' đề cập đến xu hướng nào?",
+    "options": [
+      "teenagers getting news from video clips instead of full articles",
+      "publishers refusing to hire news reporters",
+      "adults reading printed newspapers twice a day",
+      "video clips becoming longer than written essays"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 2,
+    "explanationVi": "'This shift' (sự dịch chuyển này) tóm tắt việc thanh thiếu niên chuyển từ đọc bài báo đầy đủ sang xem video ngắn."
+  },
+  {
+    "id": "rs:pr:07",
+    "type": "pronoun_reference",
+    "band": "5.5",
+    "topic": "science",
+    "transformTag": "pronoun_they_it",
+    "sentenceEn": "Glaciologists drill deep cores from Antarctic ice sheets to examine trapped air bubbles. These samples preserve a chemical snapshot of ancient atmospheric gases.",
+    "targetPhrase": "These samples",
+    "prompt": "Cụm 'These samples' chỉ đối tượng nào?",
+    "options": [
+      "deep ice cores containing trapped air bubbles",
+      "modern laboratory computers in Antarctica",
+      "glaciologists working during winter",
+      "melting coastal glaciers near cities"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 2,
+    "explanationVi": "'These samples' (các mẫu này) thay cho các lõi băng khoan sâu chứa bọt khí cổ ('deep cores ... trapped air bubbles')."
+  },
+  {
+    "id": "rs:pr:08",
+    "type": "pronoun_reference",
+    "band": "5.5",
+    "topic": "economy",
+    "transformTag": "pronoun_this",
+    "sentenceEn": "Small bakeries sometimes join regional purchasing groups to buy flour directly from mills in bulk. Such collaboration allows them to compete with supermarket chains.",
+    "targetPhrase": "Such collaboration",
+    "prompt": "Cụm 'Such collaboration' thay thế cho việc gì?",
+    "options": [
+      "small bakeries joining groups to buy flour in bulk together",
+      "supermarket chains buying small bakeries",
+      "flour mills increasing prices for local shops",
+      "bakeries competing directly against regional mills"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'Such + danh từ' quy chiếu ngược lại hành động hợp tác mua chung bột mì số lượng lớn ở câu trước."
+  },
+  {
+    "id": "rs:pr:09",
+    "type": "pronoun_reference",
+    "band": "5.5",
+    "topic": "culture",
+    "transformTag": "pronoun_former_latter",
+    "sentenceEn": "Tourists often compare Kyoto's quiet bamboo groves with Tokyo's neon shopping streets. While the former attracts visitors seeking stillness, the latter draws fans of nightlife.",
+    "targetPhrase": "the former",
+    "prompt": "Cụm 'the former' chỉ địa điểm nào?",
+    "options": [
+      "Kyoto's quiet bamboo groves",
+      "Tokyo's neon shopping streets",
+      "visitors seeking stillness",
+      "fans of nightlife"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "Quy tắc vàng IELTS Reading: 'the former' = đối tượng ĐƯỢC NHẮC TRƯỚC (rừng tre Kyoto); 'the latter' = đối tượng nhắc sau (phố mua sắm Tokyo)."
+  },
+  {
+    "id": "rs:pr:10",
+    "type": "pronoun_reference",
+    "band": "5.5",
+    "topic": "society",
+    "transformTag": "pronoun_this",
+    "sentenceEn": "Public libraries increasingly offer free coding workshops and tax-filing help alongside book loans. This broader role helps explain why attendance has stayed resilient.",
+    "targetPhrase": "This broader role",
+    "prompt": "Cụm 'This broader role' chỉ điều gì?",
+    "options": [
+      "offering practical workshops and support services in addition to lending books",
+      "closing reading rooms to install private offices",
+      "charging visitors high fees for borrowing textbooks",
+      "removing printed novels from community libraries"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'This broader role' (vai trò mở rộng hơn này) tóm tắt việc thư viện cung cấp thêm lớp học lập trình và hỗ trợ khai thuế ngoài việc cho mượn sách."
+  },
+  {
+    "id": "rs:pr:11",
+    "type": "pronoun_reference",
+    "band": "5.5",
+    "topic": "history",
+    "transformTag": "pronoun_they_it",
+    "sentenceEn": "Roman engineers lined stone aqueducts with waterproof mortar containing crushed volcanic ash. It prevented leakage even across valleys spanning dozens of kilometers.",
+    "targetPhrase": "It",
+    "prompt": "Đại từ 'It' chỉ thứ gì?",
+    "options": [
+      "waterproof mortar containing crushed volcanic ash",
+      "stone aqueducts",
+      "Roman engineers",
+      "valleys spanning dozens of kilometers"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'It' là số ít -> loại 'aqueducts', 'engineers', 'valleys' (đều số nhiều). Thứ duy nhất số ít ngăn rò rỉ nước là lớp vữa chống thấm ('waterproof mortar')."
+  },
+  {
+    "id": "rs:pr:12",
+    "type": "pronoun_reference",
+    "band": "5.5",
+    "topic": "nature",
+    "transformTag": "pronoun_former_latter",
+    "sentenceEn": "Biologists distinguish between native pollinators and introduced honeybees in orchard ecosystems. The latter often dominate daytime blooms, yet wild native species remain vital at dusk.",
+    "targetPhrase": "The latter",
+    "prompt": "Cụm 'The latter' chỉ loài nào?",
+    "options": [
+      "introduced honeybees",
+      "native pollinators",
+      "orchard ecosystems",
+      "daytime blooms"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'The latter' = đối tượng ĐƯỢC NHẮC SAU trong cặp so sánh ('introduced honeybees'), còn 'native pollinators' là 'the former'."
+  },
+  {
+    "id": "rs:pr:13",
+    "type": "pronoun_reference",
+    "band": "6.0",
+    "topic": "education",
+    "transformTag": "pronoun_this",
+    "sentenceEn": "Some universities have replaced high-stakes final exams with staged research portfolios graded throughout the semester. Proponents contend that this redesign rewards sustained effort rather than cramming.",
+    "targetPhrase": "this redesign",
+    "prompt": "Cụm 'this redesign' quy chiếu tới thay đổi nào?",
+    "options": [
+      "replacing final exams with continuous staged research portfolios",
+      "requiring students to cram more facts before graduation",
+      "eliminating all grading throughout the semester",
+      "shortening university semesters to save tuition"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'this redesign' (cách thiết kế lại đánh giá này) chỉ việc thay kỳ thi cuối kỳ bằng hồ sơ nghiên cứu chấm xuyên suốt học kỳ."
+  },
+  {
+    "id": "rs:pr:14",
+    "type": "pronoun_reference",
+    "band": "6.0",
+    "topic": "environment",
+    "transformTag": "pronoun_former_latter",
+    "sentenceEn": "Environmental economists frequently debate carbon taxes versus emissions-trading caps. The former fixes the price of pollution directly, whereas the latter sets a firm ceiling on total output.",
+    "targetPhrase": "The former",
+    "prompt": "Cụm 'The former' trong câu hai tương ứng với cơ chế nào?",
+    "options": [
+      "carbon taxes",
+      "emissions-trading caps",
+      "environmental economists",
+      "total output"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "Cặp đối chiếu: 'carbon taxes' (đứng trước = the former) ấn định trực tiếp giá ô nhiễm; 'emissions-trading caps' (đứng sau = the latter) ấn định trần tổng lượng thải."
+  },
+  {
+    "id": "rs:pr:15",
+    "type": "pronoun_reference",
+    "band": "6.0",
+    "topic": "technology",
+    "transformTag": "pronoun_they_it",
+    "sentenceEn": "When language models summarize lengthy legal contracts, hidden exceptions buried in footnotes can occasionally slip through. Relying on them without human review carries real liability.",
+    "targetPhrase": "them",
+    "prompt": "Từ 'them' ở câu hai quy chiếu tới cái gì?",
+    "options": [
+      "language models",
+      "hidden exceptions",
+      "footnotes",
+      "human reviewers"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'Relying on them without human review' (dựa vào chúng mà không kiểm duyệt lại bằng con người) nói về các mô hình ngôn ngữ ('language models')."
+  },
+  {
+    "id": "rs:pr:16",
+    "type": "pronoun_reference",
+    "band": "6.0",
+    "topic": "work",
+    "transformTag": "pronoun_this",
+    "sentenceEn": "Several Scandinavian firms experimented with shorter six-hour shifts while keeping monthly salaries unchanged. Analysts warned that replicating this model widely would depend heavily on productivity gains.",
+    "targetPhrase": "this model",
+    "prompt": "Cụm 'this model' ám chỉ chính sách nào?",
+    "options": [
+      "shorter six-hour shifts with unchanged monthly pay",
+      "cutting monthly salaries to match shorter hours",
+      "requiring analysts to work double shifts",
+      "abolishing fixed work schedules completely"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'this model' tóm tắt cả mô hình thử nghiệm: giảm ca làm còn 6 giờ nhưng giữ nguyên lương tháng."
+  }
+]

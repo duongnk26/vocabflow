@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest';
+import rawPassages from '../src/data/readingPassages.json';
+import {
+  buildShuffledChoiceOptions,
+  computePassageAttemptSummary,
+  computeReadingWpm,
+  evaluateGapFillAnswer,
+  filterPassages,
+  highlightQuoteInSentence,
+  pickNextPassage,
+  READING_TOPICS,
+  type GapFillQuestion,
+  type HeadingMatchQuestion,
+  type ReadingPassageItem
+} from '../src/domain/readingPassage';
+import type { ReadingHistoryMap } from '../src/domain/readingProgress';
+
+const PASSAGES = rawPassages as ReadingPassageItem[];
+
+describe('Reading Micro-Passage domain engine', () => {
+  it('filters passages by band, topic, and question type', () => {
+    const low = filterPassages(PASSAGES, { bandFilter: '4.5-5.0' });
+    expect(low.length).toBeGreaterThanOrEqual(10);
+    expect(low.every((p) => p.band === '4.5' || p.band === '5.0')).toBe(true);
+
+    const eduHeading = filterPassages(PASSAGES, {
+      topicFilter: 'education',
+      questionTypeFilter: 'heading_match'
+    });
+    expect(eduHeading.length).toBeGreaterThanOrEqual(1);
+    expect(
+      eduHeading.every(
+        (p) => p.topic === 'education' && p.questions.some((q) => q.type === 'heading_match')
+      )
+    ).toBe(true);
+  });
+
+  it('picks missed -> unseen (easier band first) -> oldest mastered passage', () => {
+    const sample = PASSAGES.slice(0, 4).map((p, idx) => ({
+      ...p,
+      id: `p${idx}`,
+      band: (['6.0', '4.5', '5.5', '5.0'] as const)[idx]
+    }));
+
+    // Unseen prefers easiest band (4.5 -> p1)
+    expect(pickNextPassage(sample, {}, undefined, () => 0.3)?.id).toBe('p1');
+
+    // Missed overrides unseen (p0 missed -> picked first)
+    const histMissed: ReadingHistoryMap = {
+      p0: { kind: 'passage', attempts: 1, correct: 0, lastResult: 'wrong', lastSeenAt: 100 }
+    };
+    expect(pickNextPassage(sample, histMissed, undefined, () => 0.3)?.id).toBe('p0');
+
+    // All mastered picks oldest lastSeenAt (p3)
+    const histAll: ReadingHistoryMap = {
+      p0: { kind: 'passage', attempts: 1, correct: 1, lastResult: 'correct', lastSeenAt: 400 },
+      p1: { kind: 'passage', attempts: 1, correct: 1, lastResult: 'correct', lastSeenAt: 300 },
+      p2: { kind: 'passage', attempts: 1, correct: 1, lastResult: 'correct', lastSeenAt: 200 },
+      p3: { kind: 'passage', attempts: 1, correct: 1, lastResult: 'correct', lastSeenAt: 100 }
+    };
+    expect(pickNextPassage(sample, histAll, undefined, () => 0.3)?.id).toBe('p3');
+  });
+
+  it('evaluates gap-fill with normalization, US/UK tolerance, and word-limit guard', () => {
+    const q: GapFillQuestion = {
+      id: 'gf:1',
+      type: 'gap_fill',
+      prompt: 'Complete',
+      maxWords: 2,
+      sentenceBefore: 'Cities upgraded their',
+      sentenceAfter: 'system.',
+      expectedPosHint: 'noun phrase',
+      acceptedAnswers: ['urban center', 'city center'],
+      evidenceSentenceIds: ['s1'],
+      evidenceQuote: 'urban center',
+      explanationVi: 'ok'
+    };
+
+    expect(evaluateGapFillAnswer('', q).isEmpty).toBe(true);
+    expect(evaluateGapFillAnswer('  Urban   Centre. ', q)).toMatchObject({
+      isCorrect: true,
+      exceededWordLimit: false,
+      userWordCount: 2
+    });
+    expect(evaluateGapFillAnswer('the urban center', q)).toMatchObject({
+      isCorrect: false,
+      exceededWordLimit: true,
+      userWordCount: 3
+    });
+    expect(evaluateGapFillAnswer('rural village', q)).toMatchObject({
+      isCorrect: false,
+      exceededWordLimit: false
+    });
+  });
+
+  it('shuffles heading/MCQ options, highlights evidence quotes, and computes WPM/summary', () => {
+    const headingQ: HeadingMatchQuestion = {
+      id: 'hm:1',
+      type: 'heading_match',
+      prompt: 'Pick heading',
+      options: ['Main idea', 'Detail trap', 'Wrong 1', 'Wrong 2'],
+      correctIndex: 0,
+      detailTrapIndex: 1,
+      evidenceSentenceIds: ['s1'],
+      evidenceQuote: 'main idea',
+      explanationVi: 'ok'
+    };
+    const opts = buildShuffledChoiceOptions(headingQ, () => 0.5);
+    expect(opts).toHaveLength(4);
+    expect(opts.filter((o) => o.isCorrect)).toHaveLength(1);
+    expect(opts.filter((o) => o.isTrap)).toHaveLength(1);
+
+    const seg = highlightQuoteInSentence('This shows the Main Idea clearly.', 'main idea');
+    expect(seg).toEqual({
+      before: 'This shows the ',
+      match: 'Main Idea',
+      after: ' clearly.'
+    });
+    expect(highlightQuoteInSentence('No match here.', 'absent')).toBeNull();
+
+    expect(computeReadingWpm(180, 60)).toBe(180);
+    const summary = computePassageAttemptSummary(
+      [
+        { questionId: '1', questionType: 'tfng', isCorrect: true, fellForTrap: false },
+        { questionId: '2', questionType: 'tfng', isCorrect: false, fellForTrap: true },
+        { questionId: '3', questionType: 'gap_fill', isCorrect: true, fellForTrap: false }
+      ],
+      180,
+      90
+    );
+    expect(summary).toEqual({
+      total: 3,
+      correct: 2,
+      accuracyPct: 67,
+      wpm: 120,
+      missedByType: { tfng: 1 },
+      fellForTraps: 1
+    });
+  });
+
+  it('validates integrity across all 36 curated IELTS micro-passages', () => {
+    expect(PASSAGES.length).toBeGreaterThanOrEqual(36);
+    const topicsCovered = new Set(PASSAGES.map((p) => p.topic));
+    expect(topicsCovered.size).toBe(READING_TOPICS.length);
+
+    for (const p of PASSAGES) {
+      const sentMap = new Map(p.sentences.map((s) => [s.id, s.text]));
+      expect(p.questions.length).toBeGreaterThanOrEqual(3);
+      for (const q of p.questions) {
+        const evText = q.evidenceSentenceIds.map((id) => sentMap.get(id) ?? '').join(' ');
+        expect(evText.toLowerCase(), `${q.id} quote missing`).toContain(
+          q.evidenceQuote.toLowerCase()
+        );
+        if (q.type === 'gap_fill') {
+          const check = evaluateGapFillAnswer(q.acceptedAnswers[0], q);
+          expect(check.isCorrect, `${q.id} primary answer invalid`).toBe(true);
+          expect(check.exceededWordLimit, `${q.id} exceeds maxWords`).toBe(false);
+        }
+      }
+    }
+  });
+});

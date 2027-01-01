@@ -36,7 +36,12 @@ export const CORE_SKILL_IDS: PracticeSkillId[] = [
 export const PRACTICE_SKILL_META: Record<PracticeSkillId, PracticeSkillMeta> = {
   listening: { id: 'listening', label: 'Nghe', durationLabel: '3 phút' },
   speaking: { id: 'speaking', label: 'Nói', durationLabel: '3 phút' },
-  reading: { id: 'reading', label: 'Đọc', durationLabel: '3 phút' },
+  reading: {
+    id: 'reading',
+    label: 'Đọc',
+    durationLabel: '3–6 phút',
+    subtitle: 'Đoạn IELTS · Câu · Paraphrase'
+  },
   writing: {
     id: 'writing',
     label: 'Viết',

@@ -45,6 +45,7 @@ interface ParaphraseMatchViewProps {
   unitFilter: string;
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
+  embedded?: boolean;
   onCompleteSession?: (
     result: Omit<PracticeSessionInput, 'skill'>
   ) => Promise<PracticeSessionRewardDelta | null> | void;
@@ -66,6 +67,7 @@ export function ParaphraseMatchView({
   unitFilter,
   accent,
   audioSource,
+  embedded = false,
   onCompleteSession,
   onClose,
   onToast
@@ -355,40 +357,48 @@ export function ParaphraseMatchView({
     (topicFilter !== 'all' ? 1 : 0) +
     (scope === 'current_deck' ? 1 : 0);
 
+  const Container = embedded ? 'div' : 'main';
+
   return (
-    <main
-      style={{ paddingTop: 'max(12px, var(--sat))', paddingBottom: 'max(12px, var(--sab))' }}
-      className="flex-1 flex flex-col overflow-hidden px-4"
+    <Container
+      style={
+        embedded
+          ? { paddingBottom: 'max(12px, var(--sab))' }
+          : { paddingTop: 'max(12px, var(--sat))', paddingBottom: 'max(12px, var(--sab))' }
+      }
+      className={`flex-1 flex flex-col min-h-0 overflow-hidden px-4 ${embedded ? 'pt-2' : ''}`}
     >
-      {/* Top Header Bar */}
-      <div className="shrink-0 flex items-center justify-between gap-2 mb-2">
-        <button
-          type="button"
-          onClick={onClose}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-95"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Quay lại</span>
-        </button>
+      {/* Top Header Bar (hidden when embedded in ReadingView) */}
+      {!embedded && (
+        <div className="shrink-0 flex items-center justify-between gap-2 mb-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-95"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Quay lại</span>
+          </button>
 
-        <div className="flex items-center gap-1.5 text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
-          <Shuffle className="w-3.5 h-3.5" />
-          <span>Paraphrase Match</span>
-        </div>
+          <div className="flex items-center gap-1.5 text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
+            <Shuffle className="w-3.5 h-3.5" />
+            <span>Paraphrase Match</span>
+          </div>
 
-        <div className="flex items-center gap-1.5 text-xs font-bold">
-          {combo >= 2 && !finished && (
-            <span className="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300">
-              🔥 {combo}
+          <div className="flex items-center gap-1.5 text-xs font-bold">
+            {combo >= 2 && !finished && (
+              <span className="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300">
+                🔥 {combo}
+              </span>
+            )}
+            <span className="px-2 py-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 tabular-nums">
+              {finished
+                ? `${correctCount}/${questions.length}`
+                : `${Math.min(currentIndex + 1, questions.length)}/${questions.length}`}
             </span>
-          )}
-          <span className="px-2 py-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 tabular-nums">
-            {finished
-              ? `${correctCount}/${questions.length}`
-              : `${Math.min(currentIndex + 1, questions.length)}/${questions.length}`}
-          </span>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Compact Control Row: Progress summary + Filter toggle + Count */}
       <div className="shrink-0 flex items-center justify-between gap-2 mb-2">
@@ -407,11 +417,18 @@ export function ParaphraseMatchView({
           </button>
 
           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate tabular-nums">
-            Đã làm {progressStats.seen}/{progressStats.total} · Vững {progressStats.mastered}
+            {embedded
+              ? `${finished ? `${correctCount}/${questions.length}` : `${Math.min(currentIndex + 1, questions.length)}/${questions.length}`} · Vững ${progressStats.mastered}/${progressStats.total}`
+              : `Đã làm ${progressStats.seen}/${progressStats.total} · Vững ${progressStats.mastered}`}
           </span>
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
+          {embedded && combo >= 2 && !finished && (
+            <span className="px-1.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
+              🔥{combo}
+            </span>
+          )}
           {([5, 10, 15] as const).map((n) => (
             <button
               key={n}
@@ -941,6 +958,6 @@ export function ParaphraseMatchView({
       ) : null}
 
       <ConfirmModal state={confirmState} onCancel={() => setConfirmState(null)} />
-    </main>
+    </Container>
   );
 }

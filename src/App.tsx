@@ -10,7 +10,7 @@ import { LexicalDrillView } from './components/LexicalDrillView';
 import { ListeningDistractorView } from './components/ListeningDistractorView';
 import { NotificationCenterModal } from './components/NotificationCenterModal';
 import { OnboardingModal } from './components/OnboardingModal';
-import { ParaphraseMatchView } from './components/ParaphraseMatchView';
+import { ReadingView } from './components/ReadingView';
 import { PracticeHubView } from './components/PracticeHubView';
 import { ProgressView } from './components/ProgressView';
 import { SettingsView } from './components/SettingsView';
@@ -376,7 +376,7 @@ export function App() {
           )}
 
           {activeTab === 'practice' && activePracticeDrill === 'reading' && (
-            <ParaphraseMatchView
+            <ReadingView
               cards={store.cards}
               deckFilter={store.studyDeckFilter}
               unitFilter={store.studyUnitFilter}
