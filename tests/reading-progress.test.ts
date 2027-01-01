@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  computeReadingAnalytics,
   computeReadingProgressStats,
   READING_HISTORY_STORAGE_KEY,
   readReadingHistory,
-  recordReadingItemResult
+  recordReadingItemResult,
+  type ReadingHistoryMap
 } from '../src/domain/readingProgress';
 
 function makeMemoryStorage(): Storage {
@@ -109,6 +111,76 @@ describe('Reading per-item progress store', () => {
       seen: 2,
       mastered: 1,
       missed: 1
+    });
+  });
+
+  it('computes Reading analytics and adapts recommendations to weakest skill and band progression', () => {
+    // 1. Empty history -> start Band 4.5-5.0
+    const empty = computeReadingAnalytics({});
+    expect(empty.passagesSeen).toBe(0);
+    expect(empty.overallAccuracyPct).toBeNull();
+    expect(empty.recommendation.launchConfig).toEqual({
+      workspace: 'passage',
+      bandFilter: '4.5-5.0'
+    });
+
+    // 2. Weak TFNG (< 70%, >= 2 attempts) -> target TFNG
+    const weakTfng: ReadingHistoryMap = {
+      'rp:edu:01': { kind: 'passage', band: '4.5', attempts: 1, correct: 0, lastResult: 'wrong', lastSeenAt: 1 },
+      'rp:edu:01:q1': { kind: 'question', questionType: 'tfng', band: '4.5', attempts: 2, correct: 1, lastResult: 'wrong', lastSeenAt: 2 },
+      'rp:edu:01:q3': { kind: 'question', questionType: 'gap_fill', band: '4.5', attempts: 2, correct: 2, lastResult: 'correct', lastSeenAt: 3 }
+    };
+    const tfngRes = computeReadingAnalytics(weakTfng);
+    expect(tfngRes.recommendation.severity).toBe('warning');
+    expect(tfngRes.recommendation.launchConfig).toEqual({
+      workspace: 'passage',
+      questionTypeFilter: 'tfng'
+    });
+    expect(tfngRes.skillMetrics.find((m) => m.key === 'tfng')?.accuracyPct).toBe(50);
+
+    // 3. Strong passage questions but weak Sentence Lab -> route to drill/sentence
+    const weakSentence: ReadingHistoryMap = {
+      'rp:edu:01': { kind: 'passage', band: '5.0', attempts: 1, correct: 1, lastResult: 'correct', lastSeenAt: 1 },
+      'rp:edu:01:q1': { kind: 'question', questionType: 'tfng', band: '5.0', attempts: 2, correct: 2, lastResult: 'correct', lastSeenAt: 2 },
+      'rs:sp:01': { kind: 'sentence', questionType: 'sentence_paraphrase', band: '5.0', attempts: 3, correct: 1, lastResult: 'wrong', lastSeenAt: 3 }
+    };
+    const sentRes = computeReadingAnalytics(weakSentence);
+    expect(sentRes.recommendation.launchConfig).toEqual({
+      workspace: 'drill',
+      drillSubMode: 'sentence'
+    });
+
+    // 4. Band 4.5-5.0 mastered >= 8 -> advance to Band 5.5
+    const bandDone: ReadingHistoryMap = {};
+    for (let i = 0; i < 8; i++) {
+      bandDone[`rp:low:${i}`] = {
+        kind: 'passage',
+        band: i % 2 === 0 ? '4.5' : '5.0',
+        attempts: 1,
+        correct: 1,
+        lastResult: 'correct',
+        lastSeenAt: i
+      };
+    }
+    expect(computeReadingAnalytics(bandDone).recommendation.launchConfig).toEqual({
+      workspace: 'passage',
+      bandFilter: '5.5'
+    });
+
+    // 5. Band 5.5 also mastered >= 8 -> advance to Band 6.0
+    for (let i = 0; i < 8; i++) {
+      bandDone[`rp:mid:${i}`] = {
+        kind: 'passage',
+        band: '5.5',
+        attempts: 1,
+        correct: 1,
+        lastResult: 'correct',
+        lastSeenAt: 100 + i
+      };
+    }
+    expect(computeReadingAnalytics(bandDone).recommendation.launchConfig).toEqual({
+      workspace: 'passage',
+      bandFilter: '6.0'
     });
   });
 });

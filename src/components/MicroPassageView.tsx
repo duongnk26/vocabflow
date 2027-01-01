@@ -53,10 +53,12 @@ import { PracticeRewardBanner } from './PracticeRewardBanner';
 interface MicroPassageViewProps {
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
+  initialBandFilter?: ReadingBandFilter;
+  initialQuestionTypeFilter?: ReadingQuestionTypeFilter;
   onCompleteSession?: (
     result: Omit<PracticeSessionInput, 'skill'>
   ) => Promise<PracticeSessionRewardDelta | null> | void;
-  onSaveKeyVocab?: (vocabItems: ReadingKeyVocab[], passageTitle: string) => Promise<void> | void;
+  onSaveKeyVocab?: (vocabItems: ReadingKeyVocab[], passageTitle: string) => Promise<number | void> | void;
   onClose: () => void;
   onToast: (msg: string) => void;
 }
@@ -86,6 +88,8 @@ function formatElapsed(sec: number): string {
 export function MicroPassageView({
   accent,
   audioSource,
+  initialBandFilter,
+  initialQuestionTypeFilter,
   onCompleteSession,
   onSaveKeyVocab,
   onClose,
@@ -94,9 +98,11 @@ export function MicroPassageView({
   const [passages, setPassages] = useState<ReadingPassageItem[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [bandFilter, setBandFilter] = useState<ReadingBandFilter>('all');
+  const [bandFilter, setBandFilter] = useState<ReadingBandFilter>(initialBandFilter ?? 'all');
   const [topicFilter, setTopicFilter] = useState<'all' | ReadingTopicId>('all');
-  const [questionTypeFilter, setQuestionTypeFilter] = useState<ReadingQuestionTypeFilter>('all');
+  const [questionTypeFilter, setQuestionTypeFilter] = useState<ReadingQuestionTypeFilter>(
+    initialQuestionTypeFilter ?? 'all'
+  );
   const [timedMode, setTimedMode] = useState(false);
   const [fontScaleIdx, setFontScaleIdx] = useState<0 | 1 | 2>(1);
   const [passageCollapsed, setPassageCollapsed] = useState(false);
@@ -121,6 +127,7 @@ export function MicroPassageView({
   const [elapsedSec, setElapsedSec] = useState(0);
   const [rewardDelta, setRewardDelta] = useState<PracticeSessionRewardDelta | null>(null);
   const [savingVocab, setSavingVocab] = useState(false);
+  const [savedPassageIds, setSavedPassageIds] = useState<Set<string>>(() => new Set());
 
   const sentenceRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
   const sessionStartMsRef = useRef<number>(Date.now());
@@ -135,7 +142,12 @@ export function MicroPassageView({
         if (!active) return;
         setPassages(data);
         const hist = readReadingHistory();
-        const first = pickNextPassage(data, hist);
+        const initialPool = filterPassages(data, {
+          bandFilter: initialBandFilter ?? 'all',
+          topicFilter: 'all',
+          questionTypeFilter: initialQuestionTypeFilter ?? 'all'
+        });
+        const first = pickNextPassage(initialPool.length > 0 ? initialPool : data, hist);
         setActivePassageId(first?.id ?? null);
         sessionStartMsRef.current = Date.now();
       })
@@ -145,7 +157,7 @@ export function MicroPassageView({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialBandFilter, initialQuestionTypeFilter]);
 
   const filteredPassages = useMemo(() => {
     if (!passages) return [];
@@ -377,10 +389,17 @@ export function MicroPassageView({
     setSavingVocab(true);
     try {
       await onSaveKeyVocab(activePassage.keyVocab, activePassage.title);
+      setSavedPassageIds((prev) => {
+        const next = new Set(prev);
+        next.add(activePassage.id);
+        return next;
+      });
     } finally {
       setSavingVocab(false);
     }
   }, [activePassage, onSaveKeyVocab, savingVocab]);
+
+  const isVocabSavedForActive = activePassage ? savedPassageIds.has(activePassage.id) : false;
 
   const evidenceSet = useMemo(
     () => new Set(isAnswered && currentQuestion ? currentQuestion.evidenceSentenceIds : []),
@@ -663,12 +682,22 @@ export function MicroPassageView({
                 {onSaveKeyVocab && (
                   <button
                     type="button"
-                    disabled={savingVocab}
+                    disabled={savingVocab || isVocabSavedForActive}
                     onClick={() => void handleSaveVocab()}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition active:scale-95 disabled:opacity-50"
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold transition active:scale-95 disabled:opacity-80 ${
+                      isVocabSavedForActive
+                        ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50'
+                        : 'bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300'
+                    }`}
                   >
                     <BookmarkPlus className="w-3.5 h-3.5" />
-                    <span>{savingVocab ? 'Đang lưu...' : 'Lưu FSRS'}</span>
+                    <span>
+                      {isVocabSavedForActive
+                        ? 'Đã lưu ✓'
+                        : savingVocab
+                          ? 'Đang lưu...'
+                          : 'Lưu FSRS'}
+                    </span>
                   </button>
                 )}
               </div>

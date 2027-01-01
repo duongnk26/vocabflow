@@ -5,6 +5,7 @@ import type {
   PracticeSessionRewardDelta
 } from '../domain/practiceMotivation';
 import type { ReadingKeyVocab } from '../domain/readingPassage';
+import type { ReadingLaunchConfig } from '../domain/readingProgress';
 import { stopSpeaking } from '../domain/tts';
 import type { AccentPreference, AudioSourcePreference, DeckId, EffectiveCard } from '../types/vocab';
 import { MicroPassageView } from './MicroPassageView';
@@ -17,10 +18,11 @@ interface ReadingViewProps {
   unitFilter: string;
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
+  initialLaunch?: ReadingLaunchConfig | null;
   onCompleteSession?: (
     result: Omit<PracticeSessionInput, 'skill'>
   ) => Promise<PracticeSessionRewardDelta | null> | void;
-  onSaveKeyVocab?: (vocabItems: ReadingKeyVocab[], passageTitle: string) => Promise<void> | void;
+  onSaveKeyVocab?: (vocabItems: ReadingKeyVocab[], passageTitle: string) => Promise<number | void> | void;
   onClose: () => void;
   onToast: (msg: string) => void;
 }
@@ -163,14 +165,19 @@ export function ReadingView({
   unitFilter,
   accent,
   audioSource,
+  initialLaunch,
   onCompleteSession,
   onSaveKeyVocab,
   onClose,
   onToast
 }: ReadingViewProps) {
-  const [activeWorkspace, setActiveWorkspace] = useState<ReadingWorkspace>('passage');
-  const [drillVisited, setDrillVisited] = useState(false);
-  const [drillSubMode, setDrillSubMode] = useState<ReadingDrillSubMode>('paraphrase');
+  const [activeWorkspace, setActiveWorkspace] = useState<ReadingWorkspace>(
+    initialLaunch?.workspace ?? 'passage'
+  );
+  const [drillVisited, setDrillVisited] = useState(initialLaunch?.workspace === 'drill');
+  const [drillSubMode, setDrillSubMode] = useState<ReadingDrillSubMode>(
+    initialLaunch?.drillSubMode ?? 'paraphrase'
+  );
   const [helpOpen, setHelpOpen] = useState(false);
 
   return (
@@ -252,6 +259,8 @@ export function ReadingView({
         <MicroPassageView
           accent={accent}
           audioSource={audioSource}
+          initialBandFilter={initialLaunch?.bandFilter}
+          initialQuestionTypeFilter={initialLaunch?.questionTypeFilter}
           onCompleteSession={onCompleteSession}
           onSaveKeyVocab={onSaveKeyVocab}
           onClose={onClose}

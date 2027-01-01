@@ -8,7 +8,9 @@ import { computeIeltsReadinessTiers } from '../domain/stats';
 import { SHIELD_FORGE_DAYS, type StreakEvaluation } from '../domain/streak';
 import { ExamPlannerCard } from './ExamPlannerCard';
 import { ReadinessDashboard } from './ReadinessDashboard';
+import { ReadingProgressCard } from './ReadingProgressCard';
 import { WeeklyRecapCard } from './WeeklyRecapCard';
+import type { ReadingLaunchConfig } from '../domain/readingProgress';
 import type {
   BuiltInDeckId,
   CustomDeck,
@@ -35,6 +37,7 @@ interface ProgressViewProps {
   onPracticeLeeches: (cardIds: string[], label: string) => void;
   onToggleSuspend: (card: EffectiveCard) => Promise<void>;
   onSaveMistakesToDeck: (cards: EffectiveCard[], targetDeckId?: DeckId) => Promise<void>;
+  onOpenReading?: (config?: ReadingLaunchConfig) => void;
   onToast?: (msg: string) => void;
 }
 
@@ -54,6 +57,7 @@ export function ProgressView({
   onPracticeLeeches,
   onToggleSuspend,
   onSaveMistakesToDeck,
+  onOpenReading,
   onToast
 }: ProgressViewProps) {
   const [forecastWindow, setForecastWindow] = useState<7 | 14>(7);
@@ -327,6 +331,9 @@ export function ProgressView({
         onToggleSuspend={onToggleSuspend}
         onToast={onToast}
       />
+
+      {/* IELTS Reading Progress & Actionable Recommendations */}
+      <ReadingProgressCard onOpenReading={onOpenReading} />
 
       {/* IELTS 4.0 -> 6.0 Readiness Dashboard (auto-expanded when on IELTS/Oxford, collapsible otherwise) */}
       {isIeltsFocused ? (

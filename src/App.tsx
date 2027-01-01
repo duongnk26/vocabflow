@@ -34,6 +34,7 @@ import {
   recordPracticeCompletion,
   type PracticeSkillId
 } from './domain/practiceHub';
+import type { ReadingLaunchConfig } from './domain/readingProgress';
 import type { PracticeSessionInput } from './domain/practiceMotivation';
 import {
   dismissPushNudge,
@@ -57,6 +58,7 @@ export function App() {
   const [deckPickerOpen, setDeckPickerOpen] = useState(false);
   const [deckPickerMode, setDeckPickerMode] = useState<DeckPickerInitialMode>({ type: 'list' });
   const [activePracticeDrill, setActivePracticeDrill] = useState<PracticeSkillId | null>(null);
+  const [readingLaunchConfig, setReadingLaunchConfig] = useState<ReadingLaunchConfig | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -112,10 +114,13 @@ export function App() {
   const ensureLexicalDrillCatalog = store.ensureLexicalDrillCatalog;
 
   const openPracticeSkill = useCallback(
-    (skillId: PracticeSkillId) => {
+    (skillId: PracticeSkillId, options?: { readingLaunch?: ReadingLaunchConfig | null }) => {
       setActiveTab('practice');
       setActivePracticeDrill(skillId);
-      if (skillId === 'speaking' || skillId === 'reading') {
+      if (skillId === 'reading') {
+        setReadingLaunchConfig(options?.readingLaunch ?? null);
+        void ensureParaphraseCatalog();
+      } else if (skillId === 'speaking') {
         void ensureParaphraseCatalog();
       } else if (skillId === 'colloc') {
         void ensureLexicalDrillCatalog();
@@ -382,8 +387,13 @@ export function App() {
               unitFilter={store.studyUnitFilter}
               accent={store.settings.accent}
               audioSource={store.settings.audioSource}
+              initialLaunch={readingLaunchConfig}
               onCompleteSession={(result) => handlePracticeComplete('reading', result)}
-              onClose={() => setActivePracticeDrill(null)}
+              onSaveKeyVocab={store.saveReadingKeyVocab}
+              onClose={() => {
+                setReadingLaunchConfig(null);
+                setActivePracticeDrill(null);
+              }}
               onToast={showToast}
             />
           )}
@@ -513,6 +523,9 @@ export function App() {
               }}
               onToggleSuspend={store.toggleSuspendCard}
               onSaveMistakesToDeck={store.saveCardsToCustomDeck}
+              onOpenReading={(config) =>
+                openPracticeSkill('reading', { readingLaunch: config ?? null })
+              }
               onToast={showToast}
             />
           )}
