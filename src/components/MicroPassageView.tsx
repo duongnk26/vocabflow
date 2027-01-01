@@ -4,6 +4,8 @@ import {
   BookmarkPlus,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Clock,
   Eraser,
@@ -29,7 +31,6 @@ import {
   groupPassageParagraphs,
   highlightQuoteInSentence,
   pickNextPassage,
-  READING_QUESTION_TYPE_META,
   READING_TOPIC_LABEL_MAP,
   READING_TOPICS,
   TFNG_TRAP_META,
@@ -989,44 +990,10 @@ export function MicroPassageView({
       ) : (
         /* Active Reading Workspace: Independent Split-Pane Passage + Docked Question Card */
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden gap-2">
-          {/* Quick Question Navigator (1 · 2 · 3 · 4) */}
-          <div
-            role="tablist"
-            aria-label="Chuyển nhanh câu hỏi"
-            className="shrink-0 flex items-center gap-1.5"
-          >
-            {activeQuestions.map((q, idx) => {
-              const att = attemptsById[q.id];
-              const answered = att && att.isCorrect !== null;
-              const isCurrent = idx === currentIndex;
-              const toneClass = answered
-                ? att.isCorrect
-                  ? 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/70'
-                  : 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-400/70'
-                : 'bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400 border-slate-200/80 dark:border-slate-700/80';
-              return (
-                <button
-                  key={q.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isCurrent}
-                  aria-label={`Câu ${idx + 1}${answered ? (att.isCorrect ? ' — đúng' : ' — sai') : ''}`}
-                  onClick={() => setCurrentIndex(idx)}
-                  className={`flex-1 h-7 rounded-xl border text-[11px] font-extrabold tabular-nums transition active:scale-95 flex items-center justify-center gap-1 ${toneClass} ${
-                    isCurrent ? 'ring-2 ring-indigo-500 dark:ring-indigo-400' : ''
-                  }`}
-                >
-                  <span>{idx + 1}</span>
-                  {answered && <span aria-hidden="true">{att.isCorrect ? '✓' : '✗'}</span>}
-                </button>
-              );
-            })}
-          </div>
-
           {/* Top Pane: Collapsible Passage Reader */}
           <section
             className={`${
-              passageCollapsed ? 'shrink-0' : 'flex-1 min-h-[136px]'
+              passageCollapsed ? 'shrink-0' : 'flex-1 min-h-[168px]'
             } flex flex-col bg-white dark:bg-slate-800/95 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs overflow-hidden`}
           >
             <div className="shrink-0 px-3.5 py-2 bg-slate-50/90 dark:bg-slate-900/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
@@ -1091,10 +1058,10 @@ export function MicroPassageView({
             {!passageCollapsed && (
               <div
                 ref={passageBodyRef}
-                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3.5 bg-stone-50/75 dark:bg-slate-900/40 text-[14.5px] leading-[1.72] text-slate-800 dark:text-slate-200"
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3 bg-stone-50/75 dark:bg-slate-900/40 text-[14.5px] leading-[1.72] text-slate-800 dark:text-slate-200"
               >
-                {highlightMode && (
-                  <div className="mb-2.5 text-[10.5px] font-semibold text-amber-700 dark:text-amber-300/90 flex items-center gap-1">
+                {highlightMode && highlightedTokens.size === 0 && (
+                  <div className="mb-2 text-[10.5px] font-semibold text-amber-700 dark:text-amber-300/90 flex items-center gap-1">
                     <Highlighter className="w-3 h-3 shrink-0" aria-hidden="true" />
                     <span>Chạm vào từ để tô vàng từ khóa</span>
                   </div>
@@ -1177,36 +1144,41 @@ export function MicroPassageView({
                 passageCollapsed
                   ? 'flex-1 min-h-0'
                   : isAnswered
-                    ? 'shrink-0 max-h-[58%]'
-                    : 'shrink-0 max-h-[52%]'
+                    ? 'shrink-0 max-h-[54%]'
+                    : 'shrink-0 max-h-[46%]'
               } flex flex-col bg-white dark:bg-slate-800/95 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm overflow-hidden`}
             >
               {/* Fixed Question Header */}
-              <div className="shrink-0 px-3.5 pt-3 pb-2 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">
-                    {READING_QUESTION_TYPE_META[currentQuestion.type].shortLabel}
-                  </span>
-                  <span className="text-[11px] font-bold text-slate-400 tabular-nums">
-                    Câu {currentIndex + 1}/{activeQuestions.length}
-                  </span>
-                </div>
-                {isAnswered && (
-                  <button
-                    type="button"
-                    onClick={scrollToEvidence}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold border border-slate-200/80 dark:border-slate-700 transition active:scale-95"
-                  >
-                    <Eye className="w-3 h-3" />
-                    <span>Xem bằng chứng ↑</span>
-                  </button>
-                )}
+              <div className="shrink-0 px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  disabled={currentIndex === 0}
+                  onClick={() => setCurrentIndex((idx) => Math.max(0, idx - 1))}
+                  aria-label="Câu trước"
+                  className="w-7 h-7 rounded-lg bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-700/70 dark:hover:bg-slate-700 border border-slate-200/70 dark:border-slate-600/70 text-slate-600 dark:text-slate-200 flex items-center justify-center transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
+                >
+                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                </button>
+                <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200 tabular-nums text-center">
+                  Câu {currentIndex + 1}/{activeQuestions.length}
+                </span>
+                <button
+                  type="button"
+                  disabled={currentIndex >= activeQuestions.length - 1}
+                  onClick={() =>
+                    setCurrentIndex((idx) => Math.min(activeQuestions.length - 1, idx + 1))
+                  }
+                  aria-label="Câu tiếp theo"
+                  className="w-7 h-7 rounded-lg bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-700/70 dark:hover:bg-slate-700 border border-slate-200/70 dark:border-slate-600/70 text-slate-600 dark:text-slate-200 flex items-center justify-center transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
+                >
+                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                </button>
               </div>
 
               {/* Scrollable Question Body */}
               <div
                 ref={questionBodyRef}
-                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 pb-3 space-y-2.5"
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 pb-2.5 space-y-2"
               >
                 <p className="text-[13.5px] font-bold text-slate-900 dark:text-white leading-snug">
                   {currentQuestion.prompt}
@@ -1331,7 +1303,7 @@ export function MicroPassageView({
                 {/* Question Type: Heading Match / Detail MCQ */}
                 {(currentQuestion.type === 'heading_match' ||
                   currentQuestion.type === 'mcq_detail') && (
-                  <div className="grid grid-cols-1 gap-2">
+                  <div className="grid grid-cols-1 gap-1.5">
                     {shuffledChoices.map((opt, idx) => {
                       const isPicked = selectedChoiceId === opt.id;
                       let cls =
@@ -1354,7 +1326,7 @@ export function MicroPassageView({
                           type="button"
                           disabled={isAnswered}
                           onClick={() => handleAnswerChoice(opt)}
-                          className={`w-full px-3 py-2.5 rounded-2xl border text-left flex items-start gap-2.5 transition ${
+                          className={`w-full px-3 py-2 rounded-xl border text-left flex items-start gap-2.5 transition ${
                             !isAnswered ? 'active:scale-[0.99]' : ''
                           } ${cls}`}
                         >
@@ -1396,6 +1368,14 @@ export function MicroPassageView({
                           {TFNG_TRAP_META[currentQuestion.trapType].label}
                         </span>
                       )}
+                      <button
+                        type="button"
+                        onClick={scrollToEvidence}
+                        className="inline-flex items-center gap-1 ml-auto px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-emerald-700 dark:text-emerald-300 text-[10.5px] font-bold border border-slate-200/80 dark:border-slate-700 transition active:scale-95"
+                      >
+                        <Eye className="w-3 h-3" />
+                        <span>Xem bằng chứng ↑</span>
+                      </button>
                     </div>
 
                     {currentQuestion.paraphraseMap && currentQuestion.paraphraseMap.length > 0 && (() => {
