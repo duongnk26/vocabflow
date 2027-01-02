@@ -119,7 +119,7 @@ describe('parseWordLimit, countIeltsTokens & checkWordLimit', () => {
     });
   });
 
-  it('enforces word limits strictly (including UK alphanumeric postcodes)', () => {
+  it('enforces word limits strictly (including UK alphanumeric postcodes, phone numbers, and fractions)', () => {
     expect(checkWordLimit('library', 'ONE WORD ONLY').ok).toBe(true);
     expect(checkWordLimit('the library', 'ONE WORD ONLY').ok).toBe(false);
     expect(checkWordLimit('19', 'ONE WORD ONLY').ok).toBe(false);
@@ -130,6 +130,13 @@ describe('parseWordLimit, countIeltsTokens & checkWordLimit', () => {
     expect(countIeltsTokens('DW30 7YZ')).toEqual({ wordCount: 0, numberCount: 1, totalCount: 1 });
     expect(checkWordLimit('DW30 7YZ', 'ONE WORD AND/OR A NUMBER').ok).toBe(true);
     expect(checkWordLimit('DW307YZ', 'ONE WORD AND/OR A NUMBER').ok).toBe(true);
+    expect(countIeltsTokens('0412 665 903')).toEqual({ wordCount: 0, numberCount: 1, totalCount: 1 });
+    expect(checkWordLimit('0412 665 903', 'ONE WORD AND/OR A NUMBER').ok).toBe(true);
+    expect(checkWordLimit('3½', 'ONE WORD AND/OR A NUMBER').ok).toBe(true);
+    expect(areEquivalentNumericOrDate('0412 665 903', '0412665903')).toBe(true);
+    expect(areEquivalentNumericOrDate('3.30', '3:30')).toBe(true);
+    expect(areEquivalentNumericOrDate('3.30', 'half 3')).toBe(true);
+    expect(areEquivalentNumericOrDate('3.30', 'three thirty')).toBe(true);
   });
 });
 
@@ -332,7 +339,15 @@ describe('buildBlankTimedSheet, WIP wall-clock timer & Cam 16–21 registry', ()
       available: true,
       sectionCount: 8
     });
-    expect(BOOK_PACK_MANIFEST.filter((b) => b.bookId !== 'cambridge-18').every((b) => !b.available)).toBe(true);
+    expect(BOOK_PACK_MANIFEST.find((b) => b.bookId === 'cambridge-19')).toMatchObject({
+      available: true,
+      sectionCount: 8
+    });
+    expect(
+      BOOK_PACK_MANIFEST.filter((b) => !['cambridge-18', 'cambridge-19'].includes(b.bookId)).every(
+        (b) => !b.available
+      )
+    ).toBe(true);
     expect(await loadBookPack('cambridge-21')).toBeNull();
     expect((await loadBookPack('demo-calibration'))?.bookId).toBe('demo-calibration');
 
@@ -426,5 +441,34 @@ describe('buildBlankTimedSheet, WIP wall-clock timer & Cam 16–21 registry', ()
       15: 'B'
     });
     expect(l12Graded.correctCount).toBe(4);
+  });
+
+  it('loads Cambridge 19 pack (8 sections, 320 questions) and grades special formats cleanly', async () => {
+    const cam19 = await loadBookPack('cambridge-19');
+    expect(cam19).not.toBeNull();
+    expect(cam19!.sections).toHaveLength(8);
+    const totalQuestions = cam19!.sections.reduce((acc, s) => acc + s.items.length, 0);
+    expect(totalQuestions).toBe(320);
+
+    for (const sec of cam19!.sections) {
+      for (const it of sec.items) {
+        expect(it.noteVi?.trim().length).toBeGreaterThan(20);
+      }
+    }
+
+    const t1L = cam19!.sections.find((s) => s.sectionId === 'cam19-t1-listening')!;
+    const t1R = cam19!.sections.find((s) => s.sectionId === 'cam19-t1-reading')!;
+    const t3L = cam19!.sections.find((s) => s.sectionId === 'cam19-t3-listening')!;
+    const t4L = cam19!.sections.find((s) => s.sectionId === 'cam19-t4-listening')!;
+
+    expect(
+      gradeBookSection(t1L, { 1: 'sixty-nine', 9: '4.95', 21: 'D', 22: 'B', 23: 'E', 24: 'A' })
+        .correctCount
+    ).toBe(6);
+    expect(
+      gradeBookSection(t1R, { 11: 'gut', 20: 'D', 21: 'B', 22: 'E', 23: 'C' }).correctCount
+    ).toBe(5);
+    expect(gradeBookSection(t3L, { 1: 'harbor', 3: '3:30', 35: 'fertilizers' }).correctCount).toBe(3);
+    expect(gradeBookSection(t4L, { 2: 'lockers', 5: '3rd', 6: '0412 665 903' }).correctCount).toBe(3);
   });
 });

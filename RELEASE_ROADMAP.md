@@ -31,7 +31,7 @@
 | **`v2.6`** | Bộ từ `ielts6to65` & Target Band 6.5 | GĐ 2A | Không | Tuần 7–8 | `Done` | Nhánh `feat/v2.6-ielts6to65-target-band-65` — 270 mục `ielts65:...` (0 MB MP3 mới, lazy chunk), nấc Band 6.5 trên `ReadinessDashboard`, `ExamPlanner`, `Settings` |
 | **`v2.7`** | Engine `Book Answer Sheet` + Cam 16–21 Roadmap | GĐ 2B | Không *(Engine xong; Sách Đợt 1 chờ ảnh)* | Tuần 8–9 | `Done` | Nhánh `feat/v2.7-book-answer-sheet-engine` — Phiếu trắng bấm giờ + 9 dạng câu + `validate-books.py` + demo pack |
 | **`v2.7.1`** | Content Pack: Sách Đợt 1A (Cam 18) | GĐ 2B | Có *(Đợt 1A)* | Tuần 8–9 | `Done` | Nhánh `feat/v2.7.1-cambridge-18-pack` — `cambridge-18.json` (8 sections, 320 câu + 13 cặp `eitherOrderGroup` + 98 từ vựng + ghi chú gia sư), slice `Passage/Part`, chọn Test/Skill |
-| **`v2.7.2`** | Content Pack: Sách Đợt 1B (Cam 19) | GĐ 2B | Có *(Đợt 1B)* | Tháng 3–4 | `Planned` | Data-only release (`src/data/books/`) — hoàn tất cặp 8 đề nền & bài dài Cam 18–19 |
+| **`v2.7.2`** | Content Pack: Sách Đợt 1B (Cam 19) | GĐ 2B | Có *(Đợt 1B)* | Tháng 3–4 | `Done` | Nhánh `feat/v2.7.2-cambridge-19-pack` — `cambridge-19.json` (8 sections, 320 câu + 12 cặp `eitherOrderGroup` + ghi chú gia sư) + hỗ trợ SĐT/giờ `3.30` |
 | **`v2.7.3`** | 3 Mức Thưởng Độc lập (Streak · Sao · Cúp) & Vá lỗi Cam→App | GĐ 2B | Sau `v2.7.1` | Sau khi có đề Cam đầu | `Planned` | Tách độc lập ⭐ Sao tuần App (`6đ`) và 🏆 Cúp tuần Đề thật (Cam + Full Writing `≥30p`, tự tính `2/3/4 bài/tuần` theo lộ trình 6 tháng); nút Vá lỗi Cam→App; nâng thẻ Đề thật; lịch 5 buổi chính |
 | **`v2.8.1`** | Content Pack: Sách Đợt 2 (Cam 20–21) + Preset Mock 90p | GĐ 2B | Có *(Đợt 2)* | Tháng 5–6 | `Planned` | Data-only release (8 Full Test mới nhất) + preset lịch Full Mock Test 90p |
 | **`v2.8.2`** | Content Pack Dự phòng (Cam 16–17) | GĐ 2B | Tùy chọn | Khi hết 16 đề | `Optional` | Data-only release dự phòng nếu học viên làm nhanh hết bộ 4 cuốn lõi Cam 18–21 |
@@ -99,7 +99,7 @@
 
 ### `v2.7.1`, `v2.7.2` & `v2.8.x` — Content Packs Sách Cuốn chiếu (`In Progress`)
 - [x] `v2.7.1`: Số hóa *Cambridge 18* (Đợt 1A — 4 đề Reading & 4 đề Listening = 320 câu, 13 cặp `eitherOrderGroup`, 98 mục `vocabToSave`, lời giải & chiến thuật gia sư, bộ chọn Test/Skill/Passage-Part + hỗ trợ postcode UK).
-- [ ] `v2.7.2`: Số hóa *Cambridge 19* (Đợt 1B — hoàn tất cặp 8 đề nền & bài dài Cam 18–19).
+- [x] `v2.7.2`: Số hóa *Cambridge 19* (Đợt 1B — 4 đề Reading & 4 đề Listening = 320 câu, 12 cặp `eitherOrderGroup`, lời giải & chiến thuật gia sư, hỗ trợ SĐT có khoảng trắng & giờ `3.30`/`three thirty`).
 - [ ] `v2.8.1`: Số hóa *Cambridge 20–21* (Đợt 2 — 8 Full Test nguyên vẹn mới nhất) + preset lịch Full Mock Test 90p.
 - [ ] `v2.8.2` *(Tùy chọn)*: Số hóa *Cambridge 16–17* làm gói dự phòng nếu học viên hoàn thành sớm hết 16 đề lõi Cam 18–21.
 

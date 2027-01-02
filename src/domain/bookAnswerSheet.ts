@@ -744,11 +744,47 @@ function parseSimpleDate(raw: string): { day: number; month: string } | null {
   return null;
 }
 
+function parseSimpleTime(raw: string): { hour: number; minute: number } | null {
+  const s = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+  const m = /^(\d{1,2})[.:](\d{2})(?:\s*(?:am|pm|a\.m\.|p\.m\.))?$/.exec(s);
+  if (m) {
+    const hour = Number(m[1]);
+    const minute = Number(m[2]);
+    if (hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59) return { hour, minute };
+  }
+  const halfMatch = /^(?:half(?:\s+past)?|½|3½)\s*(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)?$/.exec(s);
+  if (halfMatch) {
+    if (s.startsWith('3½')) return { hour: 3, minute: 30 };
+    if (halfMatch[1]) {
+      const h = parseNumericValue(halfMatch[1]);
+      if (h !== null && h >= 1 && h <= 12 && Number.isInteger(h)) return { hour: h, minute: 30 };
+    }
+  }
+  const wordsMatch = /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[\s-]+thirty$/.exec(s);
+  if (wordsMatch) {
+    const h = parseNumericValue(wordsMatch[1]);
+    if (h !== null) return { hour: h, minute: 30 };
+  }
+  return null;
+}
+
 export function areEquivalentNumericOrDate(a: string, b: string): boolean {
   // Exact comma-stripped numeric compare (e.g. "1,500" == "1500") or word <-> digit
   const na = parseNumericValue(a);
   const nb = parseNumericValue(b);
   if (na !== null && nb !== null && na === nb) return true;
+
+  // Spaced phone numbers (e.g. "0412 665 903" == "0412665903")
+  if (PHONE_NUMBER_RE.test(a.trim()) && PHONE_NUMBER_RE.test(b.trim())) {
+    const da = a.replace(/\D/g, '');
+    const db = b.replace(/\D/g, '');
+    if (da && da === db) return true;
+  }
+
+  // Times (e.g. "3.30" == "3:30" == "half 3" == "three thirty" == "3½")
+  const ta = parseSimpleTime(a);
+  const tb = parseSimpleTime(b);
+  if (ta && tb && ta.hour === tb.hour && ta.minute === tb.minute) return true;
 
   // Currency (e.g. "£15" == "15 pounds" == "fifteen pounds")
   const ca = parseCurrency(a);
@@ -820,6 +856,8 @@ function isNumericToken(token: string): boolean {
 }
 
 const UK_POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+const PHONE_NUMBER_RE = /^\+?\d[\d\s\-()]{5,}\d$/;
+const UNICODE_FRACTION_RE = /^(?:\d+\s*)?[¼½¾]$/;
 
 export function countIeltsTokens(raw: string): { wordCount: number; numberCount: number; totalCount: number } {
   const cleaned = String(raw || '')
@@ -828,8 +866,13 @@ export function countIeltsTokens(raw: string): { wordCount: number; numberCount:
     .replace(/^[.,!?;:"()[\]{}]+|[.,!?;:"()[\]{}]+$/g, '');
   if (!cleaned) return { wordCount: 0, numberCount: 0, totalCount: 0 };
 
-  // UK alphanumeric postcodes (e.g. "DW30 7YZ" / "DW307YZ") count as 1 number token per IELTS rules.
-  if (UK_POSTCODE_RE.test(cleaned)) {
+  // UK alphanumeric postcodes (e.g. "DW30 7YZ" / "DW307YZ"), phone numbers ("0412 665 903"),
+  // and Unicode fractions ("½", "3½") count as 1 number token per IELTS rules.
+  if (
+    UK_POSTCODE_RE.test(cleaned) ||
+    PHONE_NUMBER_RE.test(cleaned) ||
+    UNICODE_FRACTION_RE.test(cleaned)
+  ) {
     return { wordCount: 0, numberCount: 1, totalCount: 1 };
   }
 

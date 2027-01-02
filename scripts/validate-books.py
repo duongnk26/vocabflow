@@ -58,6 +58,8 @@ FORBIDDEN_CONTENT_KEYS = {
 
 ALLOWED_SLICE_IDS = {"r-p1", "r-p2", "r-p3", "r-p12", "r-full", "l-p12", "l-p34", "l-full"}
 UK_POSTCODE_RE = re.compile(r"^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$", re.IGNORECASE)
+PHONE_NUMBER_RE = re.compile(r"^\+?\d[\d\s\-()]{5,}\d$")
+UNICODE_FRACTION_RE = re.compile(r"^(?:\d+\s*)?[¼½¾]$")
 
 MAX_NOTE_VI_CHARS = 420
 MAX_STRATEGY_TIP_CHARS = 450
@@ -140,7 +142,7 @@ def count_tokens(raw: str) -> tuple[int, int]:
     cleaned = raw.strip().strip(".,!?;:\"'()[]{}")
     if not cleaned:
         return (0, 0)
-    if UK_POSTCODE_RE.match(cleaned):
+    if UK_POSTCODE_RE.match(cleaned) or PHONE_NUMBER_RE.match(cleaned) or UNICODE_FRACTION_RE.match(cleaned):
         return (0, 1)
     words = 0
     nums = 0
