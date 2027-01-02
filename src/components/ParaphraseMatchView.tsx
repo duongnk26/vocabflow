@@ -45,6 +45,7 @@ interface ParaphraseMatchViewProps {
   unitFilter: string;
   accent: AccentPreference;
   audioSource?: AudioSourcePreference;
+  initialBandFilter?: ParaphraseBandFilter;
   embedded?: boolean;
   onCompleteSession?: (
     result: Omit<PracticeSessionInput, 'skill'>
@@ -68,13 +69,16 @@ export function ParaphraseMatchView({
   unitFilter,
   accent,
   audioSource,
+  initialBandFilter,
   embedded = false,
   onCompleteSession,
   onClose,
   onToast
 }: ParaphraseMatchViewProps) {
   const [scope, setScope] = useState<ParaphraseScope>('all_ielts');
-  const [bandFilter, setBandFilter] = useState<ParaphraseBandFilter>('all');
+  const [bandFilter, setBandFilter] = useState<ParaphraseBandFilter>(
+    initialBandFilter ?? 'all'
+  );
   const [topicFilter, setTopicFilter] = useState<ParaphraseTopicFilter>('all');
   const [questionCount, setQuestionCount] = useState<5 | 10 | 15>(10);
   const [showFilters, setShowFilters] = useState(false);

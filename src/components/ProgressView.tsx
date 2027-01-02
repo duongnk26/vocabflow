@@ -3,6 +3,11 @@ import { ChevronDown, Target } from 'lucide-react';
 import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
 import { computeDeckDueCounts } from '../domain/deckHelpers';
 import { computeWorkloadForecast, formatIsoDateVi } from '../domain/examPlanner';
+import {
+  formatPointsVi,
+  type WeeklyIeltsProgress,
+  type WeeklyRealTestProgress
+} from '../domain/practiceMotivation';
 import { MATURE_INTERVAL_DAYS } from '../domain/sm2';
 import { computeIeltsReadinessTiers, sanitizeUserTargetBand } from '../domain/stats';
 import { SHIELD_FORGE_DAYS, type StreakEvaluation } from '../domain/streak';
@@ -28,6 +33,8 @@ interface ProgressViewProps {
   reviewLogs: ReviewLog[];
   practiceSessions?: PracticeSessionLog[];
   studyAssignments?: StudyAssignment[];
+  weeklyEval?: WeeklyIeltsProgress;
+  realTestEval?: WeeklyRealTestProgress;
   streakEval: StreakEvaluation;
   settings: UserSettings;
   studentName?: string | null;
@@ -50,6 +57,8 @@ export function ProgressView({
   reviewLogs,
   practiceSessions = [],
   studyAssignments = [],
+  weeklyEval,
+  realTestEval,
   streakEval,
   settings,
   studentName = null,
@@ -152,6 +161,36 @@ export function ProgressView({
             </div>
           </div>
         </div>
+
+        {/* 3-Tier Independent Rewards Summary Strip */}
+        {(weeklyEval || realTestEval) && (
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="p-2.5 rounded-2xl bg-orange-50/80 dark:bg-orange-950/30 border border-orange-200/70 dark:border-orange-800/50">
+              <div className="text-xs font-extrabold text-orange-700 dark:text-orange-300 tabular-nums">
+                🔥 {streakEval.stats.streak}d
+              </div>
+              <div className="text-[10px] font-semibold text-orange-800/80 dark:text-orange-200/80 mt-0.5">
+                Streak ngày
+              </div>
+            </div>
+            <div className="p-2.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/50">
+              <div className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">
+                ⭐ {weeklyEval ? `${formatPointsVi(weeklyEval.weeklyPoints)}/${weeklyEval.targetPoints}đ` : '0/6đ'}
+              </div>
+              <div className="text-[10px] font-semibold text-indigo-800/80 dark:text-indigo-200/80 mt-0.5 tabular-nums">
+                Tổng {weeklyEval?.totalAppStars ?? 0} Sao
+              </div>
+            </div>
+            <div className="p-2.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50">
+              <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
+                🏆 {realTestEval ? `${realTestEval.completedThisWeek}/${realTestEval.targetPerWeek}` : '0/2'}
+              </div>
+              <div className="text-[10px] font-semibold text-amber-800/80 dark:text-amber-200/80 mt-0.5 tabular-nums">
+                Tổng {realTestEval?.totalCups ?? 0} Cúp
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Streak Summary */}
         <button

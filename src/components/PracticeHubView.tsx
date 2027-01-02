@@ -28,7 +28,8 @@ import {
   SKILL_BASE_POINTS,
   SPEAKING_MIN_DURATION_SEC,
   WEEKLY_IELTS_TARGET_POINTS,
-  type WeeklyIeltsProgress
+  type WeeklyIeltsProgress,
+  type WeeklyRealTestProgress
 } from '../domain/practiceMotivation';
 import type { CreateStudyAssignmentInput } from '../domain/studyAssignments';
 import type { StreakEvaluation } from '../domain/streak';
@@ -37,7 +38,8 @@ import type {
   AssignmentSkillId,
   LocalPhotoProofRecord,
   LocalPhotoProofSummary,
-  StudyAssignment
+  StudyAssignment,
+  WeeklyRealTestTarget
 } from '../types/vocab';
 import { AssignmentEditorSheet } from './AssignmentEditorSheet';
 import { AssignmentSubmitSheet } from './AssignmentSubmitSheet';
@@ -48,12 +50,14 @@ import { WeeklyIeltsCard } from './WeeklyIeltsCard';
 interface PracticeHubViewProps {
   history: PracticeHistoryMap;
   weeklyEval: WeeklyIeltsProgress;
+  realTestEval: WeeklyRealTestProgress;
   streakEval: StreakEvaluation;
   studyDateStr: string;
   writingEnabled: boolean;
   assignments: StudyAssignment[];
   photoProofSummary: LocalPhotoProofSummary;
   onSelectSkill: (skillId: PracticeSkillId) => void;
+  onChangeRealTestTarget: (target: WeeklyRealTestTarget | null) => void;
   onOpenBookSheet: (assignment?: StudyAssignment | null) => void;
   onOpenVocabStudy: () => void;
   onSaveAssignment: (input: CreateStudyAssignmentInput) => Promise<void>;
@@ -201,23 +205,18 @@ function PracticeHelpDialog({ open, onClose }: { open: boolean; onClose: () => v
             {[
               {
                 n: '1',
-                title: `Chuẩn chung ${WEEKLY_IELTS_TARGET_POINTS} điểm/tuần`,
-                desc: 'Mỗi tuần reset vào Thứ 2. Tích điểm linh hoạt theo lịch học thay vì ép luyện hằng ngày như từ vựng.'
+                title: '🔥 Streak ngày (Từ vựng FSRS)',
+                desc: 'Ôn thẻ hằng ngày để giữ chuỗi kỷ luật. Hoàn thành học từ + 1 bài luyện kỹ năng hoặc đề thật cùng ngày để rèn Khiên bảo vệ.'
               },
               {
                 n: '2',
-                title: 'Trọng số kỹ năng & 4 trụ IELTS',
-                desc: 'Nghe / Đọc / Cụm từ: +1đ · Viết: +1.5đ · Nói: +2đ. Chạm đủ Nghe–Nói–Đọc–Viết trong tuần để mở thưởng cân bằng.'
+                title: `⭐ Sao tuần App (${WEEKLY_IELTS_TARGET_POINTS}đ/tuần · trần ${DAILY_IELTS_CAP_POINTS}đ/ngày)`,
+                desc: `Chỉ tính các bài ngắn trong app: Nghe/Đọc/Cụm từ +1đ · Viết +1.5đ · Nói +2đ. Cần ≥ ${QUALITY_GATE_MIN_ACCURACY_PCT}% đúng (Nói ≥ 1 lượt hoặc ≥ ${SPEAKING_MIN_DURATION_SEC}s).`
               },
               {
                 n: '3',
-                title: `Tối đa ${DAILY_IELTS_CAP_POINTS} điểm/ngày`,
-                desc: 'Luyện thêm vẫn lưu lịch sử, nhưng chỉ tính tối đa 3đ/ngày vào mục tiêu tuần để tránh cày dồn cuối tuần.'
-              },
-              {
-                n: '4',
-                title: 'Ngưỡng chất lượng & Combo Khiên',
-                desc: `Bài trắc nghiệm cần ≥ ${QUALITY_GATE_MIN_ACCURACY_PCT}% đúng (Nói: thu âm ≥ 1 lượt hoặc ≥ ${SPEAKING_MIN_DURATION_SEC}s). Giữ Vocab Streak + 1 bài IELTS cùng ngày được +1 ngày rèn Khiên!`
+                title: '🏆 Cúp tuần Đề thật (Độc lập với Sao tuần)',
+                desc: 'Gộp Sách Cambridge (Phiếu trả lời) + Full Writing giấy (nộp ảnh). Mỗi bài quy mô chuẩn ≥ 30 phút (Passage 1+2, Full Reading/Listening, Writing) = 1 suất. Tự đặt mục tiêu GĐ 1: 2 · GĐ 2: 3 · GĐ 3: 4 bài/tuần.'
               }
             ].map((step) => (
               <div key={step.n} className="flex items-start gap-3">
@@ -251,12 +250,14 @@ function PracticeHelpDialog({ open, onClose }: { open: boolean; onClose: () => v
 export function PracticeHubView({
   history,
   weeklyEval,
+  realTestEval,
   streakEval,
   studyDateStr,
   writingEnabled,
   assignments,
   photoProofSummary,
   onSelectSkill,
+  onChangeRealTestTarget,
   onOpenBookSheet,
   onOpenVocabStudy,
   onSaveAssignment,
@@ -316,13 +317,55 @@ export function PracticeHubView({
 
   return (
     <main className="flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-8 space-y-5">
-      {/* Weekly IELTS Goal Hero Card (Ring + 4-Skill Pills + Weekly Streak) */}
+      {/* 3-Tier Independent Rewards Hero Card (Streak · App Stars · Real-Test Cups) */}
       <WeeklyIeltsCard
         weeklyEval={weeklyEval}
+        realTestEval={realTestEval}
         streakEval={streakEval}
         onSelectSkill={onSelectSkill}
+        onChangeRealTestTarget={onChangeRealTestTarget}
         onOpenHelp={() => setHelpOpen(true)}
       />
+
+      {/* Elevated Real-Test Challenge Card (🏆 Weekly Cup) */}
+      <section className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Thử thách Đề thật (🏆 Cúp tuần)
+          </h3>
+          <span className="text-[11px] font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
+            {realTestEval.completedThisWeek}/{realTestEval.targetPerWeek} tuần này
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => onOpenBookSheet(null)}
+          className="w-full p-4 rounded-3xl bg-gradient-to-br from-teal-50 via-white to-amber-50/70 dark:from-teal-950/45 dark:via-slate-800/95 dark:to-amber-950/25 border border-teal-200/90 dark:border-teal-800/70 hover:border-amber-300 dark:hover:border-amber-700 flex items-center justify-between gap-3 text-left shadow-sm transition active:scale-[0.99]"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl border bg-teal-600 border-teal-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <ClipboardCheck className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                  Phiếu trả lời Sách Cambridge
+                </span>
+                {hasBookSheetWip && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold shrink-0">
+                    Đang làm dở
+                  </span>
+                )}
+              </div>
+              <span className="text-[11px] font-semibold text-teal-800/85 dark:text-teal-300/90 block truncate">
+                Cam 18–21 (16 đề) · Bấm giờ chuẩn thi · Vá lỗi 1 chạm
+              </span>
+            </div>
+          </div>
+
+          <ChevronRight className="w-4 h-4 text-teal-700 dark:text-teal-300 shrink-0" aria-hidden="true" />
+        </button>
+      </section>
 
       {/* Study Assignments & Local Photo Proof Hub (v2.4) */}
       <StudyAssignmentsCard
@@ -512,35 +555,6 @@ export function PracticeHubView({
             )}
             <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
           </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onOpenBookSheet(null)}
-          className="w-full p-3.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 hover:border-teal-300 dark:hover:border-teal-700 flex items-center justify-between gap-3 text-left shadow-2xs transition active:scale-[0.99]"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl border bg-teal-50 dark:bg-teal-950/60 border-teal-200/80 dark:border-teal-800/60 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
-              <ClipboardCheck className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
-                  Phiếu trả lời Sách Cambridge
-                </span>
-                {hasBookSheetWip && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold shrink-0">
-                    Đang làm dở
-                  </span>
-                )}
-              </div>
-              <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-                Bấm giờ 15–60p · Chấm 9 dạng câu · Lưu từ sai FSRS
-              </span>
-            </div>
-          </div>
-
-          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
         </button>
       </section>
 

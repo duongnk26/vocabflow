@@ -1547,7 +1547,7 @@ const SLICE_DEFS: Record<
     shortLabel: 'Passage 1 + 2',
     rangeLabel: 'Q1–26',
     recommendedMinutes: 35,
-    badge: '≥30p Cúp tuần'
+    badge: '🏆 Cúp tuần'
   },
   'r-full': {
     skill: 'reading',
@@ -1557,7 +1557,7 @@ const SLICE_DEFS: Record<
     shortLabel: 'Full Reading Test',
     rangeLabel: 'Q1–40',
     recommendedMinutes: 60,
-    badge: 'Tính Band',
+    badge: '🏆 Cúp tuần · Band',
     milestones: [
       { atMinute: 15, label: 'Chốt P1 (15p)' },
       { atMinute: 35, label: 'Chốt P2 (35p)' },
@@ -1591,7 +1591,7 @@ const SLICE_DEFS: Record<
     rangeLabel: 'Q1–40',
     recommendedMinutes: 30,
     transferMinutes: 10,
-    badge: 'Tính Band',
+    badge: '🏆 Cúp tuần · Band',
     milestones: [
       { atMinute: 30, label: 'Hết audio · 10p chuyển đáp án' },
       { atMinute: 40, label: 'Hết giờ làm bài' }
@@ -1646,6 +1646,98 @@ export function buildBookSubSection(
     ...(def.milestones ? { milestones: def.milestones } : { milestones: undefined }),
     ...(tip ? { strategyTipVi: tip } : {}),
     items: slicedItems
+  };
+}
+
+// --- 1-Tap Cam → App Repair Drill Resolver ---
+
+export type BookRepairDrillTarget =
+  | {
+      kind: 'reading_passage';
+      questionTypeFilter: 'tfng' | 'gap_fill';
+      ctaLabel: string;
+      descriptionVi: string;
+    }
+  | {
+      kind: 'sentence_lab';
+      ctaLabel: string;
+      descriptionVi: string;
+    }
+  | {
+      kind: 'paraphrase_65';
+      ctaLabel: string;
+      descriptionVi: string;
+    }
+  | {
+      kind: 'listening_distractors';
+      partFilter: 'part3' | 'part4' | 'all';
+      bandFilter: '6.0-6.5';
+      ctaLabel: string;
+      descriptionVi: string;
+    }
+  | {
+      kind: 'dictation_cam_listening';
+      ctaLabel: string;
+      descriptionVi: string;
+    };
+
+export function resolveBookRepairDrill(
+  questionType: BookQuestionType,
+  skill: 'reading' | 'listening',
+  sectionId?: string
+): BookRepairDrillTarget {
+  if (questionType === 'tfng') {
+    return {
+      kind: 'reading_passage',
+      questionTypeFilter: 'tfng',
+      ctaLabel: 'Vá lỗi T/F/NG trên app →',
+      descriptionVi: 'Mở ngay Reading micro-passage lọc sẵn dạng T/F/NG để rèn ranh giới FALSE vs NOT GIVEN.'
+    };
+  }
+  if (questionType === 'ynng') {
+    return {
+      kind: 'sentence_lab',
+      ctaLabel: 'Mở Sentence Lab →',
+      descriptionVi: 'Rèn đọc hiểu câu phức, quy chiếu đại từ và sắc thái quan điểm tác giả.'
+    };
+  }
+  if (questionType === 'mcq') {
+    if (skill === 'listening') {
+      const partFilter: 'part3' | 'part4' | 'all' =
+        sectionId?.includes('l-p34') ? 'part3' : 'all';
+      return {
+        kind: 'listening_distractors',
+        partFilter,
+        bandFilter: '6.0-6.5',
+        ctaLabel: 'Luyện Bẫy Listening Part 3–4 →',
+        descriptionVi: 'Tập trung bắt bẫy tự sửa ý, bác bỏ quan điểm và loại trừ điều kiện.'
+      };
+    }
+    return {
+      kind: 'paraphrase_65',
+      ctaLabel: 'Luyện Paraphrase Match 6.5 →',
+      descriptionVi: 'Tăng tốc nhận diện từ đồng nghĩa & cách diễn đạt lại ở mức Band 6.5.'
+    };
+  }
+  if (questionType === 'gap_fill' || questionType === 'note_completion') {
+    if (skill === 'listening') {
+      return {
+        kind: 'dictation_cam_listening',
+        ctaLabel: 'Luyện Dictation (Cam Listening) →',
+        descriptionVi: 'Chép chính tả trực tiếp các từ dễ sai từ deck Cam Listening — Spelling & Traps.'
+      };
+    }
+    return {
+      kind: 'reading_passage',
+      questionTypeFilter: 'gap_fill',
+      ctaLabel: 'Luyện Reading Điền từ →',
+      descriptionVi: 'Mở ngay Reading micro-passage lọc sẵn dạng điền từ & giới hạn số từ.'
+    };
+  }
+  return {
+    kind: 'paraphrase_65',
+    ctaLabel: 'Luyện Paraphrase Match 6.5 →',
+    descriptionVi: 'Khớp cặp đồng nghĩa / paraphrase học thuật thường gặp trong Matching & Heading.'
   };
 }
 

@@ -15,6 +15,7 @@ import {
   gradeBookSection,
   parseWordLimit,
   readBookSheetWip,
+  resolveBookRepairDrill,
   saveBookSheetWip,
   type BookAnswerKeyItem,
   type BookSheetWipDraft
@@ -323,8 +324,8 @@ describe('buildBlankTimedSheet, WIP wall-clock timer & Cam 16–21 registry', ()
   it('uses Cambridge 16–21 progression with Cambridge 18 active and other packs unfabricated', async () => {
     expect(QUICK_BOOK_REFS).toContain('Cambridge 16');
     expect(QUICK_BOOK_REFS).toContain('Cambridge 21');
-    expect(WEEKLY_ASSIGNMENT_PRESETS[0].description).toContain('Cambridge 16–17');
-    expect(WEEKLY_ASSIGNMENT_PRESETS[1].description).toContain('Cambridge 18–19');
+    expect(WEEKLY_ASSIGNMENT_PRESETS[0].description).toContain('Cam 18');
+    expect(WEEKLY_ASSIGNMENT_PRESETS[1].description).toContain('Cam 18–19');
     expect(WEEKLY_ASSIGNMENT_PRESETS[2].description).toContain('Cam 20–21');
 
     expect(BOOK_PACK_MANIFEST.map((b) => b.bookId)).toEqual([
@@ -552,5 +553,47 @@ describe('buildBlankTimedSheet, WIP wall-clock timer & Cam 16–21 registry', ()
       gradeBookSection(t4L, { 1: "King's", 2: '125', 8: 'two thirty', 9: 'seventy-five', 11: 'C', 12: 'B' })
         .correctCount
     ).toBe(6);
+  });
+
+  it('maps all 9 question types across Reading & Listening to the correct 1-tap repair drill', () => {
+    expect(resolveBookRepairDrill('tfng', 'reading')).toMatchObject({
+      kind: 'reading_passage',
+      questionTypeFilter: 'tfng'
+    });
+    expect(resolveBookRepairDrill('ynng', 'reading')).toMatchObject({
+      kind: 'sentence_lab'
+    });
+    for (const qt of ['matching_info', 'matching_features', 'heading_match', 'summary_bank'] as const) {
+      expect(resolveBookRepairDrill(qt, 'reading')).toMatchObject({
+        kind: 'paraphrase_65'
+      });
+    }
+    expect(resolveBookRepairDrill('mcq', 'reading')).toMatchObject({
+      kind: 'paraphrase_65'
+    });
+    expect(resolveBookRepairDrill('mcq', 'listening', 'cam20-t1-listening--l-p34')).toMatchObject({
+      kind: 'listening_distractors',
+      partFilter: 'part3',
+      bandFilter: '6.0-6.5'
+    });
+    expect(resolveBookRepairDrill('mcq', 'listening', 'cam20-t1-listening')).toMatchObject({
+      kind: 'listening_distractors',
+      partFilter: 'all',
+      bandFilter: '6.0-6.5'
+    });
+    expect(resolveBookRepairDrill('gap_fill', 'listening')).toMatchObject({
+      kind: 'dictation_cam_listening'
+    });
+    expect(resolveBookRepairDrill('note_completion', 'listening')).toMatchObject({
+      kind: 'dictation_cam_listening'
+    });
+    expect(resolveBookRepairDrill('gap_fill', 'reading')).toMatchObject({
+      kind: 'reading_passage',
+      questionTypeFilter: 'gap_fill'
+    });
+    expect(resolveBookRepairDrill('note_completion', 'reading')).toMatchObject({
+      kind: 'reading_passage',
+      questionTypeFilter: 'gap_fill'
+    });
   });
 });

@@ -35,6 +35,7 @@ export interface ReadingLaunchConfig {
   drillSubMode?: 'paraphrase' | 'sentence';
   bandFilter?: 'all' | '4.5-5.0' | '5.5' | '6.0';
   questionTypeFilter?: 'all' | 'tfng' | 'gap_fill' | 'heading_match' | 'mcq_detail';
+  paraphraseBandFilter?: 'all' | '4.5-5.0' | '5.5' | '6.0' | '6.5';
 }
 
 export interface ReadingSkillMetric {

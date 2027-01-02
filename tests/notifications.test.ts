@@ -396,7 +396,8 @@ describe('Push sanitization, VAPID key decode & App Badging', () => {
     expect(summary.ielts?.weeklyPoints).toBe(5.5);
     expect(summary.ielts?.allFourSkillsBalanced).toBe(true);
     const shareText = formatWeeklyDigestShareText(summary);
-    expect(shareText).toContain('Luyện IELTS: 5.5/6 điểm');
+    expect(shareText).toContain('Sao tuần App: 5.5/6đ');
+    expect(shareText).toContain('Cúp tuần Đề thật');
     expect(shareText).toContain('Cân bằng 4 kỹ năng');
   });
 });

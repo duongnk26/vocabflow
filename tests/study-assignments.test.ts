@@ -13,8 +13,8 @@ import {
 } from '../src/domain/photoProof';
 import {
   buildPracticeSessionLog,
-  DAILY_IELTS_CAP_POINTS,
   evaluateWeeklyIeltsProgress,
+  evaluateWeeklyRealTestProgress,
   getIsoWeekKeyFromStudyDate
 } from '../src/domain/practiceMotivation';
 import {
@@ -134,13 +134,31 @@ describe('studyAssignments domain helpers', () => {
     expect(summary.weekTotal).toBe(4);
   });
 
-  it('materializes all 3 weekly presets inside Mon-Sun of the current ISO week', () => {
+  it('materializes all 3 weekly presets inside Mon-Sun with 5 main sessions, Cam 18-21, answer_sheet defaults, and >=30p Cup targets', () => {
+    const expectedExternalCounts: Record<string, number> = {
+      phase1: 2,
+      phase2: 3,
+      phase3: 4
+    };
     for (const preset of WEEKLY_ASSIGNMENT_PRESETS) {
       const items = materializeWeeklyPreset(preset.id, TODAY, FIXED_NOW);
-      expect(items.length).toBeGreaterThanOrEqual(5);
+      expect(items).toHaveLength(7);
+      const externalItems = items.filter((it) => it.sourceType === 'external_book');
+      expect(externalItems).toHaveLength(expectedExternalCounts[preset.id]);
+
       for (const item of items) {
         expect(item.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(getIsoWeekKeyFromStudyDate(item.dueDate)).toBe(THIS_WEEK);
+      }
+
+      for (const ext of externalItems) {
+        expect(ext.targetMinutes).toBeGreaterThanOrEqual(30);
+        expect(ext.bookRef).toMatch(/^Cambridge (18|19|20|21)$/);
+        if (ext.skill === 'reading' || ext.skill === 'listening') {
+          expect(ext.submissionMode).toBe('answer_sheet');
+        } else {
+          expect(ext.submissionMode).toBe('photo_proof');
+        }
       }
     }
   });
@@ -154,7 +172,7 @@ describe('studyAssignments domain helpers', () => {
 });
 
 describe('external proof motivation & fairness', () => {
-  it('qualifies honest Band 4.5-5.0 Cambridge scores (< 60%) and paper essays (0/0)', () => {
+  it('qualifies honest Band 4.5-5.0 Cambridge scores (< 60%) and paper essays (0/0) for Weekly Cup with 0 App Star pts', () => {
     const readingLog = buildPracticeSessionLog(
       {
         id: buildExternalAssignmentSessionId('cam15-t1-r'),
@@ -162,6 +180,7 @@ describe('external proof motivation & fairness', () => {
         totalItems: 40,
         correctItems: 17,
         durationSec: 3600,
+        plannedMinutes: 60,
         isExternalProof: true
       },
       { now: FIXED_NOW, rolloverHour: 4 }
@@ -169,7 +188,7 @@ describe('external proof motivation & fairness', () => {
 
     expect(readingLog.qualified).toBe(true);
     expect(readingLog.accuracyPct).toBe(43);
-    expect(readingLog.basePoints).toBe(1);
+    expect(readingLog.basePoints).toBe(0);
 
     const writingLog = buildPracticeSessionLog(
       {
@@ -178,6 +197,7 @@ describe('external proof motivation & fairness', () => {
         totalItems: 0,
         correctItems: 0,
         durationSec: 2400,
+        plannedMinutes: 45,
         isExternalProof: true
       },
       { now: FIXED_NOW, rolloverHour: 4 }
@@ -185,7 +205,7 @@ describe('external proof motivation & fairness', () => {
 
     expect(writingLog.qualified).toBe(true);
     expect(writingLog.accuracyPct).toBe(100);
-    expect(writingLog.basePoints).toBe(1.5);
+    expect(writingLog.basePoints).toBe(0);
   });
 
   it('keeps strict in-app 60% quality gate unchanged', () => {
@@ -197,29 +217,35 @@ describe('external proof motivation & fairness', () => {
     expect(failLog.basePoints).toBe(0);
   });
 
-  it('enforces the daily 3-pt cap across external submissions', () => {
+  it('counts external >=30p submissions exclusively toward Weekly Real-Test Cup, not App Star 6pt ring', () => {
     const r = buildPracticeSessionLog(
-      { id: 'ps_ext_1', skill: 'reading', totalItems: 40, correctItems: 18, durationSec: 1800, isExternalProof: true },
+      { id: 'ps_ext_1', skill: 'reading', totalItems: 40, correctItems: 18, durationSec: 1800, plannedMinutes: 40, isExternalProof: true },
       { now: FIXED_NOW, rolloverHour: 4 }
     );
     const l = buildPracticeSessionLog(
-      { id: 'ps_ext_2', skill: 'listening', totalItems: 40, correctItems: 19, durationSec: 1800, isExternalProof: true },
+      { id: 'ps_ext_2', skill: 'listening', totalItems: 40, correctItems: 19, durationSec: 1800, plannedMinutes: 40, isExternalProof: true },
       { now: FIXED_NOW, rolloverHour: 4 }
     );
     const w = buildPracticeSessionLog(
-      { id: 'ps_ext_3', skill: 'writing', totalItems: 0, correctItems: 0, durationSec: 2400, isExternalProof: true },
+      { id: 'ps_ext_3', skill: 'writing', totalItems: 0, correctItems: 0, durationSec: 2400, plannedMinutes: 45, isExternalProof: true },
       { now: FIXED_NOW, rolloverHour: 4 }
     );
-    const s = buildPracticeSessionLog(
-      { id: 'ps_ext_4', skill: 'speaking', totalItems: 0, correctItems: 0, durationSec: 900, isExternalProof: true },
+    const shortS = buildPracticeSessionLog(
+      { id: 'ps_ext_4', skill: 'reading', totalItems: 13, correctItems: 10, durationSec: 900, plannedMinutes: 20, isExternalProof: true },
       { now: FIXED_NOW, rolloverHour: 4 }
     );
 
-    const progress = evaluateWeeklyIeltsProgress([r, l, w, s], { now: FIXED_NOW, rolloverHour: 4 });
-    expect(progress.todayRawPoints).toBe(5.5);
-    expect(progress.todayPointsCounted).toBe(DAILY_IELTS_CAP_POINTS);
-    expect(progress.weeklyPoints).toBe(DAILY_IELTS_CAP_POINTS);
-    expect(progress.todayCapReached).toBe(true);
+    const appProgress = evaluateWeeklyIeltsProgress([r, l, w, shortS], { now: FIXED_NOW, rolloverHour: 4 });
+    expect(appProgress.weeklyPoints).toBe(0);
+
+    const cupProgress = evaluateWeeklyRealTestProgress([r, l, w, shortS], {
+      now: FIXED_NOW,
+      rolloverHour: 4,
+      manualTarget: 3
+    });
+    expect(cupProgress.completedThisWeek).toBe(3);
+    expect(cupProgress.goalReached).toBe(true);
+    expect(cupProgress.shortSessionsThisWeek).toBe(1);
   });
 });
 
@@ -357,8 +383,11 @@ describe('Dexie v4 upgrade, repository idempotency, local-only photos & backup',
     expect(firstSubmit.assignment.completion?.photoProofIds).toHaveLength(3);
     expect(firstSubmit.assignment.completion?.scoreText).toBe('18/40 (45%)');
 
-    // Motivation reward applied + Combo Shield forged (13 -> 14 -> 1 shield)
-    expect(firstSubmit.rewardDelta?.pointsAdded).toBe(1);
+    // Real-Test Cup awarded independently (0 App Star pts) + Combo Shield forged (13 -> 14 -> 1 shield)
+    expect(firstSubmit.rewardDelta?.isRealTest).toBe(true);
+    expect(firstSubmit.rewardDelta?.pointsAdded).toBe(0);
+    expect(firstSubmit.rewardDelta?.countedForRealTestCup).toBe(true);
+    expect(firstSubmit.rewardDelta?.realTestAfterCount).toBe(1);
     expect(firstSubmit.rewardDelta?.comboShieldAwarded).toBe(true);
     expect(firstSubmit.rewardDelta?.comboShieldForged).toBe(true);
     expect(firstSubmit.stats.streakShields).toBe(1);

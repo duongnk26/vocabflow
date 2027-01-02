@@ -338,6 +338,7 @@ export function ReadingView({
               unitFilter={unitFilter}
               accent={accent}
               audioSource={audioSource}
+              initialBandFilter={initialLaunch?.paraphraseBandFilter}
               embedded={true}
               onCompleteSession={onCompleteSession}
               onClose={onClose}

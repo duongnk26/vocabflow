@@ -34,6 +34,7 @@ import { readPracticeHistory } from '../domain/practiceHub';
 import {
   derivePracticeHistoryFromSessions,
   evaluateWeeklyIeltsProgress,
+  evaluateWeeklyRealTestProgress,
   formatPointsVi,
   type PracticeSessionInput,
   type PracticeSessionRewardDelta
@@ -351,6 +352,17 @@ export function useVocabStore(showToast: (msg: string) => void) {
   const weeklyIeltsEval = useMemo(
     () => evaluateWeeklyIeltsProgress(practiceSessions, { now: nowTick, rolloverHour }),
     [practiceSessions, nowTick, rolloverHour]
+  );
+
+  const weeklyRealTestEval = useMemo(
+    () =>
+      evaluateWeeklyRealTestProgress(practiceSessions, {
+        now: nowTick,
+        rolloverHour,
+        examDate: settings.examDate,
+        manualTarget: settings.weeklyRealTestTarget
+      }),
+    [practiceSessions, nowTick, rolloverHour, settings.examDate, settings.weeklyRealTestTarget]
   );
 
   const practiceHistory = useMemo(
@@ -686,14 +698,28 @@ export function useVocabStore(showToast: (msg: string) => void) {
       setPracticeSessions(res.sessions);
       setStats(res.stats);
       setNowTick(now);
-      if (res.rewardDelta.comboShieldForged) {
+      if (res.rewardDelta.isRealTest) {
+        if (res.rewardDelta.comboShieldForged) {
+          showToast('🛡️ Đề thật hoàn thành & Combo Song Kiếm rèn xong 1 Khiên kỷ luật!');
+        } else if (res.rewardDelta.justReachedRealTestCup) {
+          showToast(
+            `🏆 Chúc mừng! Bạn đã chốt Cúp tuần Đề thật (${res.rewardDelta.realTestAfterCount}/${res.rewardDelta.realTestTarget} bài ≥30p)!`
+          );
+        } else if (res.rewardDelta.countedForRealTestCup) {
+          showToast(
+            `🏆 +1 suất Cúp tuần Đề thật (${res.rewardDelta.realTestAfterCount}/${res.rewardDelta.realTestTarget} bài ≥30p)!`
+          );
+        } else {
+          showToast('Đã lưu bài làm ✓ (bài ngắn < 30p hoặc chưa đủ 50% câu không tính suất Cúp tuần).');
+        }
+      } else if (res.rewardDelta.comboShieldForged) {
         showToast('🛡️ Combo Song Kiếm đã rèn thành công 1 Khiên kỷ luật!');
       } else if (res.rewardDelta.justBalancedFourSkills && res.rewardDelta.justReachedWeeklyGoal) {
-        showToast('🏆 Tuần hoàn hảo: đạt chuẩn 6đ & sáng đủ 4 kỹ năng!');
+        showToast('⭐ Tuần hoàn hảo: đạt chuẩn 6đ & sáng đủ 4 kỹ năng!');
       } else if (res.rewardDelta.justReachedWeeklyGoal) {
-        showToast('🎯 Chúc mừng! Bạn đã đạt mục tiêu tuần IELTS 6/6đ!');
+        showToast('⭐ Chúc mừng! Bạn đã đạt mục tiêu 6/6đ Sao tuần App!');
       } else if (res.rewardDelta.justBalancedFourSkills) {
-        showToast('🌟 Tuyệt vời! Bạn đã luyện đủ 4 kỹ năng IELTS tuần này!');
+        showToast('🌟 Tuyệt vời! Bạn đã luyện đủ 4 kỹ năng trong app tuần này!');
       }
       queueBackgroundSync();
       return res.rewardDelta;
@@ -743,21 +769,37 @@ export function useVocabStore(showToast: (msg: string) => void) {
         setPracticeSessions(res.sessions);
         setStats(res.stats);
         setNowTick(now);
-        const skillLabel = ASSIGNMENT_SKILL_META[res.assignment.skill].shortLabel;
-        if (res.rewardDelta.comboShieldForged) {
-          showToast('🛡️ Đã nộp bài & Combo Song Kiếm rèn thành công 1 Khiên kỷ luật!');
-        } else if (res.rewardDelta.justBalancedFourSkills && res.rewardDelta.justReachedWeeklyGoal) {
-          showToast('🏆 Đã nộp bài! Đạt chuẩn 6đ & sáng đủ 4 kỹ năng tuần!');
-        } else if (res.rewardDelta.justReachedWeeklyGoal) {
-          showToast('🎯 Đã nộp bài! Chúc mừng bạn đạt mục tiêu 6/6đ tuần!');
-        } else if (res.rewardDelta.cappedOut) {
-          showToast('Đã nộp bài ✓ (hôm nay đã đạt trần 3đ/ngày — lịch sử vẫn lưu).');
-        } else if (res.rewardDelta.pointsAdded > 0) {
-          showToast(
-            `Đã nộp bài! +${formatPointsVi(res.rewardDelta.pointsAdded)}đ tuần IELTS · ${skillLabel} ✓`
-          );
+        if (res.rewardDelta.isRealTest) {
+          if (res.rewardDelta.comboShieldForged) {
+            showToast('🛡️ Đã nộp bài & Combo Song Kiếm rèn xong 1 Khiên kỷ luật!');
+          } else if (res.rewardDelta.justReachedRealTestCup) {
+            showToast(
+              `🏆 Đã nộp bài! Chốt Cúp tuần Đề thật (${res.rewardDelta.realTestAfterCount}/${res.rewardDelta.realTestTarget} bài ≥30p)!`
+            );
+          } else if (res.rewardDelta.countedForRealTestCup) {
+            showToast(
+              `🏆 Đã nộp bài! +1 suất Cúp tuần (${res.rewardDelta.realTestAfterCount}/${res.rewardDelta.realTestTarget} bài ≥30p)!`
+            );
+          } else {
+            showToast('Đã nộp bài ✓ (bài ngắn < 30p không tính suất Cúp tuần).');
+          }
         } else {
-          showToast('Đã nộp bài tập thành công ✓');
+          const skillLabel = ASSIGNMENT_SKILL_META[res.assignment.skill].shortLabel;
+          if (res.rewardDelta.comboShieldForged) {
+            showToast('🛡️ Đã nộp bài & Combo Song Kiếm rèn thành công 1 Khiên kỷ luật!');
+          } else if (res.rewardDelta.justBalancedFourSkills && res.rewardDelta.justReachedWeeklyGoal) {
+            showToast('⭐ Đã nộp bài! Đạt chuẩn 6đ & sáng đủ 4 kỹ năng tuần!');
+          } else if (res.rewardDelta.justReachedWeeklyGoal) {
+            showToast('⭐ Đã nộp bài! Chúc mừng bạn đạt mục tiêu 6/6đ Sao tuần App!');
+          } else if (res.rewardDelta.cappedOut) {
+            showToast('Đã nộp bài ✓ (hôm nay đã đạt trần 3đ/ngày — lịch sử vẫn lưu).');
+          } else if (res.rewardDelta.pointsAdded > 0) {
+            showToast(
+              `Đã nộp bài! +${formatPointsVi(res.rewardDelta.pointsAdded)}đ Sao tuần App · ${skillLabel} ✓`
+            );
+          } else {
+            showToast('Đã nộp bài tập thành công ✓');
+          }
         }
         queueBackgroundSync();
       } else {
@@ -1500,6 +1542,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
     stats,
     streakEval,
     weeklyIeltsEval,
+    weeklyRealTestEval,
     practiceSessions,
     practiceHistory,
     studyAssignments,

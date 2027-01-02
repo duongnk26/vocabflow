@@ -23,7 +23,9 @@ import {
   buildPracticeSessionLog,
   computeSessionRewardDelta,
   evaluateWeeklyIeltsProgress,
+  evaluateWeeklyRealTestProgress,
   getIsoWeekKeyFromStudyDate,
+  isRealTestSession,
   type PracticeSessionInput,
   type PracticeSessionRewardDelta
 } from '../domain/practiceMotivation';
@@ -878,6 +880,12 @@ export class VocabRepository {
               now: nowMs,
               rolloverHour
             });
+            const beforeRealTest = evaluateWeeklyRealTestProgress(existingSessions, {
+              now: nowMs,
+              rolloverHour,
+              examDate: baseSettings.examDate,
+              manualTarget: baseSettings.weeklyRealTestTarget
+            });
 
             const session = buildPracticeSessionLog(
               {
@@ -886,6 +894,7 @@ export class VocabRepository {
                 totalItems: cleanTotal ?? 0,
                 correctItems: cleanCorrect ?? 0,
                 durationSec: Math.max(60, existing.targetMinutes * 60),
+                plannedMinutes: existing.targetMinutes,
                 isExternalProof: true
               },
               { now: nowMs, rolloverHour }
@@ -899,6 +908,12 @@ export class VocabRepository {
             const afterEval = evaluateWeeklyIeltsProgress(allSessions, {
               now: nowMs,
               rolloverHour
+            });
+            const afterRealTest = evaluateWeeklyRealTestProgress(allSessions, {
+              now: nowMs,
+              rolloverHour,
+              examDate: baseSettings.examDate,
+              manualTarget: baseSettings.weeklyRealTestTarget
             });
 
             let comboResult = { awarded: false, forgedShield: false };
@@ -925,7 +940,10 @@ export class VocabRepository {
               profileDirty: comboResult.awarded
             });
 
-            rewardDelta = computeSessionRewardDelta(beforeEval, afterEval, session, comboResult);
+            rewardDelta = computeSessionRewardDelta(beforeEval, afterEval, session, comboResult, {
+              before: beforeRealTest,
+              after: afterRealTest
+            });
           }
         }
 
@@ -1136,6 +1154,12 @@ export class VocabRepository {
         now: nowMs,
         rolloverHour
       });
+      const beforeRealTest = evaluateWeeklyRealTestProgress(existingSessions, {
+        now: nowMs,
+        rolloverHour,
+        examDate: baseSettings.examDate,
+        manualTarget: baseSettings.weeklyRealTestTarget
+      });
 
       session = buildPracticeSessionLog(input, { now: nowMs, rolloverHour });
       await this.db.practiceSessions.put(session);
@@ -1148,11 +1172,17 @@ export class VocabRepository {
         now: nowMs,
         rolloverHour
       });
+      const afterRealTest = evaluateWeeklyRealTestProgress(allSessions, {
+        now: nowMs,
+        rolloverHour,
+        examDate: baseSettings.examDate,
+        manualTarget: baseSettings.weeklyRealTestTarget
+      });
 
       let comboResult = { awarded: false, forgedShield: false };
       updatedStats = baseStats;
 
-      if (session.qualified) {
+      if (session.qualified || isRealTestSession(session)) {
         const combo = applyIeltsComboShieldBonus(
           baseStats,
           session.studyDate,
@@ -1176,7 +1206,10 @@ export class VocabRepository {
         profileDirty: comboResult.awarded
       });
 
-      rewardDelta = computeSessionRewardDelta(beforeEval, afterEval, session, comboResult);
+      rewardDelta = computeSessionRewardDelta(beforeEval, afterEval, session, comboResult, {
+        before: beforeRealTest,
+        after: afterRealTest
+      });
     });
 
     return { session, stats: updatedStats, rewardDelta, sessions: allSessions };

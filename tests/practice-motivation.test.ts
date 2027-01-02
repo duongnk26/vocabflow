@@ -6,7 +6,11 @@ import {
   DAILY_IELTS_CAP_POINTS,
   derivePracticeHistoryFromSessions,
   evaluateWeeklyIeltsProgress,
+  evaluateWeeklyRealTestProgress,
   getIsoWeekKeyFromStudyDate,
+  isRealTestSession,
+  REAL_TEST_MIN_MINUTES,
+  resolveWeeklyRealTestTarget,
   shiftIsoWeekKey,
   SKILL_BASE_POINTS,
   WEEKLY_IELTS_TARGET_POINTS
@@ -260,5 +264,153 @@ describe('IELTS Weekly Motivation (PA2)', () => {
     expect(history.writing.lastPracticedDate).toBe('2026-12-31');
 
     await testDb.delete();
+  });
+
+  it('strictly separates ⭐ App Stars (6pt) from 🏆 Real-Test Cups (>=30p) and supports fast-finish + auto/manual targets', () => {
+    expect(REAL_TEST_MIN_MINUTES).toBe(30);
+    const wed = utcMs('2026-12-30T10:00:00Z'); // 2026-W53
+    const thu = utcMs('2026-12-31T10:00:00Z');
+
+    // Auto targets derived from examDate (phase 1: >16w, phase 2: 9-16w, phase 3: <=8w)
+    expect(resolveWeeklyRealTestTarget({ examDate: null, now: wed })).toEqual({
+      targetPerWeek: 2,
+      phase: 1,
+      source: 'auto'
+    });
+    expect(resolveWeeklyRealTestTarget({ examDate: '2027-06-01', now: wed })).toEqual({
+      targetPerWeek: 2,
+      phase: 1,
+      source: 'auto'
+    });
+    expect(resolveWeeklyRealTestTarget({ examDate: '2027-03-15', now: wed })).toEqual({
+      targetPerWeek: 3,
+      phase: 2,
+      source: 'auto'
+    });
+    expect(resolveWeeklyRealTestTarget({ examDate: '2027-02-01', now: wed })).toEqual({
+      targetPerWeek: 4,
+      phase: 3,
+      source: 'auto'
+    });
+    expect(resolveWeeklyRealTestTarget({ examDate: '2027-02-01', manualTarget: 2, now: wed })).toEqual({
+      targetPerWeek: 2,
+      phase: 1,
+      source: 'manual'
+    });
+
+    // Fast-finish on a 40p Reading Passage 1+2 (26 Qs, answered 24, finished in 22 min) -> STILL earns a Cup, 0 App pts!
+    const fastRealReading = buildPracticeSessionLog(
+      {
+        skill: 'reading',
+        totalItems: 26,
+        correctItems: 14,
+        answeredItems: 24,
+        durationSec: 22 * 60,
+        plannedMinutes: 40,
+        isExternalProof: true
+      },
+      { now: wed }
+    );
+    expect(isRealTestSession(fastRealReading)).toBe(true);
+    expect(fastRealReading.id.startsWith('ps_book_')).toBe(true);
+    expect(fastRealReading.qualified).toBe(true);
+    expect(fastRealReading.basePoints).toBe(0);
+
+    // Blank / low-completion submit on a 40p sheet (<50% answered) -> NOT eligible for Cup
+    const emptySubmit = buildPracticeSessionLog(
+      {
+        skill: 'reading',
+        totalItems: 26,
+        correctItems: 2,
+        answeredItems: 5,
+        durationSec: 60,
+        plannedMinutes: 40,
+        isExternalProof: true
+      },
+      { now: wed + 1000 }
+    );
+    expect(emptySubmit.qualified).toBe(false);
+    expect(emptySubmit.basePoints).toBe(0);
+
+    // Authentic 20p single passage -> NOT eligible for Cup (shortSessionsThisWeek)
+    const shortSinglePassage = buildPracticeSessionLog(
+      {
+        skill: 'reading',
+        totalItems: 13,
+        correctItems: 11,
+        answeredItems: 13,
+        durationSec: 18 * 60,
+        plannedMinutes: 20,
+        isExternalProof: true
+      },
+      { now: wed + 2000 }
+    );
+    expect(shortSinglePassage.qualified).toBe(false);
+
+    // Full Paper Writing (45p, totalItems 0) -> eligible for Cup
+    const paperWriting = buildPracticeSessionLog(
+      {
+        id: 'ps_ext_w1',
+        skill: 'writing',
+        totalItems: 0,
+        correctItems: 0,
+        durationSec: 45 * 60,
+        plannedMinutes: 45,
+        isExternalProof: true
+      },
+      { now: thu }
+    );
+    expect(paperWriting.qualified).toBe(true);
+    expect(paperWriting.basePoints).toBe(0);
+
+    // Legacy v2.4-v2.8 ps_ext_* row with basePoints=1: excluded from App Star 6pt, counted in Cup iff durationSec >= 1800
+    const legacyExtShort: PracticeSessionLog = {
+      id: 'ps_ext_legacy_short',
+      skill: 'reading',
+      studyDate: '2026-12-29',
+      weekKey: '2026-W53',
+      totalItems: 13,
+      correctItems: 10,
+      accuracyPct: 77,
+      durationSec: 1200,
+      qualified: true,
+      basePoints: 1,
+      completedAt: wed - 86_400_000
+    };
+
+    const allSessions = [fastRealReading, emptySubmit, shortSinglePassage, paperWriting, legacyExtShort];
+
+    // App Stars MUST be completely unaffected (0 points!)
+    const appEval = evaluateWeeklyIeltsProgress(allSessions, { now: thu + 1000 });
+    expect(appEval.weeklyPoints).toBe(0);
+    expect(appEval.totalAppStars).toBe(0);
+    expect(appEval.totalSessionsThisWeek).toBe(0);
+
+    // Real-Test Cup reaches 2/2 in GĐ 1 -> totalCups = 1, cupStreak = 1
+    const cupEval = evaluateWeeklyRealTestProgress(allSessions, {
+      now: thu + 1000,
+      examDate: null
+    });
+    expect(cupEval.completedThisWeek).toBe(2);
+    expect(cupEval.targetPerWeek).toBe(2);
+    expect(cupEval.goalReached).toBe(true);
+    expect(cupEval.totalCups).toBe(1);
+    expect(cupEval.cupStreak).toBe(1);
+    expect(cupEval.shortSessionsThisWeek).toBe(3); // emptySubmit + shortSinglePassage + legacyExtShort
+    expect(cupEval.thisWeekSkillCounts).toEqual({
+      reading: 1,
+      listening: 0,
+      writing: 1,
+      other: 0
+    });
+
+    // Preserved across Monday morning of next week (2027-W01)
+    const nextMondayCup = evaluateWeeklyRealTestProgress(allSessions, {
+      now: utcMs('2027-01-04T10:00:00Z'),
+      examDate: null
+    });
+    expect(nextMondayCup.completedThisWeek).toBe(0);
+    expect(nextMondayCup.cupStreak).toBe(1);
+    expect(nextMondayCup.totalCups).toBe(1);
   });
 });

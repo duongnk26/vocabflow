@@ -28,6 +28,7 @@ import {
   getAvailableSlicesForSection,
   gradeBookSection,
   readBookSheetWip,
+  resolveBookRepairDrill,
   saveBookSheetWip,
   WORD_LIMIT_PRESETS,
   type BlankSheetBlockConfig,
@@ -35,6 +36,7 @@ import {
   type BookAnswerKeyItem,
   type BookPack,
   type BookQuestionType,
+  type BookRepairDrillTarget,
   type BookSectionGradeResult,
   type BookSectionSheet,
   type BookSheetWipDraft,
@@ -47,7 +49,6 @@ import {
   loadBookPack
 } from '../data/books/index';
 import type { PracticeSessionInput, PracticeSessionRewardDelta } from '../domain/practiceMotivation';
-import { formatPointsVi } from '../domain/practiceMotivation';
 import type { AssignmentCompletionInput } from '../storage/repository';
 import type { StudyAssignment } from '../types/vocab';
 
@@ -66,6 +67,7 @@ interface BookAnswerSheetViewProps {
     skill: 'reading' | 'listening',
     sourceLabel: string
   ) => Promise<number>;
+  onLaunchRepairDrill?: (target: BookRepairDrillTarget) => void;
   onClose: () => void;
   onToast?: (msg: string) => void;
 }
@@ -146,6 +148,7 @@ export function BookAnswerSheetView({
   onCompleteStandalone,
   onCompleteAssignment,
   onSaveMistakeVocab,
+  onLaunchRepairDrill,
   onClose,
   onToast
 }: BookAnswerSheetViewProps) {
@@ -475,10 +478,15 @@ export function BookAnswerSheetView({
         });
         setAssignmentSaved(true);
       } else {
+        const answeredCountInSheet = sheet.items.filter((it) =>
+          Boolean((answers[it.questionNumber] ?? '').trim())
+        ).length;
         const delta = await onCompleteStandalone(sheet.skill, {
           totalItems: graded.totalCount,
           correctItems: graded.correctCount,
           durationSec: Math.max(1, elapsedSec),
+          plannedMinutes: sheet.recommendedMinutes,
+          answeredItems: answeredCountInSheet,
           isExternalProof: true
         });
         setRewardDelta(delta);
@@ -775,6 +783,9 @@ export function BookAnswerSheetView({
                             </span>
                           </button>
                         ))}
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed px-1 pt-0.5">
+                          🏆 Bài quy mô chuẩn ≥30p (Passage 1+2, Full Reading/Listening) tính <strong>1 suất Cúp tuần</strong> — làm nhanh vẫn được tính nếu trả lời ≥50% câu. Các bài lẻ 20p dùng khởi động chuẩn nhịp thi.
+                        </p>
                       </div>
                     )}
                   </div>
@@ -1651,15 +1662,23 @@ export function BookAnswerSheetView({
 
             {activeSheet.isDemo ? (
               <div className="rounded-xl px-3 py-2 bg-white/15 text-xs font-semibold">
-                ℹ️ Đây là phiếu mẫu kiểm thử — không cộng vào điểm Weekly IELTS Goal.
+                ℹ️ Đây là phiếu mẫu kiểm thử — không tính vào Sao tuần App hoặc Cúp tuần Đề thật.
               </div>
             ) : assignmentSaved ? (
               <div className="rounded-xl px-3 py-2 bg-emerald-400/25 text-xs font-bold">
-                ✓ Đã chốt hoàn thành bài giao & cộng điểm Weekly IELTS Goal!
+                {activeSheet.recommendedMinutes >= 30
+                  ? '🏆 Đã chốt hoàn thành bài giao & tính 1 suất Cúp tuần Đề thật!'
+                  : '✓ Đã chốt hoàn thành bài giao (bài ngắn < 30p không tính suất Cúp tuần).'}
               </div>
-            ) : rewardDelta && rewardDelta.pointsAdded > 0 ? (
-              <div className="rounded-xl px-3 py-2 bg-emerald-400/25 text-xs font-bold tabular-nums">
-                ✓ +{formatPointsVi(rewardDelta.pointsAdded)}đ vào Weekly IELTS Goal tuần này!
+            ) : rewardDelta?.countedForRealTestCup ? (
+              <div className="rounded-xl px-3 py-2 bg-amber-400/30 text-xs font-bold tabular-nums">
+                {rewardDelta.justReachedRealTestCup
+                  ? `🏆 Chốt Cúp tuần Đề thật (${rewardDelta.realTestAfterCount}/${rewardDelta.realTestTarget} bài tuần này)!`
+                  : `🏆 +1 suất Cúp tuần Đề thật (${rewardDelta.realTestAfterCount}/${rewardDelta.realTestTarget} bài tuần này)!`}
+              </div>
+            ) : rewardDelta?.isRealTest ? (
+              <div className="rounded-xl px-3 py-2 bg-white/15 text-xs font-semibold">
+                ℹ️ Đã lưu kết quả — bài lẻ &lt; 30p (hoặc chưa làm đủ 50% câu) không tính suất Cúp tuần. Ghép Passage 1+2 hoặc Full Test ≥30p để lấy Cúp nhé!
               </div>
             ) : null}
           </section>
@@ -1708,14 +1727,37 @@ export function BookAnswerSheetView({
               })}
             </div>
 
-            {weakest && weakest.correct < weakest.total && (
-              <div className="rounded-2xl p-3 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-                <strong className="text-indigo-700 dark:text-indigo-300">
-                  Ưu tiên ôn {weakest.shortLabel}:
-                </strong>{' '}
-                {weakest.tipVi}
-              </div>
-            )}
+            {weakest && weakest.correct < weakest.total && (() => {
+              const repairTarget = resolveBookRepairDrill(
+                weakest.questionType,
+                activeSheet.skill,
+                activeSheet.sectionId
+              );
+              return (
+                <div className="rounded-2xl p-3 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 space-y-2.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                  <div>
+                    <strong className="text-indigo-700 dark:text-indigo-300">
+                      Ưu tiên ôn {weakest.shortLabel}:
+                    </strong>{' '}
+                    {weakest.tipVi}
+                  </div>
+                  {onLaunchRepairDrill && (
+                    <div className="space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => onLaunchRepairDrill(repairTarget)}
+                        className="w-full min-h-[44px] px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
+                      >
+                        Vá lỗi ngay trên app: {repairTarget.ctaLabel}
+                      </button>
+                      <p className="text-[11px] text-indigo-900/75 dark:text-indigo-200/75">
+                        {repairTarget.descriptionVi}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </section>
 
           {/* 1-Tap Save Missed Vocab / Paraphrases */}

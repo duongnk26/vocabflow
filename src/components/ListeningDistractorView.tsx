@@ -42,6 +42,8 @@ import type {
 import { PracticeRewardBanner } from './PracticeRewardBanner';
 
 interface ListeningDistractorViewProps {
+  initialPartFilter?: ListeningPartFilter;
+  initialBandFilter?: ListeningBandFilter;
   onCompleteSession?: (
     result: Omit<PracticeSessionInput, 'skill'>
   ) => Promise<PracticeSessionRewardDelta | null> | void;
@@ -53,12 +55,18 @@ const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 const PLAYBACK_SPEEDS = [0.85, 1.0, 1.15] as const;
 
 export function ListeningDistractorView({
+  initialPartFilter,
+  initialBandFilter,
   onCompleteSession,
   onClose,
   onToast
 }: ListeningDistractorViewProps) {
-  const [partFilter, setPartFilter] = useState<ListeningPartFilter>('all');
-  const [bandFilter, setBandFilter] = useState<ListeningBandFilter>('all');
+  const [partFilter, setPartFilter] = useState<ListeningPartFilter>(
+    initialPartFilter ?? 'all'
+  );
+  const [bandFilter, setBandFilter] = useState<ListeningBandFilter>(
+    initialBandFilter ?? 'all'
+  );
   const [trapFilter, setTrapFilter] = useState<TrapFilter>('all');
   const [questionCount, setQuestionCount] = useState<5 | 10 | 15>(10);
   const [speed, setSpeed] = useState<(typeof PLAYBACK_SPEEDS)[number]>(1.0);

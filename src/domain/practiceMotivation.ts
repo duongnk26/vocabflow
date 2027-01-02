@@ -1,15 +1,23 @@
-import { DEFAULT_DAY_ROLLOVER_HOUR, getStudyDateStr } from './date.js';
+import { DEFAULT_DAY_ROLLOVER_HOUR, diffCalendarDays, getStudyDateStr } from './date.js';
 import type { PracticeHistoryMap } from './practiceHub.js';
 import type {
   CoreIeltsSkillId,
   PracticeSessionLog,
-  PracticeSkillId
+  PracticeSkillId,
+  WeeklyRealTestTarget
 } from '../types/vocab.js';
 
 export const WEEKLY_IELTS_TARGET_POINTS = 6;
 export const DAILY_IELTS_CAP_POINTS = 3;
 export const QUALITY_GATE_MIN_ACCURACY_PCT = 60;
 export const SPEAKING_MIN_DURATION_SEC = 15;
+export const REAL_TEST_MIN_MINUTES = 30;
+export const REAL_TEST_MIN_DURATION_SEC = REAL_TEST_MIN_MINUTES * 60;
+export const REAL_TEST_PHASE_TARGETS: Record<1 | 2 | 3, WeeklyRealTestTarget> = {
+  1: 2,
+  2: 3,
+  3: 4
+};
 
 export const CORE_IELTS_SKILLS: readonly CoreIeltsSkillId[] = [
   'listening',
@@ -45,8 +53,42 @@ export interface PracticeSessionInput {
   correctItems: number;
   durationSec: number;
   takesCount?: number;
-  /** True when recording a completed external book / paper proof (always qualified, keeps honest accuracyPct) */
+  /** True when recording a completed external book / paper real-test proof (tracked under 🏆 Weekly Cup, NOT the 6pt App Star ring). */
   isExternalProof?: boolean;
+  /** Planned block size in minutes (e.g. 40 for Reading P1+2, 60 for Full Reading, 30 for Full Listening) used for ≥30p Cup eligibility. */
+  plannedMinutes?: number;
+  /** Number of answered questions on a Book Answer Sheet (anti-blank-submit guard). */
+  answeredItems?: number;
+}
+
+export interface WeeklyRealTestTargetInfo {
+  targetPerWeek: WeeklyRealTestTarget;
+  phase: 1 | 2 | 3;
+  source: 'auto' | 'manual';
+}
+
+export interface WeeklyRealTestSkillCounts {
+  reading: number;
+  listening: number;
+  writing: number;
+  other: number;
+}
+
+export interface WeeklyRealTestProgress {
+  currentWeekKey: string;
+  todayStudyDate: string;
+  targetPerWeek: WeeklyRealTestTarget;
+  phase: 1 | 2 | 3;
+  targetSource: 'auto' | 'manual';
+  completedThisWeek: number;
+  remainingCount: number;
+  progressPct: number;
+  goalReached: boolean;
+  totalCups: number;
+  cupStreak: number;
+  longestCupStreak: number;
+  shortSessionsThisWeek: number;
+  thisWeekSkillCounts: WeeklyRealTestSkillCounts;
 }
 
 export interface WeeklyIeltsProgress {
@@ -71,6 +113,7 @@ export interface WeeklyIeltsProgress {
   rewardTier: WeeklyIeltsRewardTier;
   weeklyStreak: number;
   longestWeeklyStreak: number;
+  totalAppStars: number;
 }
 
 export interface PracticeSessionRewardDelta {
@@ -90,6 +133,62 @@ export interface PracticeSessionRewardDelta {
   targetPoints: number;
   todayCapReached: boolean;
   rewardTierAfter: WeeklyIeltsRewardTier;
+  isRealTest: boolean;
+  countedForRealTestCup: boolean;
+  realTestBeforeCount: number;
+  realTestAfterCount: number;
+  realTestTarget: number;
+  justReachedRealTestCup: boolean;
+}
+
+export function isRealTestSession(session: Pick<PracticeSessionLog, 'id'>): boolean {
+  return (
+    typeof session.id === 'string' &&
+    (session.id.startsWith('ps_ext_') || session.id.startsWith('ps_book_'))
+  );
+}
+
+export function isRealTestSessionCupEligible(session: PracticeSessionLog): boolean {
+  if (!isRealTestSession(session)) return false;
+  // Backward compatibility: legacy v2.4-v2.8 external rows had basePoints > 0 and qualified=true regardless of length.
+  if (session.id.startsWith('ps_ext_') && session.basePoints > 0) {
+    return session.durationSec >= REAL_TEST_MIN_DURATION_SEC;
+  }
+  return Boolean(session.qualified);
+}
+
+export function resolveWeeklyRealTestTarget(options?: {
+  examDate?: string | null;
+  manualTarget?: WeeklyRealTestTarget | null;
+  now?: number;
+  rolloverHour?: number;
+}): WeeklyRealTestTargetInfo {
+  const manual = options?.manualTarget;
+  if (manual === 2 || manual === 3 || manual === 4) {
+    return {
+      targetPerWeek: manual,
+      phase: manual === 4 ? 3 : manual === 3 ? 2 : 1,
+      source: 'manual'
+    };
+  }
+
+  const rawDate = typeof options?.examDate === 'string' ? options.examDate.trim() : '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+    const nowMs = options?.now ?? Date.now();
+    const rolloverHour = options?.rolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+    const todayStudyDate = getStudyDateStr(new Date(nowMs), rolloverHour);
+    const daysRemaining = diffCalendarDays(todayStudyDate, rawDate);
+    if (Number.isFinite(daysRemaining)) {
+      if (daysRemaining <= 8 * 7) {
+        return { targetPerWeek: REAL_TEST_PHASE_TARGETS[3], phase: 3, source: 'auto' };
+      }
+      if (daysRemaining <= 16 * 7) {
+        return { targetPerWeek: REAL_TEST_PHASE_TARGETS[2], phase: 2, source: 'auto' };
+      }
+    }
+  }
+
+  return { targetPerWeek: REAL_TEST_PHASE_TARGETS[1], phase: 1, source: 'auto' };
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -165,12 +264,12 @@ export function shiftIsoWeekKey(weekKey: string, deltaWeeks: number): string {
   return getIsoWeekKeyFromStudyDate(ymd);
 }
 
-function generateSessionId(skill: PracticeSkillId, nowMs: number): string {
+function generateSessionId(skill: PracticeSkillId, nowMs: number, prefix = 'ps'): string {
   const rand =
     typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID().slice(0, 8)
       : Math.random().toString(36).slice(2, 10);
-  return `ps_${skill}_${nowMs}_${rand}`;
+  return `${prefix}_${skill}_${nowMs}_${rand}`;
 }
 
 export function buildPracticeSessionLog(
@@ -190,25 +289,40 @@ export function buildPracticeSessionLog(
 
   let qualified = false;
   let accuracyPct = 0;
+  let basePoints = 0;
+  const isRealTest = Boolean(input.isExternalProof) || (typeof input.id === 'string' && isRealTestSession({ id: input.id }));
 
-  if (input.isExternalProof) {
-    // External Cambridge/paper proofs honor honest Band 4.5–5.0 scores (< 60%)
-    // and ungraded paper essays (totalItems === 0) while still obeying the daily 3-pt cap.
-    qualified = true;
+  if (isRealTest) {
+    // External Cambridge / paper real tests are tracked independently under 🏆 Weekly Cup (basePoints = 0).
+    // Eligibility uses planned block size (>= 30 min) so finishing a real block quickly still earns a Cup,
+    // plus a lightweight 50% answered guard against accidental empty submissions.
     accuracyPct = totalItems > 0 ? Math.round((correctItems / totalItems) * 100) : 100;
+    const meetsSize =
+      typeof input.plannedMinutes === 'number' && Number.isFinite(input.plannedMinutes)
+        ? input.plannedMinutes >= REAL_TEST_MIN_MINUTES
+        : durationSec >= REAL_TEST_MIN_DURATION_SEC;
+    const meetsCompletion =
+      totalItems === 0 ||
+      input.answeredItems === undefined ||
+      Math.max(0, Math.floor(input.answeredItems)) >= Math.ceil(totalItems * 0.5);
+    qualified = meetsSize && meetsCompletion;
+    basePoints = 0;
   } else if (input.skill === 'speaking') {
     const takesCount = Math.max(0, Math.floor(Number.isFinite(input.takesCount) ? (input.takesCount ?? 0) : 0));
     qualified = takesCount >= 1 || durationSec >= SPEAKING_MIN_DURATION_SEC;
     accuracyPct = qualified ? 100 : 0;
+    basePoints = qualified ? SKILL_BASE_POINTS[input.skill] : 0;
   } else {
     accuracyPct = totalItems > 0 ? Math.round((correctItems / totalItems) * 100) : 0;
     qualified = totalItems > 0 && accuracyPct >= QUALITY_GATE_MIN_ACCURACY_PCT;
+    basePoints = qualified ? SKILL_BASE_POINTS[input.skill] : 0;
   }
 
-  const basePoints = qualified ? SKILL_BASE_POINTS[input.skill] : 0;
-
   return {
-    id: input.id && input.id.trim().length > 0 ? input.id.trim() : generateSessionId(input.skill, nowMs),
+    id:
+      input.id && input.id.trim().length > 0
+        ? input.id.trim()
+        : generateSessionId(input.skill, nowMs, isRealTest ? 'ps_book' : 'ps'),
     skill: input.skill,
     studyDate,
     weekKey,
@@ -262,6 +376,8 @@ export function evaluateWeeklyIeltsProgress(
   for (const s of sessions) {
     if (!s || !s.id || seenIds.has(s.id)) continue;
     seenIds.add(s.id);
+    // Keep ⭐ App Stars strictly independent from external Cambridge/paper real tests
+    if (isRealTestSession(s)) continue;
 
     const weekKey = s.weekKey || getIsoWeekKeyFromStudyDate(s.studyDate);
     const isCurrentWeek = weekKey === currentWeekKey;
@@ -377,7 +493,118 @@ export function evaluateWeeklyIeltsProgress(
     allFourSkillsBalanced,
     rewardTier,
     weeklyStreak,
-    longestWeeklyStreak
+    longestWeeklyStreak,
+    totalAppStars: completedWeeks.length
+  };
+}
+
+/**
+ * Pure deterministic calculation of Tier-3 🏆 Weekly Real-Test Cup progress
+ * from append-only `PracticeSessionLog[]` (Cambridge Book Answer Sheets + Full Paper Writing).
+ */
+export function evaluateWeeklyRealTestProgress(
+  sessions: readonly PracticeSessionLog[],
+  options?: {
+    now?: number;
+    rolloverHour?: number;
+    examDate?: string | null;
+    manualTarget?: WeeklyRealTestTarget | null;
+  }
+): WeeklyRealTestProgress {
+  const nowMs = options?.now ?? Date.now();
+  const rolloverHour = options?.rolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+  const todayStudyDate = getStudyDateStr(new Date(nowMs), rolloverHour);
+  const currentWeekKey = getIsoWeekKeyFromStudyDate(todayStudyDate);
+  const targetInfo = resolveWeeklyRealTestTarget({
+    examDate: options?.examDate,
+    manualTarget: options?.manualTarget,
+    now: nowMs,
+    rolloverHour
+  });
+
+  const seenIds = new Set<string>();
+  const weekCounts = new Map<string, number>();
+  const thisWeekSkillCounts: WeeklyRealTestSkillCounts = {
+    reading: 0,
+    listening: 0,
+    writing: 0,
+    other: 0
+  };
+  let shortSessionsThisWeek = 0;
+
+  for (const s of sessions) {
+    if (!s || !s.id || seenIds.has(s.id)) continue;
+    seenIds.add(s.id);
+    if (!isRealTestSession(s)) continue;
+
+    const weekKey = s.weekKey || getIsoWeekKeyFromStudyDate(s.studyDate);
+    const eligible = isRealTestSessionCupEligible(s);
+    if (!eligible) {
+      if (weekKey === currentWeekKey) {
+        shortSessionsThisWeek += 1;
+      }
+      continue;
+    }
+
+    weekCounts.set(weekKey, (weekCounts.get(weekKey) ?? 0) + 1);
+    if (weekKey === currentWeekKey) {
+      if (s.skill === 'reading') thisWeekSkillCounts.reading += 1;
+      else if (s.skill === 'listening') thisWeekSkillCounts.listening += 1;
+      else if (s.skill === 'writing') thisWeekSkillCounts.writing += 1;
+      else thisWeekSkillCounts.other += 1;
+    }
+  }
+
+  const completedThisWeek = weekCounts.get(currentWeekKey) ?? 0;
+  const remainingCount = Math.max(0, targetInfo.targetPerWeek - completedThisWeek);
+  const progressPct = Math.min(100, Math.round((completedThisWeek / targetInfo.targetPerWeek) * 100));
+  const goalReached = completedThisWeek >= targetInfo.targetPerWeek;
+
+  const completedWeeks = Array.from(weekCounts.entries())
+    .filter(([, count]) => count >= targetInfo.targetPerWeek)
+    .map(([wk]) => wk)
+    .sort();
+  const completedSet = new Set(completedWeeks);
+
+  let cupStreak = 0;
+  const startCursor = completedSet.has(currentWeekKey)
+    ? currentWeekKey
+    : shiftIsoWeekKey(currentWeekKey, -1);
+  let cursor = startCursor;
+  while (completedSet.has(cursor)) {
+    cupStreak += 1;
+    cursor = shiftIsoWeekKey(cursor, -1);
+    if (cupStreak > 520) break;
+  }
+
+  let longestCupStreak = cupStreak;
+  let run = 0;
+  let prevWeek: string | null = null;
+  for (const wk of completedWeeks) {
+    if (prevWeek && shiftIsoWeekKey(prevWeek, 1) === wk) {
+      run += 1;
+    } else {
+      run = 1;
+    }
+    if (run > longestCupStreak) longestCupStreak = run;
+    prevWeek = wk;
+  }
+
+  return {
+    currentWeekKey,
+    todayStudyDate,
+    targetPerWeek: targetInfo.targetPerWeek,
+    phase: targetInfo.phase,
+    targetSource: targetInfo.source,
+    completedThisWeek,
+    remainingCount,
+    progressPct,
+    goalReached,
+    totalCups: completedWeeks.length,
+    cupStreak,
+    longestCupStreak,
+    shortSessionsThisWeek,
+    thisWeekSkillCounts
   };
 }
 
@@ -385,12 +612,24 @@ export function computeSessionRewardDelta(
   before: WeeklyIeltsProgress,
   after: WeeklyIeltsProgress,
   session: PracticeSessionLog,
-  comboResult: { awarded: boolean; forgedShield: boolean } = { awarded: false, forgedShield: false }
+  comboResult: { awarded: boolean; forgedShield: boolean } = { awarded: false, forgedShield: false },
+  realTestDelta?: { before: WeeklyRealTestProgress; after: WeeklyRealTestProgress }
 ): PracticeSessionRewardDelta {
-  const pointsAdded = round1(Math.max(0, after.weeklyPoints - before.weeklyPoints));
-  const cappedOut = session.qualified && pointsAdded === 0 && before.todayCapReached;
+  const isRealTest = isRealTestSession(session);
+  const pointsAdded = isRealTest ? 0 : round1(Math.max(0, after.weeklyPoints - before.weeklyPoints));
+  const cappedOut = !isRealTest && session.qualified && pointsAdded === 0 && before.todayCapReached;
   const partiallyCapped =
-    session.qualified && pointsAdded > 0 && pointsAdded < session.basePoints;
+    !isRealTest && session.qualified && pointsAdded > 0 && pointsAdded < session.basePoints;
+
+  const realTestBeforeCount = realTestDelta?.before.completedThisWeek ?? 0;
+  const realTestAfterCount = realTestDelta?.after.completedThisWeek ?? 0;
+  const realTestTarget = realTestDelta?.after.targetPerWeek ?? REAL_TEST_PHASE_TARGETS[1];
+  const countedForRealTestCup =
+    isRealTest && realTestDelta ? realTestAfterCount > realTestBeforeCount : false;
+  const justReachedRealTestCup =
+    isRealTest && realTestDelta
+      ? !realTestDelta.before.goalReached && realTestDelta.after.goalReached
+      : false;
 
   return {
     skill: session.skill,
@@ -400,15 +639,21 @@ export function computeSessionRewardDelta(
     pointsAdded,
     cappedOut,
     partiallyCapped,
-    justReachedWeeklyGoal: !before.goalReached && after.goalReached,
-    justBalancedFourSkills: !before.allFourSkillsBalanced && after.allFourSkillsBalanced,
+    justReachedWeeklyGoal: !isRealTest && !before.goalReached && after.goalReached,
+    justBalancedFourSkills: !isRealTest && !before.allFourSkillsBalanced && after.allFourSkillsBalanced,
     comboShieldAwarded: comboResult.awarded,
     comboShieldForged: comboResult.forgedShield,
     beforeWeeklyPoints: before.weeklyPoints,
     afterWeeklyPoints: after.weeklyPoints,
     targetPoints: after.targetPoints,
     todayCapReached: after.todayCapReached,
-    rewardTierAfter: after.rewardTier
+    rewardTierAfter: after.rewardTier,
+    isRealTest,
+    countedForRealTestCup,
+    realTestBeforeCount,
+    realTestAfterCount,
+    realTestTarget,
+    justReachedRealTestCup
   };
 }
 

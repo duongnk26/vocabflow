@@ -334,24 +334,33 @@ export function formatCoachSnapshotText(snapshot: CoachSnapshotData): string {
       : 'Chưa có lượt luyện tuần này';
   lines.push(`• Chính tả (Dictation/Cloze): ${spellingValue}`);
 
-  if (summary.ielts) {
-    const i = summary.ielts;
-    const tierLabel =
-      i.rewardTier === 'balanced_master'
-        ? 'Đủ 4 kỹ năng 🌟'
-        : i.goalReached
-          ? 'Đạt chuẩn ✓'
-          : `Chưa đạt ${i.targetPoints}đ`;
-    const skillStr = CORE_IELTS_SKILLS.map(
-      (skill) => `${i.coreSkillsCompleted[skill] ? '✅' : '○'} ${SKILL_SHORT_LABEL[skill]}`
-    ).join(' · ');
-
+  if (summary.ielts || summary.realTest) {
     lines.push('');
-    lines.push('🎯 LUYỆN THI IELTS TUẦN NÀY');
-    lines.push(
-      `• Điểm tuần: ${formatPointsVi(i.weeklyPoints)}/${i.targetPoints} điểm (${tierLabel}) · ${i.activeDaysThisWeek} ngày học · Chuỗi tuần: ${i.weeklyStreak} 🏆`
-    );
-    lines.push(`• 4 kỹ năng: ${skillStr}`);
+    lines.push('🎯 3 MỨC THƯỞNG ĐỘC LẬP');
+    lines.push(`• 🔥 Streak ngày: ${summary.currentStreak} ngày (Từ vựng FSRS)`);
+    if (summary.ielts) {
+      const i = summary.ielts;
+      const tierLabel =
+        i.rewardTier === 'balanced_master'
+          ? 'Đủ 4 kỹ năng 🌟'
+          : i.goalReached
+            ? 'Đạt chuẩn ✓'
+            : `Chưa đạt ${i.targetPoints}đ`;
+      const skillStr = CORE_IELTS_SKILLS.map(
+        (skill) => `${i.coreSkillsCompleted[skill] ? '✅' : '○'} ${SKILL_SHORT_LABEL[skill]}`
+      ).join(' · ');
+      lines.push(
+        `• ⭐ Sao tuần App: ${formatPointsVi(i.weeklyPoints)}/${i.targetPoints}đ (${tierLabel}) · Tổng ${i.totalAppStars} ⭐ · Chuỗi ${i.weeklyStreak} tuần`
+      );
+      lines.push(`  4 kỹ năng: ${skillStr}`);
+    }
+    if (summary.realTest) {
+      const rt = summary.realTest;
+      const rtLabel = rt.goalReached ? 'Chốt Cúp ✓' : `Còn ${rt.remainingCount} bài`;
+      lines.push(
+        `• 🏆 Cúp tuần Đề thật: ${rt.completedThisWeek}/${rt.targetPerWeek} bài ≥30p (${rtLabel}) · Tổng ${rt.totalCups} 🏆 · Chuỗi ${rt.cupStreak} tuần`
+      );
+    }
   }
 
   if (externalTasks.length > 0) {
@@ -965,8 +974,8 @@ export function renderCoachSnapshotToCanvas(
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#0F172A';
-  ctx.font = `800 26px ${CANVAS_FONT_FAMILY}`;
-  ctx.fillText('Luyện thi IELTS tuần này', padX + 30, ieltsY + 26);
+  ctx.font = `800 24px ${CANVAS_FONT_FAMILY}`;
+  ctx.fillText('⭐ Sao tuần App & 🏆 Cúp tuần Đề thật', padX + 30, ieltsY + 20);
 
   if (ielts) {
     const tierBadge =
@@ -976,53 +985,53 @@ export function renderCoachSnapshotToCanvas(
           ? { text: 'Đạt chuẩn ✓', bg: '#0D9488', color: '#FFFFFF' }
           : { text: `Chưa đạt ${ielts.targetPoints}đ`, bg: '#E2E8F0', color: '#475569' };
 
-    drawPill(ctx, padX + contentW - 28, ieltsY + 20, tierBadge.text, {
+    drawPill(ctx, padX + contentW - 28, ieltsY + 16, tierBadge.text, {
       bg: tierBadge.bg,
       color: tierBadge.color,
-      fontSize: 20,
-      height: 38,
-      padX: 18,
+      fontSize: 18,
+      height: 34,
+      padX: 16,
       alignRight: true
     });
 
     ctx.fillStyle = '#334155';
-    ctx.font = `700 23px ${CANVAS_FONT_FAMILY}`;
+    ctx.font = `700 21px ${CANVAS_FONT_FAMILY}`;
     ctx.fillText(
-      `${formatPointsVi(ielts.weeklyPoints)}/${ielts.targetPoints} điểm  ·  ${ielts.activeDaysThisWeek} ngày học`,
+      `⭐ ${formatPointsVi(ielts.weeklyPoints)}/${ielts.targetPoints}đ  ·  Tổng ${ielts.totalAppStars} Sao`,
       padX + 30,
-      ieltsY + 72
+      ieltsY + 60
     );
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#B45309';
-    ctx.font = `800 23px ${CANVAS_FONT_FAMILY}`;
-    ctx.fillText(`Chuỗi tuần: ${ielts.weeklyStreak} 🏆`, padX + contentW - 30, ieltsY + 72);
+    ctx.font = `800 20px ${CANVAS_FONT_FAMILY}`;
+    ctx.fillText(`Chuỗi App: ${ielts.weeklyStreak} tuần`, padX + contentW - 30, ieltsY + 60);
 
     // Progress bar
     const barX = padX + 30;
-    const barY = ieltsY + 112;
+    const barY = ieltsY + 94;
     const barW = contentW - 60;
-    const barH = 18;
+    const barH = 14;
     const clampedPct = Math.max(0, Math.min(100, ielts.progressPct));
-    fillRoundedRect(ctx, barX, barY, barW, barH, 9, '#E2E8F0');
+    fillRoundedRect(ctx, barX, barY, barW, barH, 7, '#E2E8F0');
     if (clampedPct > 0) {
-      const fillW = Math.max(18, Math.round((barW * clampedPct) / 100));
+      const fillW = Math.max(14, Math.round((barW * clampedPct) / 100));
       fillRoundedRect(
         ctx,
         barX,
         barY,
         fillW,
         barH,
-        9,
+        7,
         ielts.goalReached ? '#059669' : '#4F46E5'
       );
     }
 
     // 4 skill pills
-    const skillGap = 16;
+    const skillGap = 14;
     const skillPillW = (barW - skillGap * 3) / 4;
-    const skillPillY = ieltsY + 150;
-    const skillPillH = 56;
+    const skillPillY = ieltsY + 120;
+    const skillPillH = 44;
     CORE_IELTS_SKILLS.forEach((skill, idx) => {
       const sx = barX + idx * (skillPillW + skillGap);
       const done = ielts.coreSkillsCompleted[skill];
@@ -1032,7 +1041,7 @@ export function renderCoachSnapshotToCanvas(
         skillPillY,
         skillPillW,
         skillPillH,
-        16,
+        14,
         done ? '#FFFFFF' : '#F8FAFC'
       );
       strokeRoundedRect(
@@ -1041,7 +1050,7 @@ export function renderCoachSnapshotToCanvas(
         skillPillY,
         skillPillW,
         skillPillH,
-        16,
+        14,
         done ? '#34D399' : '#CBD5E1',
         2,
         done ? undefined : [8, 6]
@@ -1049,13 +1058,41 @@ export function renderCoachSnapshotToCanvas(
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = done ? '#047857' : '#64748B';
-      ctx.font = `700 22px ${CANVAS_FONT_FAMILY}`;
+      ctx.font = `700 20px ${CANVAS_FONT_FAMILY}`;
       ctx.fillText(
         `${done ? '✓' : '○'} ${SKILL_SHORT_LABEL[skill]}`,
         sx + skillPillW / 2,
         skillPillY + skillPillH / 2 + 1
       );
     });
+
+    // Tier-3 Real-Test Cup compact strip
+    const rtY = ieltsY + 178;
+    const rtH = 42;
+    const rt = summary.realTest;
+    fillRoundedRect(ctx, barX, rtY, barW, rtH, 12, rt?.goalReached ? '#FEF3C7' : '#F1F5F9');
+    strokeRoundedRect(ctx, barX, rtY, barW, rtH, 12, rt?.goalReached ? '#F59E0B' : '#CBD5E1', 1.5);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = rt?.goalReached ? '#92400E' : '#334155';
+    ctx.font = `800 19px ${CANVAS_FONT_FAMILY}`;
+    ctx.fillText(
+      rt
+        ? `🏆 Cúp tuần Đề thật (≥30p): ${rt.completedThisWeek}/${rt.targetPerWeek} bài`
+        : '🏆 Cúp tuần Đề thật (≥30p): 0/2 bài',
+      barX + 18,
+      rtY + rtH / 2 + 1
+    );
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#B45309';
+    ctx.font = `700 18px ${CANVAS_FONT_FAMILY}`;
+    ctx.fillText(
+      rt ? `Tổng ${rt.totalCups} Cúp · Chuỗi ${rt.cupStreak} tuần` : 'Cam + Writing giấy',
+      barX + barW - 18,
+      rtY + rtH / 2 + 1
+    );
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
   } else {
     ctx.fillStyle = '#64748B';
     ctx.font = `500 23px ${CANVAS_FONT_FAMILY}`;

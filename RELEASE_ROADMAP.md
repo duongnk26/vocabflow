@@ -35,7 +35,7 @@
 | **`v2.8.1`** | Content Pack: Sách Đợt 2A (Cam 21) | GĐ 2B | Có *(Đợt 2A)* | Tháng 5–6 | `Done` | Nhánh `feat/v2.8.1-cambridge-21-pack` — `cambridge-21.json` (8 sections, 320 câu + 14 cặp `eitherOrderGroup` + 82 từ vựng + ghi chú gia sư) |
 | **`v2.8.2`** | Content Pack: Sách Đợt 2B (Cam 20) | GĐ 2B | Có *(Đợt 2B)* | Tháng 5–6 | `Done` | Nhánh `feat/v2.8.2-cambridge-20-pack` — `cambridge-20.json` (8 sections, 320 câu + 13 cặp `eitherOrderGroup` + ghi chú gia sư); hoàn tất trọn bộ **4 cuốn lõi Cam 18–21 (16 Full Test · 1,280 câu)** |
 | **`v2.8.3`** | Content Pack Dự phòng (Cam 16–17) | GĐ 2B | Tùy chọn | Khi hết 16 đề | `Optional` | Data-only release dự phòng nếu học viên hoàn thành sớm 16 đề lõi Cam 18–21 |
-| **`v2.9`** | 3 Mức Thưởng Độc lập (Streak · Sao · Cúp) & Vá lỗi Cam→App | GĐ 2B | Sau khi xong hết sách | Sau `v2.8.x` | `Planned` | *(Đẩy từ `v2.7.3` xuống sau khi nạp xong toàn bộ sách)* Tách độc lập ⭐ Sao tuần App (`6đ`) và 🏆 Cúp tuần Đề thật (Cam + Full Writing `≥30p`, tự tính `2/3/4 bài/tuần`); nút Vá lỗi Cam→App; nâng thẻ Đề thật; lịch 5 buổi chính |
+| **`v2.9`** | 3 Mức Thưởng Độc lập (Streak · Sao · Cúp) & Vá lỗi Cam→App | GĐ 2B | Sau khi xong hết sách | Sau `v2.8.x` | `Done` | Nhánh `feat/v2.9-three-tier-rewards-and-repair` — tách độc lập ⭐ Sao tuần App (`6đ`) và 🏆 Cúp tuần Đề thật (Cam + Full Writing `≥30p`, tự tính `2/3/4 bài/tuần`); nút Vá lỗi Cam→App; nâng thẻ Đề thật; lịch 5 buổi chính |
 
 ---
 
@@ -82,21 +82,21 @@
 - [x] Tạo `src/data/books/index.ts` (registry Cam 16–21 + phiếu mẫu thử nghiệm 9 dạng câu) & `scripts/validate-books.py` (kèm cổng chống bản quyền) & chunk rule `books-<slug>-data` trong `vite.config.ts`.
 - [x] Nối `submissionMode: 'answer_sheet'` trên `AssignmentEditorSheet`, `StudyAssignmentsCard`, `PracticeHubView` & cập nhật lộ trình sách sang **Cambridge 16–21**.
 
-### `v2.9` — 3 Mức Thưởng Độc lập, Vá lỗi Cam→App & Lịch 5 Buổi Chính (`Planned` — đẩy xuống sau khi xong hết sách)
-- [ ] **Tách độc lập cơ chế điểm (`practiceMotivation.ts` & `repository.ts`):**
+### `v2.9` — 3 Mức Thưởng Độc lập, Vá lỗi Cam→App & Lịch 5 Buổi Chính (`Done`)
+- [x] **Tách độc lập cơ chế điểm (`practiceMotivation.ts` & `repository.ts`):**
   - Vòng `6đ/tuần` (cap `3đ/ngày`) + **`⭐ Sao tuần` cộng dồn** (và Chuỗi tuần App) **chỉ tính bài ngắn trong app** (`listening`, `reading`, `writing`, `speaking`, `colloc`).
   - Bài `external_book` / `Book Answer Sheet` / `Photo Proof` **không** cộng vào vòng `6đ` này (chống tính đúp & chống lách bài app hằng ngày; vẫn giữ cơ chế Combo Khiên bảo vệ Streak khi cần).
-- [ ] **Thêm cơ chế `🏆 Cúp tuần Đề thật` (cộng dồn Tổng Cúp + Chuỗi tuần Cúp):**
+- [x] **Thêm cơ chế `🏆 Cúp tuần Đề thật` (cộng dồn Tổng Cúp + Chuỗi tuần Cúp):**
   - Phạm vi gộp chung: **Sách Cambridge (`Book Answer Sheet`) + Full Writing giấy (`Photo Proof`)**.
   - **Tự tính mục tiêu tuần** theo kế hoạch mặc định 6 tháng (suy ra từ `ExamPlanner` / tuần bắt đầu lộ trình 24 tuần, có tùy chọn chỉnh tay): **GĐ 1 (Tuần 1–8): `2 bài/tuần`** · **GĐ 2 (Tuần 9–16): `3 bài/tuần`** · **GĐ 3 (Tuần 17–24): `4 bài/tuần`**.
-  - **Mỗi bài hợp lệ = 1 suất (`1/2`, `1/3`, `1/4`) với ngưỡng tối thiểu `≥ 30 phút/bài`:** bài tách ngắn (1 Passage 15–20p hoặc 1 Part Listening 15p) phải ghép 2 phần (vd: `Passage 1+2`, `Part 1+2` / `Part 3+4`) hoặc tăng số lượng câu để đạt `≥ 30p` mới tính 1 suất Cúp.
-- [ ] **Hiển thị rõ 3 mức thưởng độc lập** trên `WeeklyIeltsCard.tsx`, `ProgressView.tsx`, `coachExport.ts` & `CoachSnapshotModal.tsx`:
+  - **Mỗi bài hợp lệ = 1 suất (`1/2`, `1/3`, `1/4`) với ngưỡng quy mô chuẩn `≥ 30 phút/bài`:** làm nhanh vẫn được Cúp nếu chọn đúng bài quy mô chuẩn `≥ 30p` (làm ≥50% câu với phiếu Cam); bài lẻ 20p dùng khởi động chuẩn nhịp thi.
+- [x] **Hiển thị rõ 3 mức thưởng độc lập** trên `WeeklyIeltsCard.tsx`, `ProgressView.tsx`, `coachExport.ts` & `CoachSnapshotModal.tsx`:
   - **Mức 1:** `🔥 Streak ngày` (mốc 30 ngày từ vựng FSRS + 5 câu/ngày).
   - **Mức 2:** `⭐ Sao tuần App` (`x/6đ` · tổng Sao cộng dồn · Chuỗi tuần App).
   - **Mức 3:** `🏆 Cúp tuần Đề thật` (`x/target bài ≥ 30p` · tổng Cúp cộng dồn · Chuỗi tuần Cúp).
-- [ ] **Giữ tách biệt lối vào UX & nâng thẻ Đề thật (`PracticeHubView.tsx`):** Đưa `Phiếu trả lời Sách Cambridge` ra khỏi mục *Bổ trợ* thành thẻ **Thử thách Đề thật (🏆 Cúp tuần)** riêng biệt (hiện tiến độ `x/target` tuần + badge *Đang làm dở*); không nhồi tab Cam vào màn luyện ngắn `ReadingView` / `ListeningDistractorView`.
-- [ ] **Thêm nút 1 chạm "Vá lỗi ngay trên app" (`BookAnswerSheetView.tsx`):** ở màn kết quả sau khi chấm phiếu Cam, điều hướng thẳng từ dạng câu yếu nhất sang đúng bài drill trên app (`T/F/NG` / `Y/N/NG` → Reading micro-passage / `Sentence Lab`; `Matching / Heading / Summary` → `Paraphrase Match 6.5`; `Listening MCQ / Part 3–4` → `Listening Distractors` lọc Part 3–4; `Gap-fill / Spelling` → `Dictation` trên `Cam Listening — Spelling & Traps`).
-- [ ] **Cập nhật lịch mẫu tuần (`studyAssignments.ts`):** Đồng bộ sang nhịp **5 buổi chính (1 skill/buổi, 1,5–2 giờ) + 2 ngày ôn từ nhẹ (15–20p, nghỉ đề dài)**, mặc định `submissionMode: 'answer_sheet'` cho bài Cam Reading/Listening, đảm bảo mọi buổi Đề thật trong preset đạt chuẩn **`targetMinutes ≥ 30`** và trỏ đúng bộ 4 cuốn lõi **Cambridge 18–21**.
+- [x] **Giữ tách biệt lối vào UX & nâng thẻ Đề thật (`PracticeHubView.tsx`):** Đưa `Phiếu trả lời Sách Cambridge` ra khỏi mục *Bổ trợ* thành thẻ **Thử thách Đề thật (🏆 Cúp tuần)** riêng biệt (hiện tiến độ `x/target` tuần + badge *Đang làm dở*); không nhồi tab Cam vào màn luyện ngắn `ReadingView` / `ListeningDistractorView`.
+- [x] **Thêm nút 1 chạm "Vá lỗi ngay trên app" (`BookAnswerSheetView.tsx`):** ở màn kết quả sau khi chấm phiếu Cam, điều hướng thẳng từ dạng câu yếu nhất sang đúng bài drill trên app (`T/F/NG` / `Y/N/NG` → Reading micro-passage / `Sentence Lab`; `Matching / Heading / Summary` → `Paraphrase Match 6.5`; `Listening MCQ / Part 3–4` → `Listening Distractors` lọc Part 3–4; `Gap-fill / Spelling` → `Dictation` trên `Cam Listening — Spelling & Traps`).
+- [x] **Cập nhật lịch mẫu tuần (`studyAssignments.ts`):** Đồng bộ sang nhịp **5 buổi chính (1 skill/buổi, 1,5–2 giờ) + 2 ngày ôn từ nhẹ (15–20p, nghỉ đề dài)**, mặc định `submissionMode: 'answer_sheet'` cho bài Cam Reading/Listening, đảm bảo mọi buổi Đề thật trong preset đạt chuẩn **`targetMinutes ≥ 30`** và trỏ đúng bộ 4 cuốn lõi **Cambridge 18–21**.
 
 ### `v2.7.1`, `v2.7.2` & `v2.8.x` — Content Packs Sách Cuốn chiếu (`Core 18–21 Done`)
 - [x] `v2.7.1`: Số hóa *Cambridge 18* (Đợt 1A — 4 đề Reading & 4 đề Listening = 320 câu, 13 cặp `eitherOrderGroup`, 98 mục `vocabToSave`, lời giải & chiến thuật gia sư, bộ chọn Test/Skill/Passage-Part + hỗ trợ postcode UK).

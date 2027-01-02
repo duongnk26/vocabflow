@@ -84,11 +84,11 @@ export function AssignmentEditorSheet({
     } else {
       setMode(initialMode);
       setSourceType('external_book');
-      setSubmissionMode('photo_proof');
+      setSubmissionMode('answer_sheet');
       setSkill('reading');
-      setBookRef('');
+      setBookRef('Cambridge 18');
       setTitle('');
-      setTargetMinutes(ASSIGNMENT_SKILL_META.reading.defaultMinutes);
+      setTargetMinutes(40);
       setDueDate(studyDateStr);
       setNotes('');
     }
@@ -333,8 +333,23 @@ export function AssignmentEditorSheet({
                           type="button"
                           onClick={() => {
                             setSkill(id);
+                            if (sourceType === 'external_book') {
+                              setSubmissionMode(
+                                id === 'reading' || id === 'listening'
+                                  ? 'answer_sheet'
+                                  : 'photo_proof'
+                              );
+                            }
                             if (!editingAssignment) {
-                              setTargetMinutes(meta.defaultMinutes);
+                              setTargetMinutes(
+                                sourceType === 'external_book'
+                                  ? id === 'reading' || id === 'listening'
+                                    ? 40
+                                    : id === 'writing'
+                                      ? 45
+                                      : meta.defaultMinutes
+                                  : meta.defaultMinutes
+                              );
                             }
                           }}
                           className={`min-h-[38px] px-3 rounded-xl border text-xs font-bold transition active:scale-95 ${
@@ -344,7 +359,7 @@ export function AssignmentEditorSheet({
                           }`}
                         >
                           {meta.shortLabel}
-                          {sourceType === 'external_book' && (
+                          {sourceType === 'in_app' && (
                             <span className="opacity-75 ml-1 tabular-nums">{meta.pointsLabel}</span>
                           )}
                         </button>
@@ -610,6 +625,9 @@ export function AssignmentEditorSheet({
                             {dayLabel} ({formatDueDateLabelVi(item.dueDate, studyDateStr)}) ·{' '}
                             {item.sourceType === 'external_book' ? '📖 Sách ngoài' : '📱 Trong app'} ·{' '}
                             {item.targetMinutes}p
+                            {item.sourceType === 'external_book' && (item.targetMinutes ?? 0) >= 30
+                              ? ' · 🏆 Cúp'
+                              : ''}
                           </div>
                         </div>
                       </button>

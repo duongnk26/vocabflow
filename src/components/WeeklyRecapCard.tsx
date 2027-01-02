@@ -102,6 +102,7 @@ export function WeeklyRecapCard({
         rolloverHour: settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR,
         leechThreshold: settings.leechThreshold,
         examDate: settings.examDate,
+        weeklyRealTestTarget: settings.weeklyRealTestTarget,
         quietHoursEnabled: notif.quietHoursEnabled,
         quietHoursStart: notif.quietHoursStart,
         quietHoursEnd: notif.quietHoursEnd
@@ -118,7 +119,8 @@ export function WeeklyRecapCard({
       notif.quietHoursEnd,
       settings.dayRolloverHour,
       settings.leechThreshold,
-      settings.examDate
+      settings.examDate,
+      settings.weeklyRealTestTarget
     ]
   );
 
@@ -259,77 +261,96 @@ export function WeeklyRecapCard({
         </div>
       </div>
 
-      {/* IELTS Weekly Motivation block (for teacher/self reward check) */}
-      {summary.ielts && (
+      {/* 3-Tier Independent Rewards block (for teacher/self reward check) */}
+      {(summary.ielts || summary.realTest) && (
         <div
-          className={`p-3 rounded-2xl border space-y-2 ${
-            summary.ielts.rewardTier === 'balanced_master'
+          className={`p-3 rounded-2xl border space-y-2.5 ${
+            summary.ielts?.rewardTier === 'balanced_master'
               ? 'bg-emerald-50/75 dark:bg-emerald-950/30 border-emerald-200/80 dark:border-emerald-800/60'
-              : summary.ielts.goalReached
+              : summary.ielts?.goalReached
                 ? 'bg-teal-50/70 dark:bg-teal-950/25 border-teal-200/75 dark:border-teal-800/55'
                 : 'bg-slate-50/90 dark:bg-slate-900/60 border-slate-200/70 dark:border-slate-700/70'
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <Trophy
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  summary.ielts.goalReached
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-indigo-500 dark:text-indigo-400'
-                }`}
-                aria-hidden="true"
-              />
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
-                Luyện thi IELTS tuần này
-              </span>
-            </div>
-            <span
-              className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
-                summary.ielts.rewardTier === 'balanced_master'
-                  ? 'bg-emerald-600 text-white'
-                  : summary.ielts.goalReached
-                    ? 'bg-teal-600 text-white'
-                    : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              {summary.ielts.rewardTier === 'balanced_master'
-                ? 'Đủ 4 kỹ năng 🌟'
-                : summary.ielts.goalReached
-                  ? 'Đạt chuẩn ✓'
-                  : 'Chưa đạt 6đ'}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between text-xs gap-2">
-            <span className="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
-              <strong className="text-slate-900 dark:text-white">
-                {formatPointsVi(summary.ielts.weeklyPoints)}/{summary.ielts.targetPoints}
-              </strong>{' '}
-              điểm • {summary.ielts.activeDaysThisWeek} ngày học
-            </span>
-            <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 tabular-nums shrink-0">
-              Chuỗi tuần: {summary.ielts.weeklyStreak} 🏆
-            </span>
-          </div>
-
-          <div className="grid grid-cols-4 gap-1.5">
-            {CORE_IELTS_SKILLS.map((skill) => {
-              const done = summary.ielts!.coreSkillsCompleted[skill];
-              return (
-                <div
-                  key={skill}
-                  className={`py-1 px-1.5 rounded-lg text-center text-[10px] font-bold border ${
-                    done
-                      ? 'bg-white dark:bg-slate-800 border-emerald-300/80 dark:border-emerald-700/70 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-white/50 dark:bg-slate-800/40 border-dashed border-slate-300/70 dark:border-slate-700 text-slate-400 dark:text-slate-500'
+          {summary.ielts && (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Trophy
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      summary.ielts.goalReached
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-indigo-500 dark:text-indigo-400'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                    ⭐ Sao tuần App
+                  </span>
+                </div>
+                <span
+                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                    summary.ielts.rewardTier === 'balanced_master'
+                      ? 'bg-emerald-600 text-white'
+                      : summary.ielts.goalReached
+                        ? 'bg-teal-600 text-white'
+                        : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  {done ? '✅' : '○'} {SKILL_SHORT_LABEL[skill]}
-                </div>
-              );
-            })}
-          </div>
+                  {summary.ielts.rewardTier === 'balanced_master'
+                    ? 'Đủ 4 kỹ năng 🌟'
+                    : summary.ielts.goalReached
+                      ? 'Đạt Sao ✓'
+                      : 'Chưa đạt 6đ'}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between text-xs gap-2">
+                <span className="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+                  <strong className="text-slate-900 dark:text-white">
+                    {formatPointsVi(summary.ielts.weeklyPoints)}/{summary.ielts.targetPoints}đ
+                  </strong>{' '}
+                  • Tổng {summary.ielts.totalAppStars} ⭐
+                </span>
+                <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 tabular-nums shrink-0">
+                  Chuỗi App: {summary.ielts.weeklyStreak} tuần
+                </span>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1.5">
+                {CORE_IELTS_SKILLS.map((skill) => {
+                  const done = summary.ielts!.coreSkillsCompleted[skill];
+                  return (
+                    <div
+                      key={skill}
+                      className={`py-1 px-1.5 rounded-lg text-center text-[10px] font-bold border ${
+                        done
+                          ? 'bg-white dark:bg-slate-800 border-emerald-300/80 dark:border-emerald-700/70 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-white/50 dark:bg-slate-800/40 border-dashed border-slate-300/70 dark:border-slate-700 text-slate-400 dark:text-slate-500'
+                      }`}
+                    >
+                      {done ? '✅' : '○'} {SKILL_SHORT_LABEL[skill]}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {summary.realTest && (
+            <div className="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+                🏆 Cúp tuần Đề thật:{' '}
+                <strong className="text-amber-700 dark:text-amber-300">
+                  {summary.realTest.completedThisWeek}/{summary.realTest.targetPerWeek}
+                </strong>{' '}
+                bài ≥30p
+              </span>
+              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 tabular-nums shrink-0">
+                Tổng {summary.realTest.totalCups} 🏆 · {summary.realTest.cupStreak} tuần
+              </span>
+            </div>
+          )}
         </div>
       )}
 

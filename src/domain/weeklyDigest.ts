@@ -7,10 +7,12 @@ import {
 import { analyzeStudyHabit, type StudyHabitInsight } from './studyHabit.js';
 import {
   evaluateWeeklyIeltsProgress,
+  evaluateWeeklyRealTestProgress,
   formatPointsVi,
-  type WeeklyIeltsProgress
+  type WeeklyIeltsProgress,
+  type WeeklyRealTestProgress
 } from './practiceMotivation.js';
-import type { PracticeSessionLog } from '../types/vocab.js';
+import type { PracticeSessionLog, WeeklyRealTestTarget } from '../types/vocab.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MATURE_DAYS = 21;
@@ -45,6 +47,7 @@ export interface WeeklyDigestInput {
   rolloverHour?: number;
   leechThreshold?: number;
   examDate?: string | null;
+  weeklyRealTestTarget?: WeeklyRealTestTarget | null;
   quietHoursEnabled?: boolean;
   quietHoursStart?: string;
   quietHoursEnd?: string;
@@ -81,6 +84,7 @@ export interface WeeklyDigestSummary {
   examDaysRemaining: number | null;
   habit: StudyHabitInsight;
   ielts: WeeklyIeltsProgress | null;
+  realTest?: WeeklyRealTestProgress | null;
   headline: string;
   coachingTip: string;
 }
@@ -258,6 +262,14 @@ export function computeWeeklyDigestSummary(input: WeeklyDigestInput): WeeklyDige
   const ielts = Array.isArray(input.practiceSessions)
     ? evaluateWeeklyIeltsProgress(input.practiceSessions, { now, rolloverHour })
     : null;
+  const realTest = Array.isArray(input.practiceSessions)
+    ? evaluateWeeklyRealTestProgress(input.practiceSessions, {
+        now,
+        rolloverHour,
+        examDate: input.examDate,
+        manualTarget: input.weeklyRealTestTarget
+      })
+    : null;
 
   const activeDays = Math.min(7, activeDaySet.size);
   const reviewsDelta = totalReviews - prevWeekReviews;
@@ -318,6 +330,7 @@ export function computeWeeklyDigestSummary(input: WeeklyDigestInput): WeeklyDige
       examDaysRemaining !== null && Number.isFinite(examDaysRemaining) ? examDaysRemaining : null,
     habit,
     ielts,
+    realTest,
     headline,
     coachingTip
   };
@@ -340,11 +353,13 @@ export function formatWeeklyDigestShareText(summary: WeeklyDigestSummary): strin
   ];
   if (
     summary.ielts &&
-    (summary.ielts.totalSessionsThisWeek > 0 || summary.ielts.weeklyStreak > 0)
+    (summary.ielts.totalSessionsThisWeek > 0 ||
+      summary.ielts.weeklyStreak > 0 ||
+      summary.ielts.totalAppStars > 0)
   ) {
     const i = summary.ielts;
     lines.push(
-      `• Luyện IELTS: ${formatPointsVi(i.weeklyPoints)}/${i.targetPoints} điểm (${i.activeDaysThisWeek} ngày học • Chuỗi tuần: ${i.weeklyStreak} 🏆)`
+      `• ⭐ Sao tuần App: ${formatPointsVi(i.weeklyPoints)}/${i.targetPoints}đ (Tổng: ${i.totalAppStars} ⭐ • Chuỗi: ${i.weeklyStreak} tuần)`
     );
     const skillStr = [
       `${i.coreSkillsCompleted.listening ? '✅' : '⬜'} Nghe`,
@@ -354,6 +369,12 @@ export function formatWeeklyDigestShareText(summary: WeeklyDigestSummary): strin
     ].join(' · ');
     lines.push(
       `• 4 kỹ năng: ${skillStr}${i.allFourSkillsBalanced ? ' (Cân bằng 4 kỹ năng 🌟)' : ''}`
+    );
+  }
+  if (summary.realTest) {
+    const rt = summary.realTest;
+    lines.push(
+      `• 🏆 Cúp tuần Đề thật: ${rt.completedThisWeek}/${rt.targetPerWeek} bài ≥30p (Tổng: ${rt.totalCups} 🏆 • Chuỗi: ${rt.cupStreak} tuần)`
     );
   }
   if (summary.habit.peakHabitTime) {

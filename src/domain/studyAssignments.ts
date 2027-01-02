@@ -95,12 +95,12 @@ export const ASSIGNMENT_ERROR_TAGS_BY_SKILL: Record<AssignmentSkillId, readonly 
 };
 
 export const QUICK_BOOK_REFS: readonly string[] = [
-  'Cambridge 16',
-  'Cambridge 17',
   'Cambridge 18',
   'Cambridge 19',
   'Cambridge 20',
   'Cambridge 21',
+  'Cambridge 16',
+  'Cambridge 17',
   'Giấy / Tài liệu khác'
 ];
 
@@ -133,31 +133,31 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
     id: 'phase1',
     label: 'GĐ 1 · Xây nền',
     periodLabel: 'Tháng 1–2',
-    description: '70% VocabFlow · 30% Cambridge 16–17 (tách Passage & Part 1–2)',
+    description: '5 buổi chính (1 skill/buổi) + 2 ngày ôn từ nhẹ · 2 bài Đề thật Cam 18 (≥30p)',
     items: [
       {
-        key: 'p1-mon-l',
+        key: 'p1-mon-r',
         dayOffset: 0,
-        title: 'Nghe chép Part 1 + Distractor ngắn',
-        skill: 'listening',
+        title: 'Cam 18 · Reading Passage 1+2 (40p + tra paraphrase)',
+        skill: 'reading',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 16',
-        targetMinutes: 25,
-        notes: 'Nghe lại đoạn sai không xem chữ, ghi từ sai vào Custom Deck.'
+        bookRef: 'Cambridge 18',
+        targetMinutes: 40,
+        notes: 'Mở Phiếu trả lời Cam 18, ghép Passage 1+2 để tính 1 suất Cúp tuần (≥30p).'
       },
       {
-        key: 'p1-tue-r',
+        key: 'p1-tue-l',
         dayOffset: 1,
-        title: 'Reading Micro-passage + Sentence Lab',
-        skill: 'reading',
+        title: 'Listening Distractors + Dictation từ sai',
+        skill: 'listening',
         sourceType: 'in_app',
         targetMinutes: 25,
-        notes: 'Ưu tiên lọc câu T/F/NG và phân tích quy chiếu.'
+        notes: 'Nghe lại đoạn bẫy không xem chữ, lưu từ hay nhầm vào Custom Deck.'
       },
       {
         key: 'p1-wed-w',
         dayOffset: 2,
-        title: 'Viết 1 đoạn Task 2 PEEL (AI chấm + sửa lần 2)',
+        title: 'Viết 1 đoạn Task 2 PEEL + Writing Error Hunt',
         skill: 'writing',
         sourceType: 'in_app',
         targetMinutes: 30
@@ -165,33 +165,33 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
       {
         key: 'p1-thu-s',
         dayOffset: 3,
-        title: 'Speaking 2 Cue Cards (chế độ nói 3 lượt)',
+        title: 'Speaking 2 Cue Cards (3 lượt + AI nhận xét)',
         skill: 'speaking',
         sourceType: 'in_app',
         targetMinutes: 20
       },
       {
-        key: 'p1-fri-r',
+        key: 'p1-fri-l',
         dayOffset: 4,
-        title: 'Reading Passage 1 (giải thích dẫn chứng)',
-        skill: 'reading',
+        title: 'Cam 18 · Full Listening Test (30p + 10p chuyển đáp án)',
+        skill: 'listening',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 16',
-        targetMinutes: 25,
-        notes: 'Chụp ảnh bài làm và ghi 5 cặp paraphrase mới.'
+        bookRef: 'Cambridge 18',
+        targetMinutes: 40,
+        notes: 'Làm chuẩn nhịp thi trên Phiếu trả lời, lưu từ chính tả sai vào Deck.'
       },
       {
-        key: 'p1-sat-w',
+        key: 'p1-sat-v',
         dayOffset: 5,
-        title: 'Writing Task 1 Overview + Drill nối câu',
-        skill: 'writing',
+        title: 'Ôn nhẹ thẻ FSRS đến hạn (nghỉ đề dài)',
+        skill: 'vocab',
         sourceType: 'in_app',
-        targetMinutes: 30
+        targetMinutes: 15
       },
       {
         key: 'p1-sun-v',
         dayOffset: 6,
-        title: 'Ôn thẻ đến hạn & kiểm tra báo cáo tuần',
+        title: 'Ôn Deck Cam Reading/Listening & xuất báo cáo tuần',
         skill: 'vocab',
         sourceType: 'in_app',
         targetMinutes: 20
@@ -202,66 +202,64 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
     id: 'phase2',
     label: 'GĐ 2 · Lên bài dài',
     periodLabel: 'Tháng 3–4',
-    description: '35% VocabFlow · 65% Cambridge 18–19 + Full Essay trên giấy',
+    description: '5 buổi chính + 2 ngày ôn từ nhẹ · 3 bài Đề thật Cam 18–19 & Writing giấy',
     items: [
       {
         key: 'p2-mon-l',
         dayOffset: 0,
-        title: 'Listening Part 1 + 2 + 4 (soát transcript)',
+        title: 'Cam 18 · Full Listening Test (30p + 10p soát bẫy)',
         skill: 'listening',
         sourceType: 'external_book',
         bookRef: 'Cambridge 18',
-        targetMinutes: 35
+        targetMinutes: 40
       },
       {
         key: 'p2-tue-r',
         dayOffset: 1,
-        title: 'Reading Passage 1–2 (20p/bài + bảng paraphrase)',
+        title: 'Cam 19 · Reading Passage 1+2 (40p + bảng paraphrase)',
         skill: 'reading',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 18',
-        targetMinutes: 45
+        bookRef: 'Cambridge 19',
+        targetMinutes: 40
       },
       {
         key: 'p2-wed-w',
         dayOffset: 2,
-        title: 'Full Writing Task 2 (giấy, 40p, tự soát 4 lỗi)',
+        title: 'Full Writing Task 2 trên giấy (40p + tự soát 4 lỗi)',
         skill: 'writing',
         sourceType: 'external_book',
-        bookRef: 'Giấy / Tài liệu khác',
+        bookRef: 'Cambridge 18',
         targetMinutes: 45,
-        notes: 'Soát từ loại, chia động từ/thì, chủ động-bị động, lặp từ.'
+        notes: 'Chụp ảnh bài viết; soát từ loại, thì/chia động từ, chủ động-bị động, liên kết.'
       },
       {
         key: 'p2-thu-s',
         dayOffset: 3,
-        title: 'Speaking 1 đề (chế độ thi thử 1p dàn ý)',
+        title: 'Speaking 1 đề chuẩn thi (1p dàn ý + Part 3)',
         skill: 'speaking',
         sourceType: 'in_app',
-        targetMinutes: 20
+        targetMinutes: 25
       },
       {
         key: 'p2-fri-r',
         dayOffset: 4,
-        title: 'Chuyên đề Matching Info / Y/N/NG (Passage 3)',
+        title: 'Vá lỗi Reading: Sentence Lab + Paraphrase 6.5',
         skill: 'reading',
-        sourceType: 'external_book',
-        bookRef: 'Cambridge 19',
-        targetMinutes: 30
+        sourceType: 'in_app',
+        targetMinutes: 25
       },
       {
-        key: 'p2-sat-w',
+        key: 'p2-sat-v',
         dayOffset: 5,
-        title: 'Full Writing Task 1 (Pie / Process / Map — 20p)',
-        skill: 'writing',
-        sourceType: 'external_book',
-        bookRef: 'Giấy / Tài liệu khác',
-        targetMinutes: 25
+        title: 'Ôn nhẹ thẻ FSRS đến hạn (nghỉ đề dài)',
+        skill: 'vocab',
+        sourceType: 'in_app',
+        targetMinutes: 15
       },
       {
         key: 'p2-sun-v',
         dayOffset: 6,
-        title: 'Ôn Custom Deck Cambridge & nộp báo cáo tuần',
+        title: 'Ôn Custom Deck Cambridge & nộp Coach Snapshot',
         skill: 'vocab',
         sourceType: 'in_app',
         targetMinutes: 20
@@ -272,21 +270,21 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
     id: 'phase3',
     label: 'GĐ 3 · Full Test',
     periodLabel: 'Tháng 5–6',
-    description: '20% VocabFlow · 80% Full Mock Test áp lực thời gian (Cam 20–21)',
+    description: '5 buổi chính + 2 ngày ôn từ nhẹ · 4 bài Full Test Cam 20–21 & Writing 60p',
     items: [
       {
         key: 'p3-mon-l',
         dayOffset: 0,
-        title: 'Full Listening Test #1 (30p chuẩn thi)',
+        title: 'Cam 20 · Full Listening Test (30p + 10p chuẩn thi)',
         skill: 'listening',
         sourceType: 'external_book',
         bookRef: 'Cambridge 20',
-        targetMinutes: 35
+        targetMinutes: 40
       },
       {
-        key: 'p3-mon-r',
-        dayOffset: 0,
-        title: 'Full Reading Test #1 (15–20–25p nghiêm ngặt)',
+        key: 'p3-tue-r',
+        dayOffset: 1,
+        title: 'Cam 20 · Full Reading Test (60p: 15–20–25p nghiêm ngặt)',
         skill: 'reading',
         sourceType: 'external_book',
         bookRef: 'Cambridge 20',
@@ -295,46 +293,44 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
       {
         key: 'p3-wed-w',
         dayOffset: 2,
-        title: 'Full Writing 60p #1 (Task 1 + Task 2 liền mạch)',
+        title: 'Cam 20 · Full Writing 60p trên giấy (Task 1 + Task 2)',
         skill: 'writing',
         sourceType: 'external_book',
-        bookRef: 'Giấy / Tài liệu khác',
+        bookRef: 'Cambridge 20',
         targetMinutes: 60
       },
       {
-        key: 'p3-thu-l',
+        key: 'p3-thu-s',
         dayOffset: 3,
-        title: 'Full Listening Test #2 (30p chuẩn thi)',
-        skill: 'listening',
-        sourceType: 'external_book',
-        bookRef: 'Cambridge 21',
-        targetMinutes: 35
+        title: 'Speaking Mock chủ đề khó (Tech / Environment / Society)',
+        skill: 'speaking',
+        sourceType: 'in_app',
+        targetMinutes: 25
       },
       {
-        key: 'p3-thu-r',
-        dayOffset: 3,
-        title: 'Full Reading Test #2 (phân tích nguyên nhân lỗi)',
+        key: 'p3-fri-r',
+        dayOffset: 4,
+        title: 'Cam 21 · Full Reading Test (60p + phân tích lỗi sai)',
         skill: 'reading',
         sourceType: 'external_book',
         bookRef: 'Cambridge 21',
         targetMinutes: 60
       },
       {
-        key: 'p3-fri-s',
-        dayOffset: 4,
-        title: 'Speaking Mock chủ đề khó (Tech / Environment)',
-        skill: 'speaking',
+        key: 'p3-sat-v',
+        dayOffset: 5,
+        title: 'Ôn nhẹ thẻ FSRS đến hạn (nghỉ đề dài)',
+        skill: 'vocab',
         sourceType: 'in_app',
-        targetMinutes: 20
+        targetMinutes: 15
       },
       {
-        key: 'p3-sat-w',
-        dayOffset: 5,
-        title: 'Full Writing 60p #2 + chụp ảnh nộp bài',
-        skill: 'writing',
-        sourceType: 'external_book',
-        bookRef: 'Giấy / Tài liệu khác',
-        targetMinutes: 60
+        key: 'p3-sun-v',
+        dayOffset: 6,
+        title: 'Tổng kết Deck sai Cam 20–21 & xuất báo cáo tuần',
+        skill: 'vocab',
+        sourceType: 'in_app',
+        targetMinutes: 20
       }
     ]
   }
@@ -843,7 +839,12 @@ export function materializeWeeklyPreset(
     title: item.title,
     skill: item.skill,
     sourceType: item.sourceType,
-    submissionMode: item.sourceType === 'external_book' ? 'photo_proof' : 'in_app',
+    submissionMode:
+      item.sourceType === 'in_app'
+        ? 'in_app'
+        : item.skill === 'reading' || item.skill === 'listening'
+          ? 'answer_sheet'
+          : 'photo_proof',
     ...(item.bookRef ? { bookRef: item.bookRef } : {}),
     targetMinutes: item.targetMinutes,
     dueDate: addDaysToStudyDate(monday, item.dayOffset),

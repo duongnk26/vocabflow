@@ -234,6 +234,12 @@ export function StudyAssignmentsCard({
                           {skillMeta.shortLabel} · {item.targetMinutes}p
                         </span>
 
+                        {item.sourceType === 'external_book' && item.targetMinutes >= 30 && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">
+                            🏆 Cúp tuần
+                          </span>
+                        )}
+
                         {item.completion?.scoreText && (
                           <span className="text-emerald-700 dark:text-emerald-300 tabular-nums">
                             · {item.completion.scoreText}
@@ -293,7 +299,7 @@ export function StudyAssignmentsCard({
                         className="min-h-[38px] px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs transition active:scale-95"
                       >
                         <Camera className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Nộp bài ({skillMeta.pointsLabel})</span>
+                        <span>{item.targetMinutes >= 30 ? 'Nộp bài (🏆 Cúp)' : 'Nộp bài'}</span>
                       </button>
                     ) : (
                       <>

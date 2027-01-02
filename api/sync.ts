@@ -31,6 +31,7 @@ import {
   unpackLexicalMetadata
 } from '../src/domain/lexical.js';
 import {
+  isRealTestSession,
   isValidPracticeSkill,
   SKILL_BASE_POINTS,
   VALID_BASE_POINTS
@@ -458,11 +459,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         .map((s) => {
           const qualified = Boolean(s.qualified);
           const rawPts = Number(s.basePoints);
-          const safePts = qualified
-            ? VALID_BASE_POINTS.has(rawPts) && rawPts > 0
-              ? rawPts
-              : SKILL_BASE_POINTS[s.skill]
-            : 0;
+          const isRealTest = isRealTestSession(s);
+          const safePts = isRealTest
+            ? rawPts === 0
+              ? 0
+              : VALID_BASE_POINTS.has(rawPts)
+                ? rawPts
+                : 0
+            : qualified
+              ? VALID_BASE_POINTS.has(rawPts) && rawPts > 0
+                ? rawPts
+                : SKILL_BASE_POINTS[s.skill]
+              : 0;
           const totalItems = toSafeInt(s.totalItems, 0, 0);
           const correctItems = toSafeInt(
             s.correctItems,

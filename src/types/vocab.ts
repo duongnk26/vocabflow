@@ -105,6 +105,7 @@ export type SpellingTolerance = 'us_uk' | 'strict';
 export type DictationStyle = 'word' | 'sentence';
 export type IeltsBandTarget = '4.5' | '5.0' | '5.5' | '6.0' | '6.5';
 export type UserTargetBand = '6.0' | '6.5';
+export type WeeklyRealTestTarget = 2 | 3 | 4;
 export type ExamPaceScope = 'ielts_only' | 'ielts_65' | 'ielts_full' | 'all';
 
 export type WeeklyDigestDay = 'sun' | 'mon';
@@ -300,6 +301,7 @@ export interface UserSettings {
   examDate?: string | null;
   examScope?: ExamPaceScope;
   targetBand?: UserTargetBand;
+  weeklyRealTestTarget?: WeeklyRealTestTarget | null;
   notifications?: NotificationSettings;
 }
 

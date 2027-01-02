@@ -374,7 +374,9 @@ describe('coachExport domain module', () => {
     expect(text).toContain('Kỷ lục: 14');
     expect(text).toContain(`${summary.retentionPct}%`);
     expect(text).toContain('Chính tả (Dictation/Cloze)');
-    expect(text).toContain('5.5/6 điểm');
+    expect(text).toContain('3 MỨC THƯỞNG ĐỘC LẬP');
+    expect(text).toContain('5.5/6đ');
+    expect(text).toContain('Cúp tuần Đề thật');
     expect(text).toContain('Nghe');
     expect(text).toContain('Nói');
     expect(text).toContain('Đọc');
@@ -442,7 +444,8 @@ describe('coachExport domain module', () => {
     expect(t1).toContain(summary.rangeLabel);
     expect(t1).toContain(String(summary.totalReviews));
     expect(t1).toContain(`${summary.retentionPct}%`);
-    expect(t1.some((line) => line.includes('5.5/6 điểm'))).toBe(true);
+    expect(t1.some((line) => line.includes('5.5/6đ'))).toBe(true);
+    expect(t1.some((line) => line.includes('Cúp tuần Đề thật'))).toBe(true);
     expect(t1.some((line) => line.includes('accommodate'))).toBe(true);
     expect(t1).toContain('KV');
 

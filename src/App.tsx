@@ -45,6 +45,8 @@ import {
   recordPracticeCompletion,
   type PracticeSkillId
 } from './domain/practiceHub';
+import type { BookRepairDrillTarget } from './domain/bookAnswerSheet';
+import type { ListeningBandFilter, ListeningPartFilter } from './domain/listeningDistractor';
 import type { ReadingLaunchConfig } from './domain/readingProgress';
 import type { PracticeSessionInput } from './domain/practiceMotivation';
 import { summarizeAssignmentsForWeek } from './domain/studyAssignments';
@@ -73,6 +75,10 @@ export function App() {
   const [bookSheetOpen, setBookSheetOpen] = useState(false);
   const [bookSheetAssignment, setBookSheetAssignment] = useState<StudyAssignment | null>(null);
   const [readingLaunchConfig, setReadingLaunchConfig] = useState<ReadingLaunchConfig | null>(null);
+  const [listeningLaunchConfig, setListeningLaunchConfig] = useState<{
+    partFilter?: ListeningPartFilter;
+    bandFilter?: ListeningBandFilter;
+  } | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -134,6 +140,8 @@ export function App() {
       if (skillId === 'reading') {
         setReadingLaunchConfig(options?.readingLaunch ?? null);
         void ensureParaphraseCatalog();
+      } else if (skillId === 'listening') {
+        // Keep listeningLaunchConfig if explicitly set by repair drill right before calling openPracticeSkill
       } else if (skillId === 'speaking') {
         void ensureParaphraseCatalog();
       } else if (skillId === 'colloc') {
@@ -141,6 +149,80 @@ export function App() {
       }
     },
     [ensureLexicalDrillCatalog, ensureParaphraseCatalog]
+  );
+
+  const handleLaunchBookRepairDrill = useCallback(
+    (target: BookRepairDrillTarget) => {
+      setBookSheetOpen(false);
+      setBookSheetAssignment(null);
+      if (target.kind === 'reading_passage') {
+        openPracticeSkill('reading', {
+          readingLaunch: {
+            workspace: 'passage',
+            questionTypeFilter: target.questionTypeFilter
+          }
+        });
+      } else if (target.kind === 'sentence_lab') {
+        openPracticeSkill('reading', {
+          readingLaunch: {
+            workspace: 'drill',
+            drillSubMode: 'sentence'
+          }
+        });
+      } else if (target.kind === 'paraphrase_65') {
+        openPracticeSkill('reading', {
+          readingLaunch: {
+            workspace: 'drill',
+            drillSubMode: 'paraphrase',
+            paraphraseBandFilter: '6.5'
+          }
+        });
+      } else if (target.kind === 'listening_distractors') {
+        setListeningLaunchConfig({
+          partFilter: target.partFilter,
+          bandFilter: target.bandFilter
+        });
+        openPracticeSkill('listening');
+      } else if (target.kind === 'dictation_cam_listening') {
+        const camDeck = store.customDecks.find(
+          (d) =>
+            !d.isDeleted &&
+            d.name.trim().toLowerCase() === 'cam listening — spelling & traps'
+        );
+        const deckCards = camDeck
+          ? store.cards.filter((c) => !c.isSuspended && c.deck === camDeck.id)
+          : [];
+        if (deckCards.length > 0) {
+          store.startTargetedPractice(
+            deckCards.map((c) => c.id),
+            { label: '🎧 Dictation · Cam Listening', forcedMode: 'dictation' }
+          );
+          setActivePracticeDrill(null);
+          setActiveTab('study');
+        } else {
+          const fallbackIds = store.cards
+            .filter(
+              (c) =>
+                !c.isSuspended &&
+                (c.deck === 'ielts4to6' || c.deck === 'ielts6to65')
+            )
+            .slice(0, 15)
+            .map((c) => c.id);
+          if (fallbackIds.length > 0) {
+            store.startTargetedPractice(fallbackIds, {
+              label: '🎧 Dictation ôn chính tả IELTS',
+              forcedMode: 'dictation'
+            });
+            setActivePracticeDrill(null);
+            setActiveTab('study');
+            showToast('Deck Cam Listening chưa có từ — mở Dictation nhanh từ kho IELTS (hãy lưu từ sai vào deck nhé!).');
+          } else {
+            showToast('Chưa có từ để luyện Dictation — hãy lưu từ sai từ phiếu Listening vào Deck.');
+          }
+        }
+      }
+    },
+    [openPracticeSkill, showToast, store]
   );
 
   const ensureAllCatalogLoaded = store.ensureAllCatalogLoaded;
@@ -398,12 +480,19 @@ export function App() {
             <PracticeHubView
               history={store.practiceHistory}
               weeklyEval={store.weeklyIeltsEval}
+              realTestEval={store.weeklyRealTestEval}
               streakEval={store.streakEval}
               studyDateStr={studyDateStr}
               writingEnabled={true}
               assignments={store.studyAssignments}
               photoProofSummary={store.photoProofSummary}
               onSelectSkill={openPracticeSkill}
+              onChangeRealTestTarget={(target) => {
+                void store.updateSettings({
+                  ...store.settings,
+                  weeklyRealTestTarget: target
+                });
+              }}
               onOpenBookSheet={(assignment) => {
                 setActivePracticeDrill(null);
                 setBookSheetAssignment(assignment ?? null);
@@ -463,6 +552,7 @@ export function App() {
                   await store.completeStudyAssignment(assignmentId, input);
                 }}
                 onSaveMistakeVocab={store.saveBookMistakeVocab}
+                onLaunchRepairDrill={handleLaunchBookRepairDrill}
                 onClose={() => {
                   setBookSheetOpen(false);
                   setBookSheetAssignment(null);
@@ -513,8 +603,13 @@ export function App() {
               }
             >
               <ListeningDistractorView
+                initialPartFilter={listeningLaunchConfig?.partFilter}
+                initialBandFilter={listeningLaunchConfig?.bandFilter}
                 onCompleteSession={(result) => handlePracticeComplete('listening', result)}
-                onClose={() => setActivePracticeDrill(null)}
+                onClose={() => {
+                  setListeningLaunchConfig(null);
+                  setActivePracticeDrill(null);
+                }}
                 onToast={showToast}
               />
             </Suspense>
@@ -597,6 +692,8 @@ export function App() {
               reviewLogs={store.reviewLogs}
               practiceSessions={store.practiceSessions}
               studyAssignments={store.studyAssignments}
+              weeklyEval={store.weeklyIeltsEval}
+              realTestEval={store.weeklyRealTestEval}
               streakEval={store.streakEval}
               settings={store.settings}
               studentName={store.user?.name ?? null}
