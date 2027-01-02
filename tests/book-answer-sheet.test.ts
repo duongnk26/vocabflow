@@ -343,12 +343,16 @@ describe('buildBlankTimedSheet, WIP wall-clock timer & Cam 16–21 registry', ()
       available: true,
       sectionCount: 8
     });
+    expect(BOOK_PACK_MANIFEST.find((b) => b.bookId === 'cambridge-21')).toMatchObject({
+      available: true,
+      sectionCount: 8
+    });
     expect(
-      BOOK_PACK_MANIFEST.filter((b) => !['cambridge-18', 'cambridge-19'].includes(b.bookId)).every(
-        (b) => !b.available
-      )
+      BOOK_PACK_MANIFEST.filter(
+        (b) => !['cambridge-18', 'cambridge-19', 'cambridge-21'].includes(b.bookId)
+      ).every((b) => !b.available)
     ).toBe(true);
-    expect(await loadBookPack('cambridge-21')).toBeNull();
+    expect(await loadBookPack('cambridge-20')).toBeNull();
     expect((await loadBookPack('demo-calibration'))?.bookId).toBe('demo-calibration');
 
     const asg = createStudyAssignment({
@@ -470,5 +474,43 @@ describe('buildBlankTimedSheet, WIP wall-clock timer & Cam 16–21 registry', ()
     ).toBe(5);
     expect(gradeBookSection(t3L, { 1: 'harbor', 3: '3:30', 35: 'fertilizers' }).correctCount).toBe(3);
     expect(gradeBookSection(t4L, { 2: 'lockers', 5: '3rd', 6: '0412 665 903' }).correctCount).toBe(3);
+  });
+
+  it('loads Cambridge 21 pack (8 sections, 320 questions) and grades special formats cleanly', async () => {
+    const cam21 = await loadBookPack('cambridge-21');
+    expect(cam21).not.toBeNull();
+    expect(cam21!.sections).toHaveLength(8);
+    const totalQuestions = cam21!.sections.reduce((acc, s) => acc + s.items.length, 0);
+    expect(totalQuestions).toBe(320);
+
+    for (const sec of cam21!.sections) {
+      for (const it of sec.items) {
+        expect(it.noteVi?.trim().length).toBeGreaterThan(20);
+      }
+    }
+
+    const t1L = cam21!.sections.find((s) => s.sectionId === 'cam21-t1-listening')!;
+    const t2L = cam21!.sections.find((s) => s.sectionId === 'cam21-t2-listening')!;
+    const t2R = cam21!.sections.find((s) => s.sectionId === 'cam21-t2-reading')!;
+    const t3L = cam21!.sections.find((s) => s.sectionId === 'cam21-t3-listening')!;
+    const t4R = cam21!.sections.find((s) => s.sectionId === 'cam21-t4-reading')!;
+
+    expect(
+      gradeBookSection(t1L, { 1: 'ten', 8: 'cafe', 21: 'D', 22: 'B', 23: 'E', 24: 'C' })
+        .correctCount
+    ).toBe(6);
+    expect(
+      gradeBookSection(t2L, { 1: '13 January', 6: '6.4', 8: '67.50', 11: 'E', 12: 'B' })
+        .correctCount
+    ).toBe(5);
+    expect(
+      gradeBookSection(t2R, { 20: 'D', 21: 'B', 26: 'jewelry' }).correctCount
+    ).toBe(3);
+    expect(
+      gradeBookSection(t3L, { 3: '250', 33: 'holidays', 38: 'behavior' }).correctCount
+    ).toBe(3);
+    expect(
+      gradeBookSection(t4R, { 8: 'cow dung', 9: 'fermentation' }).correctCount
+    ).toBe(2);
   });
 });

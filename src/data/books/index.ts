@@ -31,16 +31,16 @@ export const BOOK_PACK_MANIFEST: readonly BookPackManifestItem[] = [
     tier: 'tier1_external_book',
     sectionCount: 0,
     available: false,
-    batchLabel: 'Đợt 2'
+    batchLabel: 'Đợt 2B · Chờ bản scan chuẩn'
   },
   {
     bookId: 'cambridge-21',
     bookTitle: 'Cambridge IELTS 21 Academic',
-    subtitle: '4 đề Reading & Listening · Bản mới nhất (07/2026)',
+    subtitle: '4 đề Reading & Listening · Kèm giải thích gia sư',
     tier: 'tier1_external_book',
-    sectionCount: 0,
-    available: false,
-    batchLabel: 'Đợt 2'
+    sectionCount: 8,
+    available: true,
+    batchLabel: 'Đợt 2A · Đã nạp'
   },
   {
     bookId: 'cambridge-16',
@@ -206,7 +206,8 @@ export async function loadBookPack(bookId: string): Promise<BookPack | null> {
   // Register lazy imports for digitized packs as each batch is added from user photos.
   const loaders: Record<string, () => Promise<{ default: BookPack }>> = {
     'cambridge-18': () => import('./cambridge-18.json') as unknown as Promise<{ default: BookPack }>,
-    'cambridge-19': () => import('./cambridge-19.json') as unknown as Promise<{ default: BookPack }>
+    'cambridge-19': () => import('./cambridge-19.json') as unknown as Promise<{ default: BookPack }>,
+    'cambridge-21': () => import('./cambridge-21.json') as unknown as Promise<{ default: BookPack }>
   };
   const loader = loaders[bookId];
   if (!loader) return null;
