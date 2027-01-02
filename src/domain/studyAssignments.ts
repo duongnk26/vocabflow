@@ -10,6 +10,7 @@ import type {
   AssignmentSkillId,
   AssignmentSourceType,
   AssignmentSubmissionMode,
+  BookSheetRef,
   PracticeSkillId,
   StudyAssignment
 } from '../types/vocab.js';
@@ -94,12 +95,12 @@ export const ASSIGNMENT_ERROR_TAGS_BY_SKILL: Record<AssignmentSkillId, readonly 
 };
 
 export const QUICK_BOOK_REFS: readonly string[] = [
-  'Cambridge 12',
-  'Cambridge 13',
-  'Cambridge 14',
-  'Cambridge 15',
   'Cambridge 16',
   'Cambridge 17',
+  'Cambridge 18',
+  'Cambridge 19',
+  'Cambridge 20',
+  'Cambridge 21',
   'Giấy / Tài liệu khác'
 ];
 
@@ -132,7 +133,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
     id: 'phase1',
     label: 'GĐ 1 · Xây nền',
     periodLabel: 'Tháng 1–2',
-    description: '70% VocabFlow · 30% Cambridge 10–13 (tách Passage & Part 1–2)',
+    description: '70% VocabFlow · 30% Cambridge 16–17 (tách Passage & Part 1–2)',
     items: [
       {
         key: 'p1-mon-l',
@@ -140,7 +141,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
         title: 'Nghe chép Part 1 + Distractor ngắn',
         skill: 'listening',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 12',
+        bookRef: 'Cambridge 16',
         targetMinutes: 25,
         notes: 'Nghe lại đoạn sai không xem chữ, ghi từ sai vào Custom Deck.'
       },
@@ -175,7 +176,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
         title: 'Reading Passage 1 (giải thích dẫn chứng)',
         skill: 'reading',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 12',
+        bookRef: 'Cambridge 16',
         targetMinutes: 25,
         notes: 'Chụp ảnh bài làm và ghi 5 cặp paraphrase mới.'
       },
@@ -201,7 +202,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
     id: 'phase2',
     label: 'GĐ 2 · Lên bài dài',
     periodLabel: 'Tháng 3–4',
-    description: '35% VocabFlow · 65% Cambridge 14–16 + Full Essay trên giấy',
+    description: '35% VocabFlow · 65% Cambridge 18–19 + Full Essay trên giấy',
     items: [
       {
         key: 'p2-mon-l',
@@ -209,7 +210,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
         title: 'Listening Part 1 + 2 + 4 (soát transcript)',
         skill: 'listening',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 14',
+        bookRef: 'Cambridge 18',
         targetMinutes: 35
       },
       {
@@ -218,7 +219,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
         title: 'Reading Passage 1–2 (20p/bài + bảng paraphrase)',
         skill: 'reading',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 14',
+        bookRef: 'Cambridge 18',
         targetMinutes: 45
       },
       {
@@ -245,7 +246,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
         title: 'Chuyên đề Matching Info / Y/N/NG (Passage 3)',
         skill: 'reading',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 15',
+        bookRef: 'Cambridge 19',
         targetMinutes: 30
       },
       {
@@ -271,7 +272,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
     id: 'phase3',
     label: 'GĐ 3 · Full Test',
     periodLabel: 'Tháng 5–6',
-    description: '20% VocabFlow · 80% Full Mock Test áp lực thời gian (Cam 17–19)',
+    description: '20% VocabFlow · 80% Full Mock Test áp lực thời gian (Cam 20–21)',
     items: [
       {
         key: 'p3-mon-l',
@@ -279,7 +280,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
         title: 'Full Listening Test #1 (30p chuẩn thi)',
         skill: 'listening',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 17',
+        bookRef: 'Cambridge 20',
         targetMinutes: 35
       },
       {
@@ -288,7 +289,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
         title: 'Full Reading Test #1 (15–20–25p nghiêm ngặt)',
         skill: 'reading',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 17',
+        bookRef: 'Cambridge 20',
         targetMinutes: 60
       },
       {
@@ -306,7 +307,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
         title: 'Full Listening Test #2 (30p chuẩn thi)',
         skill: 'listening',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 17',
+        bookRef: 'Cambridge 21',
         targetMinutes: 35
       },
       {
@@ -315,7 +316,7 @@ export const WEEKLY_ASSIGNMENT_PRESETS: readonly WeeklyPresetMeta[] = [
         title: 'Full Reading Test #2 (phân tích nguyên nhân lỗi)',
         skill: 'reading',
         sourceType: 'external_book',
-        bookRef: 'Cambridge 17',
+        bookRef: 'Cambridge 21',
         targetMinutes: 60
       },
       {
@@ -346,6 +347,7 @@ export interface CreateStudyAssignmentInput {
   sourceType: AssignmentSourceType;
   submissionMode?: AssignmentSubmissionMode;
   bookRef?: string;
+  bookSheetRef?: BookSheetRef;
   targetMinutes?: number;
   dueDate: string; // YYYY-MM-DD
   weekIndex?: number;
@@ -521,6 +523,7 @@ export function createStudyAssignment(
       : 'in_app';
 
   const cleanBookRef = input.bookRef?.replace(/\s+/g, ' ').trim().slice(0, 80) || undefined;
+  const bookSheetRef = sanitizeBookSheetRef(input.bookSheetRef);
   const rawTitle = input.title?.replace(/\s+/g, ' ').trim() || '';
   const title = (rawTitle || buildDefaultAssignmentTitle(skill, sourceType, cleanBookRef)).slice(
     0,
@@ -544,6 +547,7 @@ export function createStudyAssignment(
     sourceType,
     submissionMode,
     ...(cleanBookRef ? { bookRef: cleanBookRef } : {}),
+    ...(bookSheetRef ? { bookSheetRef } : {}),
     targetMinutes,
     dueDate,
     weekKey,
@@ -556,6 +560,15 @@ export function createStudyAssignment(
     createdAt: nowMs,
     updatedAt: nowMs
   };
+}
+
+function sanitizeBookSheetRef(raw: unknown): BookSheetRef | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const obj = raw as Partial<BookSheetRef>;
+  const bookId = typeof obj.bookId === 'string' ? obj.bookId.trim().slice(0, 64) : '';
+  const sectionId = typeof obj.sectionId === 'string' ? obj.sectionId.trim().slice(0, 64) : '';
+  if (!bookId || !sectionId) return undefined;
+  return { bookId, sectionId };
 }
 
 function sanitizeCompletion(raw: unknown, fallbackNow: number): AssignmentCompletion | undefined {
@@ -667,6 +680,7 @@ export function sanitizeStudyAssignment(
     typeof obj.bookRef === 'string' && obj.bookRef.trim().length > 0
       ? obj.bookRef.trim().slice(0, 80)
       : undefined;
+  const bookSheetRef = sanitizeBookSheetRef(obj.bookSheetRef);
   const title =
     typeof obj.title === 'string' && obj.title.trim().length > 0
       ? obj.title.trim().slice(0, 120)
@@ -698,6 +712,7 @@ export function sanitizeStudyAssignment(
     sourceType,
     submissionMode,
     ...(bookRef ? { bookRef } : {}),
+    ...(bookSheetRef ? { bookSheetRef } : {}),
     targetMinutes,
     dueDate,
     weekKey,

@@ -720,6 +720,7 @@ export class VocabRepository {
           sourceType: built.sourceType,
           submissionMode: built.submissionMode,
           bookRef: built.bookRef,
+          bookSheetRef: built.bookSheetRef ?? existing.bookSheetRef,
           targetMinutes: built.targetMinutes,
           dueDate: built.dueDate,
           weekKey: built.weekKey,

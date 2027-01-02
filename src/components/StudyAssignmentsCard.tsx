@@ -34,6 +34,7 @@ interface StudyAssignmentsCardProps {
   onOpenPresets: () => void;
   onOpenAll: () => void;
   onOpenSubmit: (assignment: StudyAssignment) => void;
+  onOpenAnswerSheet?: (assignment: StudyAssignment) => void;
   onLaunchInApp: (skill: AssignmentSkillId) => void;
   onQuickCompleteInApp: (assignment: StudyAssignment) => void;
 }
@@ -77,6 +78,7 @@ export function StudyAssignmentsCard({
   onOpenPresets,
   onOpenAll,
   onOpenSubmit,
+  onOpenAnswerSheet,
   onLaunchInApp,
   onQuickCompleteInApp
 }: StudyAssignmentsCardProps) {
@@ -263,6 +265,27 @@ export function StudyAssignmentsCard({
                       >
                         {item.sourceType === 'external_book' ? 'Xem / Sửa bài' : 'Chi tiết'}
                       </button>
+                    ) : item.sourceType === 'external_book' &&
+                      item.submissionMode === 'answer_sheet' &&
+                      (item.skill === 'reading' || item.skill === 'listening') &&
+                      onOpenAnswerSheet ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => onOpenSubmit(item)}
+                          aria-label={`Chụp ảnh nộp bài ${item.title}`}
+                          className="min-h-[38px] min-w-[40px] px-2.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold inline-flex items-center justify-center transition active:scale-95"
+                        >
+                          <Camera className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenAnswerSheet(item)}
+                          className="min-h-[38px] px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold inline-flex items-center gap-1 shadow-xs transition active:scale-95"
+                        >
+                          <span>Mở phiếu →</span>
+                        </button>
+                      </>
                     ) : item.sourceType === 'external_book' ? (
                       <button
                         type="button"

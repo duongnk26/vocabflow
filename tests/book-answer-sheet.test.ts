@@ -1,0 +1,341 @@
+import { describe, expect, it } from 'vitest';
+import {
+  areEquivalentNumericOrDate,
+  BLANK_SHEET_PRESETS,
+  buildBlankTimedSheet,
+  checkWordLimit,
+  clearBookSheetWip,
+  computeElapsedSeconds,
+  countIeltsTokens,
+  estimateAcademicBand,
+  expandCambridgeAnswerNotation,
+  gradeBookAnswer,
+  gradeBookSection,
+  parseWordLimit,
+  readBookSheetWip,
+  saveBookSheetWip,
+  type BookAnswerKeyItem,
+  type BookSheetWipDraft
+} from '../src/domain/bookAnswerSheet';
+import { DEMO_CALIBRATION_PACK, BOOK_PACK_MANIFEST, loadBookPack } from '../src/data/books';
+import {
+  createStudyAssignment,
+  QUICK_BOOK_REFS,
+  WEEKLY_ASSIGNMENT_PRESETS
+} from '../src/domain/studyAssignments';
+
+function createMemoryStorage(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get length() {
+      return map.size;
+    },
+    clear() {
+      map.clear();
+    },
+    getItem(key: string) {
+      return map.get(key) ?? null;
+    },
+    key(index: number) {
+      return Array.from(map.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      map.delete(key);
+    },
+    setItem(key: string, value: string) {
+      map.set(key, value);
+    }
+  };
+}
+
+describe('expandCambridgeAnswerNotation', () => {
+  it('expands optional parenthetical words and plural suffixes', () => {
+    expect(expandCambridgeAnswerNotation('(the) museum')).toEqual(['museum', 'the museum']);
+    expect(expandCambridgeAnswerNotation('colour(s)')).toEqual(['colour', 'colours']);
+    expect(expandCambridgeAnswerNotation('in (the) winter')).toEqual([
+      'in winter',
+      'in the winter'
+    ]);
+  });
+
+  it('expands slash alternatives outside parentheses', () => {
+    expect(expandCambridgeAnswerNotation('19 / nineteen')).toEqual(['19', 'nineteen']);
+    expect(expandCambridgeAnswerNotation('color/colour')).toEqual(['color', 'colour']);
+    expect(expandCambridgeAnswerNotation('(very) fast / quick')).toEqual([
+      'fast',
+      'very fast',
+      'quick'
+    ]);
+  });
+
+  it('supports slash choices inside parentheses', () => {
+    expect(expandCambridgeAnswerNotation('(a/the) bridge')).toEqual([
+      'bridge',
+      'a bridge',
+      'the bridge'
+    ]);
+  });
+});
+
+describe('parseWordLimit, countIeltsTokens & checkWordLimit', () => {
+  it('parses standard Cambridge word limit instructions', () => {
+    expect(parseWordLimit('ONE WORD ONLY')).toMatchObject({
+      maxWords: 1,
+      allowNumber: false,
+      maxNumbers: 0,
+      numbersOnly: false
+    });
+    expect(parseWordLimit('NO MORE THAN TWO WORDS AND/OR A NUMBER')).toMatchObject({
+      maxWords: 2,
+      allowNumber: true,
+      maxNumbers: 1,
+      numbersOnly: false
+    });
+    expect(parseWordLimit('A NUMBER ONLY')).toMatchObject({
+      maxWords: 0,
+      allowNumber: true,
+      maxNumbers: 1,
+      numbersOnly: true
+    });
+  });
+
+  it('counts hyphenated words as one word per IELTS rules', () => {
+    expect(countIeltsTokens('well-known')).toEqual({
+      wordCount: 1,
+      numberCount: 0,
+      totalCount: 1
+    });
+    expect(countIeltsTokens('19 June')).toEqual({
+      wordCount: 1,
+      numberCount: 1,
+      totalCount: 2
+    });
+    expect(countIeltsTokens('£15')).toEqual({
+      wordCount: 0,
+      numberCount: 1,
+      totalCount: 1
+    });
+  });
+
+  it('enforces word limits strictly', () => {
+    expect(checkWordLimit('library', 'ONE WORD ONLY').ok).toBe(true);
+    expect(checkWordLimit('the library', 'ONE WORD ONLY').ok).toBe(false);
+    expect(checkWordLimit('19', 'ONE WORD ONLY').ok).toBe(false);
+    expect(checkWordLimit('19 June', 'ONE WORD AND/OR A NUMBER').ok).toBe(true);
+    expect(checkWordLimit('19 20', 'ONE WORD AND/OR A NUMBER').ok).toBe(false);
+    expect(checkWordLimit('15', 'A NUMBER ONLY').ok).toBe(true);
+    expect(checkWordLimit('fifteen', 'A NUMBER ONLY').ok).toBe(true);
+  });
+});
+
+describe('areEquivalentNumericOrDate', () => {
+  it('matches cardinals, ordinals, currency, percentages, and dates', () => {
+    expect(areEquivalentNumericOrDate('19', 'nineteen')).toBe(true);
+    expect(areEquivalentNumericOrDate('1,500', '1500')).toBe(true);
+    expect(areEquivalentNumericOrDate('1st', 'first')).toBe(true);
+    expect(areEquivalentNumericOrDate('£15', '15 pounds')).toBe(true);
+    expect(areEquivalentNumericOrDate('£15', 'fifteen pounds')).toBe(true);
+    expect(areEquivalentNumericOrDate('$20', '20 dollars')).toBe(true);
+    expect(areEquivalentNumericOrDate('50%', '50 percent')).toBe(true);
+    expect(areEquivalentNumericOrDate('50%', '50 per cent')).toBe(true);
+    expect(areEquivalentNumericOrDate('14 June', 'June 14')).toBe(true);
+    expect(areEquivalentNumericOrDate('14th Jun', 'June 14')).toBe(true);
+    expect(areEquivalentNumericOrDate('14 June', '15 June')).toBe(false);
+  });
+});
+
+describe('gradeBookAnswer across all 9 question types', () => {
+  it('separates tfng from ynng constructs strictly', () => {
+    const tfng: BookAnswerKeyItem = {
+      questionNumber: 1,
+      questionType: 'tfng',
+      acceptedAnswers: ['FALSE']
+    };
+    expect(gradeBookAnswer(tfng, 'f').isCorrect).toBe(true);
+    expect(gradeBookAnswer(tfng, 'false').isCorrect).toBe(true);
+    const wrongConstruct = gradeBookAnswer(tfng, 'NO');
+    expect(wrongConstruct.isCorrect).toBe(false);
+    expect(wrongConstruct.reasonCode).toBe('wrong_construct_tfng');
+
+    const ynng: BookAnswerKeyItem = {
+      questionNumber: 2,
+      questionType: 'ynng',
+      acceptedAnswers: ['YES']
+    };
+    expect(gradeBookAnswer(ynng, 'y').isCorrect).toBe(true);
+    const wrongYnng = gradeBookAnswer(ynng, 'TRUE');
+    expect(wrongYnng.isCorrect).toBe(false);
+    expect(wrongYnng.reasonCode).toBe('wrong_construct_ynng');
+  });
+
+  it('grades heading_match case-insensitively with Roman numerals', () => {
+    const item: BookAnswerKeyItem = {
+      questionNumber: 5,
+      questionType: 'heading_match',
+      acceptedAnswers: ['iv']
+    };
+    expect(gradeBookAnswer(item, 'IV').isCorrect).toBe(true);
+    expect(gradeBookAnswer(item, 'vi').isCorrect).toBe(false);
+  });
+
+  it('grades single & multiSelect MCQ and matching types order-insensitively', () => {
+    const multi: BookAnswerKeyItem = {
+      questionNumber: 7,
+      questionType: 'mcq',
+      multiSelect: 2,
+      acceptedAnswers: ['B,D']
+    };
+    expect(gradeBookAnswer(multi, 'D,B').isCorrect).toBe(true);
+    expect(gradeBookAnswer(multi, 'b d').isCorrect).toBe(true);
+    expect(gradeBookAnswer(multi, 'B').reasonVi).toContain('2 đáp án');
+
+    const info: BookAnswerKeyItem = {
+      questionNumber: 3,
+      questionType: 'matching_info',
+      acceptedAnswers: ['D']
+    };
+    expect(gradeBookAnswer(info, 'd').isCorrect).toBe(true);
+    expect(gradeBookAnswer(info, 'A').isCorrect).toBe(false);
+  });
+
+  it('grades gap_fill & note_completion with US/UK variants, optionals, numbers, and word limit', () => {
+    const gap: BookAnswerKeyItem = {
+      questionNumber: 8,
+      questionType: 'gap_fill',
+      wordLimit: 'ONE WORD ONLY',
+      acceptedAnswers: ['colour']
+    };
+    const us = gradeBookAnswer(gap, 'color');
+    expect(us.isCorrect).toBe(true);
+    expect(us.reasonCode).toBe('variant');
+
+    const tooLong = gradeBookAnswer(gap, 'bright colour');
+    expect(tooLong.isCorrect).toBe(false);
+    expect(tooLong.reasonCode).toBe('word_limit_exceeded');
+
+    const note: BookAnswerKeyItem = {
+      questionNumber: 9,
+      questionType: 'note_completion',
+      wordLimit: 'NO MORE THAN TWO WORDS AND/OR A NUMBER',
+      acceptedAnswers: ['(the) library', '19 / nineteen']
+    };
+    expect(gradeBookAnswer(note, 'library').isCorrect).toBe(true);
+    expect(gradeBookAnswer(note, 'the library').isCorrect).toBe(true);
+    expect(gradeBookAnswer(note, '19').isCorrect).toBe(true);
+    expect(gradeBookAnswer(note, 'nineteen').isCorrect).toBe(true);
+  });
+});
+
+describe('gradeBookSection & estimateAcademicBand', () => {
+  it('grades the Demo Calibration Pack covering all 9 question types and sorts weakest first', () => {
+    const sheet = DEMO_CALIBRATION_PACK.sections[0];
+    const result = gradeBookSection(
+      sheet,
+      {
+        1: 'NOT GIVEN',
+        2: 'YES', // wrong (expected NO)
+        3: 'A', // wrong (expected D) -> carries vocab discrepancy
+        4: 'B',
+        5: 'iv',
+        6: 'C',
+        7: 'D,B',
+        8: 'color', // US/UK variant
+        9: 'the library',
+        10: 'F'
+      },
+      { flagged: [1] } // flagged -> includes allocation
+    );
+
+    expect(result.correctCount).toBe(8);
+    expect(result.totalCount).toBe(10);
+    expect(result.accuracyPct).toBe(80);
+    expect(result.estimatedBand).toBeNull();
+    expect(result.breakdownByType[0].accuracyPct).toBe(0); // weakest first
+    expect(result.missedVocabItems.map((v) => v.word)).toEqual(['allocation', 'discrepancy']);
+  });
+
+  it('estimates Academic IELTS bands only for 40-question tests', () => {
+    expect(estimateAcademicBand('reading', 27, 40)).toBe(6.5);
+    expect(estimateAcademicBand('reading', 23, 40)).toBe(6.0);
+    expect(estimateAcademicBand('listening', 26, 40)).toBe(6.5);
+    expect(estimateAcademicBand('listening', 23, 40)).toBe(6.0);
+    expect(estimateAcademicBand('reading', 10, 13)).toBeNull();
+  });
+});
+
+describe('buildBlankTimedSheet, WIP wall-clock timer & Cam 16–21 registry', () => {
+  it('creates blank timed sheets and grades self-check status', () => {
+    const fullL = buildBlankTimedSheet({ presetId: 'l-full', bookTitle: 'Cambridge 21 · Test 1' });
+    expect(fullL.items).toHaveLength(40);
+    expect(fullL.recommendedMinutes).toBe(30);
+    expect(fullL.transferMinutes).toBe(10);
+    expect(fullL.isBlankSelfCheck).toBe(true);
+
+    const selfCheckMap: Record<number, 'correct' | 'wrong' | 'unanswered'> = {};
+    for (let q = 1; q <= 40; q += 1) {
+      selfCheckMap[q] = q <= 26 ? 'correct' : 'wrong';
+    }
+    const graded = gradeBookSection(fullL, {}, { selfCheckMap });
+    expect(graded.correctCount).toBe(26);
+    expect(graded.estimatedBand).toBe(6.5);
+
+    expect(BLANK_SHEET_PRESETS.some((p) => p.id === 'r-full')).toBe(true);
+  });
+
+  it('persists WIP drafts and computes elapsed time accurately across 15-min lock screen', () => {
+    const storage = createMemoryStorage();
+    const sheet = buildBlankTimedSheet({ presetId: 'r-p1' });
+    const startMs = 1_700_000_000_000;
+    const draft: BookSheetWipDraft = {
+      sheet,
+      answers: { 1: 'TRUE' },
+      flagged: [2],
+      startedAtMs: startMs,
+      elapsedBeforePauseSec: 30,
+      isRunning: true,
+      assignmentId: 'asg_1',
+      savedAtMs: startMs
+    };
+
+    saveBookSheetWip(draft, storage);
+    const loaded = readBookSheetWip(storage);
+    expect(loaded?.answers[1]).toBe('TRUE');
+    expect(loaded?.flagged).toEqual([2]);
+    // 15 minutes later after unlocking phone
+    expect(computeElapsedSeconds(loaded!, startMs + 15 * 60 * 1000)).toBe(930);
+
+    clearBookSheetWip(storage);
+    expect(readBookSheetWip(storage)).toBeNull();
+  });
+
+  it('uses Cambridge 16–21 progression and keeps commercial packs unfabricated until photos arrive', async () => {
+    expect(QUICK_BOOK_REFS).toContain('Cambridge 16');
+    expect(QUICK_BOOK_REFS).toContain('Cambridge 21');
+    expect(WEEKLY_ASSIGNMENT_PRESETS[0].description).toContain('Cambridge 16–17');
+    expect(WEEKLY_ASSIGNMENT_PRESETS[1].description).toContain('Cambridge 18–19');
+    expect(WEEKLY_ASSIGNMENT_PRESETS[2].description).toContain('Cam 20–21');
+
+    expect(BOOK_PACK_MANIFEST.map((b) => b.bookId)).toEqual([
+      'cambridge-16',
+      'cambridge-17',
+      'cambridge-18',
+      'cambridge-19',
+      'cambridge-20',
+      'cambridge-21'
+    ]);
+    expect(BOOK_PACK_MANIFEST.every((b) => !b.available)).toBe(true);
+    expect(await loadBookPack('cambridge-21')).toBeNull();
+    expect((await loadBookPack('demo-calibration'))?.bookId).toBe('demo-calibration');
+
+    const asg = createStudyAssignment({
+      skill: 'reading',
+      sourceType: 'external_book',
+      submissionMode: 'answer_sheet',
+      bookRef: 'Cambridge 21',
+      bookSheetRef: { bookId: 'cambridge-21', sectionId: 't1-r-full' },
+      dueDate: '2027-01-05'
+    });
+    expect(asg.submissionMode).toBe('answer_sheet');
+    expect(asg.bookSheetRef).toEqual({ bookId: 'cambridge-21', sectionId: 't1-r-full' });
+  });
+});

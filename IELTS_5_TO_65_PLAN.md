@@ -338,9 +338,9 @@ Giải quyết yêu cầu *"mọi việc học sinh cần làm đều theo dõi 
 #### 2. Quy trình số hóa cuốn chiếu theo đợt (bạn gửi ảnh trang đáp án — mình làm DB)
 | Đợt | Thời điểm dự kiến | Tài liệu gợi ý | Cách phối hợp |
 | :---: | :---: | :--- | :--- |
-| **Đợt 1** | Tháng 1–2 | 1–2 cuốn nền bạn chọn (vd: *Cambridge 15* hoặc sách chuyên đề) | Bạn chụp bảng đáp án + mục lục dạng bài → agent số hóa theo Checklist Mục 6 của `cambridge-standards.md`, dừng hỏi lại mọi chữ mờ. |
-| **Đợt 2** | Tháng 3–4 | *Cambridge 16–17* | Bổ sung vào `src/data/books/` + kiểm tra chéo bằng validator tự động. |
-| **Đợt 3** | Tháng 5–6 | *Cambridge 18–19* (và *20* nếu có) | Hoàn thiện bộ đề luyện áp lực thời gian cho giai đoạn nước rút. |
+| **Đợt 1** | Tháng 1–2 | *Cambridge 16–17* *(format hiện hành)* | Bạn chụp bảng đáp án + mục lục dạng bài → agent số hóa theo Checklist Mục 6 của `cambridge-standards.md`, dừng hỏi lại mọi chữ mờ. |
+| **Đợt 2** | Tháng 3–4 | *Cambridge 18–19* | Bổ sung vào `src/data/books/` + kiểm tra chéo bằng validator tự động. |
+| **Đợt 3** | Tháng 5–6 | *Cambridge 20–21* *(mới nhất, phát hành 07/2026)* | Hoàn thiện bộ đề luyện áp lực thời gian sát đề thi thật 2026–2027. |
 
 > **Cam kết an toàn khi số hóa ảnh:** Mọi ký tự, số thứ tự câu, dấu ngoặc tùy chọn `(the)` hoặc phân biệt `FALSE` vs `NO` bị mờ/che khuất trên ảnh sẽ **bị dừng lại và liệt kê hỏi bạn xác nhận** — tuyệt đối không tự suy đoán đáp án chính thức.
 

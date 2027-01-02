@@ -63,6 +63,10 @@ export default defineConfig({
           if (id.includes('src/data/writingErrorHunt.json')) {
             return 'writing-error-hunt-data';
           }
+          const bookMatch = id.match(/src\/data\/books\/([^/]+)\.json$/);
+          if (bookMatch) {
+            return `books-${bookMatch[1]}-data`;
+          }
         }
       }
     }

@@ -29,9 +29,10 @@
 | **`v2.4`** | Study Assignments & Photo Proof | GĐ 2A | Không | Tuần 4–5 | `Done` | Nhánh `feat/v2.4-study-assignments` — Dexie `v4`, giao bài trong/ngoài app + nạp lịch mẫu tuần, nén ảnh local, nối Weekly IELTS/Combo Shield & Coach Snapshot |
 | **`v2.5`** | Micro-drills 6.5 & PWA Guardrails | GĐ 2A | Không | Tuần 5–6 | `Done` | Nhánh `feat/v2.5-microdrills-65-pwa-guardrails` — 60 câu `Writing Error Hunt` + +27 Distractors (72 câu, 131 audio) + +24 Sentence Lab Band 6.0–6.5 (64 câu) + `globIgnores` & runtime `CacheFirst` |
 | **`v2.6`** | Bộ từ `ielts6to65` & Target Band 6.5 | GĐ 2A | Không | Tuần 7–8 | `Done` | Nhánh `feat/v2.6-ielts6to65-target-band-65` — 270 mục `ielts65:...` (0 MB MP3 mới, lazy chunk), nấc Band 6.5 trên `ReadinessDashboard`, `ExamPlanner`, `Settings` |
-| **`v2.7`** | Engine `Book Answer Sheet` + Sách Đợt 1 | GĐ 2B | Có *(Đợt 1)* | Tuần 8–9 | `Planned` | Phiếu trả lời 9 dạng câu, bấm giờ, lưu WIP, đẩy từ sai vào FSRS + `validate-books.py` |
-| **`v2.8.1`** | Content Pack: Sách Đợt 2 (Cam 16–17) | GĐ 2B | Có *(Đợt 2)* | Tháng 3–4 | `Planned` | Data-only release (`src/data/books/`) |
-| **`v2.8.2`** | Content Pack: Sách Đợt 3 (Cam 18–19/20) | GĐ 2B | Có *(Đợt 3)* | Tháng 5–6 | `Planned` | Data-only release + preset lịch Full Mock Test 90p |
+| **`v2.7`** | Engine `Book Answer Sheet` + Cam 16–21 Roadmap | GĐ 2B | Không *(Engine xong; Sách Đợt 1 chờ ảnh)* | Tuần 8–9 | `Done` | Nhánh `feat/v2.7-book-answer-sheet-engine` — Phiếu trắng bấm giờ + 9 dạng câu + `validate-books.py` + demo pack |
+| **`v2.7.1`** | Content Pack: Sách Đợt 1 (Cam 16–17) | GĐ 2B | Có *(Đợt 1)* | Tuần 8–9 | `Planned` | Data-only release (`src/data/books/`) từ ảnh đáp án user cung cấp |
+| **`v2.8.1`** | Content Pack: Sách Đợt 2 (Cam 18–19) | GĐ 2B | Có *(Đợt 2)* | Tháng 3–4 | `Planned` | Data-only release (`src/data/books/`) |
+| **`v2.8.2`** | Content Pack: Sách Đợt 3 (Cam 20–21) | GĐ 2B | Có *(Đợt 3)* | Tháng 5–6 | `Planned` | Data-only release + preset lịch Full Mock Test 90p |
 
 ---
 
@@ -72,14 +73,16 @@
 - [x] Tạo `src/data/ielts6to65.json` (270 mục: `hedging` 90, `abstract` 90, `paraphrase` 90; `cardId` `ielts65:<topic>:<slug>`, lazy chunk `ielts6to65-data`, audio on-demand `/api/tts` / Web Speech = 0 MB MP3) + `scripts/validate-ielts6to65.py`.
 - [x] Mở rộng `BuiltInDeckId`, `IeltsBandTarget`, `UserSettings.targetBand?: '6.0' | '6.5'`, `catalogLoader.ts`, `examPlanner.ts`, `ReadinessDashboard.tsx`, `SettingsView.tsx`, `ParaphraseMatchView.tsx`.
 
-### `v2.7` — Engine `Book Answer Sheet` + Sách Đợt 1 (`Planned`)
-- [ ] Tạo `src/domain/bookAnswerSheet.ts` (9 `questionType`, biến thể US/UK & `(optional)`, chỉ metadata & đáp án).
-- [ ] Tạo `src/components/BookAnswerSheetView.tsx` (bấm giờ chuẩn thi, lưu WIP, thống kê lỗi theo dạng, đẩy từ sai vào Custom FSRS Deck).
-- [ ] Tạo `scripts/validate-books.py` và số hóa Đợt 1 từ ảnh đáp án user cung cấp (Hard Stop mọi chữ mờ).
+### `v2.7` — Engine `Book Answer Sheet` + Cam 16–21 Roadmap (`Done`)
+- [x] Tạo `src/domain/bookAnswerSheet.ts` (9 `questionType`, biến thể US/UK & `(optional)` & số/ngày/tiền tệ, `wordLimit`, phiếu trắng bấm giờ `Blank Timed Sheet`, WIP wall-clock, chỉ metadata & đáp án).
+- [x] Tạo `src/components/BookAnswerSheetView.tsx` (bấm giờ chuẩn thi, lưu WIP chống lệch khi khóa màn hình, tự chấm siêu tốc hoặc chấm tự động, thống kê lỗi yếu nhất trước, đẩy từ sai vào `Cam Reading — Paraphrases` / `Cam Listening — Spelling & Traps`).
+- [x] Tạo `src/data/books/index.ts` (registry Cam 16–21 + phiếu mẫu thử nghiệm 9 dạng câu) & `scripts/validate-books.py` (kèm cổng chống bản quyền) & chunk rule `books-<slug>-data` trong `vite.config.ts`.
+- [x] Nối `submissionMode: 'answer_sheet'` trên `AssignmentEditorSheet`, `StudyAssignmentsCard`, `PracticeHubView` & cập nhật lộ trình sách sang **Cambridge 16–21**.
 
-### `v2.8.x` — Content Packs Sách Cuốn chiếu (`Planned`)
-- [ ] `v2.8.1`: Số hóa *Cambridge 16–17* (`src/data/books/`).
-- [ ] `v2.8.2`: Số hóa *Cambridge 18–19* (và *20* nếu có) + preset lịch Full Mock Test 90p.
+### `v2.7.1` & `v2.8.x` — Content Packs Sách Cuốn chiếu (`Planned`)
+- [ ] `v2.7.1`: Số hóa *Cambridge 16–17* (Đợt 1) từ ảnh đáp án user cung cấp (Hard Stop mọi chữ mờ).
+- [ ] `v2.8.1`: Số hóa *Cambridge 18–19* (`src/data/books/`).
+- [ ] `v2.8.2`: Số hóa *Cambridge 20–21* + preset lịch Full Mock Test 90p.
 
 ---
 

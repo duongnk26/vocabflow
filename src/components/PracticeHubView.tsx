@@ -3,12 +3,14 @@ import {
   BookOpen,
   Check,
   ChevronRight,
+  ClipboardCheck,
   Headphones,
   Mic,
   PenLine,
   Puzzle,
   X
 } from 'lucide-react';
+import { readBookSheetWip } from '../domain/bookAnswerSheet';
 import {
   CORE_SKILL_IDS,
   countCompletedToday,
@@ -52,6 +54,7 @@ interface PracticeHubViewProps {
   assignments: StudyAssignment[];
   photoProofSummary: LocalPhotoProofSummary;
   onSelectSkill: (skillId: PracticeSkillId) => void;
+  onOpenBookSheet: (assignment?: StudyAssignment | null) => void;
   onOpenVocabStudy: () => void;
   onSaveAssignment: (input: CreateStudyAssignmentInput) => Promise<void>;
   onSaveAssignmentsBulk: (inputs: CreateStudyAssignmentInput[]) => Promise<void>;
@@ -254,6 +257,7 @@ export function PracticeHubView({
   assignments,
   photoProofSummary,
   onSelectSkill,
+  onOpenBookSheet,
   onOpenVocabStudy,
   onSaveAssignment,
   onSaveAssignmentsBulk,
@@ -308,6 +312,7 @@ export function PracticeHubView({
 
   const collocRecord = history.colloc;
   const collocDoneToday = collocRecord?.lastPracticedDate === studyDateStr;
+  const hasBookSheetWip = useMemo(() => Boolean(readBookSheetWip()), []);
 
   return (
     <main className="flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-8 space-y-5">
@@ -339,6 +344,7 @@ export function PracticeHubView({
         }}
         onOpenAll={() => setManagerOpen(true)}
         onOpenSubmit={(assignment) => setSubmitTarget(assignment)}
+        onOpenAnswerSheet={(assignment) => onOpenBookSheet(assignment)}
         onLaunchInApp={handleLaunchInApp}
         onQuickCompleteInApp={(assignment) => {
           void onCompleteAssignment(assignment.id, {});
@@ -506,6 +512,35 @@ export function PracticeHubView({
             )}
             <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
           </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenBookSheet(null)}
+          className="w-full p-3.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 hover:border-teal-300 dark:hover:border-teal-700 flex items-center justify-between gap-3 text-left shadow-2xs transition active:scale-[0.99]"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl border bg-teal-50 dark:bg-teal-950/60 border-teal-200/80 dark:border-teal-800/60 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+              <ClipboardCheck className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                  Phiếu trả lời Sách Cambridge
+                </span>
+                {hasBookSheetWip && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold shrink-0">
+                    Đang làm dở
+                  </span>
+                )}
+              </div>
+              <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                Bấm giờ 15–60p · Chấm 9 dạng câu · Lưu từ sai FSRS
+              </span>
+            </div>
+          </div>
+
+          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
         </button>
       </section>
 

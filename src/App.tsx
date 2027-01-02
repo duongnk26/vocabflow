@@ -15,6 +15,11 @@ const ListeningDistractorView = lazy(() =>
     default: m.ListeningDistractorView
   }))
 );
+const BookAnswerSheetView = lazy(() =>
+  import('./components/BookAnswerSheetView').then((m) => ({
+    default: m.BookAnswerSheetView
+  }))
+);
 import { OnboardingModal } from './components/OnboardingModal';
 import { ReadingView } from './components/ReadingView';
 import { PracticeHubView } from './components/PracticeHubView';
@@ -50,7 +55,7 @@ import {
   saveDismissedAlertIds
 } from './domain/pushClient';
 import { useVocabStore } from './hooks/useVocabStore';
-import type { DeckId, EffectiveCard, TabId } from './types/vocab';
+import type { DeckId, EffectiveCard, StudyAssignment, TabId } from './types/vocab';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('study');
@@ -65,6 +70,8 @@ export function App() {
   const [deckPickerOpen, setDeckPickerOpen] = useState(false);
   const [deckPickerMode, setDeckPickerMode] = useState<DeckPickerInitialMode>({ type: 'list' });
   const [activePracticeDrill, setActivePracticeDrill] = useState<PracticeSkillId | null>(null);
+  const [bookSheetOpen, setBookSheetOpen] = useState(false);
+  const [bookSheetAssignment, setBookSheetAssignment] = useState<StudyAssignment | null>(null);
   const [readingLaunchConfig, setReadingLaunchConfig] = useState<ReadingLaunchConfig | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
@@ -285,7 +292,8 @@ export function App() {
     [showToast, store, triggerWeeklyRecapFocus]
   );
 
-  const isPracticeFocusMode = activeTab === 'practice' && activePracticeDrill !== null;
+  const isPracticeFocusMode =
+    activeTab === 'practice' && (activePracticeDrill !== null || bookSheetOpen);
 
   const assignmentBadgeCount = useMemo(
     () =>
@@ -386,7 +394,7 @@ export function App() {
             />
           )}
 
-          {activeTab === 'practice' && activePracticeDrill === null && (
+          {activeTab === 'practice' && activePracticeDrill === null && !bookSheetOpen && (
             <PracticeHubView
               history={store.practiceHistory}
               weeklyEval={store.weeklyIeltsEval}
@@ -396,6 +404,11 @@ export function App() {
               assignments={store.studyAssignments}
               photoProofSummary={store.photoProofSummary}
               onSelectSkill={openPracticeSkill}
+              onOpenBookSheet={(assignment) => {
+                setActivePracticeDrill(null);
+                setBookSheetAssignment(assignment ?? null);
+                setBookSheetOpen(true);
+              }}
               onOpenVocabStudy={() => {
                 setActivePracticeDrill(null);
                 setActiveTab('study');
@@ -432,6 +445,31 @@ export function App() {
               }
               onToast={showToast}
             />
+          )}
+
+          {activeTab === 'practice' && bookSheetOpen && (
+            <Suspense
+              fallback={
+                <div className="flex-1 flex flex-col items-center justify-center gap-2 text-slate-500 dark:text-slate-400">
+                  <Loader2 className="w-6 h-6 animate-spin text-teal-500" aria-hidden="true" />
+                  <span className="text-xs font-semibold">Đang mở phiếu trả lời...</span>
+                </div>
+              }
+            >
+              <BookAnswerSheetView
+                initialAssignment={bookSheetAssignment}
+                onCompleteStandalone={(skill, result) => handlePracticeComplete(skill, result)}
+                onCompleteAssignment={async (assignmentId, input) => {
+                  await store.completeStudyAssignment(assignmentId, input);
+                }}
+                onSaveMistakeVocab={store.saveBookMistakeVocab}
+                onClose={() => {
+                  setBookSheetOpen(false);
+                  setBookSheetAssignment(null);
+                }}
+                onToast={showToast}
+              />
+            </Suspense>
           )}
 
           {activeTab === 'practice' && activePracticeDrill === 'reading' && (
@@ -636,6 +674,8 @@ export function App() {
           practiceBadgeCount={assignmentBadgeCount}
           onSelectTab={(tab) => {
             setActivePracticeDrill(null);
+            setBookSheetOpen(false);
+            setBookSheetAssignment(null);
             setActiveTab(tab);
             if (tab === 'vocab' || tab === 'progress' || tab === 'settings') {
               void store.ensureAllCatalogLoaded();

@@ -1094,6 +1094,122 @@ export function useVocabStore(showToast: (msg: string) => void) {
     [queueBackgroundSync, refreshFromRepo, showToast]
   );
 
+  const saveBookMistakeVocab = useCallback(
+    async (
+      items: Array<{ word: string; meaningVi: string; paraphraseInQuestion?: string }>,
+      skill: 'reading' | 'listening',
+      sourceLabel: string
+    ): Promise<number> => {
+      if (items.length === 0) return 0;
+      setSaveState('saving');
+
+      await repository.ensureDecksLoaded(['ielts4to6', 'ielts6to65', 'oxford3000']);
+      const hydrated = await repository.loadHydrated();
+      const allCards = hydrated.cards;
+      const allCustomDecks = hydrated.customDecks;
+
+      const isReading = skill === 'reading';
+      const deckName = isReading
+        ? 'Cam Reading — Paraphrases'
+        : 'Cam Listening — Spelling & Traps';
+      let deckId: DeckId;
+      const existingDeck = allCustomDecks.find(
+        (d) => !d.isDeleted && d.name.trim().toLowerCase() === deckName.toLowerCase()
+      );
+      if (existingDeck) {
+        deckId = existingDeck.id;
+      } else {
+        const created = await repository.saveCustomDeck({
+          name: deckName,
+          icon: isReading ? '📖' : '🎧',
+          color: isReading ? 'emerald' : 'sky',
+          description: isReading
+            ? 'Cặp paraphrase & từ vựng sai từ phiếu làm bài Reading Cambridge.'
+            : 'Từ sai chính tả & bẫy distractor từ phiếu làm bài Listening Cambridge.',
+          dailyNewLimit: 15,
+          dailyReviewLimit: 100
+        });
+        deckId = created.id;
+      }
+
+      const existingWordsInDeck = new Set(
+        allCards
+          .filter((c) => inferDeck(c) === deckId)
+          .map((c) => c.word.trim().toLowerCase())
+      );
+
+      const lookupByWord = new Map<string, EffectiveCard>();
+      for (const c of allCards) {
+        const key = c.word.trim().toLowerCase();
+        if (!lookupByWord.has(key) || c.deck === 'ielts4to6' || c.deck === 'ielts6to65') {
+          lookupByWord.set(key, c);
+        }
+      }
+
+      const tag = `${isReading ? 'Cam R' : 'Cam L'}: ${sourceLabel}`.slice(0, 48);
+      const entries = items
+        .map((kv) => ({
+          word: kv.word.trim(),
+          meaningVi: kv.meaningVi.trim(),
+          paraphraseInQuestion: kv.paraphraseInQuestion?.trim()
+        }))
+        .filter((kv) => kv.word && kv.meaningVi && !existingWordsInDeck.has(kv.word.toLowerCase()))
+        .map((kv) => {
+          const matched = lookupByWord.get(kv.word.toLowerCase());
+          const synList = Array.from(
+            new Set(
+              [
+                ...(matched?.synonyms ?? []),
+                ...(kv.paraphraseInQuestion ? [kv.paraphraseInQuestion] : [])
+              ]
+                .map((s) => s.trim())
+                .filter(Boolean)
+            )
+          );
+          if (matched) {
+            return {
+              deck: deckId,
+              word: matched.word,
+              pos: matched.pos,
+              ipa: matched.ipa,
+              meaning: matched.meaning || kv.meaningVi,
+              exampleEn: matched.exampleEn,
+              exampleVi: matched.exampleVi,
+              tag,
+              collocations: matched.collocations,
+              synonyms: synList.length > 0 ? synList : undefined,
+              wordFamily: matched.wordFamily,
+              bandTarget: matched.bandTarget
+            };
+          }
+          return {
+            deck: deckId,
+            word: kv.word,
+            pos: kv.word.includes(' ') ? 'phrase' : 'noun',
+            ipa: '',
+            meaning: kv.meaningVi,
+            exampleEn: '',
+            exampleVi: '',
+            tag,
+            synonyms: synList.length > 0 ? synList : undefined
+          };
+        });
+
+      if (entries.length === 0) {
+        await refreshFromRepo();
+        showToast(`Tất cả từ đã có sẵn trong "${deckName}".`);
+        return 0;
+      }
+
+      const added = await repository.bulkAddCards(entries);
+      await refreshFromRepo();
+      showToast(`Đã lưu ${added} từ vào bộ "${deckName}"!`);
+      queueBackgroundSync();
+      return added;
+    },
+    [queueBackgroundSync, refreshFromRepo, showToast]
+  );
+
   const saveWord = useCallback(
     async (input: Parameters<typeof repository.saveWord>[0]) => {
       setSaveState('saving');
@@ -1443,6 +1559,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
     exitPracticeMode,
     saveCardsToCustomDeck,
     saveReadingKeyVocab,
+    saveBookMistakeVocab,
     saveWord,
     savePersonalSentence,
     resetCard,

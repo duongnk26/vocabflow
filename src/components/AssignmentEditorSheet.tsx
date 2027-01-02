@@ -18,6 +18,7 @@ import {
 import type {
   AssignmentSkillId,
   AssignmentSourceType,
+  AssignmentSubmissionMode,
   StudyAssignment
 } from '../types/vocab';
 
@@ -47,6 +48,7 @@ export function AssignmentEditorSheet({
 
   const [mode, setMode] = useState<'create' | 'preset'>(initialMode);
   const [sourceType, setSourceType] = useState<AssignmentSourceType>('external_book');
+  const [submissionMode, setSubmissionMode] = useState<AssignmentSubmissionMode>('photo_proof');
   const [skill, setSkill] = useState<AssignmentSkillId>('reading');
   const [bookRef, setBookRef] = useState('');
   const [title, setTitle] = useState('');
@@ -72,6 +74,7 @@ export function AssignmentEditorSheet({
     if (editingAssignment) {
       setMode('create');
       setSourceType(editingAssignment.sourceType);
+      setSubmissionMode(editingAssignment.submissionMode);
       setSkill(editingAssignment.skill);
       setBookRef(editingAssignment.bookRef ?? '');
       setTitle(editingAssignment.title);
@@ -81,6 +84,7 @@ export function AssignmentEditorSheet({
     } else {
       setMode(initialMode);
       setSourceType('external_book');
+      setSubmissionMode('photo_proof');
       setSkill('reading');
       setBookRef('');
       setTitle('');
@@ -156,12 +160,19 @@ export function AssignmentEditorSheet({
     setFormError(null);
     setSaving(true);
     try {
+      const resolvedSubmissionMode: AssignmentSubmissionMode =
+        sourceType === 'in_app'
+          ? 'in_app'
+          : (skill === 'reading' || skill === 'listening') && submissionMode === 'answer_sheet'
+            ? 'answer_sheet'
+            : 'photo_proof';
+
       await onSaveSingle({
         id: editingAssignment?.id,
         title: title.trim() || titlePlaceholder,
         skill,
         sourceType,
-        submissionMode: sourceType === 'external_book' ? 'photo_proof' : 'in_app',
+        submissionMode: resolvedSubmissionMode,
         bookRef: sourceType === 'external_book' ? bookRef.trim() || undefined : undefined,
         targetMinutes,
         dueDate,
@@ -376,9 +387,41 @@ export function AssignmentEditorSheet({
                       value={bookRef}
                       onChange={(e) => setBookRef(e.target.value)}
                       maxLength={80}
-                      placeholder="VD: Cambridge 15 · Test 2 · Passage 1–2"
+                      placeholder="VD: Cambridge 21 · Test 1 · Passage 1–2"
                       className="w-full min-h-[44px] px-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
+
+                    {(skill === 'reading' || skill === 'listening') && (
+                      <div className="pt-1 space-y-1.5">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
+                          Hình thức nộp bài
+                        </span>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSubmissionMode('photo_proof')}
+                            className={`min-h-[40px] px-2.5 rounded-xl border text-xs font-extrabold transition ${
+                              submissionMode === 'photo_proof'
+                                ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200'
+                                : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                            }`}
+                          >
+                            📷 Chụp ảnh
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSubmissionMode('answer_sheet')}
+                            className={`min-h-[40px] px-2.5 rounded-xl border text-xs font-extrabold transition ${
+                              submissionMode === 'answer_sheet'
+                                ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200'
+                                : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                            }`}
+                          >
+                            📝 Phiếu trả lời
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 

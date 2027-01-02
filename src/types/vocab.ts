@@ -50,6 +50,11 @@ export interface AssignmentCompletion {
   linkedSessionId?: string | null;
 }
 
+export interface BookSheetRef {
+  bookId: string;
+  sectionId: string;
+}
+
 export interface StudyAssignment {
   id: string;
   title: string;
@@ -57,6 +62,7 @@ export interface StudyAssignment {
   sourceType: AssignmentSourceType;
   submissionMode: AssignmentSubmissionMode;
   bookRef?: string;
+  bookSheetRef?: BookSheetRef;
   targetMinutes: number;
   dueDate: string; // YYYY-MM-DD
   weekKey: string; // ISO week key e.g. "2027-W01"
