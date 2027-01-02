@@ -858,6 +858,8 @@ function isNumericToken(token: string): boolean {
 const UK_POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
 const PHONE_NUMBER_RE = /^\+?\d[\d\s\-()]{5,}\d$/;
 const UNICODE_FRACTION_RE = /^(?:\d+\s*)?[¼½¾]$/;
+const SPOKEN_TIME_RE =
+  /^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[\s-]+thirty$|^half(?:\s+past)?\s+(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)$/i;
 
 export function countIeltsTokens(raw: string): { wordCount: number; numberCount: number; totalCount: number } {
   const cleaned = String(raw || '')
@@ -867,11 +869,13 @@ export function countIeltsTokens(raw: string): { wordCount: number; numberCount:
   if (!cleaned) return { wordCount: 0, numberCount: 0, totalCount: 0 };
 
   // UK alphanumeric postcodes (e.g. "DW30 7YZ" / "DW307YZ"), phone numbers ("0412 665 903"),
-  // and Unicode fractions ("½", "3½") count as 1 number token per IELTS rules.
+  // Unicode fractions ("½", "3½"), and official IELTS spoken clock times ("two thirty", "half 3")
+  // count as 1 number token per Cambridge answer-key conventions.
   if (
     UK_POSTCODE_RE.test(cleaned) ||
     PHONE_NUMBER_RE.test(cleaned) ||
-    UNICODE_FRACTION_RE.test(cleaned)
+    UNICODE_FRACTION_RE.test(cleaned) ||
+    SPOKEN_TIME_RE.test(cleaned)
   ) {
     return { wordCount: 0, numberCount: 1, totalCount: 1 };
   }

@@ -33,7 +33,8 @@
 | **`v2.7.1`** | Content Pack: Sách Đợt 1A (Cam 18) | GĐ 2B | Có *(Đợt 1A)* | Tuần 8–9 | `Done` | Nhánh `feat/v2.7.1-cambridge-18-pack` — `cambridge-18.json` (8 sections, 320 câu + 13 cặp `eitherOrderGroup` + 98 từ vựng + ghi chú gia sư), slice `Passage/Part`, chọn Test/Skill |
 | **`v2.7.2`** | Content Pack: Sách Đợt 1B (Cam 19) | GĐ 2B | Có *(Đợt 1B)* | Tháng 3–4 | `Done` | Nhánh `feat/v2.7.2-cambridge-19-pack` — `cambridge-19.json` (8 sections, 320 câu + 12 cặp `eitherOrderGroup` + ghi chú gia sư) + hỗ trợ SĐT/giờ `3.30` |
 | **`v2.8.1`** | Content Pack: Sách Đợt 2A (Cam 21) | GĐ 2B | Có *(Đợt 2A)* | Tháng 5–6 | `Done` | Nhánh `feat/v2.8.1-cambridge-21-pack` — `cambridge-21.json` (8 sections, 320 câu + 14 cặp `eitherOrderGroup` + 82 từ vựng + ghi chú gia sư) |
-| **`v2.8.2`** | Content Pack: Cam 20 + Dự phòng Cam 16–17 | GĐ 2B | Chờ bản scan chuẩn | Tháng 5–6 | `Planned` | Cam 20 chờ bản scan gốc *With Answers* (bản PDF hiện có thiếu Answer Key); Cam 16–17 tùy chọn dự phòng |
+| **`v2.8.2`** | Content Pack: Sách Đợt 2B (Cam 20) | GĐ 2B | Có *(Đợt 2B)* | Tháng 5–6 | `Done` | Nhánh `feat/v2.8.2-cambridge-20-pack` — `cambridge-20.json` (8 sections, 320 câu + 13 cặp `eitherOrderGroup` + ghi chú gia sư); hoàn tất trọn bộ **4 cuốn lõi Cam 18–21 (16 Full Test · 1,280 câu)** |
+| **`v2.8.3`** | Content Pack Dự phòng (Cam 16–17) | GĐ 2B | Tùy chọn | Khi hết 16 đề | `Optional` | Data-only release dự phòng nếu học viên hoàn thành sớm 16 đề lõi Cam 18–21 |
 | **`v2.9`** | 3 Mức Thưởng Độc lập (Streak · Sao · Cúp) & Vá lỗi Cam→App | GĐ 2B | Sau khi xong hết sách | Sau `v2.8.x` | `Planned` | *(Đẩy từ `v2.7.3` xuống sau khi nạp xong toàn bộ sách)* Tách độc lập ⭐ Sao tuần App (`6đ`) và 🏆 Cúp tuần Đề thật (Cam + Full Writing `≥30p`, tự tính `2/3/4 bài/tuần`); nút Vá lỗi Cam→App; nâng thẻ Đề thật; lịch 5 buổi chính |
 
 ---
@@ -97,11 +98,12 @@
 - [ ] **Thêm nút 1 chạm "Vá lỗi ngay trên app" (`BookAnswerSheetView.tsx`):** ở màn kết quả sau khi chấm phiếu Cam, điều hướng thẳng từ dạng câu yếu nhất sang đúng bài drill trên app (`T/F/NG` / `Y/N/NG` → Reading micro-passage / `Sentence Lab`; `Matching / Heading / Summary` → `Paraphrase Match 6.5`; `Listening MCQ / Part 3–4` → `Listening Distractors` lọc Part 3–4; `Gap-fill / Spelling` → `Dictation` trên `Cam Listening — Spelling & Traps`).
 - [ ] **Cập nhật lịch mẫu tuần (`studyAssignments.ts`):** Đồng bộ sang nhịp **5 buổi chính (1 skill/buổi, 1,5–2 giờ) + 2 ngày ôn từ nhẹ (15–20p, nghỉ đề dài)**, mặc định `submissionMode: 'answer_sheet'` cho bài Cam Reading/Listening, đảm bảo mọi buổi Đề thật trong preset đạt chuẩn **`targetMinutes ≥ 30`** và trỏ đúng bộ 4 cuốn lõi **Cambridge 18–21**.
 
-### `v2.7.1`, `v2.7.2` & `v2.8.x` — Content Packs Sách Cuốn chiếu (`In Progress`)
+### `v2.7.1`, `v2.7.2` & `v2.8.x` — Content Packs Sách Cuốn chiếu (`Core 18–21 Done`)
 - [x] `v2.7.1`: Số hóa *Cambridge 18* (Đợt 1A — 4 đề Reading & 4 đề Listening = 320 câu, 13 cặp `eitherOrderGroup`, 98 mục `vocabToSave`, lời giải & chiến thuật gia sư, bộ chọn Test/Skill/Passage-Part + hỗ trợ postcode UK).
 - [x] `v2.7.2`: Số hóa *Cambridge 19* (Đợt 1B — 4 đề Reading & 4 đề Listening = 320 câu, 12 cặp `eitherOrderGroup`, lời giải & chiến thuật gia sư, hỗ trợ SĐT có khoảng trắng & giờ `3.30`/`three thirty`).
 - [x] `v2.8.1`: Số hóa *Cambridge 21* (Đợt 2A — 4 đề Reading & 4 đề Listening = 320 câu, 14 cặp `eitherOrderGroup`, 82 mục `vocabToSave`, lời giải & chiến thuật gia sư).
-- [ ] `v2.8.2`: Số hóa *Cambridge 20* (chờ bản scan gốc *With Answers* — bản PDF 184 trang hiện có thiếu Answer Key) và dự phòng *Cambridge 16–17* (tùy chọn).
+- [x] `v2.8.2`: Số hóa *Cambridge 20* (Đợt 2B — 4 đề Reading & 4 đề Listening = 320 câu, 13 cặp `eitherOrderGroup`, lời giải & chiến thuật gia sư — hoàn tất trọn bộ 4 cuốn lõi **Cam 18–21: 32 sections / 1,280 câu**).
+- [ ] `v2.8.3` *(Tùy chọn)*: Dự phòng *Cambridge 16–17* nếu học viên làm hết sớm 16 đề lõi.
 
 ---
 

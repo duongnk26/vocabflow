@@ -27,11 +27,11 @@ export const BOOK_PACK_MANIFEST: readonly BookPackManifestItem[] = [
   {
     bookId: 'cambridge-20',
     bookTitle: 'Cambridge IELTS 20 Academic',
-    subtitle: '4 đề Reading & Listening · Mock Test nước rút',
+    subtitle: '4 đề Reading & Listening · Kèm giải thích gia sư',
     tier: 'tier1_external_book',
-    sectionCount: 0,
-    available: false,
-    batchLabel: 'Đợt 2B · Chờ bản scan chuẩn'
+    sectionCount: 8,
+    available: true,
+    batchLabel: 'Đợt 2B · Đã nạp'
   },
   {
     bookId: 'cambridge-21',
@@ -207,6 +207,7 @@ export async function loadBookPack(bookId: string): Promise<BookPack | null> {
   const loaders: Record<string, () => Promise<{ default: BookPack }>> = {
     'cambridge-18': () => import('./cambridge-18.json') as unknown as Promise<{ default: BookPack }>,
     'cambridge-19': () => import('./cambridge-19.json') as unknown as Promise<{ default: BookPack }>,
+    'cambridge-20': () => import('./cambridge-20.json') as unknown as Promise<{ default: BookPack }>,
     'cambridge-21': () => import('./cambridge-21.json') as unknown as Promise<{ default: BookPack }>
   };
   const loader = loaders[bookId];
