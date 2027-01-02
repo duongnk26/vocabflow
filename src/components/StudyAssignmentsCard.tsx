@@ -111,35 +111,37 @@ export function StudyAssignmentsCard({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenCreate}
-          className="min-h-[36px] px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold inline-flex items-center gap-1 shrink-0 transition active:scale-95"
-        >
-          <Plus className="w-3.5 h-3.5" strokeWidth={2.6} aria-hidden="true" />
-          <span>Giao bài</span>
-        </button>
+        {totalCount > 0 && (
+          <button
+            type="button"
+            onClick={onOpenCreate}
+            className="min-h-[36px] px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold inline-flex items-center gap-1 shrink-0 transition active:scale-95"
+          >
+            <Plus className="w-3.5 h-3.5" strokeWidth={2.6} aria-hidden="true" />
+            <span>Thêm bài</span>
+          </button>
+        )}
       </div>
 
-      {/* Zero Blank State */}
+      {/* Compact Empty State (Secondary actions so primary practice CTA stays dominant) */}
       {totalCount === 0 ? (
-        <div className="rounded-2xl p-3.5 bg-slate-50/90 dark:bg-slate-900/60 border border-dashed border-slate-300/90 dark:border-slate-700 space-y-3">
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            Gom chung việc luyện <strong>trong app</strong> lẫn bài <strong>sách Cambridge / giấy</strong> để không quên BTVN và chụp ảnh nộp báo cáo cuối tuần.
+        <div className="space-y-2.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Gom lịch học <strong>trong app</strong> và bài <strong>sách Cambridge / giấy</strong> để dễ theo dõi BTVN mỗi tuần.
           </p>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={onOpenCreate}
-              className="min-h-[44px] px-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition active:scale-[0.98]"
+              className="min-h-[42px] px-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Giao bài mới</span>
+              <span>Thêm bài tập</span>
             </button>
             <button
               type="button"
               onClick={onOpenPresets}
-              className="min-h-[44px] px-3 rounded-2xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-100 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+              className="min-h-[42px] px-3 rounded-2xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-100 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
               <span>Nạp lịch mẫu</span>
