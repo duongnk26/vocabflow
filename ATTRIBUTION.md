@@ -56,3 +56,18 @@ Each attributed item carries an explicit `sourceAttribution` object (`source`, `
 ## 2. Controlled Synthetic Micro-Drills (Tier 3 — Internal Practice Material)
 - [`src/data/readingPassages.json`](src/data/readingPassages.json) (36 short micro-passages, 144 questions) and the remaining unattributed entries in [`src/data/readingSentences.json`](src/data/readingSentences.json) are **original synthetic micro-drills** authored for short mobile reflex practice.
 - [`src/data/listeningDistractors.json`](src/data/listeningDistractors.json) (45 short Part 3–4 distractor drills with neural TTS audio in `public/audio/listening/`) are **original synthetic micro-drills**, not official Cambridge IELTS exams or recordings. Learners are explicitly advised in the UI to pair these drills with official Cambridge audio.
+
+---
+
+# IELTS Vocabulary, Writing & Speaking Datasets
+
+## 1. Academic Alignment — `src/data/ielts4to6.json` & `src/data/oxford3000Enrichment.json`
+- [`src/data/ielts4to6.json`](src/data/ielts4to6.json) (682 entries, immutable `ielts:<topic>:<slug>` IDs) and [`src/data/oxford3000Enrichment.json`](src/data/oxford3000Enrichment.json) (320 B1/B2 sidecar entries keyed to `ox3k:<slug>`) are curated learner datasets cross-checked against:
+  - Oxford 3000/5000 CEFR tier classification (`src/data/oxford3000.json`)
+  - Academic Word List (Coxhead) topic principles and academic collocation usage
+  - Phonetic transcriptions aligned with `open-dict-data/ipa-dict` (CC BY-SA) conventions
+- Audited in `v2.2` to remove synthetic template/truncated collocations, align `wordFamily` format (`word (pos)`), and recalibrate CEFR-to-band targets (`effectively`, `meanwhile` → `5.5`).
+
+## 2. Controlled Synthetic Micro-Drills (Tier 3 — Writing & Speaking)
+- [`src/data/writingTask1.json`](src/data/writingTask1.json) (30 drills), [`src/data/writingTask2.json`](src/data/writingTask2.json) (105 drills), [`src/data/writingGuided.json`](src/data/writingGuided.json) (25 prompts), [`src/data/writingParagraphs.json`](src/data/writingParagraphs.json) (18 PEEL/Overview prompts), and [`src/data/speakingCueCards.json`](src/data/speakingCueCards.json) (24 Cue Cards + 72 Part 3 prompts with neural TTS audio in `public/audio/speaking/`) are **original synthetic practice materials**, not official Cambridge IELTS exams.
+- AI feedback endpoints (`server/writingFeedback.ts`, `server/speakingFeedback.ts`) provide diagnostic guidance only (disclosed ±0.5 band variance on Writing essays/paragraphs).

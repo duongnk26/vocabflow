@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildShadowingPromptAndSchema,
+  buildSpeakingPromptAndSchema,
   callGeminiAudioFeedback,
   computeWordCount,
   computeWpm,
@@ -528,6 +529,43 @@ describe('server/speakingFeedback callGeminiAudioFeedback', () => {
       const msg = err instanceof Error ? err.message : '';
       expect(msg).not.toContain(secret);
       expect(msg).toContain('[REDACTED]');
+    }
+  });
+
+  it('calibrates speaking prompt dynamically by targetBand and prioritizes fluency over essay prose', () => {
+    const validatedDefault = validateSpeakingFeedbackRequest({
+      mode: 'speaking',
+      audioBase64: makeBase64Audio(600),
+      mimeType: 'audio/mp4',
+      durationMs: 60_000,
+      accent: 'en-GB',
+      part: 'part2',
+      prompt: 'Describe a teacher who inspired you.'
+    });
+    expect(validatedDefault.ok).toBe(true);
+    if (validatedDefault.ok && validatedDefault.data.mode === 'speaking') {
+      expect(validatedDefault.data.targetBand).toBe('5.5');
+    }
+
+    const validated50 = validateSpeakingFeedbackRequest({
+      mode: 'speaking',
+      audioBase64: makeBase64Audio(600),
+      mimeType: 'audio/mp4',
+      durationMs: 60_000,
+      accent: 'en-GB',
+      part: 'part2',
+      prompt: 'Describe a teacher who inspired you.',
+      targetBand: '5.0'
+    });
+    expect(validated50.ok).toBe(true);
+    if (validated50.ok && validated50.data.mode === 'speaking') {
+      expect(validated50.data.targetBand).toBe('5.0');
+      const { prompt } = buildSpeakingPromptAndSchema(validated50.data);
+      expect(prompt).toContain('aiming for Band 5.0');
+      expect(prompt).toContain('natural Band 5.5');
+      expect(prompt).not.toContain('Band 6.5+');
+      expect(prompt).toContain('1-minute outline');
+      expect(prompt).toContain('first of all');
     }
   });
 });

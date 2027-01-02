@@ -31,6 +31,19 @@ export interface WritingUpgradedSentence {
   reasonVi: string;
 }
 
+export type WritingErrorTag =
+  | 'word_form'
+  | 'active_passive'
+  | 'cohesion'
+  | 'grammar_accuracy';
+
+export const WRITING_ERROR_TAG_LABELS: Record<WritingErrorTag, string> = {
+  word_form: 'Lỗi từ loại',
+  active_passive: 'Chủ/Bị động',
+  cohesion: 'Liên kết ý',
+  grammar_accuracy: 'Ngữ pháp'
+};
+
 export interface WritingFeedback {
   estimatedBand: number;
   scores: WritingRubricScores;
@@ -39,6 +52,7 @@ export interface WritingFeedback {
   improvementsVi: string[];
   sentenceUpgrades: WritingUpgradedSentence[];
   upgradedParagraphEn: string;
+  errorTags?: WritingErrorTag[];
   modelUsed: string;
 }
 
@@ -73,7 +87,11 @@ export function getWritingFeedbackErrorMessage(code: WritingFeedbackErrorCode): 
 export function formatTask1VisualSummary(visual?: Task1Visual): string {
   if (!visual) return '';
   const unit = visual.unit || '';
-  const fmtVal = (v: number) => (unit === '$' ? `$${v}` : `${v}${unit}`);
+  const fmtVal = (v: number) => {
+    if (unit === '$') return `$${v}`;
+    if (unit === '00s') return (v * 100).toLocaleString('en-US');
+    return `${v}${unit}`;
+  };
   const rows = visual.points.map((p) => {
     if (typeof p.secondaryValue === 'number' && visual.seriesLabels) {
       return `${p.label}: ${visual.seriesLabels[0]}=${fmtVal(p.value)}, ${visual.seriesLabels[1]}=${fmtVal(p.secondaryValue)}`;

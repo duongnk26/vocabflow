@@ -202,6 +202,7 @@ export async function requestSpeakingFeedback(params: {
   prompt: string;
   bullets?: readonly string[];
   targetCollocations?: readonly string[];
+  targetBand?: '5.0' | '5.5' | '6.0';
   accent: AccentPreference;
 }): Promise<SpeakingFeedback> {
   const audioBase64 = await blobToBase64(params.blob);
@@ -214,6 +215,7 @@ export async function requestSpeakingFeedback(params: {
     prompt: params.prompt,
     bullets: params.bullets ? [...params.bullets] : [],
     targetCollocations: params.targetCollocations ? [...params.targetCollocations] : [],
+    ...(params.targetBand ? { targetBand: params.targetBand } : {}),
     accent: params.accent
   });
 }

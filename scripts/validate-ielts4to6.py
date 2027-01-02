@@ -45,6 +45,37 @@ VALID_POS = {
 }
 
 
+WORD_FAMILY_RE = re.compile(r"^[A-Za-z][A-Za-z\s'-]+\s*\((n|v|adj|adv)\)$")
+BROKEN_PV_RE = re.compile(
+    r"^(help|effectively)\s+(drop out of|catch up with|keep pace with|brush up on)$",
+    flags=re.IGNORECASE,
+)
+DANGLING_START_RE = re.compile(
+    r"^(and|or|but|it|his|her|their|every)\s+",
+    flags=re.IGNORECASE,
+)
+DANGLING_END_RE = re.compile(
+    r"\s+(the|a|an|and|or|but|every|many|i|we|they|he|she)$",
+    flags=re.IGNORECASE,
+)
+
+
+def is_broken_template_collocation(headword: str, collocation: str) -> str | None:
+    low_c = collocation.strip().lower()
+    low_w = headword.strip().lower()
+    if low_c == low_w:
+        return 'identical to headword'
+    if re.match(r'^(affect|change)\s+' + re.escape(low_w) + r'$', low_c):
+        return 'synthetic affect/change adverb template'
+    if BROKEN_PV_RE.match(low_c):
+        return 'broken phrasal-verb template'
+    if DANGLING_START_RE.match(low_c):
+        return 'truncated leading connector/pronoun'
+    if DANGLING_END_RE.search(low_c):
+        return 'truncated trailing article/conjunction/pronoun'
+    return None
+
+
 def slugify_word(word: str) -> str:
     s = str(word or '').lower().strip()
     s = re.sub(r"['’‘]", '', s)
@@ -60,6 +91,7 @@ def main() -> None:
     rows = json.loads(IELTS_PATH.read_text(encoding='utf-8'))
     oxford_rows = json.loads(OXFORD_PATH.read_text(encoding='utf-8'))
     oxford_words = {r[0].lower().strip() for r in oxford_rows}
+    oxford_cefr = {r[0].lower().strip(): r[6] for r in oxford_rows}
 
     errors: list[str] = []
     if not (600 <= len(rows) <= 820):
@@ -93,9 +125,18 @@ def main() -> None:
             errors.append(f'Missing collocations (min 2) for {w_clean!r}')
         else:
             col_count += 1
+            seen_cols: set[str] = set()
             for c in cols:
                 if not isinstance(c, str) or not c.strip() or not c.isascii():
                     errors.append(f'Invalid collocation {c!r} for {w_clean!r}')
+                    continue
+                c_key = c.strip().lower()
+                if c_key in seen_cols:
+                    errors.append(f'Duplicate collocation {c!r} for {w_clean!r}')
+                seen_cols.add(c_key)
+                broken_reason = is_broken_template_collocation(w_clean, c)
+                if broken_reason:
+                    errors.append(f'Collocation {c!r} for {w_clean!r}: {broken_reason}')
 
         if isinstance(syns, list) and len(syns) > 0:
             syn_count += 1
@@ -110,6 +151,13 @@ def main() -> None:
             for item in wf:
                 if not isinstance(item, str) or not item.strip() or not item.isascii():
                     errors.append(f'Invalid wordFamily {item!r} for {w_clean!r}')
+                elif not WORD_FAMILY_RE.match(item.strip()):
+                    errors.append(f'Malformed wordFamily {item!r} for {w_clean!r}')
+
+        if ' ' not in w_clean and '-' not in w_clean and w_key in oxford_cefr:
+            cefr = oxford_cefr[w_key]
+            if cefr in ('a1-a2', 'b1') and band == '6.0':
+                errors.append(f'CEFR/band mismatch: {w_clean!r} is Oxford {cefr} but bandTarget is 6.0')
 
         if not w_clean:
             errors.append(f'Row {idx} empty word')
@@ -180,8 +228,29 @@ def main() -> None:
             b, cs, ss, wfs = val
             if b not in VALID_BANDS or not isinstance(cs, list) or len(cs) < 2:
                 errors.append(f'Oxford enrichment invalid band/collocations for {k!r}')
+            else:
+                seen_ox_cols: set[str] = set()
+                for c in cs:
+                    if not isinstance(c, str) or not c.strip() or not c.isascii():
+                        errors.append(f'Oxford enrichment invalid collocation {c!r} for {k!r}')
+                        continue
+                    c_key = c.strip().lower()
+                    if c_key in seen_ox_cols:
+                        errors.append(f'Oxford enrichment duplicate collocation {c!r} for {k!r}')
+                    seen_ox_cols.add(c_key)
+                    broken_reason = is_broken_template_collocation(k, c)
+                    if broken_reason:
+                        errors.append(f'Oxford enrichment collocation {c!r} for {k!r}: {broken_reason}')
+            if isinstance(ss, list):
+                for s in ss:
+                    if isinstance(s, str) and s.strip().lower() == k:
+                        errors.append(f'Oxford enrichment self-synonym {s!r} for {k!r}')
+            if isinstance(wfs, list):
+                for item in wfs:
+                    if not isinstance(item, str) or not WORD_FAMILY_RE.match(item.strip()):
+                        errors.append(f'Oxford enrichment malformed wordFamily {item!r} for {k!r}')
 
-    print(f'Total entries: {len(rows)}')
+    print(f'Total entries: {len(rows)} (unique cardIds: {len(seen_ids)})')
     print(f'Phrases/collocations: {phrase_count}/{len(rows)} ({phrase_ratio:.1%})')
     print(f'Lexical enrichment: band={band_count}/{len(rows)}, collocations={col_count}/{len(rows)}, synonyms={syn_count}/{len(rows)} ({syn_ratio:.1%}), wordFamily={wf_count}/{len(rows)} ({wf_ratio:.1%})')
     print(f'Oxford 3000 B1/B2 sidecar enrichment: {ox_enrich_count} entries')

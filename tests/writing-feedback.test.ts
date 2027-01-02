@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  buildWritingPromptAndSchema,
   callGeminiWritingFeedback,
   MAX_WRITING_CHARS,
   normalizeWritingFeedbackResponse,
@@ -410,5 +411,54 @@ describe('domain/writingFeedback', () => {
         json429Fetch
       )
     ).rejects.toMatchObject({ code: 'rate_limited' });
+  });
+
+  it('sanitizes errorTags, calibrates Band 5.0-6.0 rubric prompt, and formats 00s units cleanly', () => {
+    const normalized = normalizeWritingFeedbackResponse(
+      {
+        scores: { taskResponse: 5.5, coherence: 5.5, lexical: 5.5, grammar: 5.0 },
+        strengthsVi: ['Ý rõ'],
+        improvementsVi: ['Chú ý từ loại'],
+        sentenceUpgrades: [],
+        upgradedParagraphEn: 'Clean rewrite.',
+        errorTags: ['word_form', 'cohesion', 'word_form', 'invalid_tag', 123]
+      },
+      SAMPLE_PARAGRAPH,
+      'gemini-3.1-flash-lite'
+    );
+    expect(normalized.errorTags).toEqual(['word_form', 'cohesion']);
+
+    const emptyTags = normalizeWritingFeedbackResponse(
+      { scores: { taskResponse: 6, coherence: 6, lexical: 6, grammar: 6 } },
+      SAMPLE_PARAGRAPH,
+      'gemini-3.1-flash-lite'
+    );
+    expect(emptyTags.errorTags).toEqual([]);
+
+    const { prompt, responseSchema } = buildWritingPromptAndSchema({
+      taskType: 'task2_peel',
+      promptEn: 'Explain why parks matter.',
+      text: SAMPLE_PARAGRAPH,
+      targetBand: '5.5',
+      targetWords: [],
+      visualSummary: ''
+    });
+    expect(prompt).toContain('never push plethora, ubiquitous, or myriad');
+    expect(prompt).toContain('Do NOT reward mechanical overuse');
+    expect(prompt).toContain('Band 5.5–6.0');
+    expect((responseSchema as { required: string[] }).required).toContain('errorTags');
+
+    const summary = formatTask1VisualSummary({
+      type: 'line',
+      title: 'Printed Book Borrowings (hundreds)',
+      unit: '00s',
+      points: [
+        { label: '2019', value: 75 },
+        { label: '2020', value: 50 }
+      ]
+    });
+    expect(summary).toContain('2019: 7,500');
+    expect(summary).toContain('2020: 5,000');
+    expect(summary).not.toContain('7500s');
   });
 });

@@ -7,7 +7,7 @@ import {
   Volume2
 } from 'lucide-react';
 import { getBandTone } from '../domain/speakingFeedback';
-import type { WritingFeedback } from '../domain/writingFeedback';
+import { WRITING_ERROR_TAG_LABELS, type WritingFeedback } from '../domain/writingFeedback';
 import type { ParagraphTaskType } from '../domain/writingParagraph';
 
 interface WritingFeedbackCardProps {
@@ -67,7 +67,7 @@ export function WritingFeedbackCard({
               <span>Đánh giá AI Giám khảo</span>
             </div>
             <p className="text-[10px] text-slate-500 dark:text-slate-400">
-              Ước lượng tham khảo theo 4 tiêu chí IELTS
+              Ước lượng tham khảo (±0.5 band) theo 4 tiêu chí IELTS
             </p>
           </div>
         </div>
@@ -75,6 +75,23 @@ export function WritingFeedbackCard({
           {feedback.wordCount} từ
         </span>
       </div>
+
+      {/* Recurring Error Tags */}
+      {feedback.errorTags && feedback.errorTags.length > 0 && (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+            Nhóm lỗi cần chú ý:
+          </span>
+          {feedback.errorTags.map((tag) => (
+            <span
+              key={tag}
+              className="px-2 py-0.5 rounded-full bg-amber-100/90 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 text-[10px] font-bold text-amber-800 dark:text-amber-300"
+            >
+              {WRITING_ERROR_TAG_LABELS[tag]}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* 4 IELTS Rubric Bars */}
       <div className="grid grid-cols-2 gap-2">

@@ -43,6 +43,7 @@ export const ALLOWED_AUDIO_MIME_TYPES = [
 ] as const;
 
 export type FeedbackAccent = 'en-GB' | 'en-US' | 'en-AU';
+export type SpeakingTargetBand = '5.0' | '5.5' | '6.0';
 
 export interface ValidatedShadowingRequest {
   mode: 'shadowing';
@@ -64,6 +65,7 @@ export interface ValidatedSpeakingRequest {
   prompt: string;
   bullets: string[];
   targetCollocations: string[];
+  targetBand?: SpeakingTargetBand;
 }
 
 export type ValidatedSpeakingFeedbackRequest =
@@ -130,6 +132,11 @@ export function normalizeAudioMimeType(raw: string): string | null {
 function normalizeAccent(raw: unknown): FeedbackAccent {
   if (raw === 'en-US' || raw === 'en-AU' || raw === 'en-GB') return raw;
   return 'en-GB';
+}
+
+function normalizeSpeakingTargetBand(raw: unknown): SpeakingTargetBand {
+  if (raw === '5.0' || raw === '5.5' || raw === '6.0') return raw;
+  return '5.5';
 }
 
 function stripDataUrlPrefix(rawBase64: string): string {
@@ -258,6 +265,8 @@ export function validateSpeakingFeedbackRequest(
         .slice(0, 12)
     : [];
 
+  const targetBand = normalizeSpeakingTargetBand(record.targetBand);
+
   return {
     ok: true,
     data: {
@@ -269,7 +278,8 @@ export function validateSpeakingFeedbackRequest(
       part,
       prompt,
       bullets,
-      targetCollocations
+      targetCollocations,
+      targetBand
     }
   };
 }
@@ -417,8 +427,16 @@ export function buildSpeakingPromptAndSchema(req: ValidatedSpeakingRequest): {
       ? `Target collocations to detect (only include ones the speaker genuinely used or very closely inflected):\n${req.targetCollocations.map((c) => `- ${c}`).join('\n')}`
       : '';
 
+  const targetBand = req.targetBand ?? '5.5';
+  const rewriteBandLabel =
+    targetBand === '5.0'
+      ? 'natural Band 5.5'
+      : targetBand === '5.5'
+        ? 'natural Band 6.0'
+        : 'natural Band 6.0–6.5';
+
   const prompt = [
-    `You are an encouraging, experienced IELTS Speaking examiner coaching a Vietnamese learner (target Band 4.0 to 6.5+).`,
+    `You are an encouraging, experienced IELTS Speaking examiner coaching a Vietnamese learner aiming for Band ${targetBand} (currently between Band 4.0 and 6.0).`,
     `Listen to the user's audio recording for ${partLabel}.`,
     `PROMPT: "${req.prompt}"`,
     bulletSection,
@@ -427,14 +445,14 @@ export function buildSpeakingPromptAndSchema(req: ValidatedSpeakingRequest): {
     `Instructions:`,
     `1. Transcribe verbatim what the learner ACTUALLY said (including noticeable hesitations only if helpful, keep text readable). If the audio is mostly silent or unintelligible, return an empty transcript.`,
     `2. Score the 4 official IELTS Speaking criteria honestly in 0.5 increments between 4.0 and 8.5:`,
-    `   - fluency (Fluency & Coherence)`,
-    `   - lexical (Lexical Resource)`,
+    `   - fluency (Fluency & Coherence — prioritize continuous speech flow, fewer long pauses, clear 1-minute outline coverage of cue card bullets, and natural spoken linkers such as "first of all", "because", "for example", "actually", "so")`,
+    `   - lexical (Lexical Resource — prefer natural everyday/topic collocations over stiff essay vocabulary or forced idioms)`,
     `   - grammar (Grammatical Range & Accuracy)`,
     `   - pronunciation (Pronunciation — based on actual audio: clarity, word stress, intonation, final sounds)`,
     `3. List detectedCollocations matching the exact strings from the Target collocations list that the speaker used.`,
     `4. Give 2 short strengthsVi in Vietnamese (1 short sentence each, <= 15 words).`,
-    `5. Give 2-3 specific, actionable improvementsVi in Vietnamese citing real pronunciation, grammar, or coherence observations from the audio (1 short sentence each, <= 18 words).`,
-    `6. Give 1-2 upgradedSentences showing: original (a sentence the learner said), upgraded (natural Band 6.5+ IELTS rewrite), and reasonVi (<= 14 Vietnamese words).`,
+    `5. Give 2-3 specific, actionable improvementsVi in Vietnamese prioritizing fluency, bullet coverage, and practical spoken linkers over advanced vocabulary (1 short sentence each, <= 18 words).`,
+    `6. Give 1-2 upgradedSentences showing: original (a sentence the learner said), upgraded (${rewriteBandLabel} spoken IELTS rewrite — natural spoken register, NOT essay prose), and reasonVi (<= 14 Vietnamese words).`,
     `Be realistic, constructive, and concise for mobile reading.`
   ]
     .filter(Boolean)

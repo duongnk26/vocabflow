@@ -8,6 +8,7 @@ interface Task1VisualCardProps {
 function formatVal(val: number, unit: string): string {
   if (unit === '$') return `$${val}`;
   if (unit === '%') return `${val}%`;
+  if (unit === '00s') return (val * 100).toLocaleString('en-US');
   return `${val}${unit}`;
 }
 

@@ -24,7 +24,7 @@
 | :--- | :--- | :---: | :---: | :--- | :---: | :--- |
 | **`v2.0`** | Vận hành Hướng A | Vận hành | Không | Tuần 1 | `Done` | `ExamPlanner`, `mixed_smart`, 2 Custom Decks, Push 20:00 |
 | **`v2.1`** | Quality Gates & Kiểm toán Lõi Đọc–Nghe | GĐ 1 | Không | Tuần 1–2 | `Done` | Nhánh `feat/v2.1-audit-reading-listening` — 4 validator, OpenStax CC BY 4.0, audit R/L & disclaimer TTS |
-| **`v2.2`** | Audit Từ vựng, Viết–Nói & AI Rubric | GĐ 1 | Không | Tuần 2–3 | `Planned` | Audit `ielts4to6`, `oxford3000Enrichment`, Writing/Speaking & prompt AI Band 5.0–6.0 |
+| **`v2.2`** | Audit Từ vựng, Viết–Nói & AI Rubric | GĐ 1 | Không | Tuần 2–3 | `Done` | Nhánh `feat/v2.2-audit-vocab-writing-speaking` — hoàn tất GĐ1, `validate-speaking.py`, fix `w-t1-01`/`00s`, cleaned 82+86 collocations, calibrated AI rubrics |
 | **`v2.3`** | Coach Snapshot Tuần (1 chạm) | GĐ 2A | Không | Tuần 3 | `Planned` | Xuất text Zalo/Messenger + ảnh PNG tối Chủ Nhật (0 chi phí DB) |
 | **`v2.4`** | Study Assignments & Photo Proof | GĐ 2A | Không | Tuần 4–5 | `Planned` | Dexie `v4`, giao bài trong/ngoài app, nén ảnh local, cộng Streak & Weekly Goal |
 | **`v2.5`** | Micro-drills 6.5 & PWA Guardrails | GĐ 2A | Không | Tuần 5–6 | `Planned` | 60 câu `Writing Error Hunt` + mở rộng nhẹ Distractors/Sentence Lab + `globIgnores` |
@@ -47,11 +47,11 @@
 - [x] Thêm disclaimer minh bạch TTS trong `src/components/ListeningDistractorView.tsx`.
 - [x] Cập nhật `ATTRIBUTION.md`, bổ sung unit test khóa chuẩn mới và xuất báo cáo Audit GĐ1 (phần Đọc–Nghe).
 
-### `v2.2` — Audit Từ vựng, Viết–Nói & AI Rubric (`Planned`)
-- [ ] Nâng cấp `scripts/validate-ielts4to6.py`; đối chiếu `ielts4to6.json` & `oxford3000Enrichment.json` với Oxford 3000/5000, AWL, NAWL, Pearson ACL, `ipa-dict` (0 đổi `cardId`).
-- [ ] Kiểm toán 100% số liệu SVG Task 1 (`writingTask1.json`), tránh đa đáp án đúng ở `writingTask2.json`, rà soát `writingGuided.json`, `writingParagraphs.json`, `speakingCueCards.json`.
-- [ ] Hiệu chỉnh prompt `server/writingFeedback.ts` (Band 5.0–6.0, không ép từ C2, gắn tag 4 nhóm lỗi) & `server/speakingFeedback.ts` (ưu tiên lưu loát & dàn ý 1p aim 5.0).
-- [ ] Cập nhật `ATTRIBUTION.md` và chốt báo cáo Audit GĐ1.
+### `v2.2` — Audit Từ vựng, Viết–Nói & AI Rubric (`Done`)
+- [x] Nâng cấp `scripts/validate-ielts4to6.py`; tạo `scripts/validate-speaking.py`; đối soát `ielts4to6.json` & `oxford3000Enrichment.json` (dọn sạch 82 + 86 collocations lỗi template/cắt cụt, 0 đổi `cardId`).
+- [x] Sửa `w-t1-01` (`percentage points`), hiển thị `unit: '00s'` (`7,500`), kiểm toán `writingTask1/2/Guided/Paragraphs.json` & `speakingCueCards.json` (24 cards / 72 Part 3 / 96 audio).
+- [x] Hiệu chỉnh prompt `server/writingFeedback.ts` (Band 5.0–6.0, không ép từ C2, không lạm dụng liên từ cơ học, thêm `errorTags`, ghi rõ `±0.5 band`) & `server/speakingFeedback.ts` (`targetBand`, ưu tiên lưu loát & dàn ý 1p).
+- [x] Cập nhật `ATTRIBUTION.md`, unit tests và chốt báo cáo Audit GĐ1.
 
 ### `v2.3` — Coach Snapshot Tuần (`Planned`)
 - [ ] Tạo `src/domain/coachExport.ts` sinh text Zalo/Messenger 1 chạm + thẻ ảnh PNG (Canvas/SVG) tái sử dụng `weeklyDigest.ts`.

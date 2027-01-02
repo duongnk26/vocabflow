@@ -14,6 +14,18 @@ export const WRITING_MAX_OUTPUT_TOKENS = 1_100;
 
 export type WritingFeedbackTaskType = 'task2_peel' | 'task1_overview';
 export type WritingFeedbackTargetBand = '4.5' | '5.5' | '6.0';
+export type WritingErrorTag =
+  | 'word_form'
+  | 'active_passive'
+  | 'cohesion'
+  | 'grammar_accuracy';
+
+export const VALID_WRITING_ERROR_TAGS: readonly WritingErrorTag[] = [
+  'word_form',
+  'active_passive',
+  'cohesion',
+  'grammar_accuracy'
+];
 
 export interface ValidatedWritingFeedbackRequest {
   taskType: WritingFeedbackTaskType;
@@ -45,6 +57,7 @@ export interface WritingFeedbackResult {
   improvementsVi: string[];
   sentenceUpgrades: WritingUpgradedSentenceItem[];
   upgradedParagraphEn: string;
+  errorTags?: WritingErrorTag[];
   modelUsed: string;
 }
 
@@ -76,6 +89,22 @@ function sanitizeStringArray(raw: unknown, maxItems: number, maxLen: number): st
 function normalizeTargetBand(raw: unknown): WritingFeedbackTargetBand {
   if (raw === '4.5' || raw === '5.5' || raw === '6.0') return raw;
   return '6.0';
+}
+
+function sanitizeErrorTags(raw: unknown): WritingErrorTag[] {
+  if (!Array.isArray(raw)) return [];
+  const validSet = new Set<string>(VALID_WRITING_ERROR_TAGS);
+  const out: WritingErrorTag[] = [];
+  const seen = new Set<string>();
+  for (const entry of raw) {
+    if (typeof entry !== 'string') continue;
+    const tag = entry.trim();
+    if (!validSet.has(tag) || seen.has(tag)) continue;
+    seen.add(tag);
+    out.push(tag as WritingErrorTag);
+    if (out.length >= VALID_WRITING_ERROR_TAGS.length) break;
+  }
+  return out;
 }
 
 export function validateWritingFeedbackRequest(
@@ -194,6 +223,8 @@ export function normalizeWritingFeedbackResponse(
       ? obj.upgradedParagraphEn.trim().slice(0, 1200)
       : '';
 
+  const errorTags = sanitizeErrorTags(obj.errorTags);
+
   return {
     estimatedBand,
     scores,
@@ -202,11 +233,12 @@ export function normalizeWritingFeedbackResponse(
     improvementsVi,
     sentenceUpgrades,
     upgradedParagraphEn,
+    errorTags,
     modelUsed
   };
 }
 
-function buildWritingPromptAndSchema(req: ValidatedWritingFeedbackRequest): {
+export function buildWritingPromptAndSchema(req: ValidatedWritingFeedbackRequest): {
   prompt: string;
   responseSchema: Record<string, unknown>;
 } {
@@ -225,6 +257,13 @@ function buildWritingPromptAndSchema(req: ValidatedWritingFeedbackRequest): {
       ? `Suggested vocabulary targets for this task: ${req.targetWords.join(', ')}`
       : '';
 
+  const rewriteBandLabel =
+    req.targetBand === '4.5'
+      ? 'Band 5.0–5.5'
+      : req.targetBand === '5.5'
+        ? 'Band 5.5–6.0'
+        : 'Band 6.0–6.5';
+
   const prompt = [
     `You are a supportive, realistic IELTS Writing examiner coaching a Vietnamese learner aiming for Band ${req.targetBand} (currently between Band 4.0 and 6.5).`,
     `Task type: ${taskLabel}`,
@@ -235,18 +274,19 @@ function buildWritingPromptAndSchema(req: ValidatedWritingFeedbackRequest): {
     '',
     'Score strictly and fairly using half-band increments (3.5 to 8.5) across:',
     isTask1
-      ? '- taskResponse (Task Achievement): clear overview, accurate key figures/comparisons matching the data summary.'
+      ? '- taskResponse (Task Achievement): clear overview, accurate key figures/comparisons matching the data summary (distinguish "%" vs "percentage points").'
       : '- taskResponse (Task Response): clear main point (Point), explanation, relevant example, and link back to the prompt.',
-    '- coherence (Coherence & Cohesion): logical flow, appropriate linking words without overuse or mechanical repetition.',
-    '- lexical (Lexical Resource): accurate collocations, paraphrasing, avoiding word repetition.',
-    '- grammar (Grammatical Range & Accuracy): mix of simple and complex sentences, accurate tenses/articles/subject-verb agreement/punctuation.',
+    '- coherence (Coherence & Cohesion): logical flow and natural referencing. Do NOT reward mechanical overuse of Firstly, Secondly, Moreover, or Furthermore at the start of every sentence.',
+    '- lexical (Lexical Resource): prioritize accurate, natural collocations (e.g., raise awareness, reduce emissions, financial burden) over forced rare C2 words (never push plethora, ubiquitous, or myriad for Band 5.0–6.0 learners).',
+    '- grammar (Grammatical Range & Accuracy): mix of simple and complex sentences, accurate word forms, active/passive voice, tenses, articles, subject-verb agreement, and punctuation.',
     '',
     'Instructions for output JSON (keep Vietnamese crisp for mobile reading while citing real errors):',
     '- All explanation fields (strengthsVi, improvementsVi, reasonVi) MUST be concise, natural Vietnamese.',
     '- strengthsVi: 2 items, 1 short sentence each (<= 15 Vietnamese words).',
     '- improvementsVi: 2–3 highest-impact actionable items citing real errors from the paragraph, 1 short sentence each (<= 18 Vietnamese words).',
-    '- sentenceUpgrades: up to 2 highest-impact sentences from the learner (original -> natural Band 6.0–6.5 upgraded), with reasonVi in 1 short phrase (<= 14 Vietnamese words).',
-    "- upgradedParagraphEn: a clean Band 6.0–6.5 rewrite preserving the learner's core ideas (60–80 words)."
+    `- sentenceUpgrades: up to 2 highest-impact sentences from the learner (original -> natural ${rewriteBandLabel} upgraded, realistic for the learner's target band), with reasonVi in 1 short phrase (<= 14 Vietnamese words).`,
+    `- upgradedParagraphEn: a clean ${rewriteBandLabel} rewrite preserving the learner's core ideas (60–80 words) using natural collocations rather than forced C2 vocabulary.`,
+    '- errorTags: array containing ONLY recurring error categories genuinely observed in the learner\'s paragraph from ["word_form", "active_passive", "cohesion", "grammar_accuracy"]. Return [] if none apply.'
   ]
     .filter((line) => line !== '')
     .join('\n');
@@ -258,7 +298,8 @@ function buildWritingPromptAndSchema(req: ValidatedWritingFeedbackRequest): {
       'strengthsVi',
       'improvementsVi',
       'sentenceUpgrades',
-      'upgradedParagraphEn'
+      'upgradedParagraphEn',
+      'errorTags'
     ],
     properties: {
       scores: {
@@ -291,7 +332,14 @@ function buildWritingPromptAndSchema(req: ValidatedWritingFeedbackRequest): {
           }
         }
       },
-      upgradedParagraphEn: { type: 'STRING' }
+      upgradedParagraphEn: { type: 'STRING' },
+      errorTags: {
+        type: 'ARRAY',
+        items: {
+          type: 'STRING',
+          enum: [...VALID_WRITING_ERROR_TAGS]
+        }
+      }
     }
   };
 
