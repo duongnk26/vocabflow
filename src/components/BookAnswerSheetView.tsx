@@ -2,16 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
-  BookmarkPlus,
   Check,
   ChevronDown,
   ChevronUp,
   Clock,
   Flag,
+  Loader2,
   Pause,
   Play,
   Plus,
-  RotateCcw,
   Trash2,
   X
 } from 'lucide-react';
@@ -19,41 +18,55 @@ import {
   BLANK_SHEET_PRESETS,
   BOOK_QUESTION_TYPE_META,
   BOOK_QUESTION_TYPE_ORDER,
+  BOOK_QUESTION_TYPE_VI,
   buildBlankTimedSheet,
   buildBookSubSection,
+  buildCambridgeWeeklyPlan,
   checkWordLimit,
   clearBookSheetWip,
   computeElapsedSeconds,
   formatTimerMmSs,
-  getAvailableSlicesForSection,
+  formatWordLimitVi,
   gradeBookSection,
+  parseParaphraseBridge,
+  readBookSheetHistory,
   readBookSheetWip,
+  recordBookSheetCompletion,
   resolveBookRepairDrill,
   saveBookSheetWip,
   WORD_LIMIT_PRESETS,
   type BlankSheetBlockConfig,
   type BlankSheetPresetId,
   type BookAnswerKeyItem,
-  type BookPack,
   type BookQuestionType,
   type BookRepairDrillTarget,
   type BookSectionGradeResult,
   type BookSectionSheet,
+  type BookSectionSliceId,
+  type BookSheetCompletionRecord,
   type BookSheetWipDraft,
   type BookVocabItem,
+  type CambridgeRoadmapItem,
   type SelfCheckStatus
 } from '../domain/bookAnswerSheet';
 import {
-  BOOK_PACK_MANIFEST,
-  DEMO_CALIBRATION_PACK,
-  loadBookPack
+  CORE_CAMBRIDGE_BOOK_IDS,
+  getBookTestPartOutlines,
+  isCoreCambridgeBookId,
+  loadBookPack,
+  type CoreCambridgeBookId
 } from '../data/books/index';
-import type { PracticeSessionInput, PracticeSessionRewardDelta } from '../domain/practiceMotivation';
+import type {
+  PracticeSessionInput,
+  PracticeSessionRewardDelta,
+  WeeklyRealTestProgress
+} from '../domain/practiceMotivation';
 import type { AssignmentCompletionInput } from '../storage/repository';
 import type { StudyAssignment } from '../types/vocab';
 
 interface BookAnswerSheetViewProps {
   initialAssignment?: StudyAssignment | null;
+  realTestEval?: WeeklyRealTestProgress | null;
   onCompleteStandalone: (
     skill: 'reading' | 'listening',
     result: Omit<PracticeSessionInput, 'skill'>
@@ -73,6 +86,7 @@ interface BookAnswerSheetViewProps {
 }
 
 type SheetViewMode = 'picker' | 'active' | 'self_check' | 'results';
+type ResultsTab = 'review' | 'analysis' | 'vocab';
 type ReviewFilter = 'all' | 'wrong' | 'flagged';
 
 const QUICK_BOOK_LABELS = [
@@ -86,31 +100,67 @@ const QUICK_BOOK_LABELS = [
 
 interface GroupedQuestions {
   key: string;
-  label: string;
+  passageHeader: string | null;
+  rangeLabel: string;
+  typeLabelVi: string;
   questionType: BookQuestionType;
   wordLimit?: string;
   multiSelect?: number;
   items: BookAnswerKeyItem[];
 }
 
-function groupSheetItems(items: readonly BookAnswerKeyItem[]): GroupedQuestions[] {
+function getPassagePartBadge(skill: 'reading' | 'listening', qNum: number): string {
+  if (skill === 'reading') {
+    if (qNum <= 13) return 'Bài 1';
+    if (qNum <= 26) return 'Bài 2';
+    return 'Bài 3';
+  }
+  if (qNum <= 10) return 'Phần 1';
+  if (qNum <= 20) return 'Phần 2';
+  if (qNum <= 30) return 'Phần 3';
+  return 'Phần 4';
+}
+
+function getPassageHeaderForQuestion(
+  sheet: BookSectionSheet,
+  qNum: number
+): string | null {
+  if (!isCoreCambridgeBookId(sheet.bookId) || sheet.testNumber <= 0) return null;
+  const parts = getBookTestPartOutlines(sheet.bookId, sheet.testNumber, sheet.skill);
+  if (parts.length === 0) return null;
+  if (sheet.skill === 'reading') {
+    const idx = qNum <= 13 ? 0 : qNum <= 26 ? 1 : 2;
+    const part = parts[idx];
+    return part ? `Bài ${idx + 1} · ${part.title}` : null;
+  }
+  const idx = qNum <= 10 ? 0 : qNum <= 20 ? 1 : qNum <= 30 ? 2 : 3;
+  const part = parts[idx];
+  return part ? `Phần ${idx + 1} · ${part.title}` : null;
+}
+
+function groupSheetItems(sheet: BookSectionSheet): GroupedQuestions[] {
   const groups: GroupedQuestions[] = [];
-  for (const item of items) {
-    const label =
-      item.groupLabel || BOOK_QUESTION_TYPE_META[item.questionType].label;
+  for (const item of sheet.items) {
+    const passageHeader = getPassageHeaderForQuestion(sheet, item.questionNumber);
+    const rawLabel = item.groupLabel || BOOK_QUESTION_TYPE_VI[item.questionType];
     const prev = groups[groups.length - 1];
     if (
       prev &&
-      prev.label === label &&
+      prev.key.endsWith(`::${rawLabel}`) &&
       prev.questionType === item.questionType &&
       prev.wordLimit === item.wordLimit &&
       prev.multiSelect === item.multiSelect
     ) {
       prev.items.push(item);
+      const firstQ = prev.items[0].questionNumber;
+      const lastQ = prev.items[prev.items.length - 1].questionNumber;
+      prev.rangeLabel = firstQ === lastQ ? `Câu ${firstQ}` : `Câu ${firstQ}–${lastQ}`;
     } else {
       groups.push({
-        key: `grp_${item.questionNumber}_${item.questionType}`,
-        label,
+        key: `grp_${item.questionNumber}_${item.questionType}::${rawLabel}`,
+        passageHeader,
+        rangeLabel: `Câu ${item.questionNumber}`,
+        typeLabelVi: BOOK_QUESTION_TYPE_VI[item.questionType],
         questionType: item.questionType,
         wordLimit: item.wordLimit,
         multiSelect: item.multiSelect,
@@ -133,7 +183,6 @@ function toggleMultiSelectLetter(current: string, letter: string, maxChoices: nu
     return existing.filter((x) => x !== target).sort().join(',');
   }
   if (existing.length >= maxChoices) {
-    // Replace oldest selection so user doesn't feel stuck
     return [...existing.slice(1), target].sort().join(',');
   }
   return [...existing, target].sort().join(',');
@@ -143,8 +192,25 @@ function formatBandVi(band: number): string {
   return Number.isInteger(band) ? `${band}.0` : band.toFixed(1);
 }
 
+function inferSliceIdFromSheet(sheet: BookSectionSheet): BookSectionSliceId {
+  const m = /--(r-p1|r-p2|r-p3|r-p12|r-full|l-p12|l-p34|l-full)$/.exec(sheet.sectionId);
+  if (m) return m[1] as BookSectionSliceId;
+  return sheet.skill === 'reading' ? 'r-full' : 'l-full';
+}
+
+function formatShortBookName(bookId: string): string {
+  const m = /^cambridge-(\d+)$/.exec(bookId);
+  return m ? `Cam ${m[1]}` : bookId;
+}
+
+function formatFullBookName(bookId: string): string {
+  const m = /^cambridge-(\d+)$/.exec(bookId);
+  return m ? `Cambridge ${m[1]}` : bookId;
+}
+
 export function BookAnswerSheetView({
   initialAssignment = null,
+  realTestEval = null,
   onCompleteStandalone,
   onCompleteAssignment,
   onSaveMistakeVocab,
@@ -154,8 +220,21 @@ export function BookAnswerSheetView({
 }: BookAnswerSheetViewProps) {
   const [mode, setMode] = useState<SheetViewMode>('picker');
   const [wipPreview, setWipPreview] = useState<BookSheetWipDraft | null>(() => readBookSheetWip());
+  const [history, setHistory] = useState<BookSheetCompletionRecord[]>(() => readBookSheetHistory());
+  const [launchingKey, setLaunchingKey] = useState<string | null>(null);
 
-  // Picker state
+  // Picker Bottom Sheet: Choose another Cambridge test
+  const [bookPickerOpen, setBookPickerOpen] = useState(false);
+  const [sheetBookId, setSheetBookId] = useState<CoreCambridgeBookId>('cambridge-18');
+  const [sheetTestNum, setSheetTestNum] = useState<1 | 2 | 3 | 4>(1);
+  const [sheetSkill, setSheetSkill] = useState<'reading' | 'listening'>(() =>
+    initialAssignment?.skill === 'listening' ? 'listening' : 'reading'
+  );
+  const [showSinglePartPicker, setShowSinglePartPicker] = useState(false);
+  const bookPickerDialogRef = useRef<HTMLDialogElement | null>(null);
+
+  // Blank Timed Sheet Bottom Sheet (other paper books)
+  const [blankSheetOpen, setBlankSheetOpen] = useState(false);
   const [blankSkill, setBlankSkill] = useState<'reading' | 'listening'>(() =>
     initialAssignment?.skill === 'listening' ? 'listening' : 'reading'
   );
@@ -167,18 +246,16 @@ export function BookAnswerSheetView({
   );
   const [showCustomBlocks, setShowCustomBlocks] = useState(false);
   const [customBlocks, setCustomBlocks] = useState<BlankSheetBlockConfig[]>(() => {
-    const preset = BLANK_SHEET_PRESETS.find((p) => p.id === (initialAssignment?.skill === 'listening' ? 'l-full' : 'r-p1'))!;
+    const preset = BLANK_SHEET_PRESETS.find(
+      (p) => p.id === (initialAssignment?.skill === 'listening' ? 'l-full' : 'r-p1')
+    )!;
     return preset.defaultBlocks.map((b, i) => ({ ...b, id: `blk_${i}` }));
   });
-  const [selectedPack, setSelectedPack] = useState<BookPack | null>(null);
-  const [selectedPackTest, setSelectedPackTest] = useState<number>(1);
-  const [selectedPackSkill, setSelectedPackSkill] = useState<'reading' | 'listening'>(() =>
-    initialAssignment?.skill === 'listening' ? 'listening' : 'reading'
-  );
-  const [loadingPackId, setLoadingPackId] = useState<string | null>(null);
+  const blankSheetDialogRef = useRef<HTMLDialogElement | null>(null);
 
   // Active sheet state
   const [activeSheet, setActiveSheet] = useState<BookSectionSheet | null>(null);
+  const [docDropdownOpen, setDocDropdownOpen] = useState(false);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [flagged, setFlagged] = useState<number[]>([]);
   const [startedAtMs, setStartedAtMs] = useState<number | null>(null);
@@ -194,20 +271,47 @@ export function BookAnswerSheetView({
   const [rewardDelta, setRewardDelta] = useState<PracticeSessionRewardDelta | null>(null);
   const [assignmentSaved, setAssignmentSaved] = useState(false);
   const [finalElapsedSec, setFinalElapsedSec] = useState(0);
+  const [resultsTab, setResultsTab] = useState<ResultsTab>('review');
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('wrong');
   const [savingResult, setSavingResult] = useState(false);
 
   // Vocab saving state
   const [manualVocabList, setManualVocabList] = useState<BookVocabItem[]>([]);
   const [selectedVocabKeys, setSelectedVocabKeys] = useState<Set<string>>(new Set());
+  const [inlineSavedWords, setInlineSavedWords] = useState<Set<string>>(new Set());
   const [vocabWord, setVocabWord] = useState('');
   const [vocabMeaning, setVocabMeaning] = useState('');
-  const [vocabParaphrase, setVocabParaphrase] = useState('');
   const [savingVocab, setSavingVocab] = useState(false);
   const [savedVocabCount, setSavedVocabCount] = useState<number | null>(null);
 
   const questionRefs = useRef<Record<number, HTMLDivElement | null>>({});
   const inputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+
+  // Native <dialog> sync for book picker
+  useEffect(() => {
+    const dialog = bookPickerDialogRef.current;
+    if (!dialog) return;
+    if (bookPickerOpen && !dialog.open) dialog.showModal();
+    else if (!bookPickerOpen && dialog.open) dialog.close();
+  }, [bookPickerOpen]);
+
+  // Native <dialog> sync for blank sheet modal
+  useEffect(() => {
+    const dialog = blankSheetDialogRef.current;
+    if (!dialog) return;
+    if (blankSheetOpen && !dialog.open) dialog.showModal();
+    else if (!blankSheetOpen && dialog.open) dialog.close();
+  }, [blankSheetOpen]);
+
+  const weeklyPlan = useMemo(
+    () =>
+      buildCambridgeWeeklyPlan({
+        phase: realTestEval?.phase ?? 1,
+        targetPerWeek: realTestEval?.targetPerWeek ?? 2,
+        history
+      }),
+    [history, realTestEval?.phase, realTestEval?.targetPerWeek]
+  );
 
   // Sync preset blocks when switching skill or preset
   const handleSelectBlankSkill = (skill: 'reading' | 'listening') => {
@@ -311,7 +415,7 @@ export function BookAnswerSheetView({
   const totalCount = activeSheet?.items.length ?? 0;
   const unansweredCount = Math.max(0, totalCount - answeredCount);
   const groupedItems = useMemo(
-    () => (activeSheet ? groupSheetItems(activeSheet.items) : []),
+    () => (activeSheet ? groupSheetItems(activeSheet) : []),
     [activeSheet]
   );
 
@@ -325,6 +429,7 @@ export function BookAnswerSheetView({
   const startFreshSheet = (sheet: BookSectionSheet) => {
     const now = Date.now();
     setActiveSheet(sheet);
+    setDocDropdownOpen(false);
     setAnswers({});
     setFlagged([]);
     setStartedAtMs(now);
@@ -337,9 +442,13 @@ export function BookAnswerSheetView({
     setGradeResult(null);
     setRewardDelta(null);
     setAssignmentSaved(false);
+    setResultsTab('review');
     setManualVocabList([]);
     setSelectedVocabKeys(new Set());
+    setInlineSavedWords(new Set());
     setSavedVocabCount(null);
+    setBookPickerOpen(false);
+    setBlankSheetOpen(false);
     setMode('active');
     saveBookSheetWip({
       sheet,
@@ -353,10 +462,38 @@ export function BookAnswerSheetView({
     });
   };
 
+  const handleLaunchCambridgeTest = async (
+    bookId: CoreCambridgeBookId,
+    testNumber: 1 | 2 | 3 | 4,
+    skill: 'reading' | 'listening',
+    sliceId: BookSectionSliceId,
+    keyTag: string
+  ) => {
+    setLaunchingKey(keyTag);
+    try {
+      const pack = await loadBookPack(bookId);
+      if (!pack) {
+        onToast?.('Chưa tải được dữ liệu đề này, bạn thử lại nhé.');
+        return;
+      }
+      const fullSection = pack.sections.find(
+        (s) => s.testNumber === testNumber && s.skill === skill
+      );
+      if (!fullSection) {
+        onToast?.('Không tìm thấy phần đề này.');
+        return;
+      }
+      startFreshSheet(buildBookSubSection(fullSection, sliceId));
+    } finally {
+      setLaunchingKey(null);
+    }
+  };
+
   const handleResumeWip = () => {
     if (!wipPreview) return;
     const now = Date.now();
     setActiveSheet(wipPreview.sheet);
+    setDocDropdownOpen(false);
     setAnswers(wipPreview.answers);
     setFlagged(wipPreview.flagged);
     setElapsedBeforePauseSec(wipPreview.elapsedBeforePauseSec);
@@ -370,7 +507,7 @@ export function BookAnswerSheetView({
   const handleDiscardWip = () => {
     clearBookSheetWip();
     setWipPreview(null);
-    onToast?.('Đã hủy nháp phiếu trả lời.');
+    onToast?.('Đã xóa bài làm dở.');
   };
 
   const handleToggleTimer = () => {
@@ -415,28 +552,12 @@ export function BookAnswerSheetView({
       };
       saveBookSheetWip(pausedDraft);
       setWipPreview(pausedDraft);
-      onToast?.('Đã lưu tạm tiến độ & tạm dừng đồng hồ.');
+      onToast?.('Đã lưu tạm bài làm.');
     }
     setIsRunning(false);
     setStartedAtMs(null);
     setElapsedBeforePauseSec(elapsed);
     setMode('picker');
-  };
-
-  const handleOpenBookPack = async (bookId: string) => {
-    setLoadingPackId(bookId);
-    try {
-      const pack = await loadBookPack(bookId);
-      if (!pack) {
-        onToast?.('Cuốn sách này chưa có dữ liệu đáp án — hãy dùng Phiếu trắng bấm giờ.');
-        return;
-      }
-      setSelectedPack(pack);
-      const firstTest = pack.sections.find((s) => s.testNumber > 0)?.testNumber ?? 1;
-      setSelectedPackTest(firstTest);
-    } finally {
-      setLoadingPackId(null);
-    }
   };
 
   const setAnswer = (qNum: number, val: string) => {
@@ -461,18 +582,32 @@ export function BookAnswerSheetView({
     graded: BookSectionGradeResult,
     elapsedSec: number
   ) => {
-    if (sheet.isDemo) {
-      // Demo calibration sheet does NOT inflate official Weekly IELTS Goal points
-      return;
-    }
+    if (sheet.isDemo) return;
     setSavingResult(true);
     try {
+      // Save local Cambridge completion history so the weekly roadmap advances automatically
+      if (isCoreCambridgeBookId(sheet.bookId) && sheet.testNumber > 0) {
+        const nextHistory = recordBookSheetCompletion({
+          sectionId: sheet.sectionId,
+          bookId: sheet.bookId,
+          testNumber: sheet.testNumber,
+          skill: sheet.skill,
+          sliceId: inferSliceIdFromSheet(sheet),
+          correctCount: graded.correctCount,
+          totalCount: graded.totalCount,
+          accuracyPct: graded.accuracyPct,
+          estimatedBand: graded.estimatedBand,
+          completedAt: Date.now()
+        });
+        setHistory(nextHistory);
+      }
+
       if (initialAssignment && onCompleteAssignment) {
         await onCompleteAssignment(initialAssignment.id, {
           correctCount: graded.correctCount,
           totalCount: graded.totalCount,
           errorTags: graded.suggestedErrorTags,
-          selfReflection: `Làm qua Phiếu trả lời (${sheet.label}) · ${formatTimerMmSs(elapsedSec)}${
+          selfReflection: `Làm đề ${sheet.label} · ${formatTimerMmSs(elapsedSec)}${
             graded.estimatedBand !== null ? ` · Band ~${formatBandVi(graded.estimatedBand)}` : ''
           }`
         });
@@ -510,6 +645,7 @@ export function BookAnswerSheetView({
     setGradeResult(graded);
     setFinalElapsedSec(elapsedSec);
     setSelectedVocabKeys(new Set(graded.missedVocabItems.map((v) => v.word.toLowerCase())));
+    setResultsTab('review');
     setReviewFilter(graded.correctCount < graded.totalCount ? 'wrong' : 'all');
     setIsRunning(false);
     setStartedAtMs(null);
@@ -554,18 +690,13 @@ export function BookAnswerSheetView({
       return;
     }
     const key = word.toLowerCase();
-    const item: BookVocabItem = {
-      word,
-      meaningVi,
-      ...(vocabParaphrase.trim() ? { paraphraseInQuestion: vocabParaphrase.trim() } : {})
-    };
+    const item: BookVocabItem = { word, meaningVi };
     setManualVocabList((prev) =>
       prev.some((v) => v.word.toLowerCase() === key) ? prev : [...prev, item]
     );
     setSelectedVocabKeys((prev) => new Set([...prev, key]));
     setVocabWord('');
     setVocabMeaning('');
-    setVocabParaphrase('');
   };
 
   const allSaveableVocab = useMemo(() => {
@@ -589,40 +720,67 @@ export function BookAnswerSheetView({
     try {
       const added = await onSaveMistakeVocab(chosen, activeSheet.skill, activeSheet.label);
       setSavedVocabCount(added);
+      setInlineSavedWords((prev) => {
+        const next = new Set(prev);
+        for (const v of chosen) next.add(v.word.toLowerCase());
+        return next;
+      });
     } finally {
       setSavingVocab(false);
     }
   };
 
-  const targetDeckName =
-    activeSheet?.skill === 'listening'
-      ? 'Cam Listening — Spelling & Traps'
-      : 'Cam Reading — Paraphrases';
+  const handleSaveSingleVocab = async (vocab: BookVocabItem) => {
+    if (!activeSheet) return;
+    const key = vocab.word.toLowerCase();
+    if (inlineSavedWords.has(key)) return;
+    await onSaveMistakeVocab([vocab], activeSheet.skill, activeSheet.label);
+    setInlineSavedWords((prev) => new Set([...prev, key]));
+    onToast?.(`Đã lưu "${vocab.word}" để ôn!`);
+  };
 
-  // --- Screen 1: Picker / Setup ---
+  // --- Screen 1: Picker / 1-Tap Roadmap ---
   if (mode === 'picker') {
-    const skillPresets = BLANK_SHEET_PRESETS.filter((p) => p.skill === blankSkill);
+    const rec = weeklyPlan.recommended;
+    const alt = weeklyPlan.altSkillItem;
+    const recParts = getBookTestPartOutlines(rec.bookId, rec.testNumber, rec.skill, rec.sliceId);
+    const cupDone = realTestEval?.completedThisWeek ?? 0;
+    const cupTarget = realTestEval?.targetPerWeek ?? 2;
+    const sheetParts = getBookTestPartOutlines(sheetBookId, sheetTestNum, sheetSkill);
+    const blankPresets = BLANK_SHEET_PRESETS.filter((p) => p.skill === blankSkill);
 
     return (
       <div className="flex flex-col h-[100dvh] bg-slate-50 dark:bg-slate-900">
-        <header className="shrink-0 sticky top-0 z-20 px-4 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Quay lại"
-            className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition"
-          >
-            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
-          </button>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-base font-extrabold text-slate-900 dark:text-white truncate">
-              Phiếu trả lời Sách Cambridge
-            </h1>
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-              {initialAssignment
-                ? `Bài giao: ${initialAssignment.title}`
-                : 'Bấm giờ chuẩn thi · Chấm 9 dạng câu · Lưu từ sai FSRS'}
-            </p>
+        <header
+          style={{ paddingTop: 'max(10px, var(--sat))' }}
+          className="shrink-0 sticky top-0 z-20 px-4 pb-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Quay lại"
+              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0 active:scale-95 transition"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-base font-extrabold text-slate-900 dark:text-white truncate">
+                Luyện đề Cambridge
+              </h1>
+              {initialAssignment && (
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                  {initialAssignment.title}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-extrabold tabular-nums shrink-0 flex items-center gap-1">
+            <span aria-hidden="true">🏆</span>
+            <span>
+              {cupDone}/{cupTarget}
+            </span>
           </div>
         </header>
 
@@ -633,7 +791,7 @@ export function BookAnswerSheetView({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-amber-800 dark:text-amber-300">
-                    Đang có phiếu làm dở
+                    Đang làm dở
                   </div>
                   <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 truncate">
                     {wipPreview.sheet.label}
@@ -651,7 +809,7 @@ export function BookAnswerSheetView({
                 <button
                   type="button"
                   onClick={handleDiscardWip}
-                  aria-label="Hủy nháp"
+                  aria-label="Xóa bài làm dở"
                   className="p-2 rounded-xl text-slate-500 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition"
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -667,467 +825,767 @@ export function BookAnswerSheetView({
             </section>
           )}
 
-          {/* Selected Book Pack Section List */}
-          {selectedPack && (() => {
-            const isMultiTestPack = selectedPack.sections.some((s) => s.testNumber > 0 && s.items.length === 40);
-            const testNumbers = Array.from(
-              new Set(selectedPack.sections.filter((s) => s.testNumber > 0).map((s) => s.testNumber))
-            ).sort((a, b) => a - b);
-            const matchedFullSection = isMultiTestPack
-              ? selectedPack.sections.find(
-                  (s) => s.testNumber === selectedPackTest && s.skill === selectedPackSkill
-                ) ?? null
-              : null;
-            const slices = matchedFullSection ? getAvailableSlicesForSection(matchedFullSection) : [];
-
-            return (
-              <section className="rounded-3xl p-4 bg-white dark:bg-slate-800/95 border border-indigo-200 dark:border-indigo-800/70 shadow-sm space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-sm font-extrabold text-slate-900 dark:text-white">
-                      {selectedPack.bookTitle}
-                    </div>
-                    {selectedPack.disclaimerVi && (
-                      <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300 mt-1 leading-relaxed">
-                        {selectedPack.disclaimerVi}
-                      </p>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPack(null)}
-                    className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300"
-                    aria-label="Đóng danh sách"
-                  >
-                    <X className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-
-                {isMultiTestPack ? (
-                  <div className="space-y-3">
-                    {/* Test tabs */}
-                    <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900">
-                      {testNumbers.map((tNum) => {
-                        const active = tNum === selectedPackTest;
-                        return (
-                          <button
-                            key={tNum}
-                            type="button"
-                            onClick={() => setSelectedPackTest(tNum)}
-                            className={`min-h-[38px] rounded-xl text-xs font-extrabold tabular-nums transition ${
-                              active
-                                ? 'bg-indigo-600 text-white shadow-xs'
-                                : 'text-slate-600 dark:text-slate-300'
-                            }`}
-                          >
-                            Test {tNum}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Skill toggle */}
-                    <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedPackSkill('reading')}
-                        className={`min-h-[40px] rounded-xl text-xs font-extrabold transition ${
-                          selectedPackSkill === 'reading'
-                            ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-xs'
-                            : 'text-slate-500 dark:text-slate-400'
-                        }`}
-                      >
-                        📖 Reading (Đọc)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedPackSkill('listening')}
-                        className={`min-h-[40px] rounded-xl text-xs font-extrabold transition ${
-                          selectedPackSkill === 'listening'
-                            ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs'
-                            : 'text-slate-500 dark:text-slate-400'
-                        }`}
-                      >
-                        🎧 Listening (Nghe)
-                      </button>
-                    </div>
-
-                    {/* Slice cards */}
-                    {matchedFullSection && (
-                      <div className="space-y-2">
-                        {slices.map((slice) => (
-                          <button
-                            key={slice.id}
-                            type="button"
-                            onClick={() => startFreshSheet(buildBookSubSection(matchedFullSection, slice.id))}
-                            className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-indigo-50/70 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/50 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-2 text-left transition active:scale-[0.98]"
-                          >
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-sm font-bold text-slate-900 dark:text-white">
-                                  {slice.label}
-                                </span>
-                                {slice.badge && (
-                                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
-                                    {slice.badge}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 tabular-nums mt-0.5">
-                                {slice.recommendedMinutes} phút
-                                {slice.transferMinutes ? ` + ${slice.transferMinutes}p transfer` : ''}
-                              </div>
-                            </div>
-                            <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">
-                              Mở →
-                            </span>
-                          </button>
-                        ))}
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed px-1 pt-0.5">
-                          🏆 Bài quy mô chuẩn ≥30p (Passage 1+2, Full Reading/Listening) tính <strong>1 suất Cúp tuần</strong> — làm nhanh vẫn được tính nếu trả lời ≥50% câu. Các bài lẻ 20p dùng khởi động chuẩn nhịp thi.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {selectedPack.sections.map((sec) => (
-                      <button
-                        key={sec.sectionId}
-                        type="button"
-                        onClick={() => startFreshSheet(sec)}
-                        className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-indigo-50/70 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/50 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-2 text-left transition active:scale-[0.98]"
-                      >
-                        <div className="min-w-0">
-                          <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                            {sec.label}
-                          </div>
-                          <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 tabular-nums">
-                            {sec.items.length} câu · {sec.recommendedMinutes} phút
-                            {sec.transferMinutes ? ` + ${sec.transferMinutes}p` : ''}
-                          </div>
-                        </div>
-                        <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">
-                          Mở →
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </section>
-            );
-          })()}
-
-          {/* Primary Card: Blank Timed Sheet */}
-          <section className="rounded-3xl p-4 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 shadow-sm space-y-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
-                  Dùng ngay
-                </span>
-                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                  Phiếu trắng bấm giờ (Tự chấm)
-                </h2>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Dùng song song với mọi sách giấy Cambridge. Làm xong tự tick Đúng/Sai theo đáp án cuối sách — app vẫn thống kê lỗi theo dạng & lưu từ sai FSRS.
+          {/* HERO: Auto-Assigned Next Cambridge Test (1-tap start) */}
+          <section className="rounded-[26px] p-4 bg-white dark:bg-slate-800/95 border border-indigo-200 dark:border-indigo-800/70 shadow-sm space-y-3.5">
+            <div>
+              <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
+                Bài tiếp theo
+              </span>
+              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white leading-snug mt-0.5">
+                {rec.bookShort} · Test {rec.testNumber} · {rec.skillLabelVi}
+              </h2>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+                {rec.detailLine}
               </p>
             </div>
 
-            {/* Skill Segmented Control */}
-            <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 gap-1">
-              <button
-                type="button"
-                onClick={() => handleSelectBlankSkill('reading')}
-                className={`min-h-[42px] rounded-xl text-xs font-extrabold transition ${
-                  blankSkill === 'reading'
-                    ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400'
-                }`}
-              >
-                📖 Reading (Đọc)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelectBlankSkill('listening')}
-                className={`min-h-[42px] rounded-xl text-xs font-extrabold transition ${
-                  blankSkill === 'listening'
-                    ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400'
-                }`}
-              >
-                🎧 Listening (Nghe)
-              </button>
+            {/* Printed Booklet Locator Box */}
+            <div className="rounded-2xl p-3 bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/70 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white min-w-0">
+                <span aria-hidden="true">📖</span>
+                <span className="truncate">Mở: {rec.docPath}</span>
+              </div>
+              {recParts.length > 0 && (
+                <div className="space-y-1 text-xs">
+                  {recParts.map((part) => (
+                    <div key={part.tag} className="flex items-baseline gap-2">
+                      <span className="font-bold text-emerald-700 dark:text-emerald-300 shrink-0 tabular-nums">
+                        {part.tag}
+                      </span>
+                      <span className="text-slate-600 dark:text-slate-300 truncate">
+                        {part.title}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* Presets */}
-            <div className="flex flex-wrap gap-2">
-              {skillPresets.map((p) => {
-                const active = p.id === blankPresetId;
+            {/* Primary CTA + Alt Skill Switch */}
+            <div className="space-y-1.5">
+              <button
+                type="button"
+                disabled={launchingKey !== null}
+                onClick={() =>
+                  void handleLaunchCambridgeTest(
+                    rec.bookId,
+                    rec.testNumber,
+                    rec.skill,
+                    rec.sliceId,
+                    rec.key
+                  )
+                }
+                className="w-full min-h-[48px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-70 text-white text-sm font-extrabold shadow-sm shadow-indigo-500/25 transition active:scale-[0.98] inline-flex items-center justify-center gap-2"
+              >
+                {launchingKey === rec.key ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Đang mở đề...</span>
+                  </>
+                ) : (
+                  <span>Bắt đầu làm bài ({rec.minutes} phút) →</span>
+                )}
+              </button>
+
+              {alt && (
+                <button
+                  type="button"
+                  disabled={launchingKey !== null}
+                  onClick={() =>
+                    void handleLaunchCambridgeTest(
+                      alt.bookId,
+                      alt.testNumber,
+                      alt.skill,
+                      alt.sliceId,
+                      alt.key
+                    )
+                  }
+                  className="w-full py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 text-center transition"
+                >
+                  Làm bài {alt.skillLabelVi} trước ({alt.bookShort} Test {alt.testNumber} · {alt.minutes} phút)
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* SECTION 2: This Week's Tests */}
+          <section className="space-y-2">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                Bài tuần này
+              </span>
+              <span className="text-xs font-bold text-amber-700 dark:text-amber-300 tabular-nums">
+                {cupDone}/{cupTarget} bài
+              </span>
+            </div>
+
+            <div className="rounded-2xl bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 divide-y divide-slate-100 dark:divide-slate-700/60 overflow-hidden">
+              {weeklyPlan.weeklyQueue.map((item: CambridgeRoadmapItem) => {
+                const isDone = item.status === 'done';
+                const isNext = item.status === 'next';
                 return (
                   <button
-                    key={p.id}
+                    key={item.key}
                     type="button"
-                    onClick={() => handleSelectBlankPreset(p.id)}
-                    className={`min-h-[40px] px-3.5 rounded-2xl border text-xs font-extrabold tabular-nums transition active:scale-95 ${
-                      active
-                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
-                        : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                    }`}
+                    disabled={launchingKey !== null}
+                    onClick={() =>
+                      void handleLaunchCambridgeTest(
+                        item.bookId,
+                        item.testNumber,
+                        item.skill,
+                        item.sliceId,
+                        item.key
+                      )
+                    }
+                    className="w-full p-3.5 text-left flex items-center gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition active:scale-[0.99]"
                   >
-                    {p.shortLabel}
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                        isDone
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                          : isNext
+                            ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300'
+                            : 'bg-slate-100 dark:bg-slate-700/70 text-slate-500 dark:text-slate-300'
+                      }`}
+                    >
+                      {isDone ? '✓' : item.skill === 'reading' ? '📖' : '🎧'}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                          {item.bookShort} · Test {item.testNumber} · {item.skillLabelVi}
+                        </span>
+                        {isNext && (
+                          <span className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold shrink-0">
+                            Tiếp theo
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {isDone && item.lastResult
+                          ? `Đúng ${item.lastResult.correctCount}/${item.lastResult.totalCount} · Đã xong`
+                          : item.detailLine}
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold text-slate-400 dark:text-slate-500 shrink-0">
+                      {launchingKey === item.key ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-500" aria-hidden="true" />
+                      ) : isDone ? (
+                        'Làm lại'
+                      ) : (
+                        '›'
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* SECTION 3: Compact Book Shelf (Cam 18–21) */}
+          <section className="space-y-2 pb-2">
+            <div className="px-1">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                Chọn đề khác
+              </span>
+            </div>
+
+            <div className="grid grid-cols-4 gap-2">
+              {CORE_CAMBRIDGE_BOOK_IDS.map((bookId) => {
+                const doneCount = weeklyPlan.bookCompletedCounts[bookId] ?? 0;
+                return (
+                  <button
+                    key={bookId}
+                    type="button"
+                    onClick={() => {
+                      setSheetBookId(bookId);
+                      setSheetTestNum(1);
+                      setShowSinglePartPicker(false);
+                      setBookPickerOpen(true);
+                    }}
+                    className="p-2.5 rounded-2xl bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 text-center hover:border-indigo-300 dark:hover:border-indigo-700 transition active:scale-95"
+                  >
+                    <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                      {formatShortBookName(bookId)}
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+                      {doneCount}/8
+                    </div>
                   </button>
                 );
               })}
             </div>
 
-            {/* Optional Book Label */}
-            <div className="space-y-2">
-              <label
-                htmlFor="sheet-book-label"
-                className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block"
+            <div className="pt-1 text-center">
+              <button
+                type="button"
+                onClick={() => setBlankSheetOpen(true)}
+                className="text-xs font-semibold text-slate-500 dark:text-slate-400 py-2 px-3 rounded-xl"
               >
-                Tên sách / Test (tùy chọn)
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {QUICK_BOOK_LABELS.map((ref) => {
-                  const active = blankBookTitle === ref;
+                Làm sách giấy khác?{' '}
+                <span className="text-indigo-600 dark:text-indigo-400 underline">Tự bấm giờ</span>
+              </button>
+            </div>
+          </section>
+        </main>
+
+        {/* Bottom Sheet 1: Pick another Cambridge 18–21 test */}
+        <dialog
+          ref={bookPickerDialogRef}
+          onClose={() => setBookPickerOpen(false)}
+          onClick={(e) => {
+            if (e.target === bookPickerDialogRef.current) setBookPickerOpen(false);
+          }}
+          className="study-sheet-dialog fixed inset-0 m-0 mt-auto w-full max-w-[480px] mx-auto rounded-t-[28px] bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-0 text-slate-900 dark:text-white max-h-[84dvh] overflow-hidden"
+        >
+          <div
+            style={{ paddingBottom: 'max(20px, var(--sab))' }}
+            className="flex flex-col max-h-[84dvh]"
+          >
+            <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 mb-1 shrink-0" />
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+              <h3 className="text-sm font-extrabold">Chọn đề Cambridge</h3>
+              <button
+                type="button"
+                onClick={() => setBookPickerOpen(false)}
+                aria-label="Đóng"
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-300"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-3 space-y-3">
+              {/* Book switcher */}
+              <div className="grid grid-cols-4 gap-1.5">
+                {CORE_CAMBRIDGE_BOOK_IDS.map((bId) => {
+                  const active = bId === sheetBookId;
                   return (
                     <button
-                      key={ref}
+                      key={bId}
                       type="button"
-                      onClick={() => setBlankBookTitle(active ? '' : ref)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                      onClick={() => {
+                        setSheetBookId(bId);
+                        setSheetTestNum(1);
+                        setShowSinglePartPicker(false);
+                      }}
+                      className={`min-h-[38px] rounded-xl text-xs font-extrabold transition ${
                         active
-                          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
-                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
                       }`}
                     >
-                      {ref.replace('Cambridge ', 'Cam ')}
+                      {formatShortBookName(bId)}
                     </button>
                   );
                 })}
               </div>
-              <input
-                id="sheet-book-label"
-                type="text"
-                value={blankBookTitle}
-                onChange={(e) => setBlankBookTitle(e.target.value)}
-                maxLength={60}
-                placeholder="VD: Cambridge 21 · Test 1"
-                className="w-full min-h-[44px] px-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
 
-            {/* Collapsible Custom Block Editor */}
-            <div className="border-t border-slate-100 dark:border-slate-700/70 pt-3">
-              <button
-                type="button"
-                onClick={() => setShowCustomBlocks((prev) => !prev)}
-                className="w-full flex items-center justify-between text-xs font-extrabold text-slate-700 dark:text-slate-200 py-1"
-              >
-                <span>Tùy chỉnh dạng câu theo nhóm ({customBlocks.length} nhóm)</span>
-                {showCustomBlocks ? (
-                  <ChevronUp className="w-4 h-4 text-slate-400" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-slate-400" aria-hidden="true" />
-                )}
-              </button>
-
-              {showCustomBlocks && (
-                <div className="mt-2.5 space-y-2.5">
-                  {customBlocks.map((blk, idx) => (
-                    <div
-                      key={blk.id}
-                      className="rounded-2xl p-2.5 bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700 space-y-2"
+              {/* Test tabs */}
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
+                {([1, 2, 3, 4] as const).map((tNum) => {
+                  const active = tNum === sheetTestNum;
+                  return (
+                    <button
+                      key={tNum}
+                      type="button"
+                      onClick={() => setSheetTestNum(tNum)}
+                      className={`min-h-[36px] rounded-xl text-xs font-extrabold tabular-nums transition ${
+                        active
+                          ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
                     >
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-bold text-slate-500 shrink-0">Câu</span>
-                        <input
-                          type="number"
-                          min={1}
-                          max={40}
-                          value={blk.startQ}
-                          onChange={(e) => {
-                            const val = Math.max(1, Math.min(40, Number(e.target.value) || 1));
-                            setCustomBlocks((prev) =>
-                              prev.map((b, i) => (i === idx ? { ...b, startQ: val, endQ: Math.max(val, b.endQ) } : b))
-                            );
-                          }}
-                          className="w-14 min-h-[36px] px-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center font-bold tabular-nums"
-                        />
-                        <span className="text-xs text-slate-400">–</span>
-                        <input
-                          type="number"
-                          min={blk.startQ}
-                          max={40}
-                          value={blk.endQ}
-                          onChange={(e) => {
-                            const val = Math.max(blk.startQ, Math.min(40, Number(e.target.value) || blk.startQ));
-                            setCustomBlocks((prev) =>
-                              prev.map((b, i) => (i === idx ? { ...b, endQ: val } : b))
-                            );
-                          }}
-                          className="w-14 min-h-[36px] px-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center font-bold tabular-nums"
-                        />
-                        <select
-                          value={blk.questionType}
-                          onChange={(e) => {
-                            const nextType = e.target.value as BookQuestionType;
-                            setCustomBlocks((prev) =>
-                              prev.map((b, i) =>
-                                i === idx
-                                  ? {
-                                      ...b,
-                                      questionType: nextType,
-                                      wordLimit:
-                                        nextType === 'gap_fill' || nextType === 'note_completion'
-                                          ? b.wordLimit || 'ONE WORD ONLY'
-                                          : undefined
-                                    }
-                                  : b
-                              )
-                            );
-                          }}
-                          className="flex-1 min-w-0 min-h-[36px] px-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100"
-                        >
-                          {BOOK_QUESTION_TYPE_ORDER.map((qt) => (
-                            <option key={qt} value={qt}>
-                              {BOOK_QUESTION_TYPE_META[qt].shortLabel}
-                            </option>
-                          ))}
-                        </select>
-                        {customBlocks.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setCustomBlocks((prev) => prev.filter((_, i) => i !== idx))
-                            }
-                            aria-label="Xóa nhóm"
-                            className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                          </button>
-                        )}
-                      </div>
+                      Test {tNum}
+                    </button>
+                  );
+                })}
+              </div>
 
-                      {(blk.questionType === 'gap_fill' || blk.questionType === 'note_completion') && (
-                        <select
-                          value={blk.wordLimit ?? 'ONE WORD ONLY'}
-                          onChange={(e) =>
-                            setCustomBlocks((prev) =>
-                              prev.map((b, i) => (i === idx ? { ...b, wordLimit: e.target.value } : b))
-                            )
-                          }
-                          className="w-full min-h-[36px] px-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300"
-                        >
-                          {WORD_LIMIT_PRESETS.map((wl) => (
-                            <option key={wl} value={wl}>
-                              {wl}
-                            </option>
-                          ))}
-                        </select>
-                      )}
+              {/* Skill toggle */}
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSheetSkill('reading');
+                    setShowSinglePartPicker(false);
+                  }}
+                  className={`min-h-[38px] rounded-xl text-xs font-extrabold transition ${
+                    sheetSkill === 'reading'
+                      ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-2xs'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  📖 Đọc
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSheetSkill('listening');
+                    setShowSinglePartPicker(false);
+                  }}
+                  className={`min-h-[38px] rounded-xl text-xs font-extrabold transition ${
+                    sheetSkill === 'listening'
+                      ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-2xs'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  🎧 Nghe
+                </button>
+              </div>
+
+              {/* Printed Booklet Preview */}
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 space-y-1.5 text-xs">
+                <div className="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <span aria-hidden="true">📖</span>
+                  <span>
+                    Mở tập {formatFullBookName(sheetBookId)} → Test {sheetTestNum} →{' '}
+                    {sheetSkill === 'reading' ? 'Reading' : 'Listening'}
+                  </span>
+                </div>
+                <div className="space-y-0.5 text-slate-500 dark:text-slate-400">
+                  {sheetParts.map((p) => (
+                    <div key={p.tag} className="truncate">
+                      <strong className="text-slate-700 dark:text-slate-200">{p.tag}:</strong>{' '}
+                      {p.title}
                     </div>
                   ))}
+                </div>
+              </div>
+
+              {/* Clean Slice Choices (no redundant Cup icons) */}
+              {sheetSkill === 'reading' ? (
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    disabled={launchingKey !== null}
+                    onClick={() =>
+                      void handleLaunchCambridgeTest(
+                        sheetBookId,
+                        sheetTestNum,
+                        'reading',
+                        'r-p12',
+                        `sheet:${sheetBookId}:${sheetTestNum}:r-p12`
+                      )
+                    }
+                    className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-indigo-50/75 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-800/70 flex items-center justify-between gap-2 text-left transition active:scale-[0.98]"
+                  >
+                    <div>
+                      <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                        Bài 1 + 2
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        26 câu · 35 phút
+                      </div>
+                    </div>
+                    <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
+                      Làm →
+                    </span>
+                  </button>
 
                   <button
                     type="button"
-                    onClick={() => {
-                      const lastEnd = customBlocks[customBlocks.length - 1]?.endQ ?? 0;
-                      const nextStart = Math.min(40, lastEnd + 1);
-                      setCustomBlocks((prev) => [
-                        ...prev,
-                        {
-                          id: `blk_${Date.now()}`,
-                          startQ: nextStart,
-                          endQ: Math.min(40, nextStart + 4),
-                          questionType: 'tfng'
-                        }
-                      ]);
-                    }}
-                    className="w-full min-h-[38px] rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 inline-flex items-center justify-center gap-1"
+                    disabled={launchingKey !== null}
+                    onClick={() =>
+                      void handleLaunchCambridgeTest(
+                        sheetBookId,
+                        sheetTestNum,
+                        'reading',
+                        'r-full',
+                        `sheet:${sheetBookId}:${sheetTestNum}:r-full`
+                      )
+                    }
+                    className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/70 flex items-center justify-between gap-2 text-left transition active:scale-[0.98]"
                   >
-                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Thêm nhóm câu</span>
+                    <div>
+                      <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                        Cả 3 bài (đề đầy đủ)
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        40 câu · 60 phút
+                      </div>
+                    </div>
+                    <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
+                      Làm →
+                    </span>
                   </button>
+
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowSinglePartPicker((prev) => !prev)}
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300"
+                    >
+                      <span>Làm lẻ 1 bài (15–25 phút)</span>
+                      {showSinglePartPicker ? (
+                        <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </button>
+                    {showSinglePartPicker && (
+                      <div className="grid grid-cols-3 gap-1.5 mt-2">
+                        {(
+                          [
+                            { id: 'r-p1', label: 'Bài 1', sub: '15p' },
+                            { id: 'r-p2', label: 'Bài 2', sub: '20p' },
+                            { id: 'r-p3', label: 'Bài 3', sub: '25p' }
+                          ] as const
+                        ).map((sl) => (
+                          <button
+                            key={sl.id}
+                            type="button"
+                            disabled={launchingKey !== null}
+                            onClick={() =>
+                              void handleLaunchCambridgeTest(
+                                sheetBookId,
+                                sheetTestNum,
+                                'reading',
+                                sl.id,
+                                `sheet:${sheetBookId}:${sheetTestNum}:${sl.id}`
+                              )
+                            }
+                            className="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center active:scale-95 transition"
+                          >
+                            <div className="text-xs font-extrabold">{sl.label}</div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {sl.sub}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    disabled={launchingKey !== null}
+                    onClick={() =>
+                      void handleLaunchCambridgeTest(
+                        sheetBookId,
+                        sheetTestNum,
+                        'listening',
+                        'l-full',
+                        `sheet:${sheetBookId}:${sheetTestNum}:l-full`
+                      )
+                    }
+                    className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-indigo-50/75 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-800/70 flex items-center justify-between gap-2 text-left transition active:scale-[0.98]"
+                  >
+                    <div>
+                      <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                        Đề Nghe đầy đủ
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        40 câu · 30 phút
+                      </div>
+                    </div>
+                    <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
+                      Làm →
+                    </span>
+                  </button>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {(
+                      [
+                        { id: 'l-p12', label: 'Phần 1 + 2', sub: '20 câu · 20p' },
+                        { id: 'l-p34', label: 'Phần 3 + 4', sub: '20 câu · 20p' }
+                      ] as const
+                    ).map((sl) => (
+                      <button
+                        key={sl.id}
+                        type="button"
+                        disabled={launchingKey !== null}
+                        onClick={() =>
+                          void handleLaunchCambridgeTest(
+                            sheetBookId,
+                            sheetTestNum,
+                            'listening',
+                            sl.id,
+                            `sheet:${sheetBookId}:${sheetTestNum}:${sl.id}`
+                          )
+                        }
+                        className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/70 text-left active:scale-95 transition"
+                      >
+                        <div className="text-xs font-extrabold">{sl.label}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          {sl.sub}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
+          </div>
+        </dialog>
 
-            <button
-              type="button"
-              onClick={() =>
-                startFreshSheet(
-                  buildBlankTimedSheet({
-                    presetId: blankPresetId,
-                    bookTitle: blankBookTitle,
-                    blocks: customBlocks
-                  })
-                )
-              }
-              className="w-full min-h-[48px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-sm shadow-indigo-500/20 transition active:scale-[0.98]"
-            >
-              Bắt đầu bấm giờ →
-            </button>
-          </section>
-
-          {/* Secondary Section: Book Answer-Key Registry */}
-          <section className="rounded-3xl p-4 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 shadow-sm space-y-3">
-            <div className="flex items-center justify-between gap-2">
+        {/* Bottom Sheet 2: Blank Timed Sheet for other paper books */}
+        <dialog
+          ref={blankSheetDialogRef}
+          onClose={() => setBlankSheetOpen(false)}
+          onClick={(e) => {
+            if (e.target === blankSheetDialogRef.current) setBlankSheetOpen(false);
+          }}
+          className="study-sheet-dialog fixed inset-0 m-0 mt-auto w-full max-w-[480px] mx-auto rounded-t-[28px] bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-0 text-slate-900 dark:text-white max-h-[86dvh] overflow-hidden"
+        >
+          <div
+            style={{ paddingBottom: 'max(20px, var(--sab))' }}
+            className="flex flex-col max-h-[86dvh]"
+          >
+            <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 mb-1 shrink-0" />
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div>
-                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                  Kho Đáp án Sách (Auto-Grade)
-                </h2>
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
-                  Chỉ lưu metadata & đáp án — không lưu bài đọc hay audio bản quyền.
+                <h3 className="text-sm font-extrabold">Tự bấm giờ sách giấy khác</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Làm xong tự dò theo đáp án cuối sách
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setBlankSheetOpen(false)}
+                aria-label="Đóng"
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-300"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
 
-            <div className="space-y-2">
-              {BOOK_PACK_MANIFEST.map((pack) => (
+            <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-3.5">
+              <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 gap-1">
                 <button
-                  key={pack.bookId}
                   type="button"
-                  onClick={() => void handleOpenBookPack(pack.bookId)}
-                  disabled={loadingPackId === pack.bookId}
-                  className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between gap-2 transition ${
-                    pack.available
-                      ? 'bg-indigo-50/50 hover:bg-indigo-50 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-800/70'
-                      : 'bg-slate-50/70 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-700/60 opacity-85'
+                  onClick={() => handleSelectBlankSkill('reading')}
+                  className={`min-h-[40px] rounded-xl text-xs font-extrabold transition ${
+                    blankSkill === 'reading'
+                      ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-2xs'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
-                  <div className="min-w-0">
-                    <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                      {pack.bookTitle}
-                    </div>
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                      {pack.subtitle}
-                    </div>
-                  </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shrink-0 ${
-                      pack.available
-                        ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
-                    {pack.available ? `${pack.sectionCount} phần` : pack.batchLabel ?? 'Sắp nạp'}
-                  </span>
+                  📖 Đọc
                 </button>
-              ))}
-            </div>
+                <button
+                  type="button"
+                  onClick={() => handleSelectBlankSkill('listening')}
+                  className={`min-h-[40px] rounded-xl text-xs font-extrabold transition ${
+                    blankSkill === 'listening'
+                      ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-2xs'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  🎧 Nghe
+                </button>
+              </div>
 
-            <button
-              type="button"
-              onClick={() => setSelectedPack(DEMO_CALIBRATION_PACK)}
-              className="w-full min-h-[42px] rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition active:scale-[0.98]"
-            >
-              Thử phiếu mẫu (9 dạng câu · Chấm tự động)
-            </button>
-          </section>
-        </main>
+              <div className="flex flex-wrap gap-2">
+                {blankPresets.map((p) => {
+                  const active = p.id === blankPresetId;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => handleSelectBlankPreset(p.id)}
+                      className={`min-h-[38px] px-3 rounded-2xl border text-xs font-extrabold tabular-nums transition ${
+                        active
+                          ? 'bg-indigo-600 border-indigo-600 text-white'
+                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                      }`}
+                    >
+                      {p.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_BOOK_LABELS.map((ref) => {
+                    const active = blankBookTitle === ref;
+                    return (
+                      <button
+                        key={ref}
+                        type="button"
+                        onClick={() => setBlankBookTitle(active ? '' : ref)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                          active
+                            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
+                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        {ref.replace('Cambridge ', 'Cam ')}
+                      </button>
+                    );
+                  })}
+                </div>
+                <input
+                  type="text"
+                  value={blankBookTitle}
+                  onChange={(e) => setBlankBookTitle(e.target.value)}
+                  maxLength={60}
+                  placeholder="Tên sách / Test (tùy chọn)"
+                  className="w-full min-h-[42px] px-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div className="border-t border-slate-100 dark:border-slate-800 pt-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowCustomBlocks((prev) => !prev)}
+                  className="w-full flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300 py-1"
+                >
+                  <span>Chỉnh dạng câu theo nhóm ({customBlocks.length} nhóm)</span>
+                  {showCustomBlocks ? (
+                    <ChevronUp className="w-4 h-4 text-slate-400" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-slate-400" aria-hidden="true" />
+                  )}
+                </button>
+
+                {showCustomBlocks && (
+                  <div className="mt-2 space-y-2">
+                    {customBlocks.map((blk, idx) => (
+                      <div
+                        key={blk.id}
+                        className="rounded-2xl p-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 space-y-2"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-bold text-slate-500 shrink-0">Câu</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={40}
+                            value={blk.startQ}
+                            onChange={(e) => {
+                              const val = Math.max(1, Math.min(40, Number(e.target.value) || 1));
+                              setCustomBlocks((prev) =>
+                                prev.map((b, i) =>
+                                  i === idx ? { ...b, startQ: val, endQ: Math.max(val, b.endQ) } : b
+                                )
+                              );
+                            }}
+                            className="w-12 min-h-[34px] px-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-center font-bold tabular-nums"
+                          />
+                          <span className="text-xs text-slate-400">–</span>
+                          <input
+                            type="number"
+                            min={blk.startQ}
+                            max={40}
+                            value={blk.endQ}
+                            onChange={(e) => {
+                              const val = Math.max(
+                                blk.startQ,
+                                Math.min(40, Number(e.target.value) || blk.startQ)
+                              );
+                              setCustomBlocks((prev) =>
+                                prev.map((b, i) => (i === idx ? { ...b, endQ: val } : b))
+                              );
+                            }}
+                            className="w-12 min-h-[34px] px-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-center font-bold tabular-nums"
+                          />
+                          <select
+                            value={blk.questionType}
+                            onChange={(e) => {
+                              const nextType = e.target.value as BookQuestionType;
+                              setCustomBlocks((prev) =>
+                                prev.map((b, i) =>
+                                  i === idx
+                                    ? {
+                                        ...b,
+                                        questionType: nextType,
+                                        wordLimit:
+                                          nextType === 'gap_fill' || nextType === 'note_completion'
+                                            ? b.wordLimit || 'ONE WORD ONLY'
+                                            : undefined
+                                      }
+                                    : b
+                                )
+                              );
+                            }}
+                            className="flex-1 min-w-0 min-h-[34px] px-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+                          >
+                            {BOOK_QUESTION_TYPE_ORDER.map((qt) => (
+                              <option key={qt} value={qt}>
+                                {BOOK_QUESTION_TYPE_VI[qt]}
+                              </option>
+                            ))}
+                          </select>
+                          {customBlocks.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setCustomBlocks((prev) => prev.filter((_, i) => i !== idx))
+                              }
+                              aria-label="Xóa nhóm"
+                              className="p-1.5 rounded-lg text-rose-500"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                        {(blk.questionType === 'gap_fill' || blk.questionType === 'note_completion') && (
+                          <select
+                            value={blk.wordLimit ?? 'ONE WORD ONLY'}
+                            onChange={(e) =>
+                              setCustomBlocks((prev) =>
+                                prev.map((b, i) =>
+                                  i === idx ? { ...b, wordLimit: e.target.value } : b
+                                )
+                              )
+                            }
+                            className="w-full min-h-[34px] px-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold"
+                          >
+                            {WORD_LIMIT_PRESETS.map((wl) => (
+                              <option key={wl} value={wl}>
+                                {formatWordLimitVi(wl) ?? wl}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const lastEnd = customBlocks[customBlocks.length - 1]?.endQ ?? 0;
+                        const nextStart = Math.min(40, lastEnd + 1);
+                        setCustomBlocks((prev) => [
+                          ...prev,
+                          {
+                            id: `blk_${Date.now()}`,
+                            startQ: nextStart,
+                            endQ: Math.min(40, nextStart + 4),
+                            questionType: 'tfng'
+                          }
+                        ]);
+                      }}
+                      className="w-full min-h-[36px] rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-xs font-bold text-slate-500 inline-flex items-center justify-center gap-1"
+                    >
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Thêm nhóm câu</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  startFreshSheet(
+                    buildBlankTimedSheet({
+                      presetId: blankPresetId,
+                      bookTitle: blankBookTitle,
+                      blocks: customBlocks
+                    })
+                  )
+                }
+                className="w-full min-h-[46px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition active:scale-[0.98]"
+              >
+                Bắt đầu bấm giờ →
+              </button>
+            </div>
+          </div>
+        </dialog>
       </div>
     );
   }
@@ -1137,11 +1595,28 @@ export function BookAnswerSheetView({
     const activeMilestone = activeSheet.milestones?.find(
       (m) => currentElapsedSec < m.atMinute * 60
     );
+    const activeSliceId = inferSliceIdFromSheet(activeSheet);
+    const activeParts = isCoreCambridgeBookId(activeSheet.bookId)
+      ? getBookTestPartOutlines(
+          activeSheet.bookId,
+          activeSheet.testNumber,
+          activeSheet.skill,
+          activeSliceId
+        )
+      : [];
+    const activeDocPath = isCoreCambridgeBookId(activeSheet.bookId)
+      ? `Tập ${formatShortBookName(activeSheet.bookId)} → Test ${activeSheet.testNumber} → ${
+          activeSheet.skill === 'reading' ? 'Reading' : 'Listening'
+        }`
+      : null;
 
     return (
       <div className="flex flex-col h-[100dvh] bg-slate-50 dark:bg-slate-900">
-        {/* Sticky Top Header */}
-        <header className="shrink-0 sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 px-3 pt-2.5 pb-2 space-y-2">
+        {/* Sticky Top Header with iOS Safe Area */}
+        <header
+          style={{ paddingTop: 'max(10px, var(--sat))' }}
+          className="shrink-0 sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 px-3.5 pb-2.5 space-y-2"
+        >
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -1154,12 +1629,15 @@ export function BookAnswerSheetView({
 
             <div className="min-w-0 flex-1">
               <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                {activeSheet.label}
+                {isCoreCambridgeBookId(activeSheet.bookId)
+                  ? `${formatShortBookName(activeSheet.bookId)} · Test ${activeSheet.testNumber} · ${
+                      activeSheet.skill === 'reading' ? 'Đọc' : 'Nghe'
+                    }`
+                  : activeSheet.label}
               </div>
-              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                 {answeredCount}/{totalCount} câu
-                {flagged.length > 0 ? ` · ${flagged.length} gắn cờ` : ''}
-                {activeSheet.isDemo ? ' · Demo' : ''}
+                {flagged.length > 0 ? ` · ${flagged.length} đánh dấu` : ''}
               </div>
             </div>
 
@@ -1168,7 +1646,7 @@ export function BookAnswerSheetView({
               type="button"
               onClick={handleToggleTimer}
               aria-label={isRunning ? 'Tạm dừng đồng hồ' : 'Tiếp tục đồng hồ'}
-              className={`min-h-[38px] px-3 rounded-2xl border inline-flex items-center gap-1.5 text-xs font-extrabold tabular-nums shrink-0 transition active:scale-95 ${
+              className={`min-h-[36px] px-3 rounded-2xl border inline-flex items-center gap-1.5 text-xs font-extrabold tabular-nums shrink-0 transition active:scale-95 ${
                 isOverTime
                   ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300'
                   : isInTransferPhase
@@ -1177,7 +1655,11 @@ export function BookAnswerSheetView({
               }`}
             >
               <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{isOverTime ? `+${formatTimerMmSs(currentElapsedSec - totalAllowedSec)}` : formatTimerMmSs(remainingSec)}</span>
+              <span>
+                {isOverTime
+                  ? `+${formatTimerMmSs(currentElapsedSec - totalAllowedSec)}`
+                  : formatTimerMmSs(remainingSec)}
+              </span>
               {isRunning ? (
                 <Pause className="w-3 h-3 opacity-80" aria-hidden="true" />
               ) : (
@@ -1186,10 +1668,40 @@ export function BookAnswerSheetView({
             </button>
           </div>
 
+          {/* Compact Printed Booklet Strip */}
+          {activeDocPath && (
+            <div>
+              <button
+                type="button"
+                onClick={() => setDocDropdownOpen((prev) => !prev)}
+                className="w-full px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200"
+              >
+                <span className="truncate">
+                  📖 Mở: <strong>{activeDocPath}</strong>
+                </span>
+                {activeParts.length > 0 && (
+                  <span className="text-indigo-600 dark:text-indigo-400 font-bold shrink-0">
+                    {docDropdownOpen ? 'Ẩn ▲' : 'Tên bài ▾'}
+                  </span>
+                )}
+              </button>
+              {docDropdownOpen && activeParts.length > 0 && (
+                <div className="mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs space-y-1">
+                  {activeParts.map((part) => (
+                    <div key={part.tag} className="truncate">
+                      <strong className="text-emerald-700 dark:text-emerald-300">{part.tag}:</strong>{' '}
+                      <span className="text-slate-700 dark:text-slate-200">{part.title}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Non-blocking milestone / Listening transfer banner */}
           {(isInTransferPhase || activeMilestone || isOverTime) && (
             <div
-              className={`px-3 py-1 rounded-xl text-[11px] font-bold flex items-center justify-between gap-2 ${
+              className={`px-3 py-1 rounded-xl text-[11px] font-bold ${
                 isOverTime
                   ? 'bg-rose-100/80 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300'
                   : isInTransferPhase
@@ -1197,15 +1709,13 @@ export function BookAnswerSheetView({
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
               }`}
             >
-              <span>
-                {isOverTime
-                  ? 'Đã hết giờ chuẩn thi — bạn vẫn có thể điền nốt rồi nộp bài.'
-                  : isInTransferPhase
-                    ? '✍️ Pha chuyển đáp án (10 phút) — rà chính tả & số ít/nhiều!'
-                    : activeMilestone
-                      ? `Mốc tiếp theo: ${activeMilestone.label}`
-                      : ''}
-              </span>
+              {isOverTime
+                ? 'Đã hết giờ — bạn vẫn có thể điền nốt rồi nộp bài.'
+                : isInTransferPhase
+                  ? '✍️ 10 phút kiểm tra lại chính tả & số ít/nhiều'
+                  : activeMilestone
+                    ? `Mốc: ${activeMilestone.label}`
+                    : ''}
             </div>
           )}
 
@@ -1219,7 +1729,7 @@ export function BookAnswerSheetView({
                   key={it.questionNumber}
                   type="button"
                   onClick={() => scrollToQuestion(it.questionNumber)}
-                  className={`min-w-[34px] h-8 px-1.5 rounded-xl text-xs font-extrabold tabular-nums shrink-0 border transition active:scale-95 relative ${
+                  className={`min-w-[32px] h-7 px-1.5 rounded-xl text-xs font-extrabold tabular-nums shrink-0 border transition active:scale-95 ${
                     hasVal
                       ? 'bg-indigo-600 border-indigo-600 text-white'
                       : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
@@ -1234,202 +1744,211 @@ export function BookAnswerSheetView({
 
         {/* Question Groups */}
         <main className="flex-1 overflow-y-auto px-4 py-4 pb-28 space-y-4">
-          {groupedItems.map((group) => (
-            <section
-              key={group.key}
-              className="rounded-3xl p-3.5 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 shadow-xs space-y-3"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-700/70">
-                <div>
-                  <h2 className="text-xs font-extrabold text-slate-900 dark:text-white">
-                    {group.label}
-                  </h2>
-                  <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-                    {BOOK_QUESTION_TYPE_META[group.questionType].label}
-                    {group.multiSelect && group.multiSelect > 1
-                      ? ` · Chọn ${group.multiSelect} đáp án`
-                      : ''}
-                  </p>
-                </div>
-                {group.wordLimit && (
-                  <span className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">
-                    {group.wordLimit}
-                  </span>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                {group.items.map((item) => {
-                  const val = answers[item.questionNumber] ?? '';
-                  const isFlag = flagged.includes(item.questionNumber);
-                  const meta = BOOK_QUESTION_TYPE_META[item.questionType];
-                  const opts = item.options ?? meta.defaultOptions ?? [];
-                  const isMulti = Boolean(item.multiSelect && item.multiSelect > 1);
-                  const selectedMulti = isMulti
-                    ? val
-                        .split(',')
-                        .map((s) => s.trim().toUpperCase())
-                        .filter(Boolean)
-                    : [];
-                  const limitStatus =
-                    meta.inputMode === 'text' ? checkWordLimit(val, item.wordLimit) : null;
-                  const textIdx = textQuestionNumbers.indexOf(item.questionNumber);
-                  const nextTextQ =
-                    textIdx >= 0 && textIdx + 1 < textQuestionNumbers.length
-                      ? textQuestionNumbers[textIdx + 1]
-                      : null;
-
-                  return (
-                    <div
-                      key={item.questionNumber}
-                      ref={(el) => {
-                        questionRefs.current[item.questionNumber] = el;
-                      }}
-                      className={`rounded-2xl p-2.5 border transition ${
-                        isFlag
-                          ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-300/80 dark:border-amber-800/60'
-                          : 'bg-slate-50/60 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-700/60'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold tabular-nums">
-                            {item.questionNumber}
-                          </span>
-                          {item.eitherOrderGroup && (
-                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 tabular-nums">
-                              Cặp {item.eitherOrderGroup} · bất kỳ thứ tự
-                            </span>
-                          )}
-                          {isMulti && (
-                            <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
-                              {selectedMulti.length}/{item.multiSelect}
-                            </span>
-                          )}
-                          {meta.inputMode === 'text' && val.trim() && limitStatus && (
-                            <span
-                              className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full tabular-nums ${
-                                limitStatus.ok
-                                  ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300'
-                              }`}
-                            >
-                              {limitStatus.ok
-                                ? `${limitStatus.wordCount + limitStatus.numberCount} từ/số ✓`
-                                : 'Vượt giới hạn'}
-                            </span>
-                          )}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => toggleFlag(item.questionNumber)}
-                          aria-label={isFlag ? `Bỏ gắn cờ câu ${item.questionNumber}` : `Gắn cờ câu ${item.questionNumber}`}
-                          className={`min-h-[34px] min-w-[34px] rounded-xl flex items-center justify-center transition active:scale-95 ${
-                            isFlag
-                              ? 'bg-amber-200/80 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300'
-                              : 'text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'
-                          }`}
-                        >
-                          <Flag className="w-3.5 h-3.5" fill={isFlag ? 'currentColor' : 'none'} aria-hidden="true" />
-                        </button>
+          {groupedItems.map((group) => {
+            const wordLimitShort = formatWordLimitVi(group.wordLimit);
+            return (
+              <section
+                key={group.key}
+                className="rounded-3xl p-3.5 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 shadow-xs space-y-3"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-700/70">
+                  <div className="min-w-0">
+                    {group.passageHeader && (
+                      <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300 truncate">
+                        {group.passageHeader}
                       </div>
+                    )}
+                    <h2 className="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5">
+                      {group.rangeLabel} · {group.typeLabelVi}
+                      {group.multiSelect && group.multiSelect > 1
+                        ? ` (chọn ${group.multiSelect})`
+                        : ''}
+                    </h2>
+                  </div>
+                  {wordLimitShort && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-bold shrink-0">
+                      {wordLimitShort}
+                    </span>
+                  )}
+                </div>
 
-                      {meta.inputMode === 'tfng' || meta.inputMode === 'ynng' ? (
-                        <div className="grid grid-cols-3 gap-1.5">
-                          {opts.map((opt) => {
-                            const active = val === opt;
-                            return (
-                              <button
-                                key={opt}
-                                type="button"
-                                onClick={() => setAnswer(item.questionNumber, active ? '' : opt)}
-                                className={`min-h-[44px] px-1.5 rounded-xl border text-[11px] font-extrabold transition active:scale-95 ${
-                                  active
-                                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
-                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                                }`}
-                              >
-                                {opt}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ) : meta.inputMode === 'chips' ? (
-                        <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5">
-                          {opts.map((opt) => {
-                            const active = isMulti
-                              ? selectedMulti.includes(opt.toUpperCase())
-                              : val === opt;
-                            return (
-                              <button
-                                key={opt}
-                                type="button"
-                                onClick={() => {
-                                  if (isMulti) {
-                                    setAnswer(
-                                      item.questionNumber,
-                                      toggleMultiSelectLetter(val, opt, item.multiSelect!)
-                                    );
-                                  } else {
-                                    setAnswer(item.questionNumber, active ? '' : opt);
-                                  }
-                                }}
-                                className={`min-h-[44px] px-2 rounded-xl border text-xs font-extrabold transition active:scale-95 ${
-                                  active
-                                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
-                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                                }`}
-                              >
-                                {opt}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        <div className="space-y-1">
-                          <input
-                            ref={(el) => {
-                              inputRefs.current[item.questionNumber] = el;
-                            }}
-                            type="text"
-                            value={val}
-                            onChange={(e) => setAnswer(item.questionNumber, e.target.value)}
-                            onFocus={(e) => {
-                              e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' && nextTextQ !== null) {
-                                e.preventDefault();
-                                inputRefs.current[nextTextQ]?.focus();
-                              }
-                            }}
-                            autoComplete="off"
-                            autoCorrect="off"
-                            autoCapitalize="none"
-                            spellCheck={false}
-                            enterKeyHint={nextTextQ !== null ? 'next' : 'done'}
-                            placeholder={item.wordLimit ? `Gõ đáp án (${item.wordLimit})...` : 'Gõ đáp án...'}
-                            className={`w-full min-h-[46px] px-3.5 rounded-xl bg-white dark:bg-slate-800 border text-base text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
-                              limitStatus && !limitStatus.ok
-                                ? 'border-amber-400 dark:border-amber-600'
-                                : 'border-slate-200 dark:border-slate-700'
+                <div className="space-y-2.5">
+                  {group.items.map((item) => {
+                    const val = answers[item.questionNumber] ?? '';
+                    const isFlag = flagged.includes(item.questionNumber);
+                    const meta = BOOK_QUESTION_TYPE_META[item.questionType];
+                    const opts = item.options ?? meta.defaultOptions ?? [];
+                    const isMulti = Boolean(item.multiSelect && item.multiSelect > 1);
+                    const selectedMulti = isMulti
+                      ? val
+                          .split(',')
+                          .map((s) => s.trim().toUpperCase())
+                          .filter(Boolean)
+                      : [];
+                    const limitStatus =
+                      meta.inputMode === 'text' ? checkWordLimit(val, item.wordLimit) : null;
+                    const textIdx = textQuestionNumbers.indexOf(item.questionNumber);
+                    const nextTextQ =
+                      textIdx >= 0 && textIdx + 1 < textQuestionNumbers.length
+                        ? textQuestionNumbers[textIdx + 1]
+                        : null;
+
+                    return (
+                      <div
+                        key={item.questionNumber}
+                        ref={(el) => {
+                          questionRefs.current[item.questionNumber] = el;
+                        }}
+                        className={`rounded-2xl p-2.5 border transition ${
+                          isFlag
+                            ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-300/80 dark:border-amber-800/60'
+                            : 'bg-slate-50/60 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-700/60'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center justify-center min-w-[26px] h-6 px-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold tabular-nums">
+                              {item.questionNumber}
+                            </span>
+                            {item.eitherOrderGroup && (
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 tabular-nums">
+                                Cặp {item.eitherOrderGroup} · không cần đúng thứ tự
+                              </span>
+                            )}
+                            {isMulti && (
+                              <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                                {selectedMulti.length}/{item.multiSelect}
+                              </span>
+                            )}
+                            {meta.inputMode === 'text' && val.trim() && limitStatus && !limitStatus.ok && (
+                              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300">
+                                Quá số từ
+                              </span>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleFlag(item.questionNumber)}
+                            aria-label={
+                              isFlag
+                                ? `Bỏ đánh dấu câu ${item.questionNumber}`
+                                : `Đánh dấu câu ${item.questionNumber}`
+                            }
+                            className={`min-h-[32px] px-2 rounded-xl flex items-center gap-1 text-xs font-bold transition active:scale-95 ${
+                              isFlag
+                                ? 'bg-amber-200/80 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300'
+                                : 'text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'
                             }`}
-                          />
-                          {limitStatus && !limitStatus.ok && limitStatus.reasonVi && (
-                            <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1">
-                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>{limitStatus.reasonVi}</span>
-                            </p>
-                          )}
+                          >
+                            <Flag
+                              className="w-3.5 h-3.5"
+                              fill={isFlag ? 'currentColor' : 'none'}
+                              aria-hidden="true"
+                            />
+                            {isFlag && <span>Đánh dấu</span>}
+                          </button>
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
+
+                        {meta.inputMode === 'tfng' || meta.inputMode === 'ynng' ? (
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {opts.map((opt) => {
+                              const active = val === opt;
+                              return (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  onClick={() => setAnswer(item.questionNumber, active ? '' : opt)}
+                                  className={`min-h-[44px] px-1.5 rounded-xl border text-xs font-extrabold transition active:scale-95 ${
+                                    active
+                                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
+                                      : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                                  }`}
+                                >
+                                  {opt}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : meta.inputMode === 'chips' ? (
+                          <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5">
+                            {opts.map((opt) => {
+                              const active = isMulti
+                                ? selectedMulti.includes(opt.toUpperCase())
+                                : val === opt;
+                              return (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  onClick={() => {
+                                    if (isMulti) {
+                                      setAnswer(
+                                        item.questionNumber,
+                                        toggleMultiSelectLetter(val, opt, item.multiSelect!)
+                                      );
+                                    } else {
+                                      setAnswer(item.questionNumber, active ? '' : opt);
+                                    }
+                                  }}
+                                  className={`min-h-[44px] px-2 rounded-xl border text-xs font-extrabold transition active:scale-95 ${
+                                    active
+                                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
+                                      : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                                  }`}
+                                >
+                                  {opt}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="space-y-1">
+                            <input
+                              ref={(el) => {
+                                inputRefs.current[item.questionNumber] = el;
+                              }}
+                              type="text"
+                              value={val}
+                              onChange={(e) => setAnswer(item.questionNumber, e.target.value)}
+                              onFocus={(e) => {
+                                e.currentTarget.scrollIntoView({
+                                  behavior: 'smooth',
+                                  block: 'center'
+                                });
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' && nextTextQ !== null) {
+                                  e.preventDefault();
+                                  inputRefs.current[nextTextQ]?.focus();
+                                }
+                              }}
+                              autoComplete="off"
+                              autoCorrect="off"
+                              autoCapitalize="none"
+                              spellCheck={false}
+                              enterKeyHint={nextTextQ !== null ? 'next' : 'done'}
+                              placeholder={`Gõ đáp án câu ${item.questionNumber}...`}
+                              className={`w-full min-h-[44px] px-3.5 rounded-xl bg-white dark:bg-slate-800 border text-base text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                                limitStatus && !limitStatus.ok
+                                  ? 'border-amber-400 dark:border-amber-600'
+                                  : 'border-slate-200 dark:border-slate-700'
+                              }`}
+                            />
+                            {limitStatus && !limitStatus.ok && limitStatus.reasonVi && (
+                              <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                                <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span>{limitStatus.reasonVi}</span>
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
         </main>
 
         {/* Sticky Bottom Action Bar */}
@@ -1440,7 +1959,7 @@ export function BookAnswerSheetView({
           {confirmSubmitOpen && (
             <div className="rounded-2xl p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-300/80 dark:border-amber-800/70 flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
-                Còn {unansweredCount} câu bỏ trống. Nộp bài luôn?
+                Còn {unansweredCount} câu trống. Nộp bài luôn?
               </span>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
@@ -1463,14 +1982,14 @@ export function BookAnswerSheetView({
 
           <div className="flex items-center gap-3">
             <div className="text-xs font-bold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
-              {unansweredCount === 0 ? 'Đủ câu ✓' : `Trống ${unansweredCount}`}
+              Đã làm {answeredCount}/{totalCount}
             </div>
             <button
               type="button"
               onClick={handleRequestSubmit}
-              className="flex-1 min-h-[48px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-sm transition active:scale-[0.98]"
+              className="flex-1 min-h-[46px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-sm transition active:scale-[0.98]"
             >
-              {activeSheet.isBlankSelfCheck ? 'Xong → Mở trang tự chấm' : 'Nộp & Chấm bài'}
+              {activeSheet.isBlankSelfCheck ? 'Xong → Tự dò đáp án' : 'Nộp bài & xem đáp án →'}
             </button>
           </div>
         </footer>
@@ -1478,7 +1997,7 @@ export function BookAnswerSheetView({
     );
   }
 
-  // --- Screen 3A: Self-Check Mode (Blank Sheet) ---
+  // --- Screen 3A: Self-Check Mode (Blank Sheet for other books) ---
   if (mode === 'self_check' && activeSheet) {
     const correctSoFar = activeSheet.items.filter(
       (it) => selfCheckMap[it.questionNumber] === 'correct'
@@ -1486,19 +2005,22 @@ export function BookAnswerSheetView({
 
     return (
       <div className="flex flex-col h-[100dvh] bg-slate-50 dark:bg-slate-900">
-        <header className="shrink-0 sticky top-0 z-20 px-4 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
-          <div>
-            <h1 className="text-sm font-extrabold text-slate-900 dark:text-white">
-              Tự chấm theo đáp án cuối sách
+        <header
+          style={{ paddingTop: 'max(10px, var(--sat))' }}
+          className="shrink-0 sticky top-0 z-20 px-4 pb-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2"
+        >
+          <div className="min-w-0">
+            <h1 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+              Tự dò đáp án cuối sách
             </h1>
-            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums truncate">
               {activeSheet.label} · Đúng {correctSoFar}/{activeSheet.items.length}
             </p>
           </div>
           <button
             type="button"
             onClick={() => setMode('active')}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200"
+            className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0"
           >
             Sửa bài
           </button>
@@ -1522,8 +2044,8 @@ export function BookAnswerSheetView({
                       <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
                         {userAns || '— Bỏ trống —'}
                       </div>
-                      <div className="text-[10px] font-semibold text-slate-400">
-                        {BOOK_QUESTION_TYPE_META[it.questionType].shortLabel}
+                      <div className="text-[11px] font-medium text-slate-400">
+                        {BOOK_QUESTION_TYPE_VI[it.questionType]}
                       </div>
                     </div>
                   </div>
@@ -1572,7 +2094,7 @@ export function BookAnswerSheetView({
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
-                    placeholder="Ghi nhanh đáp án đúng trong sách (tùy chọn)..."
+                    placeholder="Ghi đáp án đúng (tùy chọn)..."
                     className="w-full min-h-[40px] px-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-base text-slate-900 dark:text-white"
                   />
                 )}
@@ -1593,15 +2115,16 @@ export function BookAnswerSheetView({
             }
             className="w-full min-h-[48px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-extrabold shadow-sm transition active:scale-[0.98]"
           >
-            Xem phân tích & Lưu kết quả ({correctSoFar}/{activeSheet.items.length}) →
+            Xem kết quả ({correctSoFar}/{activeSheet.items.length}) →
           </button>
         </footer>
       </div>
     );
   }
 
-  // --- Screen 3B: Diagnostic Results ---
+  // --- Screen 3B: Results & Explanations (Skill-Grade Clarity) ---
   if (mode === 'results' && activeSheet && gradeResult) {
+    const wrongCount = gradeResult.totalCount - gradeResult.correctCount;
     const filteredRows = gradeResult.questionResults.filter((r) => {
       if (reviewFilter === 'wrong') return !r.isCorrect;
       if (reviewFilter === 'flagged') return flagged.includes(r.questionNumber);
@@ -1612,14 +2135,25 @@ export function BookAnswerSheetView({
       selectedVocabKeys.has(v.word.toLowerCase())
     ).length;
 
+    const cupBadgeText = assignmentSaved
+      ? activeSheet.recommendedMinutes >= 30
+        ? '🏆 Đã tính bài tuần'
+        : null
+      : rewardDelta?.countedForRealTestCup
+        ? `🏆 ${rewardDelta.realTestAfterCount}/${rewardDelta.realTestTarget} tuần này`
+        : null;
+
     return (
       <div className="flex flex-col h-[100dvh] bg-slate-50 dark:bg-slate-900">
-        <header className="shrink-0 sticky top-0 z-20 px-4 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+        <header
+          style={{ paddingTop: 'max(10px, var(--sat))' }}
+          className="shrink-0 sticky top-0 z-20 px-4 pb-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2"
+        >
           <div className="min-w-0">
-            <h1 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
-              Kết quả & Chẩn đoán lỗi
+            <h1 className="text-base font-extrabold text-slate-900 dark:text-white truncate">
+              Kết quả bài làm
             </h1>
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
               {activeSheet.label}
             </p>
           </div>
@@ -1627,372 +2161,463 @@ export function BookAnswerSheetView({
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300"
+            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-4 py-4 pb-10 space-y-4">
-          {/* Score Hero */}
-          <section className="rounded-3xl p-5 bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-md space-y-3">
-            <div className="flex items-end justify-between gap-3">
+        <main className="flex-1 overflow-y-auto px-4 py-4 pb-10 space-y-3.5">
+          {/* Compact Score Hero */}
+          <section className="rounded-[24px] p-4 bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-md">
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-bold opacity-85 uppercase tracking-wider">
-                  {activeSheet.isDemo ? 'Phiếu mẫu thử nghiệm' : activeSheet.skill === 'reading' ? 'Reading' : 'Listening'}
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-black tabular-nums leading-none">
+                    {gradeResult.correctCount}/{gradeResult.totalCount}
+                  </span>
+                  <span className="text-xs font-bold opacity-90">
+                    {gradeResult.accuracyPct}% đúng
+                  </span>
                 </div>
-                <div className="text-4xl font-black tabular-nums leading-none mt-1">
-                  {gradeResult.correctCount}/{gradeResult.totalCount}
-                </div>
-                <div className="text-xs font-semibold opacity-90 mt-1 tabular-nums">
-                  {gradeResult.accuracyPct}% chính xác · Thời gian {formatTimerMmSs(finalElapsedSec)}
+                <div className="text-xs opacity-85 mt-1 tabular-nums">
+                  Thời gian làm: {formatTimerMmSs(finalElapsedSec)}
+                  {gradeResult.estimatedBand !== null
+                    ? ` · Band ~${formatBandVi(gradeResult.estimatedBand)}`
+                    : ''}
                 </div>
               </div>
 
-              {gradeResult.estimatedBand !== null && (
-                <div className="text-right bg-white/15 backdrop-blur px-3.5 py-2 rounded-2xl">
-                  <div className="text-[10px] font-bold uppercase opacity-85">Band ước lượng</div>
-                  <div className="text-2xl font-black tabular-nums leading-tight">
-                    ~{formatBandVi(gradeResult.estimatedBand)}
-                  </div>
-                  <div className="text-[10px] opacity-80">tham khảo</div>
+              {cupBadgeText && (
+                <div className="px-3 py-1.5 rounded-2xl bg-white/18 backdrop-blur text-xs font-extrabold tabular-nums shrink-0">
+                  {cupBadgeText}
                 </div>
               )}
             </div>
-
-            {activeSheet.isDemo ? (
-              <div className="rounded-xl px-3 py-2 bg-white/15 text-xs font-semibold">
-                ℹ️ Đây là phiếu mẫu kiểm thử — không tính vào Sao tuần App hoặc Cúp tuần Đề thật.
-              </div>
-            ) : assignmentSaved ? (
-              <div className="rounded-xl px-3 py-2 bg-emerald-400/25 text-xs font-bold">
-                {activeSheet.recommendedMinutes >= 30
-                  ? '🏆 Đã chốt hoàn thành bài giao & tính 1 suất Cúp tuần Đề thật!'
-                  : '✓ Đã chốt hoàn thành bài giao (bài ngắn < 30p không tính suất Cúp tuần).'}
-              </div>
-            ) : rewardDelta?.countedForRealTestCup ? (
-              <div className="rounded-xl px-3 py-2 bg-amber-400/30 text-xs font-bold tabular-nums">
-                {rewardDelta.justReachedRealTestCup
-                  ? `🏆 Chốt Cúp tuần Đề thật (${rewardDelta.realTestAfterCount}/${rewardDelta.realTestTarget} bài tuần này)!`
-                  : `🏆 +1 suất Cúp tuần Đề thật (${rewardDelta.realTestAfterCount}/${rewardDelta.realTestTarget} bài tuần này)!`}
-              </div>
-            ) : rewardDelta?.isRealTest ? (
-              <div className="rounded-xl px-3 py-2 bg-white/15 text-xs font-semibold">
-                ℹ️ Đã lưu kết quả — bài lẻ &lt; 30p (hoặc chưa làm đủ 50% câu) không tính suất Cúp tuần. Ghép Passage 1+2 hoặc Full Test ≥30p để lấy Cúp nhé!
-              </div>
-            ) : null}
           </section>
 
-          {/* Tutor Strategy Card */}
-          {activeSheet.strategyTipVi && (
-            <section className="rounded-3xl p-4 bg-gradient-to-br from-amber-50 to-orange-50/70 dark:from-amber-950/40 dark:to-orange-950/25 border border-amber-200/90 dark:border-amber-800/60 space-y-1.5">
-              <div className="text-xs font-extrabold text-amber-900 dark:text-amber-200 uppercase tracking-wide">
-                🧭 Tư duy &amp; Chiến thuật gia sư cho bài này
-              </div>
-              <p className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-relaxed">
-                {activeSheet.strategyTipVi}
-              </p>
-            </section>
-          )}
+          {/* 3 Clean Segmented Tabs (Chữa bài opens FIRST by default) */}
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80">
+            <button
+              type="button"
+              onClick={() => setResultsTab('review')}
+              className={`py-2 rounded-xl text-xs font-extrabold transition ${
+                resultsTab === 'review'
+                  ? 'bg-indigo-600 text-white shadow-2xs'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              Chữa bài ({wrongCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setResultsTab('analysis')}
+              className={`py-2 rounded-xl text-xs font-extrabold transition ${
+                resultsTab === 'analysis'
+                  ? 'bg-indigo-600 text-white shadow-2xs'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              Điểm yếu
+            </button>
+            <button
+              type="button"
+              onClick={() => setResultsTab('vocab')}
+              className={`py-2 rounded-xl text-xs font-extrabold transition ${
+                resultsTab === 'vocab'
+                  ? 'bg-indigo-600 text-white shadow-2xs'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              Từ mới ({allSaveableVocab.length})
+            </button>
+          </div>
 
-          {/* Breakdown by Question Type */}
-          <section className="rounded-3xl p-4 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 space-y-3">
-            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
-              Thống kê theo dạng câu (yếu nhất trước)
-            </h2>
-            <div className="space-y-2.5">
-              {gradeResult.breakdownByType.map((b) => {
-                const barColor =
-                  b.accuracyPct < 60
-                    ? 'bg-rose-500'
-                    : b.accuracyPct < 80
-                      ? 'bg-amber-500'
-                      : 'bg-emerald-500';
-                return (
-                  <div key={b.questionType} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs font-bold">
-                      <span className="text-slate-800 dark:text-slate-100">{b.label}</span>
-                      <span className="tabular-nums text-slate-600 dark:text-slate-300">
-                        {b.correct}/{b.total} ({b.accuracyPct}%)
-                      </span>
-                    </div>
-                    <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all ${barColor}`}
-                        style={{ width: `${Math.max(4, b.accuracyPct)}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {weakest && weakest.correct < weakest.total && (() => {
-              const repairTarget = resolveBookRepairDrill(
-                weakest.questionType,
-                activeSheet.skill,
-                activeSheet.sectionId
-              );
-              return (
-                <div className="rounded-2xl p-3 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 space-y-2.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-                  <div>
-                    <strong className="text-indigo-700 dark:text-indigo-300">
-                      Ưu tiên ôn {weakest.shortLabel}:
-                    </strong>{' '}
-                    {weakest.tipVi}
-                  </div>
-                  {onLaunchRepairDrill && (
-                    <div className="space-y-1">
-                      <button
-                        type="button"
-                        onClick={() => onLaunchRepairDrill(repairTarget)}
-                        className="w-full min-h-[44px] px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
-                      >
-                        Vá lỗi ngay trên app: {repairTarget.ctaLabel}
-                      </button>
-                      <p className="text-[11px] text-indigo-900/75 dark:text-indigo-200/75">
-                        {repairTarget.descriptionVi}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-          </section>
-
-          {/* 1-Tap Save Missed Vocab / Paraphrases */}
-          <section className="rounded-3xl p-4 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <BookmarkPlus className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                  <span>Đẩy từ sai vào Custom FSRS Deck</span>
-                </h2>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Đích: <strong>{targetDeckName}</strong>
-                </p>
-              </div>
-            </div>
-
-            {allSaveableVocab.length > 0 && (
-              <div className="space-y-1.5">
-                {allSaveableVocab.map((v) => {
-                  const key = v.word.toLowerCase();
-                  const checked = selectedVocabKeys.has(key);
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() =>
-                        setSelectedVocabKeys((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(key)) next.delete(key);
-                          else next.add(key);
-                          return next;
-                        })
-                      }
-                      className={`w-full p-2.5 rounded-2xl border text-left flex items-start gap-2.5 transition ${
-                        checked
-                          ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800'
-                          : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 opacity-75'
-                      }`}
-                    >
-                      <span
-                        className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 ${
-                          checked
-                            ? 'bg-emerald-600 border-emerald-600 text-white'
-                            : 'border-slate-300 dark:border-slate-600'
-                        }`}
-                      >
-                        {checked && <Check className="w-3.5 h-3.5" strokeWidth={3} aria-hidden="true" />}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-xs font-extrabold text-slate-900 dark:text-white">
-                          {v.word}{' '}
-                          <span className="font-medium text-slate-500 dark:text-slate-400">
-                            — {v.meaningVi}
-                          </span>
-                        </div>
-                        {v.paraphraseInQuestion && (
-                          <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold mt-0.5">
-                            ↔ {v.paraphraseInQuestion}
-                          </div>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Quick Manual Adder */}
-            <div className="rounded-2xl p-3 bg-slate-50 dark:bg-slate-900/60 border border-dashed border-slate-300 dark:border-slate-700 space-y-2">
-              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                + Ghi thêm từ / cặp paraphrase từ sách giấy
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  value={vocabWord}
-                  onChange={(e) => setVocabWord(e.target.value)}
-                  placeholder="Từ tiếng Anh"
-                  className="min-h-[40px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base text-slate-900 dark:text-white"
-                />
-                <input
-                  type="text"
-                  value={vocabMeaning}
-                  onChange={(e) => setVocabMeaning(e.target.value)}
-                  placeholder="Nghĩa tiếng Việt"
-                  className="min-h-[40px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base text-slate-900 dark:text-white"
-                />
-              </div>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={vocabParaphrase}
-                  onChange={(e) => setVocabParaphrase(e.target.value)}
-                  placeholder="Cụm đồng nghĩa trong đề (tùy chọn)"
-                  className="flex-1 min-w-0 min-h-[40px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base text-slate-900 dark:text-white"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddManualVocab}
-                  className="min-h-[40px] px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold shrink-0"
-                >
-                  Thêm
-                </button>
-              </div>
-            </div>
-
-            {selectedVocabCount > 0 && (
-              <button
-                type="button"
-                disabled={savingVocab}
-                onClick={() => void handleSaveSelectedVocab()}
-                className="w-full min-h-[46px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
-              >
-                {savingVocab
-                  ? 'Đang lưu...'
-                  : savedVocabCount !== null
-                    ? `Đã lưu ${savedVocabCount} từ mới ✓`
-                    : `Lưu ${selectedVocabCount} từ vào "${targetDeckName}"`}
-              </button>
-            )}
-          </section>
-
-          {/* Question-by-Question Review */}
-          <section className="rounded-3xl p-4 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                Soát đáp án
-              </h2>
-              <div className="flex gap-1 bg-slate-100 dark:bg-slate-900 p-0.5 rounded-xl">
+          {/* TAB 1: Clear Answer Explanations (Skill-Grade) */}
+          {resultsTab === 'review' && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 {(
                   [
+                    { id: 'wrong', label: `Câu sai (${wrongCount})` },
                     { id: 'all', label: `Tất cả (${gradeResult.totalCount})` },
-                    { id: 'wrong', label: `Sai (${gradeResult.totalCount - gradeResult.correctCount})` },
-                    { id: 'flagged', label: `Cờ (${flagged.length})` }
+                    { id: 'flagged', label: `Đánh dấu (${flagged.length})` }
                   ] as const
-                ).map((tab) => (
+                ).map((f) => (
                   <button
-                    key={tab.id}
+                    key={f.id}
                     type="button"
-                    onClick={() => setReviewFilter(tab.id)}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${
-                      reviewFilter === tab.id
-                        ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-200 shadow-2xs'
-                        : 'text-slate-500 dark:text-slate-400'
+                    onClick={() => setReviewFilter(f.id)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                      reviewFilter === f.id
+                        ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
+                        : 'bg-white dark:bg-slate-800 border-slate-200/80 dark:border-slate-700 text-slate-500 dark:text-slate-400'
                     }`}
                   >
-                    {tab.label}
+                    {f.label}
                   </button>
                 ))}
               </div>
-            </div>
 
-            {filteredRows.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-4">
-                Không có câu nào trong bộ lọc này 🎉
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {filteredRows.map((row) => (
-                  <div
-                    key={row.questionNumber}
-                    className={`rounded-2xl p-3 border text-xs space-y-1.5 ${
-                      row.isCorrect
-                        ? 'bg-emerald-50/45 dark:bg-emerald-950/20 border-emerald-200/70 dark:border-emerald-900/50'
-                        : 'bg-rose-50/45 dark:bg-rose-950/20 border-rose-200/70 dark:border-rose-900/50'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
+              {filteredRows.length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-8">
+                  Không có câu nào trong mục này 🎉
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {filteredRows.map((row) => {
+                    const bridge = parseParaphraseBridge(row.item.paraphraseTag);
+                    const partBadge = getPassagePartBadge(activeSheet.skill, row.questionNumber);
+                    const firstVocab = row.item.vocabToSave?.[0];
+                    const firstVocabSaved = firstVocab
+                      ? inlineSavedWords.has(firstVocab.word.toLowerCase())
+                      : false;
+
+                    return (
+                      <article
+                        key={row.questionNumber}
+                        className={`rounded-[22px] p-3.5 bg-white dark:bg-slate-800/95 border space-y-2.5 ${
+                          row.isCorrect
+                            ? 'border-emerald-200/90 dark:border-emerald-800/60'
+                            : 'border-rose-200/90 dark:border-rose-800/60'
+                        }`}
+                      >
+                        {/* Meta Row */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums text-white shrink-0 ${
+                                row.isCorrect ? 'bg-emerald-600' : 'bg-rose-600'
+                              }`}
+                            >
+                              Câu {row.questionNumber}
+                            </span>
+                            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 truncate">
+                              {BOOK_QUESTION_TYPE_VI[row.questionType]}
+                            </span>
+                          </div>
+                          <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 shrink-0">
+                            {partBadge}
+                          </span>
+                        </div>
+
+                        {/* Direct Answer Comparison */}
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          {row.isCorrect ? (
+                            <span className="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-extrabold">
+                              ✓ {row.userAnswer}
+                            </span>
+                          ) : (
+                            <>
+                              <span className="px-2.5 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-bold line-through">
+                                Bạn chọn: {row.userAnswer || 'Bỏ trống'}
+                              </span>
+                              {row.displayAccepted && (
+                                <>
+                                  <span className="text-slate-400">→</span>
+                                  <span className="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-extrabold">
+                                    Đúng: {row.displayAccepted}
+                                  </span>
+                                </>
+                              )}
+                            </>
+                          )}
+                        </div>
+
+                        {row.reasonVi && (
+                          <div className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+                            {row.reasonVi}
+                          </div>
+                        )}
+
+                        {/* Plain In-Question vs In-Passage Box */}
+                        {bridge && (
+                          <div className="rounded-xl p-2.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1 text-xs">
+                            <div className="flex items-baseline justify-between gap-2">
+                              <span className="text-slate-500 dark:text-slate-400">
+                                Trong đề:{' '}
+                                <strong className="text-slate-700 dark:text-slate-200">
+                                  {bridge.inQuestion}
+                                </strong>
+                              </span>
+                              <span
+                                className={`text-[11px] font-bold shrink-0 ${
+                                  bridge.relation === 'Ngược ý'
+                                    ? 'text-rose-600 dark:text-rose-300'
+                                    : bridge.relation === 'Không nhắc'
+                                      ? 'text-amber-700 dark:text-amber-300'
+                                      : 'text-indigo-600 dark:text-indigo-400'
+                                }`}
+                              >
+                                {bridge.relation}
+                              </span>
+                            </div>
+                            {bridge.inPassage && (
+                              <div className="text-slate-500 dark:text-slate-400">
+                                Trong bài:{' '}
+                                <strong className="text-slate-900 dark:text-white">
+                                  {bridge.inPassage}
+                                </strong>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Clear Vietnamese Explanation */}
+                        {row.item.noteVi && (
+                          <p className="text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed">
+                            <span className="font-extrabold text-amber-700 dark:text-amber-300">
+                              💡 Giải thích:{' '}
+                            </span>
+                            {row.item.noteVi}
+                          </p>
+                        )}
+
+                        {/* Inline 1-tap Vocab Save */}
+                        {firstVocab && (
+                          <div className="pt-2 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2">
+                            <div className="min-w-0 text-xs truncate">
+                              <strong className="text-slate-900 dark:text-white">
+                                {firstVocab.word}
+                              </strong>
+                              <span className="text-slate-500 dark:text-slate-400">
+                                {' '}
+                                — {firstVocab.meaningVi}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => void handleSaveSingleVocab(firstVocab)}
+                              className={`px-2.5 py-1 rounded-xl text-xs font-extrabold shrink-0 transition ${
+                                firstVocabSaved
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                                  : 'bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
+                              }`}
+                            >
+                              {firstVocabSaved ? '✓ Đã lưu' : '+ Lưu từ'}
+                            </button>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB 2: Weak Spots & Strategy */}
+          {resultsTab === 'analysis' && (
+            <div className="space-y-3">
+              <section className="rounded-[22px] p-4 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 space-y-3">
+                <h2 className="text-xs font-extrabold text-slate-900 dark:text-white">
+                  Kết quả từng dạng bài
+                </h2>
+                <div className="space-y-2.5">
+                  {gradeResult.breakdownByType.map((b) => {
+                    const barColor =
+                      b.accuracyPct < 60
+                        ? 'bg-rose-500'
+                        : b.accuracyPct < 80
+                          ? 'bg-amber-500'
+                          : 'bg-emerald-500';
+                    return (
+                      <div key={b.questionType} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs font-bold">
+                          <span className="text-slate-700 dark:text-slate-200">
+                            {BOOK_QUESTION_TYPE_VI[b.questionType]}
+                          </span>
+                          <span className="tabular-nums text-slate-500 dark:text-slate-400">
+                            {b.correct}/{b.total} ({b.accuracyPct}%)
+                          </span>
+                        </div>
+                        <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${barColor}`}
+                            style={{ width: `${Math.max(4, b.accuracyPct)}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {weakest && weakest.correct < weakest.total && (() => {
+                  const repairTarget = resolveBookRepairDrill(
+                    weakest.questionType,
+                    activeSheet.skill,
+                    activeSheet.sectionId
+                  );
+                  return (
+                    <div className="pt-2.5 border-t border-slate-100 dark:border-slate-700/70 space-y-2.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                      <div>
+                        <strong className="text-indigo-600 dark:text-indigo-400">
+                          Nên luyện thêm: {BOOK_QUESTION_TYPE_VI[weakest.questionType]}.
+                        </strong>{' '}
+                        {weakest.tipVi}
+                      </div>
+                      {onLaunchRepairDrill && (
+                        <button
+                          type="button"
+                          onClick={() => onLaunchRepairDrill(repairTarget)}
+                          className="w-full min-h-[44px] px-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
+                        >
+                          Luyện dạng này ngay →
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
+              </section>
+
+              {activeSheet.strategyTipVi && (
+                <section className="rounded-[22px] p-4 bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/90 dark:border-amber-800/60 space-y-1.5">
+                  <div className="text-xs font-extrabold text-amber-800 dark:text-amber-300">
+                    ⏱ Mẹo làm bài này
+                  </div>
+                  <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                    {activeSheet.strategyTipVi}
+                  </p>
+                </section>
+              )}
+            </div>
+          )}
+
+          {/* TAB 3: Missed Vocab */}
+          {resultsTab === 'vocab' && (
+            <section className="rounded-[22px] p-4 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 space-y-3">
+              <div>
+                <h2 className="text-xs font-extrabold text-slate-900 dark:text-white">
+                  Từ hay sai trong bài
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Chọn từ để app nhắc ôn lại
+                </p>
+              </div>
+
+              {allSaveableVocab.length > 0 ? (
+                <div className="space-y-2">
+                  {allSaveableVocab.map((v) => {
+                    const key = v.word.toLowerCase();
+                    const checked = selectedVocabKeys.has(key);
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() =>
+                          setSelectedVocabKeys((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(key)) next.delete(key);
+                            else next.add(key);
+                            return next;
+                          })
+                        }
+                        className={`w-full p-3 rounded-2xl border text-left flex items-start gap-2.5 transition ${
+                          checked
+                            ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800'
+                            : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 opacity-75'
+                        }`}
+                      >
                         <span
-                          className={`inline-flex items-center justify-center min-w-[26px] h-6 px-1.5 rounded-lg text-[11px] font-extrabold tabular-nums text-white ${
-                            row.isCorrect ? 'bg-emerald-600' : 'bg-rose-600'
+                          className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 ${
+                            checked
+                              ? 'bg-emerald-600 border-emerald-600 text-white'
+                              : 'border-slate-300 dark:border-slate-600'
                           }`}
                         >
-                          {row.questionNumber}
+                          {checked && (
+                            <Check className="w-3.5 h-3.5" strokeWidth={3} aria-hidden="true" />
+                          )}
                         </span>
-                        <span className="font-bold text-slate-700 dark:text-slate-200">
-                          {row.userAnswer || '— Bỏ trống —'}
-                        </span>
-                        {row.item.eitherOrderGroup && (
-                          <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 shrink-0 tabular-nums">
-                            Cặp {row.item.eitherOrderGroup}
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[10px] font-bold text-slate-500 shrink-0">
-                        {BOOK_QUESTION_TYPE_META[row.questionType].shortLabel}
-                      </span>
-                    </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+                            {v.word}{' '}
+                            <span className="font-medium text-slate-500 dark:text-slate-400">
+                              — {v.meaningVi}
+                            </span>
+                          </div>
+                          {v.paraphraseInQuestion && (
+                            <div className="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">
+                              Trong đề: {v.paraphraseInQuestion}
+                            </div>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-2">
+                  Không có từ sai tự động — bạn có thể tự thêm từ mới bên dưới.
+                </p>
+              )}
 
-                    {!row.isCorrect && row.displayAccepted && (
-                      <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                        Đáp án chuẩn: <strong>{row.displayAccepted}</strong>
-                      </div>
-                    )}
-                    {row.reasonVi && (
-                      <div className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
-                        {row.reasonVi}
-                      </div>
-                    )}
-                    {row.item.paraphraseTag && (
-                      <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
-                        ↔ {row.item.paraphraseTag}
-                      </div>
-                    )}
-                    {row.item.noteVi && (
-                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                        {row.item.noteVi}
-                      </p>
-                    )}
+              {selectedVocabCount > 0 && (
+                <button
+                  type="button"
+                  disabled={savingVocab}
+                  onClick={() => void handleSaveSelectedVocab()}
+                  className="w-full min-h-[46px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
+                >
+                  {savingVocab
+                    ? 'Đang lưu...'
+                    : savedVocabCount !== null
+                      ? `✓ Đã lưu ${savedVocabCount} từ`
+                      : `Lưu ${selectedVocabCount} từ để ôn`}
+                </button>
+              )}
+
+              <details className="pt-1">
+                <summary className="text-xs font-bold text-slate-500 dark:text-slate-400 cursor-pointer py-1">
+                  + Tự thêm từ khác
+                </summary>
+                <div className="mt-2 space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={vocabWord}
+                      onChange={(e) => setVocabWord(e.target.value)}
+                      placeholder="Từ tiếng Anh"
+                      className="min-h-[40px] px-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white"
+                    />
+                    <input
+                      type="text"
+                      value={vocabMeaning}
+                      onChange={(e) => setVocabMeaning(e.target.value)}
+                      placeholder="Nghĩa tiếng Việt"
+                      className="min-h-[40px] px-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white"
+                    />
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
+                  <button
+                    type="button"
+                    onClick={handleAddManualVocab}
+                    className="w-full min-h-[38px] rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold"
+                  >
+                    Thêm vào danh sách
+                  </button>
+                </div>
+              </details>
+            </section>
+          )}
 
           {/* Footer actions */}
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
             <button
               type="button"
               onClick={() => {
                 setMode('picker');
                 setActiveSheet(null);
               }}
-              className="min-h-[48px] rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-extrabold inline-flex items-center justify-center gap-1.5"
+              className="min-h-[46px] rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold"
             >
-              <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              <span>Làm phiếu khác</span>
+              Làm đề khác
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[48px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold"
+              className="min-h-[46px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold"
             >
-              Hoàn tất
+              Xong
             </button>
           </div>
         </main>

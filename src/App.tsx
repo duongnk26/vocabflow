@@ -547,6 +547,7 @@ export function App() {
             >
               <BookAnswerSheetView
                 initialAssignment={bookSheetAssignment}
+                realTestEval={store.weeklyRealTestEval}
                 onCompleteStandalone={(skill, result) => handlePracticeComplete(skill, result)}
                 onCompleteAssignment={async (assignmentId, input) => {
                   await store.completeStudyAssignment(assignmentId, input);

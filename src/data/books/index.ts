@@ -194,6 +194,252 @@ export const DEMO_CALIBRATION_PACK: BookPack = {
   ]
 };
 
+export type CoreCambridgeBookId =
+  | 'cambridge-18'
+  | 'cambridge-19'
+  | 'cambridge-20'
+  | 'cambridge-21';
+
+export const CORE_CAMBRIDGE_BOOK_IDS: readonly CoreCambridgeBookId[] = [
+  'cambridge-18',
+  'cambridge-19',
+  'cambridge-20',
+  'cambridge-21'
+];
+
+export interface BookTestOutline {
+  reading: readonly [string, string, string];
+  listening: readonly [string, string, string, string];
+}
+
+export interface BookPartOutlineItem {
+  tag: string;
+  title: string;
+}
+
+/**
+ * Lightweight static passage/part title index for the 4 core printed Cambridge booklets (Cam 18–21).
+ * Metadata titles only (Tier 1 compliant, ~2 KB) so the printed-booklet locator renders instantly
+ * before lazy-loading the full answer-key JSON chunk.
+ */
+export const BOOK_TEST_OUTLINES: Record<CoreCambridgeBookId, Record<1 | 2 | 3 | 4, BookTestOutline>> = {
+  'cambridge-18': {
+    1: {
+      reading: ['Urban farming in Paris', 'Forest management', 'Space junk'],
+      listening: [
+        'Transport survey',
+        'Becoming a volunteer for ACE',
+        'Talk on jobs in fashion design',
+        'Elephant translocation'
+      ]
+    },
+    2: {
+      reading: ['Stonehenge', 'Living with artificial intelligence', 'An ideal city'],
+      listening: [
+        "Working at Milo's Restaurants",
+        'Housing development',
+        'Laki eruption',
+        'Microplastics'
+      ]
+    },
+    3: {
+      reading: [
+        'Materials to take us beyond concrete',
+        'The steam car',
+        'The case for mixed-ability classes'
+      ],
+      listening: [
+        'Wayside Camera Club',
+        'Mushroom picking advice',
+        'Opinions about Luddites',
+        'Space debris'
+      ]
+    },
+    4: {
+      reading: ['Green roofs', 'The growth mindset', 'Alfred Wegener'],
+      listening: [
+        'Job details from employment agency',
+        'Museum of Farming Life',
+        'Educational skills in origami video',
+        'Victor Hugo'
+      ]
+    }
+  },
+  'cambridge-19': {
+    1: {
+      reading: [
+        'How tennis rackets have changed',
+        'The pirates of the ancient Mediterranean',
+        'The persistence and peril of misinformation'
+      ],
+      listening: [
+        'Hinchingbrooke Country Park',
+        'Stanthorpe Twinning Association',
+        'Bread reuse project',
+        'Céide Fields'
+      ]
+    },
+    2: {
+      reading: [
+        "Britain's Industrial Revolution",
+        'Athletes and stress',
+        'Maryam Mirzakhani'
+      ],
+      listening: [
+        'Guitar Group',
+        'Working as a lifeboat volunteer',
+        'Recycling footwear',
+        'Tardigrades'
+      ]
+    },
+    3: {
+      reading: [
+        'Prehistoric island settlers',
+        'The global importance of wetlands',
+        'Artificial speech translation'
+      ],
+      listening: [
+        'Local food shops',
+        'Festival workshops',
+        'Science experiment for Year 12 students',
+        'Microplastics'
+      ]
+    },
+    4: {
+      reading: ['Butterflies in Britain', 'Deep-sea mining', 'The Unselfish Gene'],
+      listening: [
+        'First day at work',
+        'Problems with training programmes',
+        'Packing and valuing books',
+        'Tree planting'
+      ]
+    }
+  },
+  'cambridge-20': {
+    1: {
+      reading: ['The kākāpō', 'Return of the elm', 'How stress affects our judgement'],
+      listening: [
+        'Restaurant Recommendations',
+        'Edelman Pottery',
+        'Causes of Loneliness',
+        'Reclaiming Urban Rivers'
+      ]
+    },
+    2: {
+      reading: ['Manatees', 'Procrastination', 'Invasion of the Robot Umpires'],
+      listening: [
+        'Help for carers',
+        'Role of volunteers',
+        'Aspects of human geography',
+        'Developing food trends'
+      ]
+    },
+    3: {
+      reading: [
+        'The history of frozen food',
+        "Can the planet's coral reefs be saved?",
+        'Robots and us'
+      ],
+      listening: [
+        'Furniture Rental Companies',
+        'Bidcaster Community Archaeology Project',
+        'Project on Theatre Programmes',
+        'Inclusive design'
+      ]
+    },
+    4: {
+      reading: [
+        "The life and work of Georgia O'Keeffe",
+        'Adapting to the effects of climate change',
+        'A new role for livestock guard dogs'
+      ],
+      listening: [
+        'Advice on family visit',
+        'Visiting the football stadium with children',
+        'Surprising benefits of learning to write',
+        'Research around Chembe Bird Sanctuary'
+      ]
+    }
+  },
+  'cambridge-21': {
+    1: {
+      reading: ['The Davies Sisters', 'Why we need silence', 'The World of Sugar'],
+      listening: [
+        'Oyster Bay Sailing Club Courses',
+        'Working as a makeup trainee',
+        'Ocean biodiversity lecture',
+        'Sources of rubber'
+      ]
+    },
+    2: {
+      reading: ['Research into sleep and dreaming', 'Mapungubwe', 'Artificial Intelligence'],
+      listening: [
+        'One-day classes at Steynford College',
+        'Marsden Coastal Walk',
+        'Food safety sessions',
+        'Challenges facing the cruise ship industry'
+      ]
+    },
+    3: {
+      reading: ['Saving the saiga', 'Dar es Salaam transport', 'Rethinking the Past'],
+      listening: [
+        'Ferry to Shetland Islands',
+        'Street food popularity',
+        'Ethical vs sustainable fashion',
+        'Invasive species'
+      ]
+    },
+    4: {
+      reading: ['Water hyacinth in Kenya', 'Multilingualism in Delhi', 'A birthday gift'],
+      listening: [
+        'Survey about shopping in Broadbeach',
+        'Business exhibition areas last year',
+        'Presentation on houses of the future',
+        'Music therapy for surgical patients'
+      ]
+    }
+  }
+};
+
+export function isCoreCambridgeBookId(bookId: string): bookId is CoreCambridgeBookId {
+  return (CORE_CAMBRIDGE_BOOK_IDS as readonly string[]).includes(bookId);
+}
+
+export function getBookTestPartOutlines(
+  bookId: string,
+  testNumber: number,
+  skill: 'reading' | 'listening',
+  sliceId?: string
+): BookPartOutlineItem[] {
+  if (!isCoreCambridgeBookId(bookId)) return [];
+  const book = BOOK_TEST_OUTLINES[bookId];
+  const test = book[testNumber as 1 | 2 | 3 | 4];
+  if (!test) return [];
+
+  if (skill === 'reading') {
+    const all: BookPartOutlineItem[] = [
+      { tag: 'Bài 1 (1–13)', title: test.reading[0] },
+      { tag: 'Bài 2 (14–26)', title: test.reading[1] },
+      { tag: 'Bài 3 (27–40)', title: test.reading[2] }
+    ];
+    if (sliceId === 'r-p1') return [all[0]];
+    if (sliceId === 'r-p2') return [all[1]];
+    if (sliceId === 'r-p3') return [all[2]];
+    if (sliceId === 'r-p12') return [all[0], all[1]];
+    return all;
+  }
+
+  const allL: BookPartOutlineItem[] = [
+    { tag: 'Phần 1 (1–10)', title: test.listening[0] },
+    { tag: 'Phần 2 (11–20)', title: test.listening[1] },
+    { tag: 'Phần 3 (21–30)', title: test.listening[2] },
+    { tag: 'Phần 4 (31–40)', title: test.listening[3] }
+  ];
+  if (sliceId === 'l-p12') return [allL[0], allL[1]];
+  if (sliceId === 'l-p34') return [allL[2], allL[3]];
+  return allL;
+}
+
 /**
  * Lazy-load a BookPack by bookId. Commercial JSON packs placed in `src/data/books/*.json`
  * are automatically split into `books-<slug>-data` chunks excluded from SW precache.

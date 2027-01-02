@@ -4,23 +4,34 @@ import {
   BLANK_SHEET_PRESETS,
   buildBlankTimedSheet,
   buildBookSubSection,
+  buildCambridgeWeeklyPlan,
   checkWordLimit,
   clearBookSheetWip,
   computeElapsedSeconds,
   countIeltsTokens,
   estimateAcademicBand,
   expandCambridgeAnswerNotation,
+  formatWordLimitVi,
   getAvailableSlicesForSection,
   gradeBookAnswer,
   gradeBookSection,
+  parseParaphraseBridge,
   parseWordLimit,
+  readBookSheetHistory,
   readBookSheetWip,
+  recordBookSheetCompletion,
   resolveBookRepairDrill,
   saveBookSheetWip,
   type BookAnswerKeyItem,
   type BookSheetWipDraft
 } from '../src/domain/bookAnswerSheet';
-import { DEMO_CALIBRATION_PACK, BOOK_PACK_MANIFEST, loadBookPack } from '../src/data/books';
+import {
+  BOOK_PACK_MANIFEST,
+  CORE_CAMBRIDGE_BOOK_IDS,
+  DEMO_CALIBRATION_PACK,
+  getBookTestPartOutlines,
+  loadBookPack
+} from '../src/data/books';
 import {
   createStudyAssignment,
   QUICK_BOOK_REFS,
@@ -595,5 +606,81 @@ describe('buildBlankTimedSheet, WIP wall-clock timer & Cam 16–21 registry', ()
       kind: 'reading_passage',
       questionTypeFilter: 'gap_fill'
     });
+  });
+
+  it('builds deterministic Cambridge weekly roadmap, advances after completion, and provides printed booklet outlines', () => {
+    const storage = createMemoryStorage();
+    expect(readBookSheetHistory(storage)).toEqual([]);
+
+    const plan1 = buildCambridgeWeeklyPlan({ phase: 1, targetPerWeek: 2, history: [] });
+    expect(plan1.recommended.bookId).toBe('cambridge-18');
+    expect(plan1.recommended.testNumber).toBe(1);
+    expect(plan1.recommended.skill).toBe('reading');
+    expect(plan1.recommended.sliceId).toBe('r-p12');
+    expect(plan1.recommended.minutes).toBeGreaterThanOrEqual(30);
+    expect(plan1.altSkillItem?.skill).toBe('listening');
+    expect(plan1.weeklyQueue).toHaveLength(2);
+
+    const updatedHistory = recordBookSheetCompletion(
+      {
+        sectionId: 'cam18-t1-reading--r-p12',
+        bookId: 'cambridge-18',
+        testNumber: 1,
+        skill: 'reading',
+        sliceId: 'r-p12',
+        correctCount: 21,
+        totalCount: 26,
+        accuracyPct: 81,
+        estimatedBand: null,
+        completedAt: Date.now()
+      },
+      storage
+    );
+    expect(readBookSheetHistory(storage)).toHaveLength(1);
+
+    const planAfter = buildCambridgeWeeklyPlan({
+      phase: 1,
+      targetPerWeek: 2,
+      history: updatedHistory
+    });
+    expect(planAfter.recommended.bookId).toBe('cambridge-18');
+    expect(planAfter.recommended.testNumber).toBe(1);
+    expect(planAfter.recommended.skill).toBe('listening');
+    expect(planAfter.bookCompletedCounts['cambridge-18']).toBe(1);
+
+    const planPhase3 = buildCambridgeWeeklyPlan({ phase: 3, targetPerWeek: 4, history: [] });
+    expect(planPhase3.recommended.bookId).toBe('cambridge-20');
+    expect(planPhase3.recommended.sliceId).toBe('r-full');
+
+    // Verify all 4 core booklets have complete Reading (3) and Listening (4) outlines for Tests 1-4
+    for (const bookId of CORE_CAMBRIDGE_BOOK_IDS) {
+      for (const testNum of [1, 2, 3, 4] as const) {
+        expect(getBookTestPartOutlines(bookId, testNum, 'reading')).toHaveLength(3);
+        expect(getBookTestPartOutlines(bookId, testNum, 'reading', 'r-p12')).toHaveLength(2);
+        expect(getBookTestPartOutlines(bookId, testNum, 'listening')).toHaveLength(4);
+      }
+    }
+  });
+
+  it('parses paraphraseTag bridges and Vietnamese word-limit labels cleanly', () => {
+    expect(parseParaphraseBridge('wide range of = something like 17 different')).toEqual({
+      inQuestion: 'wide range of',
+      inPassage: 'something like 17 different',
+      relation: 'Cùng nghĩa'
+    });
+    expect(
+      parseParaphraseBridge('relies more on electricity vs tiny fraction of the electricity')
+    ).toEqual({
+      inQuestion: 'relies more on electricity',
+      inPassage: 'tiny fraction of the electricity',
+      relation: 'Ngược ý'
+    });
+    expect(parseParaphraseBridge('equipment made by hand (not mentioned)')).toEqual({
+      inQuestion: 'equipment made by hand',
+      inPassage: 'Bài không nhắc tới',
+      relation: 'Không nhắc'
+    });
+    expect(formatWordLimitVi('ONE WORD ONLY')).toBe('Tối đa 1 từ');
+    expect(formatWordLimitVi('NO MORE THAN TWO WORDS AND/OR A NUMBER')).toBe('Tối đa 2 từ / số');
   });
 });

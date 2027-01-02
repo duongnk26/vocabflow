@@ -1867,3 +1867,266 @@ export function clearBookSheetWip(storage?: Storage): void {
     // Ignore storage errors
   }
 }
+
+// --- Plain-Language Labels, Paraphrase Bridge & Cambridge Weekly Roadmap ---
+
+export const BOOK_QUESTION_TYPE_VI: Record<BookQuestionType, string> = {
+  tfng: 'Đúng / Sai / Không nhắc',
+  ynng: 'Đúng / Sai / Không nhắc',
+  matching_info: 'Nối thông tin',
+  matching_features: 'Nối đặc điểm',
+  heading_match: 'Nối tiêu đề',
+  mcq: 'Trắc nghiệm',
+  gap_fill: 'Điền từ',
+  note_completion: 'Điền từ',
+  summary_bank: 'Chọn từ điền đoạn'
+};
+
+export function formatWordLimitVi(wordLimit?: string): string | null {
+  const parsed = parseWordLimit(wordLimit);
+  if (!parsed) return null;
+  if (parsed.numbersOnly) return 'Chỉ điền 1 số';
+  if (parsed.allowNumber) {
+    return parsed.maxWords === 1 ? 'Tối đa 1 từ / số' : `Tối đa ${parsed.maxWords} từ / số`;
+  }
+  return parsed.maxWords === 1 ? 'Tối đa 1 từ' : `Tối đa ${parsed.maxWords} từ`;
+}
+
+export interface ParsedParaphraseBridge {
+  inQuestion: string;
+  inPassage: string;
+  relation: 'Cùng nghĩa' | 'Ngược ý' | 'Không nhắc';
+}
+
+export function parseParaphraseBridge(paraphraseTag?: string): ParsedParaphraseBridge | null {
+  const raw = (paraphraseTag ?? '').trim();
+  if (!raw) return null;
+
+  if (/\bnot mentioned\b/i.test(raw) || /không nhắc/i.test(raw)) {
+    const clean = raw.replace(/\s*\([^)]*not mentioned[^)]*\)\s*/i, '').trim() || raw;
+    return { inQuestion: clean, inPassage: 'Bài không nhắc tới', relation: 'Không nhắc' };
+  }
+
+  const vsIdx = raw.search(/\s+vs\.?\s+/i);
+  if (vsIdx > 0) {
+    const left = raw.slice(0, vsIdx).trim();
+    const right = raw.slice(vsIdx).replace(/^\s+vs\.?\s+/i, '').trim();
+    if (left && right) {
+      return { inQuestion: left, inPassage: right, relation: 'Ngược ý' };
+    }
+  }
+
+  const eqMatch = /\s*(?:↔|<->|=)\s*/.exec(raw);
+  if (eqMatch && eqMatch.index > 0) {
+    const left = raw.slice(0, eqMatch.index).trim();
+    const right = raw.slice(eqMatch.index + eqMatch[0].length).trim();
+    if (left && right) {
+      return { inQuestion: left, inPassage: right, relation: 'Cùng nghĩa' };
+    }
+  }
+
+  return { inQuestion: raw, inPassage: '', relation: 'Cùng nghĩa' };
+}
+
+export const BOOK_SHEET_HISTORY_STORAGE_KEY = 'vocabflow_book_sheet_history_v1';
+
+export interface BookSheetCompletionRecord {
+  sectionId: string;
+  bookId: string;
+  testNumber: number;
+  skill: 'reading' | 'listening';
+  sliceId: BookSectionSliceId;
+  correctCount: number;
+  totalCount: number;
+  accuracyPct: number;
+  estimatedBand: number | null;
+  completedAt: number;
+}
+
+export function readBookSheetHistory(storage?: Storage): BookSheetCompletionRecord[] {
+  try {
+    const store = storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
+    if (!store) return [];
+    const raw = store.getItem(BOOK_SHEET_HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (r): r is BookSheetCompletionRecord =>
+        Boolean(r) &&
+        typeof r.bookId === 'string' &&
+        typeof r.testNumber === 'number' &&
+        (r.skill === 'reading' || r.skill === 'listening')
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function recordBookSheetCompletion(
+  record: BookSheetCompletionRecord,
+  storage?: Storage
+): BookSheetCompletionRecord[] {
+  const existing = readBookSheetHistory(storage);
+  const next = [record, ...existing].slice(0, 120);
+  try {
+    const store = storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
+    store?.setItem(BOOK_SHEET_HISTORY_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage errors
+  }
+  return next;
+}
+
+export interface CambridgeRoadmapItem {
+  key: string;
+  bookId: 'cambridge-18' | 'cambridge-19' | 'cambridge-20' | 'cambridge-21';
+  bookShort: string;
+  bookFull: string;
+  testNumber: 1 | 2 | 3 | 4;
+  skill: 'reading' | 'listening';
+  skillLabelVi: string;
+  sliceId: BookSectionSliceId;
+  minutes: number;
+  questionCount: number;
+  detailLine: string;
+  docPath: string;
+  status: 'done' | 'next' | 'pending';
+  lastResult?: BookSheetCompletionRecord;
+}
+
+export interface CambridgeWeeklyPlan {
+  recommended: CambridgeRoadmapItem;
+  altSkillItem: CambridgeRoadmapItem | null;
+  weeklyQueue: CambridgeRoadmapItem[];
+  bookCompletedCounts: Record<string, number>;
+}
+
+const BOOK_SHORT_NAMES: Record<CambridgeRoadmapItem['bookId'], { short: string; full: string }> = {
+  'cambridge-18': { short: 'Cam 18', full: 'Cambridge 18' },
+  'cambridge-19': { short: 'Cam 19', full: 'Cambridge 19' },
+  'cambridge-20': { short: 'Cam 20', full: 'Cambridge 20' },
+  'cambridge-21': { short: 'Cam 21', full: 'Cambridge 21' }
+};
+
+function makeRoadmapItem(
+  bookId: CambridgeRoadmapItem['bookId'],
+  testNumber: 1 | 2 | 3 | 4,
+  skill: 'reading' | 'listening',
+  sliceId: BookSectionSliceId,
+  lastResult?: BookSheetCompletionRecord
+): CambridgeRoadmapItem {
+  const names = BOOK_SHORT_NAMES[bookId];
+  const def = SLICE_DEFS[sliceId];
+  const questionCount = def.endQ - def.startQ + 1;
+  const skillLabelVi = skill === 'reading' ? 'Đọc' : 'Nghe';
+  const sliceShortVi =
+    sliceId === 'r-p12'
+      ? 'Bài 1 + 2'
+      : sliceId === 'r-full'
+        ? 'Cả 3 bài'
+        : sliceId === 'l-full'
+          ? 'Đề đầy đủ'
+          : def.shortLabel;
+
+  return {
+    key: `${bookId}:t${testNumber}:${skill}:${sliceId}`,
+    bookId,
+    bookShort: names.short,
+    bookFull: names.full,
+    testNumber,
+    skill,
+    skillLabelVi,
+    sliceId,
+    minutes: def.recommendedMinutes,
+    questionCount,
+    detailLine: `${sliceShortVi} · ${questionCount} câu · ${def.recommendedMinutes} phút`,
+    docPath: `Tập ${names.full} → Test ${testNumber} → ${skill === 'reading' ? 'Reading' : 'Listening'}`,
+    status: lastResult ? 'done' : 'pending',
+    lastResult
+  };
+}
+
+/**
+ * Deterministic Cambridge study roadmap aligned with the 24-week IELTS 5.0 -> 6.5 plan:
+ * - Phase 1 (2/wk): Cam 18 (Reading Bài 1+2 35p & Listening Full 30p), then Cam 19
+ * - Phase 2 (3/wk): Cam 19 -> Cam 18 (Reading Bài 1+2 / Full & Listening Full)
+ * - Phase 3 (4/wk): Cam 20 -> Cam 21 (Full Reading 60p & Full Listening 30p)
+ */
+export function buildCambridgeWeeklyPlan(options: {
+  phase: 1 | 2 | 3;
+  targetPerWeek: number;
+  history: readonly BookSheetCompletionRecord[];
+}): CambridgeWeeklyPlan {
+  const { phase, history } = options;
+  const targetCount = Math.max(2, Math.min(4, Math.round(options.targetPerWeek || 2)));
+
+  // Index latest completion per (bookId, testNumber, skill)
+  const latestByTestSkill = new Map<string, BookSheetCompletionRecord>();
+  const completedSectionsByBook = new Map<string, Set<string>>();
+  for (const rec of history) {
+    const k = `${rec.bookId}:t${rec.testNumber}:${rec.skill}`;
+    const prev = latestByTestSkill.get(k);
+    if (!prev || rec.completedAt > prev.completedAt) {
+      latestByTestSkill.set(k, rec);
+    }
+    let set = completedSectionsByBook.get(rec.bookId);
+    if (!set) {
+      set = new Set();
+      completedSectionsByBook.set(rec.bookId, set);
+    }
+    set.add(`t${rec.testNumber}:${rec.skill}`);
+  }
+
+  const bookOrder: readonly CambridgeRoadmapItem['bookId'][] =
+    phase === 3
+      ? ['cambridge-20', 'cambridge-21', 'cambridge-19', 'cambridge-18']
+      : phase === 2
+        ? ['cambridge-19', 'cambridge-18', 'cambridge-20', 'cambridge-21']
+        : ['cambridge-18', 'cambridge-19', 'cambridge-20', 'cambridge-21'];
+
+  const readingSlice: BookSectionSliceId = phase === 3 ? 'r-full' : 'r-p12';
+
+  const sequence: CambridgeRoadmapItem[] = [];
+  for (const bookId of bookOrder) {
+    for (const testNumber of [1, 2, 3, 4] as const) {
+      const rKey = `${bookId}:t${testNumber}:reading`;
+      const lKey = `${bookId}:t${testNumber}:listening`;
+      sequence.push(makeRoadmapItem(bookId, testNumber, 'reading', readingSlice, latestByTestSkill.get(rKey)));
+      sequence.push(makeRoadmapItem(bookId, testNumber, 'listening', 'l-full', latestByTestSkill.get(lKey)));
+    }
+  }
+
+  const firstPendingIdx = sequence.findIndex((item) => item.status !== 'done');
+  const nextIdx = firstPendingIdx >= 0 ? firstPendingIdx : 0;
+  const recommended: CambridgeRoadmapItem = { ...sequence[nextIdx], status: 'next' };
+
+  const altSkill: 'reading' | 'listening' = recommended.skill === 'reading' ? 'listening' : 'reading';
+  const altFound =
+    sequence.find((it) => it.skill === altSkill && it.status !== 'done') ??
+    sequence.find((it) => it.skill === altSkill) ??
+    null;
+  const altSkillItem = altFound ? { ...altFound } : null;
+
+  // Build this week's queue: include up to 1 most recently done item + upcoming items to fill targetCount
+  const queue: CambridgeRoadmapItem[] = [];
+  const startSlice = Math.max(0, nextIdx - (firstPendingIdx > 0 ? 1 : 0));
+  for (let i = startSlice; i < sequence.length && queue.length < targetCount; i += 1) {
+    const it = sequence[i];
+    queue.push(i === nextIdx ? recommended : it);
+  }
+
+  const bookCompletedCounts: Record<string, number> = {
+    'cambridge-18': completedSectionsByBook.get('cambridge-18')?.size ?? 0,
+    'cambridge-19': completedSectionsByBook.get('cambridge-19')?.size ?? 0,
+    'cambridge-20': completedSectionsByBook.get('cambridge-20')?.size ?? 0,
+    'cambridge-21': completedSectionsByBook.get('cambridge-21')?.size ?? 0
+  };
+
+  return {
+    recommended,
+    altSkillItem,
+    weeklyQueue: queue,
+    bookCompletedCounts
+  };
+}
