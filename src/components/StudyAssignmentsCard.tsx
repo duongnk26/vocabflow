@@ -90,7 +90,9 @@ export function StudyAssignmentsCard({
   return (
     <section
       aria-label="Bài tập tuần này"
-      className="rounded-3xl p-4 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 shadow-sm space-y-3"
+      className={`bg-white dark:bg-slate-800/90 border border-slate-200/85 dark:border-slate-700/80 shadow-sm ${
+        totalCount === 0 ? 'rounded-2xl p-3.5 space-y-2.5' : 'rounded-3xl p-4 space-y-3'
+      }`}
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
@@ -111,7 +113,7 @@ export function StudyAssignmentsCard({
           )}
         </div>
 
-        {totalCount > 0 && (
+        {totalCount > 0 ? (
           <button
             type="button"
             onClick={onOpenCreate}
@@ -120,33 +122,32 @@ export function StudyAssignmentsCard({
             <Plus className="w-3.5 h-3.5" strokeWidth={2.6} aria-hidden="true" />
             <span>Thêm bài</span>
           </button>
+        ) : (
+          <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 shrink-0">
+            Chưa có bài
+          </span>
         )}
       </div>
 
-      {/* Compact Empty State (Secondary actions so primary practice CTA stays dominant) */}
+      {/* Compact Empty State */}
       {totalCount === 0 ? (
-        <div className="space-y-2.5">
-          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            Gom lịch học <strong>trong app</strong> và bài <strong>sách Cambridge / giấy</strong> để dễ theo dõi BTVN mỗi tuần.
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={onOpenCreate}
-              className="min-h-[42px] px-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
-            >
-              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Thêm bài tập</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenPresets}
-              className="min-h-[42px] px-3 rounded-2xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-100 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
-              <span>Nạp lịch mẫu</span>
-            </button>
-          </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={onOpenCreate}
+            className="min-h-[40px] px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+          >
+            <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Thêm bài tập</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenPresets}
+            className="min-h-[40px] px-3 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-100 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
+            <span>Nạp lịch mẫu</span>
+          </button>
         </div>
       ) : (
         <>

@@ -5,21 +5,17 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardCheck,
-  Flame,
   Headphones,
   Mic,
   PenLine,
   Puzzle,
-  SlidersHorizontal,
   Star,
   Trophy,
-  X,
-  Zap
+  X
 } from 'lucide-react';
 import { readBookSheetWip } from '../domain/bookAnswerSheet';
 import {
   CORE_SKILL_IDS,
-  countCompletedToday,
   getRecommendedPracticeSkill,
   PRACTICE_SKILL_META,
   type PracticeHistoryMap,
@@ -29,11 +25,8 @@ import {
   DAILY_IELTS_CAP_POINTS,
   formatPointsVi,
   getIsoWeekKeyFromStudyDate,
-  getWeeklyIeltsStatusMessage,
   isCoreIeltsSkill,
-  QUALITY_GATE_MIN_ACCURACY_PCT,
   SKILL_BASE_POINTS,
-  SPEAKING_MIN_DURATION_SEC,
   WEEKLY_IELTS_TARGET_POINTS,
   type WeeklyIeltsProgress,
   type WeeklyRealTestProgress
@@ -116,7 +109,7 @@ const SKILL_STYLE: Record<
   }
 };
 
-function renderSkillIcon(skillId: PracticeSkillId, className = 'w-5 h-5') {
+function renderSkillIcon(skillId: PracticeSkillId, className = 'w-4 h-4') {
   switch (skillId) {
     case 'listening':
       return <Headphones className={className} strokeWidth={2.2} aria-hidden="true" />;
@@ -195,7 +188,6 @@ function WeeklyRewardsSheet({
     };
   }, []);
 
-  const statusMsg = getWeeklyIeltsStatusMessage(weeklyEval);
   const hasFullShield = (streakEval.stats.streakShields ?? 0) >= MAX_STREAK_SHIELDS;
   const comboAlreadyAwardedToday =
     streakEval.stats.lastComboBonusDate === weeklyEval.todayStudyDate;
@@ -209,12 +201,12 @@ function WeeklyRewardsSheet({
         if (open) onClose();
       }}
       {...({ closedby: 'any' } as Record<string, string>)}
-      className="study-sheet-dialog m-0 mt-auto sm:m-auto w-full max-w-[480px] max-h-[88dvh] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl p-0 overflow-hidden"
+      className="study-sheet-dialog m-0 mt-auto sm:m-auto w-full max-w-[480px] max-h-[86dvh] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl p-0 overflow-hidden"
     >
       {open && (
         <div
           style={{ paddingBottom: 'max(16px, var(--sab))' }}
-          className="flex flex-col max-h-[88dvh]"
+          className="flex flex-col max-h-[86dvh]"
         >
           <div className="pt-2.5 pb-1 flex justify-center sm:hidden shrink-0">
             <span className="w-9 h-1 rounded-full bg-slate-300 dark:bg-slate-700" aria-hidden="true" />
@@ -222,7 +214,7 @@ function WeeklyRewardsSheet({
 
           <div className="px-5 pt-2 sm:pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
             <h1 id={titleId} className="text-base font-extrabold text-slate-900 dark:text-white">
-              Mục tiêu &amp; 3 mức thưởng
+              Mục tiêu tuần này
             </h1>
             <button
               type="button"
@@ -235,59 +227,52 @@ function WeeklyRewardsSheet({
           </div>
 
           <div className="px-5 py-4 space-y-4 overflow-y-auto">
-            {/* 3-Tier Live Summary */}
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="p-2.5 rounded-2xl bg-orange-50/80 dark:bg-orange-950/35 border border-orange-200/75 dark:border-orange-800/50 space-y-0.5">
-                <div className="inline-flex items-center justify-center gap-1 text-sm font-extrabold text-orange-700 dark:text-orange-300 tabular-nums">
-                  <Flame className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{streakEval.stats.streak}d</span>
-                </div>
-                <div className="text-[10px] font-semibold text-orange-800/80 dark:text-orange-200/80">
-                  Streak từ vựng
-                </div>
-              </div>
-              <div className="p-2.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200/75 dark:border-indigo-800/50 space-y-0.5">
-                <div className="inline-flex items-center justify-center gap-1 text-sm font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">
-                  <Star className="w-3.5 h-3.5" aria-hidden="true" />
+            {/* 2 Simple Goal Cards: ⭐ Luyện hằng ngày & 🏆 Thử thách tuần */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="p-3 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200/75 dark:border-indigo-800/50 space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-sm font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">
+                  <Star className="w-4 h-4 fill-current shrink-0" aria-hidden="true" />
                   <span>
                     {formatPointsVi(weeklyEval.weeklyPoints)}/{weeklyEval.targetPoints}đ
                   </span>
                 </div>
-                <div className="text-[10px] font-semibold text-indigo-800/80 dark:text-indigo-200/80 tabular-nums">
-                  Tổng {weeklyEval.totalAppStars} Sao
+                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                  Luyện hằng ngày
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                  Đã nhận {weeklyEval.totalAppStars} Sao
                 </div>
               </div>
-              <div className="p-2.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/35 border border-amber-200/75 dark:border-amber-800/50 space-y-0.5">
-                <div className="inline-flex items-center justify-center gap-1 text-sm font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
-                  <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
+
+              <div className="p-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/35 border border-amber-200/75 dark:border-amber-800/50 space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-sm font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
+                  <Trophy className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>
-                    {realTestEval.completedThisWeek}/{realTestEval.targetPerWeek}
+                    {realTestEval.completedThisWeek}/{realTestEval.targetPerWeek} bài
                   </span>
                 </div>
-                <div className="text-[10px] font-semibold text-amber-800/80 dark:text-amber-200/80 tabular-nums">
-                  Tổng {realTestEval.totalCups} Cúp
+                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                  Thử thách tuần
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                  Đã nhận {realTestEval.totalCups} Cúp
                 </div>
               </div>
             </div>
 
-            {/* Today's Cap & Combo Shield Status */}
-            <div className="rounded-2xl p-3.5 bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/75 dark:border-slate-700/75 space-y-2.5">
-              <p className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-relaxed">
-                {statusMsg}
-              </p>
-              <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
-                <span className="text-slate-500 dark:text-slate-400">
-                  Điểm tính hôm nay (trần {weeklyEval.dailyCapPoints}đ/ngày)
-                </span>
-                <span className="font-extrabold text-slate-900 dark:text-white tabular-nums shrink-0">
-                  {formatPointsVi(weeklyEval.todayPointsCounted)}/{weeklyEval.dailyCapPoints}đ
+            {/* Today's Status (Plain Language) */}
+            <div className="rounded-2xl p-3.5 bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/75 dark:border-slate-700/75 space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500 dark:text-slate-400">Điểm hôm nay</span>
+                <span className="font-extrabold text-slate-900 dark:text-white tabular-nums">
+                  {formatPointsVi(weeklyEval.todayPointsCounted)}/{weeklyEval.dailyCapPoints}đ{' '}
+                  <span className="font-medium text-slate-500 dark:text-slate-400">
+                    (tối đa {weeklyEval.dailyCapPoints}đ/ngày)
+                  </span>
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
-                  <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
-                  <span>Combo rèn Khiên bảo vệ</span>
-                </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500 dark:text-slate-400">Khiên bảo vệ chuỗi</span>
                 <span
                   className={`font-bold shrink-0 ${
                     comboAlreadyAwardedToday
@@ -306,28 +291,22 @@ function WeeklyRewardsSheet({
               </div>
             </div>
 
-            {/* Tier-3 Real-Test Cup Weekly Target Selector (Comfortable 44px touch targets) */}
+            {/* Weekly Real-Test Target Selector (44px touch targets) */}
             <div className="rounded-2xl p-3.5 bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/75 dark:border-slate-700/75 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-extrabold text-slate-900 dark:text-white">
-                  Mục tiêu Đề thật mỗi tuần
+                  Số đề thật mỗi tuần
                 </span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100/90 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 tabular-nums">
-                  Giai đoạn {realTestEval.phase}
-                  {realTestEval.targetSource === 'manual' ? ' · Tự chọn' : ' · Tự động'}
+                <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 tabular-nums">
+                  {realTestEval.targetSource === 'auto'
+                    ? `Tự động (${realTestEval.targetPerWeek} bài)`
+                    : `Tự chọn (${realTestEval.targetPerWeek} bài)`}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Tính từ Phiếu trả lời Cambridge và bài Writing giấy (≥ 30 phút). Chuỗi hiện tại:{' '}
-                <strong className="text-slate-700 dark:text-slate-200 tabular-nums">
-                  {realTestEval.cupStreak} tuần
-                </strong>
-                .
-              </p>
               <div
                 className="grid grid-cols-4 gap-2"
                 role="group"
-                aria-label="Chọn số bài Đề thật mỗi tuần"
+                aria-label="Chọn số đề thật mỗi tuần"
               >
                 {([null, 2, 3, 4] as const).map((opt) => {
                   const active =
@@ -354,47 +333,24 @@ function WeeklyRewardsSheet({
               </div>
             </div>
 
-            {/* On-demand collapsible rules via native <details> */}
+            {/* Collapsible Simple Guide */}
             <details className="kiwi-disclosure rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/70">
               <summary className="px-3.5 py-3 flex items-center justify-between gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 select-none">
-                <span>Cách tính điểm 3 mức thưởng</span>
+                <span>Cách nhận ⭐ và 🏆</span>
                 <ChevronDown
                   className="disclosure-chevron w-4 h-4 text-slate-400 shrink-0 transition-transform"
                   aria-hidden="true"
                 />
               </summary>
-              <div className="px-3.5 pb-3.5 pt-1 space-y-3 border-t border-slate-100 dark:border-slate-800">
-                {[
-                  {
-                    n: '1',
-                    title: '🔥 Streak ngày (Từ vựng FSRS)',
-                    desc: 'Ôn thẻ hằng ngày để giữ chuỗi kỷ luật. Học từ + làm 1 bài luyện kỹ năng hoặc đề thật cùng ngày để rèn Khiên bảo vệ.'
-                  },
-                  {
-                    n: '2',
-                    title: `⭐ Sao tuần App (${WEEKLY_IELTS_TARGET_POINTS}đ/tuần · trần ${DAILY_IELTS_CAP_POINTS}đ/ngày)`,
-                    desc: `Tính từ các bài ngắn trong app: Nghe/Đọc/Cụm từ +1đ · Viết +1.5đ · Nói +2đ. Cần ≥ ${QUALITY_GATE_MIN_ACCURACY_PCT}% đúng (Nói ≥ 1 lượt hoặc ≥ ${SPEAKING_MIN_DURATION_SEC}s).`
-                  },
-                  {
-                    n: '3',
-                    title: '🏆 Cúp tuần Đề thật (Độc lập với Sao tuần)',
-                    desc: 'Gộp Sách Cambridge (Phiếu trả lời) + Full Writing giấy (nộp ảnh). Mỗi bài quy mô chuẩn ≥ 30 phút = 1 suất.'
-                  }
-                ].map((step) => (
-                  <div key={step.n} className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">
-                      {step.n}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {step.title}
-                      </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
-                        {step.desc}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+              <div className="px-3.5 pb-3.5 pt-1 space-y-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p>
+                  <strong className="text-slate-800 dark:text-slate-100">⭐ Sao tuần:</strong> Tích đủ{' '}
+                  {WEEKLY_IELTS_TARGET_POINTS}đ từ các bài luyện ngắn (Nghe/Đọc/Cụm từ +1đ, Viết +1.5đ, Nói +2đ; tối đa{' '}
+                  {DAILY_IELTS_CAP_POINTS}đ/ngày).
+                </p>
+                <p>
+                  <strong className="text-slate-800 dark:text-slate-100">🏆 Cúp tuần:</strong> Hoàn thành các bài làm đề thật từ 30 phút trở lên (Luyện đề Cambridge hoặc nộp ảnh bài Viết giấy).
+                </p>
               </div>
             </details>
           </div>
@@ -467,21 +423,12 @@ export function PracticeHubView({
     [writingEnabled]
   );
 
-  const coreAvailableSkills = useMemo<PracticeSkillId[]>(
-    () => (writingEnabled ? CORE_SKILL_IDS : CORE_SKILL_IDS.filter((id) => id !== 'writing')),
-    [writingEnabled]
-  );
-
   const recommendedId = useMemo(
     () => getRecommendedPracticeSkill(history, studyDateStr, availableSkills),
     [history, studyDateStr, availableSkills]
   );
   const recommendedMeta = PRACTICE_SKILL_META[recommendedId];
   const recommendedStyle = SKILL_STYLE[recommendedId];
-  const coreDoneTodayCount = useMemo(
-    () => countCompletedToday(history, studyDateStr, coreAvailableSkills),
-    [history, studyDateStr, coreAvailableSkills]
-  );
 
   const collocRecord = history.colloc;
   const collocDoneToday = collocRecord?.lastPracticedDate === studyDateStr;
@@ -517,60 +464,46 @@ export function PracticeHubView({
   );
 
   return (
-    <main className="flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-8 space-y-4">
-      {/* 1. Compact Weekly Progress Strip (Details & 3-tier settings live in Bottom Sheet) */}
-      <WeeklyIeltsCard
-        weeklyEval={weeklyEval}
-        onSelectSkill={onSelectSkill}
-        onOpenDetails={() => setRewardsSheetOpen(true)}
-      />
-
-      {/* 2a. When the student has active weekly assignments, prioritize them above the fold */}
+    <main className="flex-1 overflow-y-auto no-scrollbar px-4 pt-3.5 pb-8 space-y-5">
+      {/* Priority Slot: Active Weekly Assignments (only surfaced above Section 1 when tasks exist) */}
       {hasAssignments && assignmentsSection}
 
-      {/* 2b. Primary Hero Action: Today's Recommendation (Immediately visible above the fold) */}
-      <section className="rounded-3xl p-4 bg-gradient-to-br from-indigo-50 via-white to-violet-50/70 dark:from-indigo-950/55 dark:via-slate-800/95 dark:to-violet-950/40 border border-indigo-200/80 dark:border-indigo-800/60 shadow-sm space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">
-            Gợi ý hôm nay · {recommendedMeta.durationLabel} · +{formatPointsVi(SKILL_BASE_POINTS[recommendedId])}đ
-          </span>
-          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
-            {coreDoneTodayCount}/{coreAvailableSkills.length} kỹ năng hôm nay
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div
-            className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${recommendedStyle.iconBg} ${recommendedStyle.iconText}`}
+      {/* ===================================================================== */}
+      {/* SECTION 1: Luyện hằng ngày (⭐ Sao tuần)                               */}
+      {/* ===================================================================== */}
+      <section aria-labelledby="section-daily-practice-title" className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2
+            id="section-daily-practice-title"
+            className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white"
           >
-            {renderSkillIcon(recommendedId, 'w-6 h-6')}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-lg font-extrabold text-slate-900 dark:text-white leading-tight truncate">
-              {recommendedMeta.label}
-            </div>
-            {recommendedMeta.subtitle && (
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                {recommendedMeta.subtitle}
-              </p>
-            )}
-          </div>
+            Luyện hằng ngày
+          </h2>
           <button
             type="button"
-            onClick={() => onSelectSkill(recommendedId)}
-            className="shrink-0 min-h-[42px] px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm shadow-indigo-500/20 transition active:scale-95"
+            onClick={() => setRewardsSheetOpen(true)}
+            aria-label={`Đã nhận ${weeklyEval.totalAppStars} Sao, chạm để xem chi tiết mục tiêu tuần`}
+            className="min-h-[30px] px-2.5 rounded-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold inline-flex items-center gap-1 tabular-nums transition active:scale-95"
           >
-            Bắt đầu →
+            <Star className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
+            <span>{weeklyEval.totalAppStars}</span>
+            <ChevronRight className="w-3.5 h-3.5 -mr-0.5 opacity-75" aria-hidden="true" />
           </button>
         </div>
-      </section>
 
-      {/* 3. Balanced 2x2 Grid: 4 Core Skills */}
-      <section className="space-y-2.5">
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          4 kỹ năng
-        </h3>
-        <div className="grid grid-cols-2 gap-3">
+        {/* 1a. Unified Hero Action + ⭐ Progress Bar */}
+        <WeeklyIeltsCard
+          weeklyEval={weeklyEval}
+          recommendedLabel={recommendedMeta.label}
+          recommendedDuration={recommendedMeta.durationLabel}
+          recommendedIcon={renderSkillIcon(recommendedId, 'w-5 h-5')}
+          recommendedIconClass={`${recommendedStyle.iconBg} ${recommendedStyle.iconText}`}
+          onStartRecommended={() => onSelectSkill(recommendedId)}
+          onOpenDetails={() => setRewardsSheetOpen(true)}
+        />
+
+        {/* 1b. Compact 2x2 Grid: 4 Core Skills */}
+        <div className="grid grid-cols-2 gap-2.5">
           {CORE_SKILL_IDS.map((skillId) => {
             const meta = PRACTICE_SKILL_META[skillId];
             const style = SKILL_STYLE[skillId];
@@ -589,43 +522,49 @@ export function PracticeHubView({
                 type="button"
                 disabled={disabled}
                 onClick={() => onSelectSkill(skillId)}
-                className={`p-3.5 rounded-3xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-left flex flex-col justify-between min-h-[132px] shadow-2xs transition ${
+                className={`p-3 rounded-2xl bg-white dark:bg-slate-800/90 border text-left space-y-2 shadow-2xs transition ${
                   disabled
-                    ? 'opacity-60 cursor-not-allowed'
-                    : `${style.cardHover} active:scale-[0.98]`
+                    ? 'opacity-60 cursor-not-allowed border-slate-200/80 dark:border-slate-700/80'
+                    : doneToday || doneThisWeek
+                      ? `border-emerald-300/80 dark:border-emerald-800/60 ${style.cardHover} active:scale-[0.98]`
+                      : `border-slate-200/80 dark:border-slate-700/80 ${style.cardHover} active:scale-[0.98]`
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div
-                    className={`w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 ${style.iconBg} ${style.iconText}`}
-                  >
-                    {renderSkillIcon(skillId, 'w-5 h-5')}
-                  </div>
-                  {disabled ? (
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap">
-                      Sắp có
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div
+                      className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${style.iconBg} ${style.iconText}`}
+                    >
+                      {renderSkillIcon(skillId, 'w-4 h-4')}
+                    </div>
+                    <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                      {meta.label}
                     </span>
+                  </div>
+
+                  {disabled ? (
+                    <span className="text-[10px] font-bold text-slate-400 shrink-0">Sắp có</span>
                   ) : doneToday ? (
                     <span
                       aria-label="Đã xong hôm nay"
-                      className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60"
+                      className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 shrink-0"
                     >
-                      <Check className="w-3.5 h-3.5" strokeWidth={2.8} aria-hidden="true" />
+                      <Check className="w-3 h-3" strokeWidth={3} aria-hidden="true" />
                     </span>
                   ) : doneThisWeek ? (
                     <span
-                      aria-label={`Đã đạt tuần này, luyện thêm cộng ${formatPointsVi(basePts)} điểm`}
-                      className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 text-[11px] font-extrabold tabular-nums whitespace-nowrap"
+                      aria-label={`Đã luyện tuần này, làm thêm cộng ${formatPointsVi(basePts)} điểm`}
+                      className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0"
                     >
-                      <Check className="w-3 h-3 shrink-0" strokeWidth={2.8} aria-hidden="true" />
+                      <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2.8} aria-hidden="true" />
                       <span>+{formatPointsVi(basePts)}đ</span>
                     </span>
                   ) : (
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums whitespace-nowrap ${
+                      className={`text-[11px] font-extrabold tabular-nums shrink-0 ${
                         isBonusWeight
-                          ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60'
-                          : 'bg-slate-100 dark:bg-slate-700/70 text-slate-500 dark:text-slate-300'
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-slate-500 dark:text-slate-400'
                       }`}
                     >
                       +{formatPointsVi(basePts)}đ
@@ -633,24 +572,11 @@ export function PracticeHubView({
                   )}
                 </div>
 
-                <div className="mt-3 space-y-2">
-                  <div className="min-w-0">
-                    <span className="text-base font-extrabold text-slate-900 dark:text-white block leading-tight">
-                      {meta.label}
-                    </span>
-                    {meta.subtitle && (
-                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block truncate mt-0.5">
-                        {meta.subtitle}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
-                    <span className="whitespace-nowrap">{meta.durationLabel}</span>
-                    {!disabled && record.sessionsCount > 0 && (
-                      <span className="shrink-0 whitespace-nowrap">{record.sessionsCount} lượt</span>
-                    )}
-                  </div>
+                <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                  <span className="whitespace-nowrap">{meta.durationLabel}</span>
+                  {!disabled && record.sessionsCount > 0 && (
+                    <span className="shrink-0 whitespace-nowrap">{record.sessionsCount} lượt</span>
+                  )}
                 </div>
               </button>
             );
@@ -658,23 +584,33 @@ export function PracticeHubView({
         </div>
       </section>
 
-      {/* 4. Unified Real-Test Challenge Card (Cambridge Answer Sheet + Weekly Cup Progress) */}
-      <section className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Thử thách Đề thật
-          </h3>
+      {/* ===================================================================== */}
+      {/* SECTION 2: Thử thách tuần (🏆 Cúp tuần · Visible above the fold)      */}
+      {/* ===================================================================== */}
+      <section
+        aria-labelledby="section-weekly-challenge-title"
+        className="pt-4 border-t border-slate-200/80 dark:border-slate-800/90 space-y-2.5"
+      >
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2
+            id="section-weekly-challenge-title"
+            className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white"
+          >
+            Thử thách tuần
+          </h2>
           <button
             type="button"
             onClick={() => setRewardsSheetOpen(true)}
-            aria-label={`Chỉnh mục tiêu Đề thật, hiện tại ${realTestEval.targetPerWeek} bài mỗi tuần`}
-            className="min-h-[28px] px-2 -mr-2 rounded-lg text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 inline-flex items-center gap-1 tabular-nums transition"
+            aria-label={`Đã nhận ${realTestEval.totalCups} Cúp, chạm để xem và chỉnh mục tiêu`}
+            className="min-h-[30px] px-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-extrabold inline-flex items-center gap-1 tabular-nums transition active:scale-95"
           >
-            <span>Mục tiêu: {realTestEval.targetPerWeek} bài/tuần</span>
-            <SlidersHorizontal className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <Trophy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{realTestEval.totalCups}</span>
+            <ChevronRight className="w-3.5 h-3.5 -mr-0.5 opacity-75" aria-hidden="true" />
           </button>
         </div>
 
+        {/* Unified Luyện đề Cambridge + 🏆 Weekly Cup Progress Card */}
         <div
           className={`rounded-3xl border shadow-sm overflow-hidden transition-colors ${
             realTestEval.goalReached
@@ -685,16 +621,16 @@ export function PracticeHubView({
           <button
             type="button"
             onClick={() => onOpenBookSheet(null)}
-            className="w-full p-4 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]"
+            className="w-full p-3.5 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]"
           >
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-11 h-11 rounded-2xl border bg-teal-600 border-teal-500 text-white flex items-center justify-center shrink-0 shadow-xs">
                 <ClipboardCheck className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
               </div>
-              <div className="min-w-0 space-y-0.5">
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-sm font-extrabold text-slate-900 dark:text-white">
-                    Phiếu trả lời Sách Cambridge
+                    Luyện đề Cambridge
                   </span>
                   {hasBookSheetWip && (
                     <span className="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold shrink-0">
@@ -702,8 +638,8 @@ export function PracticeHubView({
                     </span>
                   )}
                 </div>
-                <span className="text-[11px] font-semibold text-teal-800/85 dark:text-teal-300/90 block leading-snug">
-                  Cam 18–21 (16 đề) · Bấm giờ chuẩn thi · Tự chấm &amp; vá lỗi
+                <span className="text-[11px] font-medium text-teal-800/85 dark:text-teal-300/90 block mt-0.5 leading-snug tabular-nums">
+                  30–60 phút · Cam 18–21 · Bấm giờ &amp; tự chấm
                 </span>
               </div>
             </div>
@@ -711,25 +647,20 @@ export function PracticeHubView({
             <ChevronRight className="w-4 h-4 text-teal-700 dark:text-teal-300 shrink-0" aria-hidden="true" />
           </button>
 
-          <div className="px-4 py-2.5 bg-white/65 dark:bg-slate-900/45 border-t border-teal-200/60 dark:border-slate-700/70 space-y-1.5">
+          <button
+            type="button"
+            onClick={() => setRewardsSheetOpen(true)}
+            aria-label={`Tiến độ Thử thách tuần ${realTestEval.completedThisWeek} trên ${realTestEval.targetPerWeek} bài, chạm để đổi mục tiêu`}
+            className="w-full px-3.5 py-2.5 bg-white/75 hover:bg-white/90 dark:bg-slate-900/45 dark:hover:bg-slate-900/60 border-t border-teal-200/60 dark:border-slate-700/70 text-left space-y-1.5 transition"
+          >
             <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="inline-flex items-center gap-1.5 font-extrabold text-slate-700 dark:text-slate-200 tabular-nums">
-                <Trophy
-                  className={`w-3.5 h-3.5 shrink-0 ${
-                    realTestEval.goalReached
-                      ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-teal-600 dark:text-teal-400'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>
-                  Cúp tuần: {realTestEval.completedThisWeek}/{realTestEval.targetPerWeek} bài
-                </span>
-              </span>
-              <span className="font-semibold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+              <span className="font-bold text-slate-800 dark:text-slate-200 tabular-nums">
                 {realTestEval.goalReached
-                  ? 'Đạt Cúp ✓'
-                  : `Chuỗi ${realTestEval.cupStreak} tuần`}
+                  ? `🏆 Đạt ${realTestEval.completedThisWeek}/${realTestEval.targetPerWeek} bài ✓`
+                  : `🏆 ${realTestEval.completedThisWeek}/${realTestEval.targetPerWeek} bài tuần này`}
+              </span>
+              <span className="font-semibold text-amber-700 dark:text-amber-300 shrink-0">
+                Đổi mục tiêu
               </span>
             </div>
 
@@ -745,39 +676,31 @@ export function PracticeHubView({
                 }}
               />
             </div>
-
-            <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-              Tính từ Phiếu Cambridge &amp; Writing giấy (≥ 30 phút)
-            </p>
-          </div>
+          </button>
         </div>
       </section>
 
-      {/* 5. Compact Empty Assignments Prompt (tucked cleanly below core practice when empty) */}
-      {!hasAssignments && assignmentsSection}
-
-      {/* 6. Secondary Row: Cụm từ & Họ từ */}
-      <section className="space-y-2.5">
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          Bổ trợ
-        </h3>
+      {/* ===================================================================== */}
+      {/* SECONDARY TOOLS: Cụm từ & Họ từ + Empty Assignments                   */}
+      {/* ===================================================================== */}
+      <section className="space-y-2.5 pt-1">
         <button
           type="button"
           onClick={() => onSelectSkill('colloc')}
-          className={`w-full p-3.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3 text-left shadow-2xs transition active:scale-[0.99] ${SKILL_STYLE.colloc.cardHover}`}
+          className={`w-full px-3.5 py-3 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3 text-left shadow-2xs transition active:scale-[0.99] ${SKILL_STYLE.colloc.cardHover}`}
         >
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${SKILL_STYLE.colloc.iconBg} ${SKILL_STYLE.colloc.iconText}`}
+              className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${SKILL_STYLE.colloc.iconBg} ${SKILL_STYLE.colloc.iconText}`}
             >
-              {renderSkillIcon('colloc', 'w-5 h-5')}
+              {renderSkillIcon('colloc', 'w-4 h-4')}
             </div>
             <div className="min-w-0">
               <span className="text-sm font-extrabold text-slate-900 dark:text-white truncate block">
                 {PRACTICE_SKILL_META.colloc.label}
               </span>
-              <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
-                {PRACTICE_SKILL_META.colloc.durationLabel} · +{formatPointsVi(SKILL_BASE_POINTS.colloc)}đ
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                {PRACTICE_SKILL_META.colloc.durationLabel} · +{formatPointsVi(SKILL_BASE_POINTS.colloc)}đ ⭐
               </span>
             </div>
           </div>
@@ -786,14 +709,16 @@ export function PracticeHubView({
             {collocDoneToday && (
               <span
                 aria-label="Đã xong hôm nay"
-                className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60"
+                className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300"
               >
-                <Check className="w-3.5 h-3.5" strokeWidth={2.8} aria-hidden="true" />
+                <Check className="w-3 h-3" strokeWidth={3} aria-hidden="true" />
               </span>
             )}
             <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
           </div>
         </button>
+
+        {!hasAssignments && assignmentsSection}
       </section>
 
       <WeeklyRewardsSheet
