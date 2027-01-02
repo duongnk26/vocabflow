@@ -17,12 +17,33 @@ export interface BookVocabItem {
   paraphraseInQuestion?: string;
 }
 
+export type BookSectionSliceId =
+  | 'r-p1'
+  | 'r-p2'
+  | 'r-p3'
+  | 'r-p12'
+  | 'r-full'
+  | 'l-p12'
+  | 'l-p34'
+  | 'l-full';
+
+export interface BookSectionSliceOption {
+  id: BookSectionSliceId;
+  label: string;
+  shortLabel: string;
+  rangeLabel: string;
+  recommendedMinutes: number;
+  transferMinutes?: number;
+  badge?: string;
+}
+
 export interface BookAnswerKeyItem {
   questionNumber: number;
   questionType: BookQuestionType;
   groupLabel?: string;
   options?: string[];
   multiSelect?: number;
+  eitherOrderGroup?: string;
   wordLimit?: string;
   acceptedAnswers: string[];
   paraphraseTag?: string;
@@ -47,6 +68,8 @@ export interface BookSectionSheet {
   milestones?: BookMilestone[];
   isBlankSelfCheck?: boolean;
   isDemo?: boolean;
+  strategyTipVi?: string;
+  sliceStrategyTipsVi?: Partial<Record<BookSectionSliceId, string>>;
   items: BookAnswerKeyItem[];
 }
 
@@ -796,12 +819,19 @@ function isNumericToken(token: string): boolean {
   return /^(?:£|\$|€)?\d+(?:[.:/]\d+)?(?:%|st|nd|rd|th|am|pm|kg|km|cm|mm|m|g|l|p)?$/i.test(clean);
 }
 
+const UK_POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+
 export function countIeltsTokens(raw: string): { wordCount: number; numberCount: number; totalCount: number } {
   const cleaned = String(raw || '')
     .trim()
     .replace(/[’‘]/g, "'")
     .replace(/^[.,!?;:"()[\]{}]+|[.,!?;:"()[\]{}]+$/g, '');
   if (!cleaned) return { wordCount: 0, numberCount: 0, totalCount: 0 };
+
+  // UK alphanumeric postcodes (e.g. "DW30 7YZ" / "DW307YZ") count as 1 number token per IELTS rules.
+  if (UK_POSTCODE_RE.test(cleaned)) {
+    return { wordCount: 0, numberCount: 1, totalCount: 1 };
+  }
 
   // Treat "per cent" as 1 token when preceded by a number? Keep standard whitespace split.
   const parts = cleaned.split(/\s+/).filter(Boolean);
@@ -1228,14 +1258,43 @@ export function gradeBookSection(
   const officialKeyOverrides = options?.officialKeyOverrides;
   const flaggedSet = new Set(options?.flagged ?? []);
 
-  const questionResults: BookQuestionGradeResult[] = sheet.items.map((item) => {
+  // Pre-compute either-order pools keyed by item.eitherOrderGroup
+  const eitherOrderState = new Map<
+    string,
+    { remainingPool: string[]; fullSet: Set<string>; displayAccepted: string }
+  >();
+  if (!sheet.isBlankSelfCheck) {
+    const grouped = new Map<string, BookAnswerKeyItem[]>();
+    for (const it of sheet.items) {
+      if (!it.eitherOrderGroup) continue;
+      const arr = grouped.get(it.eitherOrderGroup) ?? [];
+      arr.push(it);
+      grouped.set(it.eitherOrderGroup, arr);
+    }
+    for (const [groupKey, groupItems] of grouped.entries()) {
+      groupItems.sort((a, b) => a.questionNumber - b.questionNumber);
+      const pool = groupItems[0].acceptedAnswers
+        .map((a) => a.toUpperCase().replace(/[^A-Z]/g, ''))
+        .filter(Boolean);
+      eitherOrderState.set(groupKey, {
+        remainingPool: [...pool],
+        fullSet: new Set(pool),
+        displayAccepted: `${pool.join(', ')} (không phân biệt thứ tự)`
+      });
+    }
+  }
+
+  // Sort evaluation order for either-order consistency while preserving output order
+  const resultByQ = new Map<number, BookQuestionGradeResult>();
+  const orderedForEval = [...sheet.items].sort((a, b) => a.questionNumber - b.questionNumber);
+  for (const item of orderedForEval) {
     const userRaw = answers[item.questionNumber] ?? '';
     if (sheet.isBlankSelfCheck) {
       const status = selfCheckMap?.[item.questionNumber] ?? (userRaw.trim() ? 'wrong' : 'unanswered');
       const isUnanswered = status === 'unanswered' && !userRaw.trim();
       const isCorrect = status === 'correct';
       const overrideKey = officialKeyOverrides?.[item.questionNumber]?.trim();
-      return {
+      resultByQ.set(item.questionNumber, {
         questionNumber: item.questionNumber,
         questionType: item.questionType,
         userAnswer: userRaw.trim(),
@@ -1246,11 +1305,79 @@ export function gradeBookSection(
         reasonCode: isCorrect ? 'exact' : isUnanswered ? 'unanswered' : 'incorrect',
         reasonVi: isUnanswered ? 'Bạn bỏ trống câu này.' : undefined,
         item
-      };
+      });
+      continue;
     }
 
-    return gradeBookAnswer(item, userRaw);
-  });
+    if (item.eitherOrderGroup) {
+      const state = eitherOrderState.get(item.eitherOrderGroup)!;
+      const userTrimmed = String(userRaw || '').trim();
+      if (!userTrimmed) {
+        resultByQ.set(item.questionNumber, {
+          questionNumber: item.questionNumber,
+          questionType: item.questionType,
+          userAnswer: '',
+          isCorrect: false,
+          isUnanswered: true,
+          matchedCanonical: null,
+          displayAccepted: state.displayAccepted,
+          reasonCode: 'unanswered',
+          reasonVi: 'Bạn bỏ trống câu này.',
+          item
+        });
+        continue;
+      }
+
+      const u = userTrimmed.toUpperCase().replace(/[^A-Z]/g, '');
+      const poolIdx = state.remainingPool.indexOf(u);
+      if (poolIdx >= 0) {
+        state.remainingPool.splice(poolIdx, 1);
+        resultByQ.set(item.questionNumber, {
+          questionNumber: item.questionNumber,
+          questionType: item.questionType,
+          userAnswer: u,
+          isCorrect: true,
+          isUnanswered: false,
+          matchedCanonical: u,
+          displayAccepted: state.displayAccepted,
+          reasonCode: 'exact',
+          item
+        });
+      } else if (state.fullSet.has(u)) {
+        resultByQ.set(item.questionNumber, {
+          questionNumber: item.questionNumber,
+          questionType: item.questionType,
+          userAnswer: u,
+          isCorrect: false,
+          isUnanswered: false,
+          matchedCanonical: null,
+          displayAccepted: state.displayAccepted,
+          reasonCode: 'incorrect',
+          reasonVi: 'Trùng đáp án với câu cùng cặp (mỗi chữ cái chỉ được tính 1 lần).',
+          item
+        });
+      } else {
+        resultByQ.set(item.questionNumber, {
+          questionNumber: item.questionNumber,
+          questionType: item.questionType,
+          userAnswer: u || userTrimmed.toUpperCase(),
+          isCorrect: false,
+          isUnanswered: false,
+          matchedCanonical: null,
+          displayAccepted: state.displayAccepted,
+          reasonCode: 'incorrect',
+          item
+        });
+      }
+      continue;
+    }
+
+    resultByQ.set(item.questionNumber, gradeBookAnswer(item, userRaw));
+  }
+
+  const questionResults: BookQuestionGradeResult[] = sheet.items.map(
+    (item) => resultByQ.get(item.questionNumber)!
+  );
 
   const totalCount = questionResults.length;
   const correctCount = questionResults.filter((r) => r.isCorrect).length;
@@ -1318,6 +1445,160 @@ export function gradeBookSection(
     breakdownByType,
     suggestedErrorTags: Array.from(tagSet),
     missedVocabItems
+  };
+}
+
+// --- Canonical 40-question Book Section Slicing ---
+
+const SLICE_DEFS: Record<
+  BookSectionSliceId,
+  {
+    skill: 'reading' | 'listening';
+    startQ: number;
+    endQ: number;
+    titlePart: string;
+    shortLabel: string;
+    rangeLabel: string;
+    recommendedMinutes: number;
+    transferMinutes?: number;
+    badge?: string;
+    milestones?: BookMilestone[];
+  }
+> = {
+  'r-p1': {
+    skill: 'reading',
+    startQ: 1,
+    endQ: 13,
+    titlePart: 'Passage 1',
+    shortLabel: 'Passage 1',
+    rangeLabel: 'Q1–13',
+    recommendedMinutes: 15
+  },
+  'r-p2': {
+    skill: 'reading',
+    startQ: 14,
+    endQ: 26,
+    titlePart: 'Passage 2',
+    shortLabel: 'Passage 2',
+    rangeLabel: 'Q14–26',
+    recommendedMinutes: 20
+  },
+  'r-p3': {
+    skill: 'reading',
+    startQ: 27,
+    endQ: 40,
+    titlePart: 'Passage 3',
+    shortLabel: 'Passage 3',
+    rangeLabel: 'Q27–40',
+    recommendedMinutes: 25
+  },
+  'r-p12': {
+    skill: 'reading',
+    startQ: 1,
+    endQ: 26,
+    titlePart: 'Passage 1 + 2',
+    shortLabel: 'Passage 1 + 2',
+    rangeLabel: 'Q1–26',
+    recommendedMinutes: 35,
+    badge: '≥30p Cúp tuần'
+  },
+  'r-full': {
+    skill: 'reading',
+    startQ: 1,
+    endQ: 40,
+    titlePart: 'Full Reading Test',
+    shortLabel: 'Full Reading Test',
+    rangeLabel: 'Q1–40',
+    recommendedMinutes: 60,
+    badge: 'Tính Band',
+    milestones: [
+      { atMinute: 15, label: 'Chốt P1 (15p)' },
+      { atMinute: 35, label: 'Chốt P2 (35p)' },
+      { atMinute: 60, label: 'Hết giờ P3 (60p)' }
+    ]
+  },
+  'l-p12': {
+    skill: 'listening',
+    startQ: 1,
+    endQ: 20,
+    titlePart: 'Part 1 + 2',
+    shortLabel: 'Part 1 + 2',
+    rangeLabel: 'Q1–20',
+    recommendedMinutes: 20
+  },
+  'l-p34': {
+    skill: 'listening',
+    startQ: 21,
+    endQ: 40,
+    titlePart: 'Part 3 + 4',
+    shortLabel: 'Part 3 + 4',
+    rangeLabel: 'Q21–40',
+    recommendedMinutes: 20
+  },
+  'l-full': {
+    skill: 'listening',
+    startQ: 1,
+    endQ: 40,
+    titlePart: 'Full Listening Test',
+    shortLabel: 'Full Listening Test',
+    rangeLabel: 'Q1–40',
+    recommendedMinutes: 30,
+    transferMinutes: 10,
+    badge: 'Tính Band',
+    milestones: [
+      { atMinute: 30, label: 'Hết audio · 10p chuyển đáp án' },
+      { atMinute: 40, label: 'Hết giờ làm bài' }
+    ]
+  }
+};
+
+export function getAvailableSlicesForSection(fullSection: BookSectionSheet): BookSectionSliceOption[] {
+  if (fullSection.items.length !== 40) return [];
+  const ids: BookSectionSliceId[] =
+    fullSection.skill === 'reading'
+      ? ['r-p1', 'r-p2', 'r-p3', 'r-p12', 'r-full']
+      : ['l-p12', 'l-p34', 'l-full'];
+  return ids.map((id) => {
+    const def = SLICE_DEFS[id];
+    return {
+      id,
+      label: `${def.shortLabel} (${def.rangeLabel})`,
+      shortLabel: def.shortLabel,
+      rangeLabel: def.rangeLabel,
+      recommendedMinutes: def.recommendedMinutes,
+      ...(def.transferMinutes ? { transferMinutes: def.transferMinutes } : {}),
+      ...(def.badge ? { badge: def.badge } : {})
+    };
+  });
+}
+
+export function buildBookSubSection(
+  fullSection: BookSectionSheet,
+  sliceId: BookSectionSliceId
+): BookSectionSheet {
+  const def = SLICE_DEFS[sliceId];
+  const isFull = sliceId.endsWith('-full');
+  const slicedItems = fullSection.items.filter(
+    (it) => it.questionNumber >= def.startQ && it.questionNumber <= def.endQ
+  );
+  const shortBook = fullSection.bookTitle.replace(/^Cambridge IELTS (\d+).*/, 'Cambridge $1');
+  const skillLabel = fullSection.skill === 'reading' ? 'Reading' : 'Listening';
+  const label =
+    fullSection.testNumber > 0
+      ? `${shortBook} · Test ${fullSection.testNumber} · ${skillLabel} — ${def.titlePart}`
+      : `${fullSection.label} — ${def.titlePart}`;
+
+  const tip = fullSection.sliceStrategyTipsVi?.[sliceId] ?? fullSection.strategyTipVi;
+
+  return {
+    ...fullSection,
+    sectionId: isFull ? fullSection.sectionId : `${fullSection.sectionId}--${sliceId}`,
+    label,
+    recommendedMinutes: def.recommendedMinutes,
+    ...(def.transferMinutes ? { transferMinutes: def.transferMinutes } : { transferMinutes: undefined }),
+    ...(def.milestones ? { milestones: def.milestones } : { milestones: undefined }),
+    ...(tip ? { strategyTipVi: tip } : {}),
+    items: slicedItems
   };
 }
 

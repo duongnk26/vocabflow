@@ -3,12 +3,14 @@ import {
   areEquivalentNumericOrDate,
   BLANK_SHEET_PRESETS,
   buildBlankTimedSheet,
+  buildBookSubSection,
   checkWordLimit,
   clearBookSheetWip,
   computeElapsedSeconds,
   countIeltsTokens,
   estimateAcademicBand,
   expandCambridgeAnswerNotation,
+  getAvailableSlicesForSection,
   gradeBookAnswer,
   gradeBookSection,
   parseWordLimit,
@@ -117,7 +119,7 @@ describe('parseWordLimit, countIeltsTokens & checkWordLimit', () => {
     });
   });
 
-  it('enforces word limits strictly', () => {
+  it('enforces word limits strictly (including UK alphanumeric postcodes)', () => {
     expect(checkWordLimit('library', 'ONE WORD ONLY').ok).toBe(true);
     expect(checkWordLimit('the library', 'ONE WORD ONLY').ok).toBe(false);
     expect(checkWordLimit('19', 'ONE WORD ONLY').ok).toBe(false);
@@ -125,6 +127,9 @@ describe('parseWordLimit, countIeltsTokens & checkWordLimit', () => {
     expect(checkWordLimit('19 20', 'ONE WORD AND/OR A NUMBER').ok).toBe(false);
     expect(checkWordLimit('15', 'A NUMBER ONLY').ok).toBe(true);
     expect(checkWordLimit('fifteen', 'A NUMBER ONLY').ok).toBe(true);
+    expect(countIeltsTokens('DW30 7YZ')).toEqual({ wordCount: 0, numberCount: 1, totalCount: 1 });
+    expect(checkWordLimit('DW30 7YZ', 'ONE WORD AND/OR A NUMBER').ok).toBe(true);
+    expect(checkWordLimit('DW307YZ', 'ONE WORD AND/OR A NUMBER').ok).toBe(true);
   });
 });
 
@@ -308,7 +313,7 @@ describe('buildBlankTimedSheet, WIP wall-clock timer & Cam 16–21 registry', ()
     expect(readBookSheetWip(storage)).toBeNull();
   });
 
-  it('uses Cambridge 16–21 progression and keeps commercial packs unfabricated until photos arrive', async () => {
+  it('uses Cambridge 16–21 progression with Cambridge 18 active and other packs unfabricated', async () => {
     expect(QUICK_BOOK_REFS).toContain('Cambridge 16');
     expect(QUICK_BOOK_REFS).toContain('Cambridge 21');
     expect(WEEKLY_ASSIGNMENT_PRESETS[0].description).toContain('Cambridge 16–17');
@@ -316,14 +321,18 @@ describe('buildBlankTimedSheet, WIP wall-clock timer & Cam 16–21 registry', ()
     expect(WEEKLY_ASSIGNMENT_PRESETS[2].description).toContain('Cam 20–21');
 
     expect(BOOK_PACK_MANIFEST.map((b) => b.bookId)).toEqual([
-      'cambridge-16',
-      'cambridge-17',
       'cambridge-18',
       'cambridge-19',
       'cambridge-20',
-      'cambridge-21'
+      'cambridge-21',
+      'cambridge-16',
+      'cambridge-17'
     ]);
-    expect(BOOK_PACK_MANIFEST.every((b) => !b.available)).toBe(true);
+    expect(BOOK_PACK_MANIFEST.find((b) => b.bookId === 'cambridge-18')).toMatchObject({
+      available: true,
+      sectionCount: 8
+    });
+    expect(BOOK_PACK_MANIFEST.filter((b) => b.bookId !== 'cambridge-18').every((b) => !b.available)).toBe(true);
     expect(await loadBookPack('cambridge-21')).toBeNull();
     expect((await loadBookPack('demo-calibration'))?.bookId).toBe('demo-calibration');
 
@@ -331,11 +340,91 @@ describe('buildBlankTimedSheet, WIP wall-clock timer & Cam 16–21 registry', ()
       skill: 'reading',
       sourceType: 'external_book',
       submissionMode: 'answer_sheet',
-      bookRef: 'Cambridge 21',
-      bookSheetRef: { bookId: 'cambridge-21', sectionId: 't1-r-full' },
+      bookRef: 'Cambridge 18',
+      bookSheetRef: { bookId: 'cambridge-18', sectionId: 'cam18-t1-reading' },
       dueDate: '2027-01-05'
     });
     expect(asg.submissionMode).toBe('answer_sheet');
-    expect(asg.bookSheetRef).toEqual({ bookId: 'cambridge-21', sectionId: 't1-r-full' });
+    expect(asg.bookSheetRef).toEqual({ bookId: 'cambridge-18', sectionId: 'cam18-t1-reading' });
+  });
+
+  it('grades eitherOrderGroup pairs order-insensitively and blocks duplicate letters', () => {
+    const sheet = {
+      bookId: 'test',
+      bookTitle: 'Test',
+      testNumber: 1,
+      skill: 'listening' as const,
+      sectionId: 'test-eog',
+      label: 'Test EOG',
+      recommendedMinutes: 10,
+      items: [
+        {
+          questionNumber: 14,
+          questionType: 'mcq' as const,
+          eitherOrderGroup: '14-15',
+          options: ['A', 'B', 'C', 'D', 'E'],
+          acceptedAnswers: ['B', 'E']
+        },
+        {
+          questionNumber: 15,
+          questionType: 'mcq' as const,
+          eitherOrderGroup: '14-15',
+          options: ['A', 'B', 'C', 'D', 'E'],
+          acceptedAnswers: ['B', 'E']
+        }
+      ]
+    };
+
+    const reversed = gradeBookSection(sheet, { 14: 'E', 15: 'B' });
+    expect(reversed.correctCount).toBe(2);
+
+    const dup = gradeBookSection(sheet, { 14: 'B', 15: 'B' });
+    expect(dup.correctCount).toBe(1);
+    expect(dup.questionResults[1].isCorrect).toBe(false);
+    expect(dup.questionResults[1].reasonVi).toContain('Trùng đáp án');
+
+    const partial = gradeBookSection(sheet, { 14: 'A', 15: 'E' });
+    expect(partial.correctCount).toBe(1);
+  });
+
+  it('loads Cambridge 18 pack (8 sections, 320 questions) and slices Reading/Listening cleanly', async () => {
+    const cam18 = await loadBookPack('cambridge-18');
+    expect(cam18).not.toBeNull();
+    expect(cam18!.sections).toHaveLength(8);
+    const totalQuestions = cam18!.sections.reduce((acc, s) => acc + s.items.length, 0);
+    expect(totalQuestions).toBe(320);
+
+    // Every single question has tutor noteVi
+    for (const sec of cam18!.sections) {
+      for (const it of sec.items) {
+        expect(it.noteVi?.trim().length).toBeGreaterThan(20);
+      }
+    }
+
+    const t1L = cam18!.sections.find((s) => s.sectionId === 'cam18-t1-listening')!;
+    const t1R = cam18!.sections.find((s) => s.sectionId === 'cam18-t1-reading')!;
+
+    expect(getAvailableSlicesForSection(t1L).map((s) => s.id)).toEqual(['l-p12', 'l-p34', 'l-full']);
+    expect(getAvailableSlicesForSection(t1R).map((s) => s.id)).toEqual([
+      'r-p1',
+      'r-p2',
+      'r-p3',
+      'r-p12',
+      'r-full'
+    ]);
+
+    const p12 = buildBookSubSection(t1R, 'r-p12');
+    expect(p12.items).toHaveLength(26);
+    expect(p12.recommendedMinutes).toBe(35);
+
+    const l12 = buildBookSubSection(t1L, 'l-p12');
+    expect(l12.items).toHaveLength(20);
+    const l12Graded = gradeBookSection(l12, {
+      1: 'DW30 7YZ',
+      2: '24 April',
+      14: 'E',
+      15: 'B'
+    });
+    expect(l12Graded.correctCount).toBe(4);
   });
 });

@@ -7,31 +7,13 @@ import type { BookPack, BookPackManifestItem } from '../../domain/bookAnswerShee
  */
 export const BOOK_PACK_MANIFEST: readonly BookPackManifestItem[] = [
   {
-    bookId: 'cambridge-16',
-    bookTitle: 'Cambridge IELTS 16 Academic',
-    subtitle: '4 đề Reading & Listening · Format hiện hành',
-    tier: 'tier1_external_book',
-    sectionCount: 0,
-    available: false,
-    batchLabel: 'Đợt 1 · Chờ ảnh đáp án'
-  },
-  {
-    bookId: 'cambridge-17',
-    bookTitle: 'Cambridge IELTS 17 Academic',
-    subtitle: '4 đề Reading & Listening · Xây nền nâng band',
-    tier: 'tier1_external_book',
-    sectionCount: 0,
-    available: false,
-    batchLabel: 'Đợt 1 · Chờ ảnh đáp án'
-  },
-  {
     bookId: 'cambridge-18',
     bookTitle: 'Cambridge IELTS 18 Academic',
-    subtitle: '4 đề Reading & Listening · Lên bài dài',
+    subtitle: '4 đề Reading & Listening · Kèm giải thích gia sư',
     tier: 'tier1_external_book',
-    sectionCount: 0,
-    available: false,
-    batchLabel: 'Đợt 2'
+    sectionCount: 8,
+    available: true,
+    batchLabel: 'Đợt 1A · Đã nạp'
   },
   {
     bookId: 'cambridge-19',
@@ -40,7 +22,7 @@ export const BOOK_PACK_MANIFEST: readonly BookPackManifestItem[] = [
     tier: 'tier1_external_book',
     sectionCount: 0,
     available: false,
-    batchLabel: 'Đợt 2'
+    batchLabel: 'Đợt 1B · Kế tiếp'
   },
   {
     bookId: 'cambridge-20',
@@ -49,7 +31,7 @@ export const BOOK_PACK_MANIFEST: readonly BookPackManifestItem[] = [
     tier: 'tier1_external_book',
     sectionCount: 0,
     available: false,
-    batchLabel: 'Đợt 3'
+    batchLabel: 'Đợt 2'
   },
   {
     bookId: 'cambridge-21',
@@ -58,7 +40,25 @@ export const BOOK_PACK_MANIFEST: readonly BookPackManifestItem[] = [
     tier: 'tier1_external_book',
     sectionCount: 0,
     available: false,
-    batchLabel: 'Đợt 3'
+    batchLabel: 'Đợt 2'
+  },
+  {
+    bookId: 'cambridge-16',
+    bookTitle: 'Cambridge IELTS 16 Academic',
+    subtitle: '4 đề Reading & Listening · Gói dự phòng',
+    tier: 'tier1_external_book',
+    sectionCount: 0,
+    available: false,
+    batchLabel: 'Dự phòng'
+  },
+  {
+    bookId: 'cambridge-17',
+    bookTitle: 'Cambridge IELTS 17 Academic',
+    subtitle: '4 đề Reading & Listening · Gói dự phòng',
+    tier: 'tier1_external_book',
+    sectionCount: 0,
+    available: false,
+    batchLabel: 'Dự phòng'
   }
 ];
 
@@ -204,7 +204,9 @@ export async function loadBookPack(bookId: string): Promise<BookPack | null> {
   }
 
   // Register lazy imports for digitized packs as each batch is added from user photos.
-  const loaders: Record<string, () => Promise<{ default: BookPack }>> = {};
+  const loaders: Record<string, () => Promise<{ default: BookPack }>> = {
+    'cambridge-18': () => import('./cambridge-18.json') as unknown as Promise<{ default: BookPack }>
+  };
   const loader = loaders[bookId];
   if (!loader) return null;
   const mod = await loader();

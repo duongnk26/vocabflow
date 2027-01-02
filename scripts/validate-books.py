@@ -56,7 +56,11 @@ FORBIDDEN_CONTENT_KEYS = {
     "content",
 }
 
-MAX_NOTE_VI_CHARS = 280
+ALLOWED_SLICE_IDS = {"r-p1", "r-p2", "r-p3", "r-p12", "r-full", "l-p12", "l-p34", "l-full"}
+UK_POSTCODE_RE = re.compile(r"^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$", re.IGNORECASE)
+
+MAX_NOTE_VI_CHARS = 420
+MAX_STRATEGY_TIP_CHARS = 450
 MAX_PARAPHRASE_TAG_CHARS = 120
 MAX_EXPANSIONS = 16
 
@@ -136,6 +140,8 @@ def count_tokens(raw: str) -> tuple[int, int]:
     cleaned = raw.strip().strip(".,!?;:\"'()[]{}")
     if not cleaned:
         return (0, 0)
+    if UK_POSTCODE_RE.match(cleaned):
+        return (0, 1)
     words = 0
     nums = 0
     for part in cleaned.split():
@@ -227,6 +233,27 @@ def validate_pack(path: str, data: Any) -> list[str]:
         if not isinstance(rec_min, (int, float)) or rec_min <= 0 or rec_min > 120:
             errors.append(f"{s_ctx}: invalid recommendedMinutes '{rec_min}'")
 
+        strat_tip = sec.get("strategyTipVi")
+        if strat_tip is not None and (
+            not isinstance(strat_tip, str) or len(strat_tip) > MAX_STRATEGY_TIP_CHARS
+        ):
+            errors.append(
+                f"{s_ctx}: strategyTipVi must be a string <= {MAX_STRATEGY_TIP_CHARS} chars"
+            )
+
+        slice_tips = sec.get("sliceStrategyTipsVi")
+        if slice_tips is not None:
+            if not isinstance(slice_tips, dict):
+                errors.append(f"{s_ctx}: sliceStrategyTipsVi must be an object")
+            else:
+                for sk, sv in slice_tips.items():
+                    if sk not in ALLOWED_SLICE_IDS:
+                        errors.append(f"{s_ctx}: invalid sliceStrategyTipsVi key '{sk}'")
+                    if not isinstance(sv, str) or len(sv) > MAX_STRATEGY_TIP_CHARS:
+                        errors.append(
+                            f"{s_ctx}: sliceStrategyTipsVi['{sk}'] must be <= {MAX_STRATEGY_TIP_CHARS} chars"
+                        )
+
         items = sec.get("items")
         if not isinstance(items, list) or not items:
             errors.append(f"{s_ctx}: 'items' must be a non-empty list")
@@ -234,6 +261,7 @@ def validate_pack(path: str, data: Any) -> list[str]:
 
         is_demo = bool(sec.get("isDemo"))
         q_nums: list[int] = []
+        either_order_groups: dict[str, list[tuple[int, list[str]]]] = {}
         for i_idx, item in enumerate(items):
             i_ctx = f"{s_ctx}.items[{i_idx}]"
             if not isinstance(item, dict):
@@ -274,6 +302,23 @@ def validate_pack(path: str, data: Any) -> list[str]:
 
             multi_select = item.get("multiSelect")
             word_limit = item.get("wordLimit")
+            either_order_group = item.get("eitherOrderGroup")
+            if either_order_group is not None:
+                if not isinstance(either_order_group, str) or not either_order_group.strip():
+                    errors.append(f"{i_ctx} (Q{q_num}): eitherOrderGroup must be a non-empty string")
+                elif multi_select:
+                    errors.append(
+                        f"{i_ctx} (Q{q_num}): cannot combine eitherOrderGroup with multiSelect"
+                    )
+                else:
+                    norm_letters = [a.strip().upper() for a in accepted]
+                    if not all(re.match(r"^[A-Z]$", l) for l in norm_letters):
+                        errors.append(
+                            f"{i_ctx} (Q{q_num}): eitherOrderGroup acceptedAnswers must be single letters A-Z"
+                        )
+                    either_order_groups.setdefault(either_order_group.strip(), []).append(
+                        (q_num, sorted(norm_letters))
+                    )
 
             for ans in accepted:
                 ans_clean = ans.strip()
@@ -335,6 +380,17 @@ def validate_pack(path: str, data: Any) -> list[str]:
             errors.append(f"{s_ctx}: duplicate questionNumber detected")
         elif not is_continuous_valid_range(q_nums, skill, is_demo):
             errors.append(f"{s_ctx}: questionNumbers must be continuous valid sequence (got {q_nums})")
+
+        for g_key, g_entries in either_order_groups.items():
+            first_set = g_entries[0][1]
+            if any(entry[1] != first_set for entry in g_entries):
+                errors.append(
+                    f"{s_ctx}: eitherOrderGroup '{g_key}' items must share identical acceptedAnswers"
+                )
+            if len(g_entries) != len(set(first_set)):
+                errors.append(
+                    f"{s_ctx}: eitherOrderGroup '{g_key}' has {len(g_entries)} items but {len(set(first_set))} unique letters"
+                )
 
     return errors
 

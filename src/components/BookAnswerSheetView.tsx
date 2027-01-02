@@ -20,10 +20,12 @@ import {
   BOOK_QUESTION_TYPE_META,
   BOOK_QUESTION_TYPE_ORDER,
   buildBlankTimedSheet,
+  buildBookSubSection,
   checkWordLimit,
   clearBookSheetWip,
   computeElapsedSeconds,
   formatTimerMmSs,
+  getAvailableSlicesForSection,
   gradeBookSection,
   readBookSheetWip,
   saveBookSheetWip,
@@ -166,6 +168,10 @@ export function BookAnswerSheetView({
     return preset.defaultBlocks.map((b, i) => ({ ...b, id: `blk_${i}` }));
   });
   const [selectedPack, setSelectedPack] = useState<BookPack | null>(null);
+  const [selectedPackTest, setSelectedPackTest] = useState<number>(1);
+  const [selectedPackSkill, setSelectedPackSkill] = useState<'reading' | 'listening'>(() =>
+    initialAssignment?.skill === 'listening' ? 'listening' : 'reading'
+  );
   const [loadingPackId, setLoadingPackId] = useState<string | null>(null);
 
   // Active sheet state
@@ -423,6 +429,8 @@ export function BookAnswerSheetView({
         return;
       }
       setSelectedPack(pack);
+      const firstTest = pack.sections.find((s) => s.testNumber > 0)?.testNumber ?? 1;
+      setSelectedPackTest(firstTest);
     } finally {
       setLoadingPackId(null);
     }
@@ -652,53 +660,152 @@ export function BookAnswerSheetView({
           )}
 
           {/* Selected Book Pack Section List */}
-          {selectedPack && (
-            <section className="rounded-3xl p-4 bg-white dark:bg-slate-800/95 border border-indigo-200 dark:border-indigo-800/70 shadow-sm space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-sm font-extrabold text-slate-900 dark:text-white">
-                    {selectedPack.bookTitle}
-                  </div>
-                  {selectedPack.disclaimerVi && (
-                    <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300 mt-1 leading-relaxed">
-                      {selectedPack.disclaimerVi}
-                    </p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedPack(null)}
-                  className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300"
-                  aria-label="Đóng danh sách"
-                >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-              <div className="space-y-2">
-                {selectedPack.sections.map((sec) => (
-                  <button
-                    key={sec.sectionId}
-                    type="button"
-                    onClick={() => startFreshSheet(sec)}
-                    className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-indigo-50/70 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/50 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-2 text-left transition active:scale-[0.98]"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                        {sec.label}
-                      </div>
-                      <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 tabular-nums">
-                        {sec.items.length} câu · {sec.recommendedMinutes} phút
-                        {sec.transferMinutes ? ` + ${sec.transferMinutes}p` : ''}
-                      </div>
+          {selectedPack && (() => {
+            const isMultiTestPack = selectedPack.sections.some((s) => s.testNumber > 0 && s.items.length === 40);
+            const testNumbers = Array.from(
+              new Set(selectedPack.sections.filter((s) => s.testNumber > 0).map((s) => s.testNumber))
+            ).sort((a, b) => a - b);
+            const matchedFullSection = isMultiTestPack
+              ? selectedPack.sections.find(
+                  (s) => s.testNumber === selectedPackTest && s.skill === selectedPackSkill
+                ) ?? null
+              : null;
+            const slices = matchedFullSection ? getAvailableSlicesForSection(matchedFullSection) : [];
+
+            return (
+              <section className="rounded-3xl p-4 bg-white dark:bg-slate-800/95 border border-indigo-200 dark:border-indigo-800/70 shadow-sm space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-extrabold text-slate-900 dark:text-white">
+                      {selectedPack.bookTitle}
                     </div>
-                    <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">
-                      Mở →
-                    </span>
+                    {selectedPack.disclaimerVi && (
+                      <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300 mt-1 leading-relaxed">
+                        {selectedPack.disclaimerVi}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPack(null)}
+                    className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300"
+                    aria-label="Đóng danh sách"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
-                ))}
-              </div>
-            </section>
-          )}
+                </div>
+
+                {isMultiTestPack ? (
+                  <div className="space-y-3">
+                    {/* Test tabs */}
+                    <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900">
+                      {testNumbers.map((tNum) => {
+                        const active = tNum === selectedPackTest;
+                        return (
+                          <button
+                            key={tNum}
+                            type="button"
+                            onClick={() => setSelectedPackTest(tNum)}
+                            className={`min-h-[38px] rounded-xl text-xs font-extrabold tabular-nums transition ${
+                              active
+                                ? 'bg-indigo-600 text-white shadow-xs'
+                                : 'text-slate-600 dark:text-slate-300'
+                            }`}
+                          >
+                            Test {tNum}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Skill toggle */}
+                    <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPackSkill('reading')}
+                        className={`min-h-[40px] rounded-xl text-xs font-extrabold transition ${
+                          selectedPackSkill === 'reading'
+                            ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-xs'
+                            : 'text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        📖 Reading (Đọc)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPackSkill('listening')}
+                        className={`min-h-[40px] rounded-xl text-xs font-extrabold transition ${
+                          selectedPackSkill === 'listening'
+                            ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs'
+                            : 'text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        🎧 Listening (Nghe)
+                      </button>
+                    </div>
+
+                    {/* Slice cards */}
+                    {matchedFullSection && (
+                      <div className="space-y-2">
+                        {slices.map((slice) => (
+                          <button
+                            key={slice.id}
+                            type="button"
+                            onClick={() => startFreshSheet(buildBookSubSection(matchedFullSection, slice.id))}
+                            className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-indigo-50/70 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/50 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-2 text-left transition active:scale-[0.98]"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-sm font-bold text-slate-900 dark:text-white">
+                                  {slice.label}
+                                </span>
+                                {slice.badge && (
+                                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
+                                    {slice.badge}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 tabular-nums mt-0.5">
+                                {slice.recommendedMinutes} phút
+                                {slice.transferMinutes ? ` + ${slice.transferMinutes}p transfer` : ''}
+                              </div>
+                            </div>
+                            <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">
+                              Mở →
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {selectedPack.sections.map((sec) => (
+                      <button
+                        key={sec.sectionId}
+                        type="button"
+                        onClick={() => startFreshSheet(sec)}
+                        className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-indigo-50/70 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/50 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-2 text-left transition active:scale-[0.98]"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                            {sec.label}
+                          </div>
+                          <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 tabular-nums">
+                            {sec.items.length} câu · {sec.recommendedMinutes} phút
+                            {sec.transferMinutes ? ` + ${sec.transferMinutes}p` : ''}
+                          </div>
+                        </div>
+                        <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">
+                          Mở →
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            );
+          })()}
 
           {/* Primary Card: Blank Timed Sheet */}
           <section className="rounded-3xl p-4 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 shadow-sm space-y-4">
@@ -1178,6 +1285,11 @@ export function BookAnswerSheetView({
                           <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold tabular-nums">
                             {item.questionNumber}
                           </span>
+                          {item.eitherOrderGroup && (
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 tabular-nums">
+                              Cặp {item.eitherOrderGroup} · bất kỳ thứ tự
+                            </span>
+                          )}
                           {isMulti && (
                             <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
                               {selectedMulti.length}/{item.multiSelect}
@@ -1552,6 +1664,18 @@ export function BookAnswerSheetView({
             ) : null}
           </section>
 
+          {/* Tutor Strategy Card */}
+          {activeSheet.strategyTipVi && (
+            <section className="rounded-3xl p-4 bg-gradient-to-br from-amber-50 to-orange-50/70 dark:from-amber-950/40 dark:to-orange-950/25 border border-amber-200/90 dark:border-amber-800/60 space-y-1.5">
+              <div className="text-xs font-extrabold text-amber-900 dark:text-amber-200 uppercase tracking-wide">
+                🧭 Tư duy &amp; Chiến thuật gia sư cho bài này
+              </div>
+              <p className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-relaxed">
+                {activeSheet.strategyTipVi}
+              </p>
+            </section>
+          )}
+
           {/* Breakdown by Question Type */}
           <section className="rounded-3xl p-4 bg-white dark:bg-slate-800/95 border border-slate-200/85 dark:border-slate-700/80 space-y-3">
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
@@ -1771,6 +1895,11 @@ export function BookAnswerSheetView({
                         <span className="font-bold text-slate-700 dark:text-slate-200">
                           {row.userAnswer || '— Bỏ trống —'}
                         </span>
+                        {row.item.eitherOrderGroup && (
+                          <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 shrink-0 tabular-nums">
+                            Cặp {row.item.eitherOrderGroup}
+                          </span>
+                        )}
                       </div>
                       <span className="text-[10px] font-bold text-slate-500 shrink-0">
                         {BOOK_QUESTION_TYPE_META[row.questionType].shortLabel}
