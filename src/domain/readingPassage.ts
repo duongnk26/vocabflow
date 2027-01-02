@@ -1,8 +1,8 @@
 import type { ReadingHistoryMap } from './readingProgress';
 import { areUsUkVariants, normalizeAnswer } from './studyModes';
 
-export type ReadingBandLevel = '4.5' | '5.0' | '5.5' | '6.0';
-export type ReadingBandFilter = 'all' | '4.5-5.0' | '5.5' | '6.0';
+export type ReadingBandLevel = '4.5' | '5.0' | '5.5' | '6.0' | '6.5';
+export type ReadingBandFilter = 'all' | '4.5-5.0' | '5.5' | '6.0' | '6.5';
 
 export type ReadingTopicId =
   | 'education'
@@ -224,7 +224,8 @@ const BAND_ORDER: Record<ReadingBandLevel, number> = {
   '4.5': 0,
   '5.0': 1,
   '5.5': 2,
-  '6.0': 3
+  '6.0': 3,
+  '6.5': 4
 };
 
 function shuffleWithRng<T>(items: readonly T[], rng: () => number): T[] {

@@ -14,12 +14,17 @@ describe('Reading Sentence Lab domain engine', () => {
   it('filters by drill type and band level', () => {
     const para = filterSentenceItems(ITEMS, { typeFilter: 'sentence_paraphrase' });
     const ref = filterSentenceItems(ITEMS, { typeFilter: 'pronoun_reference' });
-    expect(para.length).toBeGreaterThanOrEqual(24);
-    expect(ref.length).toBeGreaterThanOrEqual(16);
+    expect(para.length).toBeGreaterThanOrEqual(38);
+    expect(ref.length).toBeGreaterThanOrEqual(26);
+    expect(ITEMS.length).toBeGreaterThanOrEqual(64);
 
     const low = filterSentenceItems(ITEMS, { bandFilter: '4.5-5.0' });
     expect(low.length).toBeGreaterThanOrEqual(8);
     expect(low.every((x) => x.band === '4.5' || x.band === '5.0')).toBe(true);
+
+    const band65 = filterSentenceItems(ITEMS, { bandFilter: '6.5' });
+    expect(band65.length).toBeGreaterThanOrEqual(16);
+    expect(band65.every((x) => x.band === '6.5')).toBe(true);
   });
 
   it('orders questions by smart picker priority and shuffles 4 unique options', () => {

@@ -1343,5 +1343,755 @@
     "distractorIndex": 0,
     "pivotPhrase": "often forget exact bedtimes",
     "explanationVi": "Nhật ký dễ nhớ nhầm, phòng lab khiến người ngủ không tự nhiên; vòng theo dõi chuyển động ở nhà đảm bảo vừa khách quan vừa quen thuộc."
+  },
+  {
+    "id": "ld:sc:16",
+    "part": "part4",
+    "topic": "environment",
+    "band": "6.0",
+    "trapType": "self_correction",
+    "question": "Which factor contributed most to the recovery of the river estuary?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Lecturer",
+        "text": "When we analysed ten years of water quality records from the estuary, it first looked as if tighter farming regulations drove the recovery. Hang on, I should double-check that conclusion. Once we controlled for rainfall patterns, relocating the industrial discharge pipe actually explained almost two-thirds of the drop in pollutants."
+      }
+    ],
+    "options": [
+      "Tighter farming regulations",
+      "Higher seasonal rainfall",
+      "Relocating the industrial discharge pipe",
+      "Building concrete flood barriers"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "Hang on, I should double-check",
+    "explanationVi": "Giảng viên nhắc quy định nông nghiệp trước nhưng tự đính chính sau cụm \"Hang on, I should double-check\": việc di dời ống xả công nghiệp mới là yếu tố quyết định."
+  },
+  {
+    "id": "ld:sc:17",
+    "part": "part3",
+    "topic": "education",
+    "band": "6.0",
+    "trapType": "self_correction",
+    "question": "When must the group submit their revised ethics form?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "I've drafted our revised consent sheet for the interview project. You said the ethics panel closes on the twelfth of May, didn't you?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Tutor",
+        "text": "Ah, sorry—I mixed up the committee dates during Tuesday's seminar. The twelfth is when they meet to vote, so you need to upload your final form by the fifth of May instead."
+      }
+    ],
+    "options": [
+      "12 May",
+      "5 May",
+      "15 May",
+      "20 May"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "sorry—I mixed up",
+    "explanationVi": "Ngày 12/5 là ngày hội đồng họp bỏ phiếu, không phải hạn nộp. Sau \"sorry—I mixed up\", giảng viên sửa hạn nộp là ngày 5/5."
+  },
+  {
+    "id": "ld:sc:18",
+    "part": "part4",
+    "topic": "economy",
+    "band": "6.0",
+    "trapType": "self_correction",
+    "question": "How much did average household energy spending fall after the subsidy?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Economist",
+        "text": "Turning now to the regional household survey, our press release initially reported that winter heating bills fell by twenty-two percent. Let me correct that before anyone quotes it in an essay. That figure only covered newly insulated flats; across all households receiving the subsidy, the genuine reduction was fourteen percent."
+      }
+    ],
+    "options": [
+      "22%",
+      "14%",
+      "18%",
+      "28%"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Let me correct that",
+    "explanationVi": "Mức giảm 22% chỉ áp dụng cho căn hộ mới cách nhiệt. Sau \"Let me correct that\", mức giảm thực tế cho toàn bộ hộ hưởng trợ cấp là 14%."
+  },
+  {
+    "id": "ld:sc:19",
+    "part": "part4",
+    "topic": "science",
+    "band": "6.0",
+    "trapType": "self_correction",
+    "question": "What caused the unexpected drop in telescope sensitivity?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Researcher",
+        "text": "Throughout last winter's sky survey, our team assumed high-altitude dust was scattering incoming light and weakening the images. Wait a moment, that wasn't the culprit after all. When engineers inspected the dome seals in March, condensation trapped between the outer lenses turned out to be the real reason sensitivity dropped."
+      }
+    ],
+    "options": [
+      "High-altitude dust",
+      "Condensation between the lenses",
+      "Broken dome hinges",
+      "Software calibration errors"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Wait a moment",
+    "explanationVi": "Bụi ở độ cao lớn chỉ là giả thuyết ban đầu. Sau \"Wait a moment\", nguyên nhân thực sự là hơi nước ngưng tụ giữa các thấu kính."
+  },
+  {
+    "id": "ld:sc:20",
+    "part": "part3",
+    "topic": "work",
+    "band": "6.5",
+    "trapType": "self_correction",
+    "question": "Which department recorded the lowest staff turnover this year?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Ben",
+        "text": "I'm putting together the slides on retention across our three regional offices. Looking at your summary sheet, logistics had the lowest turnover at six percent."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Maya",
+        "text": "Oh, actually—you're reading last year's draft tab! I updated the spreadsheet this morning, and customer support dropped all the way to four percent once flexible shifts rolled out, while logistics crept up to nine."
+      }
+    ],
+    "options": [
+      "Logistics",
+      "Customer support",
+      "Marketing",
+      "Human resources"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Oh, actually",
+    "explanationVi": "6% của bộ phận logistics là bản nháp năm ngoái. Sau \"Oh, actually\", Maya đính chính bộ phận chăm sóc khách hàng mới thấp nhất (4%)."
+  },
+  {
+    "id": "ld:sc:21",
+    "part": "part4",
+    "topic": "history",
+    "band": "6.5",
+    "trapType": "self_correction",
+    "question": "When did the port town start exporting ceramic tiles overseas?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Historian",
+        "text": "Early museum guides dated the town's overseas tile trade to the late seventeenth century, right after the lighthouse opened. On closer inspection, shipping ledgers tell a different story. Kiln owners were actually exporting glazed tiles decades earlier, around the sixteen-forties, mainly to merchants trading along the northern coast."
+      }
+    ],
+    "options": [
+      "Late seventeenth century",
+      "Around the 1640s",
+      "Early eighteenth century",
+      "Mid-sixteenth century"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "On closer inspection",
+    "explanationVi": "Sách hướng dẫn cũ ghi cuối thế kỷ 17, nhưng sau \"On closer inspection\", sổ tàu buôn chứng minh hoạt động xuất khẩu bắt đầu từ thập niên 1640."
+  },
+  {
+    "id": "ld:sc:22",
+    "part": "part4",
+    "topic": "technology",
+    "band": "6.5",
+    "trapType": "self_correction",
+    "question": "Which limitation did the battery trial reveal first?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Engineer",
+        "text": "We expected slow charging speeds to be the biggest headache during cold-weather testing of the prototype batteries. Funnily enough, charging stayed surprisingly quick. What really tripped us up was sudden voltage loss when temperatures stayed below freezing overnight, forcing us to redesign the thermal casing before commercial release."
+      }
+    ],
+    "options": [
+      "Slow charging speeds",
+      "Sudden voltage loss in freezing weather",
+      "Excessive battery weight",
+      "Overheating during summer trials"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Funnily enough",
+    "explanationVi": "Nhóm kỹ sư lo sạc chậm trước, nhưng sau \"Funnily enough\", sự cố thật sự lại là sụt áp đột ngột khi trời đóng băng qua đêm."
+  },
+  {
+    "id": "ld:sc:23",
+    "part": "part3",
+    "topic": "culture",
+    "band": "6.5",
+    "trapType": "self_correction",
+    "question": "How many archival recordings will be digitised in phase one?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Anna",
+        "text": "I've reserved enough server storage for four hundred folk recordings from the county library, just like the grant outline mentioned."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Daniel",
+        "text": "Wait—let's pause before you lock that budget. The library trimmed phase one to two hundred and fifty tapes because the rest are too fragile and need manual repair first."
+      }
+    ],
+    "options": [
+      "400 recordings",
+      "250 recordings",
+      "150 recordings",
+      "500 recordings"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Wait—let's pause",
+    "explanationVi": "400 băng là đề cương ban đầu. Sau \"Wait—let's pause\", giai đoạn 1 được rút xuống còn 250 băng vì phần còn lại quá cũ cần phục chế."
+  },
+  {
+    "id": "ld:sc:24",
+    "part": "part4",
+    "topic": "health",
+    "band": "6.5",
+    "trapType": "self_correction",
+    "question": "What explains the lower recovery time in the second hospital ward?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Professor",
+        "text": "At a glance, analysts credited the shorter recovery stays in Ward B to the newly hired physiotherapy team. I'd be cautious with that claim, though. When we checked the admission logs, Ward B was simply receiving younger patients with milder injuries, which skewed the average downward by nearly two days."
+      }
+    ],
+    "options": [
+      "The newly hired physiotherapy team",
+      "Younger patients with milder injuries",
+      "Longer visiting hours for families",
+      "Upgraded surgical equipment"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "I'd be cautious with that claim",
+    "explanationVi": "Thoạt nhìn tưởng nhờ đội vật lý trị liệu mới, nhưng sau \"I'd be cautious with that claim\", nguyên nhân thực là khoa B nhận bệnh nhân trẻ và nhẹ hơn."
+  },
+  {
+    "id": "ld:sd:16",
+    "part": "part3",
+    "topic": "cities",
+    "band": "6.0",
+    "trapType": "speaker_disagreement",
+    "question": "What do the students decide to focus on in their urban transport paper?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Lucas",
+        "text": "I'd love to devote the whole case study to high-speed rail expansion because there's tons of dramatic construction footage we can cite."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Sophie",
+        "text": "I'm not convinced that fits our brief. High-speed rail serves intercity travellers, whereas our tutor specifically asked about daily suburban commuting, so comparing feeder bus networks makes far more sense."
+      }
+    ],
+    "options": [
+      "High-speed rail expansion",
+      "Feeder bus networks for commuters",
+      "Underground freight tunnels",
+      "City-centre parking garages"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "I'm not convinced",
+    "explanationVi": "Lucas muốn làm về đường sắt cao tốc, nhưng Sophie bác bỏ sau \"I'm not convinced\" và chốt hướng mạng lưới xe buýt trung chuyển cho người đi làm ngoại ô."
+  },
+  {
+    "id": "ld:sd:17",
+    "part": "part3",
+    "topic": "science",
+    "band": "6.0",
+    "trapType": "speaker_disagreement",
+    "question": "How will the pair present their climate dataset?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Hannah",
+        "text": "Let's put every raw annual temperature figure into one huge reference table so the marker can verify our maths immediately."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Tom",
+        "text": "True, transparency matters, yet a giant table gets unreadable fast. Plotting ten-year rolling averages on a simple line graph will highlight the underlying trend much more clearly, and we can keep the raw numbers in the appendix."
+      }
+    ],
+    "options": [
+      "One huge raw data table",
+      "A line graph of ten-year rolling averages",
+      "A series of pie charts",
+      "An audio summary podcast"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "yet a giant table gets unreadable",
+    "explanationVi": "Hannah đề xuất bảng số liệu thô lớn, nhưng Tom phản biện rằng khó đọc và chốt biểu đồ đường trung bình trượt 10 năm."
+  },
+  {
+    "id": "ld:sd:18",
+    "part": "part3",
+    "topic": "education",
+    "band": "6.0",
+    "trapType": "speaker_disagreement",
+    "question": "What criticism does the tutor raise about the questionnaire?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "We wrote thirty detailed open-ended questions so students can tell us everything about how they prepare for exams."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Tutor",
+        "text": "That sounds thorough on paper, but honestly, busy undergraduates rarely finish long surveys. You'll get much higher quality data if you cut it to twelve focused rating items with two short comment boxes."
+      }
+    ],
+    "options": [
+      "It is too long for students to complete",
+      "It uses overly technical vocabulary",
+      "It asks about the wrong exam subject",
+      "It lacks an anonymous option"
+    ],
+    "correctIndex": 0,
+    "distractorIndex": 1,
+    "pivotPhrase": "but honestly",
+    "explanationVi": "Sinh viên nghĩ 30 câu mở sẽ chi tiết, nhưng giảng viên phản hồi sau \"but honestly\" rằng khảo sát quá dài khiến ít người làm xong."
+  },
+  {
+    "id": "ld:sd:19",
+    "part": "part3",
+    "topic": "environment",
+    "band": "6.0",
+    "trapType": "speaker_disagreement",
+    "question": "Which solution do the speakers agree works best for campus food waste?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Emma",
+        "text": "Putting up posters reminding students to finish their meals should cut cafeteria waste sharply without costing much."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "David",
+        "text": "I'd say posters fade into the background after a week. What genuinely moved the needle at another university was switching to smaller serving trays so students take realistic portions in the first place."
+      }
+    ],
+    "options": [
+      "Awareness posters in the cafeteria",
+      "Smaller serving trays",
+      "Fines for leftover food",
+      "Removing hot meal options"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "posters fade into the background",
+    "explanationVi": "Emma đề xuất dán áp phích, nhưng David bác bỏ vì nhanh bị lờ đi và chốt giải pháp dùng khay ăn nhỏ hơn."
+  },
+  {
+    "id": "ld:sd:20",
+    "part": "part3",
+    "topic": "technology",
+    "band": "6.5",
+    "trapType": "speaker_disagreement",
+    "question": "Why do the speakers reject the idea of automating all essay grading?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Noah",
+        "text": "Automated grading tools save lecturers dozens of hours every term, so shouldn't we recommend replacing human marking across first-year modules?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Claire",
+        "text": "Hold on—I wouldn't go that far. They're handy for flagging grammar slips, sure, but algorithms still miss original arguments and subtle irony, which are precisely what university essays are meant to reward."
+      }
+    ],
+    "options": [
+      "Software licenses are too expensive",
+      "Algorithms fail to judge original arguments well",
+      "Lecturers lack computers to run them",
+      "Students refuse to upload digital essays"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Hold on—I wouldn't go that far",
+    "explanationVi": "Noah khen tốc độ chấm tự động, nhưng Claire phản đối sau \"Hold on—I wouldn't go that far\" vì máy không đánh giá tốt lập luận sáng tạo."
+  },
+  {
+    "id": "ld:sd:21",
+    "part": "part3",
+    "topic": "economy",
+    "band": "6.5",
+    "trapType": "speaker_disagreement",
+    "question": "Which explanation do the students finally adopt for the drop in retail sales?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Liam",
+        "text": "Our first instinct was to blame higher online shipping fees for slowing down spending on clothing last autumn."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Grace",
+        "text": "That didn't really stack up once we compared monthly prices, though. Shoppers actually kept buying essentials at the same pace, so rising rent costs squeezing spare income looks like a far stronger explanation."
+      }
+    ],
+    "options": [
+      "Higher online shipping fees",
+      "Rising rent squeezing spare income",
+      "Unusually warm winter weather",
+      "Temporary closure of postal hubs"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "That didn't really stack up",
+    "explanationVi": "Liam ban đầu đổ lỗi phí giao hàng, nhưng Grace bác bỏ sau \"That didn't really stack up\" và chọn lý do tiền thuê nhà tăng ăn mòn thu nhập khả dụng."
+  },
+  {
+    "id": "ld:sd:22",
+    "part": "part3",
+    "topic": "health",
+    "band": "6.5",
+    "trapType": "speaker_disagreement",
+    "question": "What adjustment should the team make to their clinical interview plan?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Oliver",
+        "text": "Since older patients are familiar with phone calls, wouldn't telephone interviews work better than video chats or home visits?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Lucy",
+        "text": "Actually, phone calls make it impossible to pick up visual hesitation when patients struggle with a question. Short home visits with a community nurse present will feel warmer and give us far more reliable responses."
+      }
+    ],
+    "options": [
+      "Telephone interviews",
+      "Short home visits with a nurse",
+      "Automated text questionnaires",
+      "Group workshops at a clinic"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Actually, phone calls make it impossible",
+    "explanationVi": "Oliver gợi ý phỏng vấn qua điện thoại, nhưng Lucy phản đối vì mất tín hiệu hình ảnh và đề xuất thăm ngắn tại nhà cùng điều dưỡng."
+  },
+  {
+    "id": "ld:sd:23",
+    "part": "part3",
+    "topic": "culture",
+    "band": "6.5",
+    "trapType": "speaker_disagreement",
+    "question": "How do the speakers agree to structure the museum audio guide?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Sam",
+        "text": "A strict chronological tour starting from the oldest pottery makes complete academic sense for our exhibition proposal."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Nadia",
+        "text": "I see the appeal, yet first-time visitors often lose interest in long timelines. Grouping rooms around shared themes like trade and daily craft lets people skip freely and stay engaged longer."
+      }
+    ],
+    "options": [
+      "A strict chronological timeline",
+      "Rooms grouped around shared themes",
+      "Alphabetical ordering by artist name",
+      "Separate tours solely for historians"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "yet first-time visitors often lose interest",
+    "explanationVi": "Sam thích sắp xếp theo niên đại, nhưng Nadia phản biện rằng khách phổ thông dễ chán và chốt chia phòng theo chủ đề."
+  },
+  {
+    "id": "ld:sd:24",
+    "part": "part3",
+    "topic": "work",
+    "band": "6.5",
+    "trapType": "speaker_disagreement",
+    "question": "What priority does the mentor suggest for the internship report?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Jack",
+        "text": "I was planning to describe every daily task I handled during the twelve-week placement so nothing gets left out."
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Sarah",
+        "text": "Be careful—that quickly turns into a diary instead of an academic reflection. Assessors care way more about two concrete obstacles you faced and how your decision-making evolved because of them."
+      }
+    ],
+    "options": [
+      "A log of every daily task",
+      "Two obstacles and how decisions evolved",
+      "A biography of the company founder",
+      "Salary comparisons across competitors"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "Be careful—that quickly turns into a diary",
+    "explanationVi": "Jack định kể mọi công việc hằng ngày, nhưng Sarah cảnh báo nó giống nhật ký và chốt phân tích 2 trở ngại cụ thể cùng cách trưởng thành trong quyết định."
+  },
+  {
+    "id": "ld:ce:16",
+    "part": "part4",
+    "topic": "environment",
+    "band": "6.0",
+    "trapType": "criteria_elimination",
+    "question": "Which energy storage option met both grid scale and budget limits?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Lecturer",
+        "text": "We reviewed three storage technologies for our coastal town grid. Pumped hydro reservoirs handled full grid demand within our strict capital budget thanks to existing hills. Lithium battery farms responded instantaneously, except they exceeded our budget by nearly triple. Hydrogen fuel tanks sounded clean, yet round-trip energy losses remained far too high."
+      }
+    ],
+    "options": [
+      "Pumped hydro reservoirs",
+      "Lithium battery farms",
+      "Hydrogen fuel tanks",
+      "Compressed air caves"
+    ],
+    "correctIndex": 0,
+    "distractorIndex": 1,
+    "pivotPhrase": "exceeded our budget",
+    "explanationVi": "Thủy điện tích năng (nhắc đầu tiên) đạt cả công suất lẫn ngân sách. Pin lithium vượt ngân sách gần gấp 3, hydro hao hụt năng lượng quá lớn."
+  },
+  {
+    "id": "ld:ce:17",
+    "part": "part3",
+    "topic": "education",
+    "band": "6.0",
+    "trapType": "criteria_elimination",
+    "question": "Which venue do the organisers choose for the student symposium?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "We need space for eighty guests, decent acoustics, and step-free access. Which hall clears all three?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Coordinator",
+        "text": "The heritage gallery looks memorable, yet it has steep stairs with no lift. The science atrium ticks every box: ninety seats, acoustic panels, and ramp access. The courtyard tent is affordable, though rain makes sound quality awful."
+      }
+    ],
+    "options": [
+      "The heritage gallery",
+      "The science atrium",
+      "The courtyard tent",
+      "The rooftop terrace"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 0,
+    "pivotPhrase": "steep stairs with no lift",
+    "explanationVi": "Phòng triển lãm cổ thiếu lối đi cho xe lăn, lều ngoài sân kém âm thanh khi mưa; sảnh khoa học (nhắc ở giữa) đạt đủ cả 3 tiêu chí."
+  },
+  {
+    "id": "ld:ce:18",
+    "part": "part4",
+    "topic": "technology",
+    "band": "6.0",
+    "trapType": "criteria_elimination",
+    "question": "Which mapping sensor worked reliably under thick forest cover?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Scientist",
+        "text": "Our team tested three aerial tools to chart hidden ruins beneath dense jungle. Standard optical cameras captured vivid colours, except leaf canopy blocked the ground completely. Thermal infrared detectors spotted warm clearings, yet midday heat blurred stone outlines. Pulsed laser radar penetrated tiny leaf gaps and mapped the terrain accurately."
+      }
+    ],
+    "options": [
+      "Standard optical cameras",
+      "Thermal infrared detectors",
+      "Pulsed laser radar",
+      "Acoustic echo balloons"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "leaf canopy blocked the ground",
+    "explanationVi": "Camera thường bị tán lá che, cảm biến nhiệt bị nhiễu buổi trưa; radar laser xung (nhắc cuối) xuyên được kẽ lá để dựng địa hình chính xác."
+  },
+  {
+    "id": "ld:ce:19",
+    "part": "part4",
+    "topic": "cities",
+    "band": "6.0",
+    "trapType": "criteria_elimination",
+    "question": "Which bridge material offered low maintenance and fast installation?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Engineer",
+        "text": "Three materials were shortlisted for the pedestrian crossing. Precast concrete slabs snapped into place over one weekend and required minimal upkeep for forty years. Weathering steel beams looked sleek, yet salty coastal air risked costly rust repairs. Laminated timber arches stayed sustainable, though heavy rain demanded annual sealing."
+      }
+    ],
+    "options": [
+      "Precast concrete slabs",
+      "Weathering steel beams",
+      "Laminated timber arches",
+      "Recycled brick pillars"
+    ],
+    "correctIndex": 0,
+    "distractorIndex": 1,
+    "pivotPhrase": "risked costly rust repairs",
+    "explanationVi": "Bê tông đúc sẵn (nhắc đầu tiên) vừa lắp nhanh cuối tuần vừa ít bảo trì. Thép dễ gỉ do hơi muối, gỗ ép phải sơn phủ hằng năm."
+  },
+  {
+    "id": "ld:ce:20",
+    "part": "part3",
+    "topic": "health",
+    "band": "6.5",
+    "trapType": "criteria_elimination",
+    "question": "Which clinic intervention reduced missed appointments sustainably?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Student",
+        "text": "Between printed reminder letters, two-way text alerts, and phone follow-ups, which method scaled best without overloading nurses?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Tutor",
+        "text": "Printed reminder letters often arrived after patients had left town. Two-way text alerts slashed no-shows by a third while costing pennies per patient. Phone follow-ups felt personal, except nurses ran out of hours during peak winter weeks."
+      }
+    ],
+    "options": [
+      "Printed reminder letters",
+      "Two-way text alerts",
+      "Phone follow-ups",
+      "Late-cancellation fines"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 2,
+    "pivotPhrase": "ran out of hours",
+    "explanationVi": "Thư giấy thường đến chậm, gọi điện làm quá tải điều dưỡng mùa cao điểm; tin nhắn hai chiều (nhắc ở giữa) hiệu quả cao và dễ mở rộng."
+  },
+  {
+    "id": "ld:ce:21",
+    "part": "part4",
+    "topic": "economy",
+    "band": "6.5",
+    "trapType": "criteria_elimination",
+    "question": "Which sampling method gave unbiased figures for informal workers?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Researcher",
+        "text": "Estimating wages outside formal contracts is notoriously tricky. National tax records are accurate, yet they miss cash-in-hand workers entirely. Online consumer panels gather fast responses, except low-income households rarely join them. Random street-market surveys reached unregistered vendors directly and kept sampling bias lowest across the districts."
+      }
+    ],
+    "options": [
+      "National tax records",
+      "Online consumer panels",
+      "Random street-market surveys",
+      "University alumni questionnaires"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "miss cash-in-hand workers",
+    "explanationVi": "Hồ sơ thuế bỏ sót lao động tiền mặt, khảo sát online thiếu hộ thu nhập thấp; khảo sát ngẫu nhiên tại chợ (nhắc cuối) tiếp cận đúng đối tượng."
+  },
+  {
+    "id": "ld:ce:22",
+    "part": "part4",
+    "topic": "science",
+    "band": "6.5",
+    "trapType": "criteria_elimination",
+    "question": "Which crop variety survived both drought and fungal blight?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Agronomist",
+        "text": "Field plots compared three experimental wheat strains under harsh conditions. Highland gold thrived on scarce rain and resisted fungal blight across every trial block. River pearl yielded heavier grain, except late-season mildew wiped out half the crop. Early amber matured rapidly, yet dry weeks stunted its stalks badly."
+      }
+    ],
+    "options": [
+      "Highland gold",
+      "River pearl",
+      "Early amber",
+      "Northern star"
+    ],
+    "correctIndex": 0,
+    "distractorIndex": 1,
+    "pivotPhrase": "wiped out half the crop",
+    "explanationVi": "Highland gold (nhắc đầu tiên) chịu được cả hạn lẫn nấm bệnh. River pearl bị nấm mốc phá hủy nửa vụ, Early amber còi cọc khi gặp hạn."
+  },
+  {
+    "id": "ld:ce:23",
+    "part": "part3",
+    "topic": "work",
+    "band": "6.5",
+    "trapType": "criteria_elimination",
+    "question": "Which training format fits both shift workers and tight budgets?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Ben",
+        "text": "HR asked for an option covering rotating hospital shifts without blowing the training budget. What survived the shortlist?"
+      },
+      {
+        "speaker": "B",
+        "speakerLabel": "Ava",
+        "text": "Weekend hotel workshops looked great, yet venue bills blew past our cap. Bite-sized mobile modules let nurses finish lessons between shifts at minimal cost. Full-time classroom blocks taught deeply, except managers couldn't spare whole teams simultaneously."
+      }
+    ],
+    "options": [
+      "Weekend hotel workshops",
+      "Bite-sized mobile modules",
+      "Full-time classroom blocks",
+      "Overseas conference trips"
+    ],
+    "correctIndex": 1,
+    "distractorIndex": 2,
+    "pivotPhrase": "venue bills blew past our cap",
+    "explanationVi": "Hội thảo khách sạn vượt ngân sách, lớp tập trung cả ngày không sắp được ca trực; học phần nhỏ trên di động (nhắc ở giữa) đáp ứng đủ cả hai điều kiện."
+  },
+  {
+    "id": "ld:ce:24",
+    "part": "part4",
+    "topic": "culture",
+    "band": "6.5",
+    "trapType": "criteria_elimination",
+    "question": "Which preservation method kept fragile manuscripts readable without damage?",
+    "turns": [
+      {
+        "speaker": "A",
+        "speakerLabel": "Archivist",
+        "text": "Conservation teams tested three ways to handle brittle sixteenth-century letters. Flatbed contact scanners produced sharp pages, except pressing glass cracked delicate ink. Chemical bleaching brightened yellowed paper, yet it weakened fibres dangerously over time. Overhead cold-light cameras photographed open pages from above with zero physical contact."
+      }
+    ],
+    "options": [
+      "Flatbed contact scanners",
+      "Chemical bleaching",
+      "Overhead cold-light cameras",
+      "Plastic heat lamination"
+    ],
+    "correctIndex": 2,
+    "distractorIndex": 0,
+    "pivotPhrase": "pressing glass cracked delicate ink",
+    "explanationVi": "Máy quét tiếp xúc làm nứt mực cổ, tẩy hóa chất làm yếu sợi giấy; máy ảnh ánh sáng lạnh chụp từ trên (nhắc cuối) giữ nguyên bản rõ nét mà không chạm giấy."
   }
 ]

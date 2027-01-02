@@ -794,5 +794,517 @@
     "correctIndex": 0,
     "distractorTrapIndex": 1,
     "explanationVi": "'this model' tóm tắt cả mô hình thử nghiệm: giảm ca làm còn 6 giờ nhưng giữ nguyên lương tháng."
+  },
+  {
+    "id": "rs:sp:25",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "economy",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "A trend toward greater income inequality has occurred in many countries around the world, although the effect has been more powerful in the U.S. economy.",
+    "targetPhrase": "although the effect has been more powerful",
+    "prompt": "Chọn câu diễn đạt lại (paraphrase) sát nghĩa nhất chuẩn Passage 3:",
+    "options": [
+      "Widening income gaps have emerged globally, yet this shift has been particularly pronounced in the United States.",
+      "Income inequality has declined sharply worldwide because the U.S. economy experienced stronger wage growth.",
+      "Only the United States has witnessed growing income inequality over recent decades.",
+      "Greater equality in global incomes has made the U.S. economy noticeably weaker than other nations."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 2,
+    "explanationVi": "Cấu trúc nhượng bộ 'although ... more powerful' = 'yet ... particularly pronounced'. Bẫy cực đoan biến 'more powerful' thành 'Only the United States'.",
+    "sourceAttribution": {
+      "source": "OpenStax, Principles of Economics 3e, Section 15.4 Income Inequality: Measurement and Causes",
+      "license": "CC BY 4.0",
+      "url": "https://openstax.org/books/principles-economics-3e/pages/15-4-income-inequality-measurement-and-causes",
+      "adapted": false
+    }
+  },
+  {
+    "id": "rs:sp:26",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "health",
+    "transformTag": "cause_effect",
+    "sentenceEn": "Stimulus-based definitions of stress are problematic, however, because they fail to recognize that people differ in how they view and react to challenging life events and situations.",
+    "targetPhrase": "because they fail to recognize that people differ",
+    "prompt": "Chọn câu paraphrase giữ đúng lý do phê bình:",
+    "options": [
+      "Defining stress purely by external events is flawed since it overlooks individual variation in perceiving and responding to adversity.",
+      "People react identically to difficult situations, which makes stimulus-based definitions completely reliable.",
+      "Stress researchers agree that internal attitudes never influence how individuals interpret demanding events.",
+      "Challenging life events rarely cause measurable stress unless individuals ignore them deliberately."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'fail to recognize that people differ' = 'overlooks individual variation'. Bẫy đảo nghĩa trực tiếp ('react identically').",
+    "sourceAttribution": {
+      "source": "OpenStax, Psychology 2e, Section 14.1 What Is Stress?",
+      "license": "CC BY 4.0",
+      "adapted": false
+    }
+  },
+  {
+    "id": "rs:sp:27",
+    "type": "sentence_paraphrase",
+    "band": "6.5",
+    "topic": "society",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "Despite time-saving devices such as dishwashers, washing machines, and, now, remote control vacuum cleaners, the average amount of time spent on housework is the same today as it was fifty years ago.",
+    "targetPhrase": "Despite time-saving devices",
+    "prompt": "Chọn câu diễn đạt lại sát nghĩa nhất với câu học thuật này:",
+    "options": [
+      "Although modern household appliances are designed to save time, people still spend roughly as many hours on chores as they did half a century ago.",
+      "Modern appliances have eliminated household chores completely for most contemporary families.",
+      "Families spend twice as much time cleaning today solely because robotic vacuums break down frequently.",
+      "Fifty years ago, households spent far less time on domestic work without washing machines or dishwashers."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "Cấu trúc 'Despite + N' chuyển thành 'Although + mệnh đề'; 'fifty years ago' = 'half a century ago'; ý chính là tổng thời gian làm việc nhà không giảm.",
+    "sourceAttribution": {
+      "source": "OpenStax, Introduction to Sociology 3e, Chapter 21 Social Change",
+      "license": "CC BY 4.0",
+      "adapted": false
+    }
+  },
+  {
+    "id": "rs:sp:28",
+    "type": "sentence_paraphrase",
+    "band": "6.5",
+    "topic": "health",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "Although medical technology has lengthened life expectancies, it cannot eradicate aging and death.",
+    "targetPhrase": "cannot eradicate aging and death",
+    "prompt": "Chọn câu giữ đúng giới hạn mà tác giả nhấn mạnh:",
+    "options": [
+      "Advances in healthcare have extended how long people live, yet biological aging and mortality remain unavoidable.",
+      "Modern medical equipment has stopped the biological process of aging while slightly shortening lifespans.",
+      "Healthcare technology will soon eliminate natural mortality if research funding continues to grow.",
+      "Life expectancies remain unchanged despite decades of progress in medical technology."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 2,
+    "explanationVi": "'cannot eradicate aging and death' = 'biological aging and mortality remain unavoidable'. Bẫy nói quá thành tương lai 'will soon eliminate'.",
+    "sourceAttribution": {
+      "source": "OpenStax, Introduction to Sociology 3e, Chapter 13 Aging and the Elderly",
+      "license": "CC BY 4.0",
+      "adapted": false
+    }
+  },
+  {
+    "id": "rs:sp:29",
+    "type": "sentence_paraphrase",
+    "band": "6.5",
+    "topic": "health",
+    "transformTag": "nominalization",
+    "sentenceEn": "Sleep deprivation results in disruptions in cognition and memory deficits, leading to impairments in maintaining attention, making decisions, and recalling long-term memories.",
+    "targetPhrase": "disruptions in cognition and memory deficits",
+    "prompt": "Chọn câu diễn đạt lại sát nghĩa nhất:",
+    "options": [
+      "Insufficient sleep weakens thinking ability and memory, making it harder to stay focused, decide carefully, and retrieve distant information.",
+      "Getting too much sleep primarily harms long-term memory while improving decision-making speed.",
+      "Impaired attention prevents people from falling asleep, even when their memory remains unaffected.",
+      "Memory deficits occur only in older adults who experience chronic cognitive disorders."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 2,
+    "explanationVi": "Các cụm danh từ 'disruptions in cognition', 'memory deficits', 'impairments in maintaining attention' được giải nén thành câu dễ đọc giữ nguyên chiều nhân–quả.",
+    "sourceAttribution": {
+      "source": "OpenStax, Psychology 2e, Section 4.2 Sleep and Why We Sleep",
+      "license": "CC BY 4.0",
+      "adapted": true
+    }
+  },
+  {
+    "id": "rs:sp:30",
+    "type": "sentence_paraphrase",
+    "band": "6.5",
+    "topic": "society",
+    "transformTag": "cause_effect",
+    "sentenceEn": "As urbanization increases in these cultures, polygamy is likely to decrease as a result of greater access to mass media, technology, and education.",
+    "targetPhrase": "is likely to decrease as a result of",
+    "prompt": "Chọn câu paraphrase giữ đúng sắc thái thận trọng (hedging):",
+    "options": [
+      "Growing urban life tends to reduce polygamous marriages, driven by wider exposure to education, media, and modern tools.",
+      "Polygamy will instantly vanish whenever a rural community builds its first secondary school.",
+      "Wider access to mass media directly encourages traditional polygamous family structures to expand.",
+      "Education and technology have no measurable influence on marriage patterns in urbanising regions."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'is likely to decrease' (ngôn ngữ rào đón học thuật — hedging) khớp với 'tends to reduce'. Bẫy biến thành khẳng định tuyệt đối 'will instantly vanish'.",
+    "sourceAttribution": {
+      "source": "OpenStax, Introduction to Sociology 3e, Chapter 14 Marriage and Family",
+      "license": "CC BY 4.0",
+      "adapted": true
+    }
+  },
+  {
+    "id": "rs:sp:31",
+    "type": "sentence_paraphrase",
+    "band": "6.5",
+    "topic": "economy",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "Although almost every country now claims that its goal is to participate in global trade, the possible negative consequences have remained highly controversial.",
+    "targetPhrase": "the possible negative consequences have remained highly controversial",
+    "prompt": "Chọn câu paraphrase đúng nhất:",
+    "options": [
+      "While nearly all nations profess a desire to join international commerce, debate persists over its potential drawbacks.",
+      "Most governments have abandoned global trade agreements because economists universally agree they are harmful.",
+      "Every country participates equally in global trade without any significant public disagreement.",
+      "Potential downsides of international commerce were settled decades ago and are no longer discussed."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'remained highly controversial' = 'debate persists'; 'possible negative consequences' = 'potential drawbacks'. Giữ đúng hedging 'possible/potential'.",
+    "sourceAttribution": {
+      "source": "OpenStax, Principles of Economics 3e, International Trade",
+      "license": "CC BY 4.0",
+      "adapted": false
+    }
+  },
+  {
+    "id": "rs:sp:32",
+    "type": "sentence_paraphrase",
+    "band": "6.5",
+    "topic": "society",
+    "transformTag": "nominalization",
+    "sentenceEn": "Cognitive dissonance is psychological discomfort arising from holding two or more inconsistent attitudes, behaviors, or cognitions.",
+    "targetPhrase": "arising from holding two or more inconsistent attitudes",
+    "prompt": "Chọn câu giải thích chính xác khái niệm trên:",
+    "options": [
+      "People feel mental unease known as cognitive dissonance when their beliefs, actions, or opinions contradict one another.",
+      "Cognitive dissonance helps individuals feel calm by eliminating all conflicting beliefs automatically.",
+      "Psychological discomfort occurs only when people adopt the exact same opinions as their peers.",
+      "Holding consistent attitudes over many years typically triggers severe mental distress."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'psychological discomfort' = 'mental unease'; 'arising from holding ... inconsistent' = 'when ... contradict one another'.",
+    "sourceAttribution": {
+      "source": "OpenStax, Psychology 2e, Section 12.3 Attitudes and Persuasion",
+      "license": "CC BY 4.0",
+      "adapted": false
+    }
+  },
+  {
+    "id": "rs:sp:33",
+    "type": "sentence_paraphrase",
+    "band": "6.5",
+    "topic": "culture",
+    "transformTag": "concession_comparison",
+    "sentenceEn": "Despite the variety of media at hand, the mainstream news and entertainment you enjoy are increasingly homogenized.",
+    "targetPhrase": "are increasingly homogenized",
+    "prompt": "Chọn câu paraphrase sát nghĩa nhất:",
+    "options": [
+      "Even though audiences have numerous media outlets available, popular news and entertainment are steadily becoming more uniform.",
+      "A growing number of media channels ensures that mainstream news grows more distinct and diverse each year.",
+      "Mainstream entertainment has replaced every local news source across modern society.",
+      "Viewers rarely have more than one or two choices for news and entertainment today."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'increasingly homogenized' = 'steadily becoming more uniform' (ngày càng đồng nhất). Bẫy trái nghĩa trực tiếp ('more distinct and diverse').",
+    "sourceAttribution": {
+      "source": "OpenStax, Introduction to Sociology 3e, Chapter 21 Social Change",
+      "license": "CC BY 4.0",
+      "adapted": false
+    }
+  },
+  {
+    "id": "rs:sp:34",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "environment",
+    "transformTag": "active_passive",
+    "sentenceEn": "Several coastal marshes that once absorbed storm surges have been cleared to make room for commercial ports and housing estates.",
+    "targetPhrase": "have been cleared to make room for",
+    "prompt": "Chọn câu paraphrase sát nghĩa nhất:",
+    "options": [
+      "Developers have removed natural coastal wetlands that previously buffered storms in order to construct ports and residential areas.",
+      "Storm surges have recently destroyed commercial ports so that new marshes can be planted along the coast.",
+      "Natural wetlands have expanded steadily inside housing estates to protect coastal ships from storms.",
+      "Port authorities banned residential construction near coastal marshes to prevent flooding."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "Chuyển bị động 'have been cleared' sang chủ động 'Developers have removed'; 'absorbed storm surges' = 'buffered storms'."
+  },
+  {
+    "id": "rs:sp:35",
+    "type": "sentence_paraphrase",
+    "band": "6.0",
+    "topic": "science",
+    "transformTag": "nominalization",
+    "sentenceEn": "The gradual replacement of manual soil sampling with satellite sensors has reduced both survey costs and turnaround times for agronomists.",
+    "targetPhrase": "The gradual replacement of manual soil sampling with satellite sensors",
+    "prompt": "Chọn câu diễn đạt lại sát nghĩa nhất:",
+    "options": [
+      "Because agronomists have steadily shifted from testing soil by hand to using orbiting sensors, fieldwork has become cheaper and faster.",
+      "Manual soil testing remains far less expensive than satellite imagery despite taking longer to analyse.",
+      "Satellite sensors have forced agronomists to abandon soil research altogether due to high costs.",
+      "Turnaround times increased sharply after researchers began replacing sensors with manual samples."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "Danh từ hóa 'The gradual replacement of A with B' chuyển thành mệnh đề động từ 'steadily shifted from A to B'."
+  },
+  {
+    "id": "rs:sp:36",
+    "type": "sentence_paraphrase",
+    "band": "6.5",
+    "topic": "history",
+    "transformTag": "active_passive",
+    "sentenceEn": "Far from being isolated outposts, medieval trading towns were routinely linked by credit networks that enabled merchants to settle debts hundreds of miles apart.",
+    "targetPhrase": "were routinely linked by credit networks",
+    "prompt": "Chọn câu paraphrase giữ đúng ý chính của câu phức này:",
+    "options": [
+      "Rather than operating separately, historic market towns maintained regular financial connections that allowed distant traders to pay one another.",
+      "Medieval merchants refused to trade across long distances because formal credit systems did not yet exist.",
+      "Isolated rural towns developed local banking rules strictly to prevent outside traders from settling debts.",
+      "Credit networks forced medieval towns to cut off trade links with neighbouring regions."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'Far from being isolated' = 'Rather than operating separately'; bị động 'were routinely linked' giữ nguyên nghĩa kết nối tài chính thường xuyên."
+  },
+  {
+    "id": "rs:sp:37",
+    "type": "sentence_paraphrase",
+    "band": "6.5",
+    "topic": "technology",
+    "transformTag": "cause_effect",
+    "sentenceEn": "Rather than eliminating human judgement entirely, diagnostic algorithms tend to shift responsibility toward clinicians who must decide when to override automated warnings.",
+    "targetPhrase": "tend to shift responsibility toward clinicians",
+    "prompt": "Chọn câu giữ đúng quan điểm học thuật của tác giả:",
+    "options": [
+      "Instead of removing the need for expert decisions, medical software often requires doctors to judge whether to ignore system alerts.",
+      "Diagnostic software guarantees error-free decisions so clinicians no longer need to review warnings.",
+      "Doctors have completely replaced automated alerts because algorithms never improve diagnostic speed.",
+      "Clinicians are legally prevented from overriding recommendations generated by diagnostic software."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'Rather than eliminating' = 'Instead of removing'; 'override automated warnings' = 'ignore system alerts'. Giữ đúng hedging 'tend to' = 'often'."
+  },
+  {
+    "id": "rs:sp:38",
+    "type": "sentence_paraphrase",
+    "band": "6.5",
+    "topic": "education",
+    "transformTag": "nominalization",
+    "sentenceEn": "An overreliance on standardised test scores may obscure important gains in creativity and collaborative problem-solving that resist simple numerical measurement.",
+    "targetPhrase": "may obscure important gains in creativity",
+    "prompt": "Chọn câu paraphrase sát nghĩa nhất:",
+    "options": [
+      "Focusing excessively on exam metrics risks hiding valuable progress in teamwork and originality that numbers cannot easily capture.",
+      "Standardised tests measure creativity and collaboration more accurately than any classroom observation.",
+      "Creative skills have declined sharply solely because teachers stopped assigning numerical grades.",
+      "Collaborative problem-solving can only be improved when students take fewer subjects."
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'An overreliance on' = 'Focusing excessively on'; 'may obscure' = 'risks hiding' (hedging tương đương)."
+  },
+  {
+    "id": "rs:pr:17",
+    "type": "pronoun_reference",
+    "band": "6.5",
+    "topic": "economy",
+    "transformTag": "pronoun_former_latter",
+    "sentenceEn": "There are two sources of imperfect competition in labor markets. These are demand side sources, that is, labor market power by employers, and supply side sources: labor market power by employees. In this section we will discuss the former. In the next section we will discuss the latter.",
+    "targetPhrase": "the former",
+    "prompt": "Trong trích đoạn trên, cụm 'the former' quy chiếu tới khái niệm nào?",
+    "options": [
+      "labor market power by employers (demand side sources)",
+      "labor market power by employees (supply side sources)",
+      "imperfect competition in product markets",
+      "government wage regulations"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'the former' luôn chỉ đối tượng được nhắc TRƯỚC trong cặp (demand side — quyền lực thị trường từ phía người sử dụng lao động).",
+    "sourceAttribution": {
+      "source": "OpenStax, Principles of Economics 3e, Chapter 14 Labor Markets",
+      "license": "CC BY 4.0",
+      "adapted": false
+    }
+  },
+  {
+    "id": "rs:pr:18",
+    "type": "pronoun_reference",
+    "band": "6.5",
+    "topic": "economy",
+    "transformTag": "pronoun_former_latter",
+    "sentenceEn": "Economists attribute structural unemployment to two main causes: shifts in demand away from specific skills, and workers lacking general education. An example of the former would be unemployed aerospace engineers after a space program downsized, whereas an example of the latter would be high school dropouts.",
+    "targetPhrase": "the latter",
+    "prompt": "Cụm 'the latter' chỉ nguyên nhân nào?",
+    "options": [
+      "workers lacking general education",
+      "shifts in demand away from specific skills",
+      "temporary seasonal tourism layoffs",
+      "aerospace engineers moving abroad"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'the latter' chỉ đối tượng nhắc SAU trong cặp: người lao động thiếu học vấn phổ thông (ví dụ: học sinh bỏ học trung học).",
+    "sourceAttribution": {
+      "source": "OpenStax, Principles of Economics 3e, Chapter 21 Unemployment",
+      "license": "CC BY 4.0",
+      "adapted": true
+    }
+  },
+  {
+    "id": "rs:pr:19",
+    "type": "pronoun_reference",
+    "band": "6.0",
+    "topic": "cities",
+    "transformTag": "pronoun_this",
+    "sentenceEn": "Cities that convert disused railway tracks into continuous shaded cycling corridors often report measurable drops in short car trips. Urban planners note that this conversion also raises foot traffic for neighbouring small shops.",
+    "targetPhrase": "this conversion",
+    "prompt": "Cụm 'this conversion' ám chỉ việc gì?",
+    "options": [
+      "turning unused railway lines into shaded bike paths",
+      "replacing cycling corridors with new highways",
+      "closing small neighbourhood shops along railways",
+      "increasing fares on urban commuter trains"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'this conversion' tóm tắt hành động chuyển đổi đường ray bỏ hoang thành hành lang xe đạp rợp bóng ở câu trước."
+  },
+  {
+    "id": "rs:pr:20",
+    "type": "pronoun_reference",
+    "band": "6.0",
+    "topic": "environment",
+    "transformTag": "pronoun_they_it",
+    "sentenceEn": "Although deep-sea hydrothermal vents receive zero sunlight, dense ecosystems thrive around them because bacteria convert dissolved minerals directly into usable energy.",
+    "targetPhrase": "around them",
+    "prompt": "Đại từ 'them' thay thế cho danh từ nào?",
+    "options": [
+      "deep-sea hydrothermal vents",
+      "dense ecosystems",
+      "dissolved minerals",
+      "coastal reefs"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "Các hệ sinh thái dày đặc phát triển xung quanh những miệng phun thủy nhiệt dưới đáy biển ('deep-sea hydrothermal vents')."
+  },
+  {
+    "id": "rs:pr:21",
+    "type": "pronoun_reference",
+    "band": "6.5",
+    "topic": "nature",
+    "transformTag": "pronoun_former_latter",
+    "sentenceEn": "Conservationists frequently debate between captive breeding programmes and strict habitat protection. Critics argue that while the former can rescue species on the brink of extinction, it often fails without the latter to support released animals.",
+    "targetPhrase": "the former",
+    "prompt": "Trong câu trên, 'the former' và 'it' cùng chỉ phương án nào?",
+    "options": [
+      "captive breeding programmes",
+      "strict habitat protection",
+      "released wild animals",
+      "extinction risks"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'the former' chỉ phương án nhắc trước: chương trình nhân giống nuôi nhốt ('captive breeding programmes')."
+  },
+  {
+    "id": "rs:pr:22",
+    "type": "pronoun_reference",
+    "band": "6.5",
+    "topic": "technology",
+    "transformTag": "pronoun_former_latter",
+    "sentenceEn": "Public hospitals weighed upgrading their aging paper-archive rooms against adopting encrypted cloud records. Budget constraints initially favoured the former, yet rising maintenance fees eventually pushed administrators toward the latter.",
+    "targetPhrase": "the latter",
+    "prompt": "Cuối cùng ban quản trị bệnh viện chuyển hướng sang lựa chọn nào ('the latter')?",
+    "options": [
+      "adopting encrypted cloud records",
+      "upgrading aging paper-archive rooms",
+      "reducing hospital maintenance fees",
+      "hiring external archivists"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'the latter' chỉ lựa chọn nhắc sau: sử dụng hồ sơ đám mây mã hóa ('encrypted cloud records')."
+  },
+  {
+    "id": "rs:pr:23",
+    "type": "pronoun_reference",
+    "band": "6.5",
+    "topic": "science",
+    "transformTag": "pronoun_this",
+    "sentenceEn": "Replicating published psychology experiments with larger, culturally diverse samples frequently yields smaller effect sizes than the original papers reported. Researchers interpret this pattern as evidence that early positive findings can exaggerate real-world impact.",
+    "targetPhrase": "this pattern",
+    "prompt": "Cụm 'this pattern' đề cập đến hiện tượng nào?",
+    "options": [
+      "larger replication studies showing weaker effects than initial reports",
+      "early papers failing to attract funding for diverse samples",
+      "diverse samples always producing stronger statistical effects",
+      "researchers refusing to publish negative experimental results"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'this pattern' quy chiếu về xu hướng: các nghiên cứu lặp lại quy mô lớn thường cho mức tác động nhỏ hơn báo cáo ban đầu."
+  },
+  {
+    "id": "rs:pr:24",
+    "type": "pronoun_reference",
+    "band": "6.5",
+    "topic": "work",
+    "transformTag": "pronoun_this",
+    "sentenceEn": "When factories relocate to lower-wage regions, displaced technicians sometimes struggle to re-enter the workforce because local training schemes lag behind new automation requirements. Policymakers warn that ignoring this mismatch risks deepening long-term regional inequality.",
+    "targetPhrase": "this mismatch",
+    "prompt": "Cụm 'this mismatch' nói tới sự lệch pha nào?",
+    "options": [
+      "the gap between local training programmes and automated job demands",
+      "the salary difference between technicians and policymakers",
+      "the conflict between rural workers and city consumers",
+      "the delay in building new factories overseas"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'this mismatch' tóm tắt việc các chương trình đào tạo tại địa phương không theo kịp yêu cầu tự động hóa mới."
+  },
+  {
+    "id": "rs:pr:25",
+    "type": "pronoun_reference",
+    "band": "6.5",
+    "topic": "history",
+    "transformTag": "pronoun_they_it",
+    "sentenceEn": "Ancient aqueducts relied on precise downward gradients rather than mechanical pumps; had they lost even a slight slope along a valley, water flow would have stalled before reaching the city reservoir.",
+    "targetPhrase": "had they lost",
+    "prompt": "Đại từ 'they' trong mệnh đề đảo ngữ ám chỉ đối tượng nào?",
+    "options": [
+      "ancient aqueducts",
+      "mechanical pumps",
+      "downward gradients",
+      "city reservoirs"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "Các cầu dẫn nước cổ ('ancient aqueducts') sẽ bị ngưng dòng chảy nếu mất độ dốc dù rất nhỏ."
+  },
+  {
+    "id": "rs:pr:26",
+    "type": "pronoun_reference",
+    "band": "6.5",
+    "topic": "culture",
+    "transformTag": "pronoun_this",
+    "sentenceEn": "Minority languages spoken mainly by older residents often disappear within two generations once younger speakers migrate to cities for schooling and work. Linguists stress that reversing this trajectory requires community-led media and bilingual primary classes.",
+    "targetPhrase": "this trajectory",
+    "prompt": "Cụm 'this trajectory' quy chiếu về xu hướng nào?",
+    "options": [
+      "the rapid disappearance of minority languages as youth move to cities",
+      "the expansion of bilingual primary schools in rural towns",
+      "older residents migrating to cities to record local stories",
+      "the rise of community-led media replacing national radio"
+    ],
+    "correctIndex": 0,
+    "distractorTrapIndex": 1,
+    "explanationVi": "'this trajectory' tóm tắt chiều hướng suy giảm và biến mất nhanh chóng của ngôn ngữ thiểu số khi thế hệ trẻ rời quê lên thành phố."
   }
 ]

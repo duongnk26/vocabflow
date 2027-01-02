@@ -157,6 +157,78 @@
       "accent": "en-US",
       "hash": "99e1c65ae557d972"
     },
+    "listening:ld:ce:16:0": {
+      "url": "/audio/listening/ld-ce-16-t0.mp3",
+      "voice": "en-AU-Neural2-A",
+      "accent": "en-AU",
+      "hash": "38dd5aeefe87031e"
+    },
+    "listening:ld:ce:17:0": {
+      "url": "/audio/listening/ld-ce-17-t0.mp3",
+      "voice": "en-GB-Neural2-B",
+      "accent": "en-GB",
+      "hash": "0f52ca5a2f99bc6c"
+    },
+    "listening:ld:ce:17:1": {
+      "url": "/audio/listening/ld-ce-17-t1.mp3",
+      "voice": "en-GB-Neural2-F",
+      "accent": "en-GB",
+      "hash": "6d9d4e821fab9537"
+    },
+    "listening:ld:ce:18:0": {
+      "url": "/audio/listening/ld-ce-18-t0.mp3",
+      "voice": "en-AU-Neural2-B",
+      "accent": "en-AU",
+      "hash": "03d9bbe8958acd3e"
+    },
+    "listening:ld:ce:19:0": {
+      "url": "/audio/listening/ld-ce-19-t0.mp3",
+      "voice": "en-GB-Neural2-F",
+      "accent": "en-GB",
+      "hash": "b323cad0990a2426"
+    },
+    "listening:ld:ce:20:0": {
+      "url": "/audio/listening/ld-ce-20-t0.mp3",
+      "voice": "en-GB-Neural2-B",
+      "accent": "en-GB",
+      "hash": "9b6978dddae1f685"
+    },
+    "listening:ld:ce:20:1": {
+      "url": "/audio/listening/ld-ce-20-t1.mp3",
+      "voice": "en-GB-Neural2-F",
+      "accent": "en-GB",
+      "hash": "610621e251aee767"
+    },
+    "listening:ld:ce:21:0": {
+      "url": "/audio/listening/ld-ce-21-t0.mp3",
+      "voice": "en-AU-Neural2-A",
+      "accent": "en-AU",
+      "hash": "5d11d6ddc0d2ca49"
+    },
+    "listening:ld:ce:22:0": {
+      "url": "/audio/listening/ld-ce-22-t0.mp3",
+      "voice": "en-US-Neural2-D",
+      "accent": "en-US",
+      "hash": "3ff8c5b03d8d974b"
+    },
+    "listening:ld:ce:23:0": {
+      "url": "/audio/listening/ld-ce-23-t0.mp3",
+      "voice": "en-AU-Neural2-B",
+      "accent": "en-AU",
+      "hash": "33b9c925fc57d613"
+    },
+    "listening:ld:ce:23:1": {
+      "url": "/audio/listening/ld-ce-23-t1.mp3",
+      "voice": "en-GB-Neural2-A",
+      "accent": "en-GB",
+      "hash": "7dfd1f2d65e92ca7"
+    },
+    "listening:ld:ce:24:0": {
+      "url": "/audio/listening/ld-ce-24-t0.mp3",
+      "voice": "en-US-Neural2-D",
+      "accent": "en-US",
+      "hash": "679925c04e932a55"
+    },
     "listening:ld:sc:01:0": {
       "url": "/audio/listening/ld-sc-01-t0.mp3",
       "voice": "en-AU-Neural2-B",
@@ -270,6 +342,78 @@
       "voice": "en-GB-Neural2-F",
       "accent": "en-GB",
       "hash": "895b104d8bbe5332"
+    },
+    "listening:ld:sc:16:0": {
+      "url": "/audio/listening/ld-sc-16-t0.mp3",
+      "voice": "en-AU-Neural2-B",
+      "accent": "en-AU",
+      "hash": "7fec5c8ce8628f71"
+    },
+    "listening:ld:sc:17:0": {
+      "url": "/audio/listening/ld-sc-17-t0.mp3",
+      "voice": "en-GB-Neural2-F",
+      "accent": "en-GB",
+      "hash": "b38c76c38df5e8b2"
+    },
+    "listening:ld:sc:17:1": {
+      "url": "/audio/listening/ld-sc-17-t1.mp3",
+      "voice": "en-US-Neural2-D",
+      "accent": "en-US",
+      "hash": "9833a5f9b537027e"
+    },
+    "listening:ld:sc:18:0": {
+      "url": "/audio/listening/ld-sc-18-t0.mp3",
+      "voice": "en-GB-Neural2-B",
+      "accent": "en-GB",
+      "hash": "d2c32f4376838ebe"
+    },
+    "listening:ld:sc:19:0": {
+      "url": "/audio/listening/ld-sc-19-t0.mp3",
+      "voice": "en-US-Neural2-D",
+      "accent": "en-US",
+      "hash": "afbc10c0890f3010"
+    },
+    "listening:ld:sc:20:0": {
+      "url": "/audio/listening/ld-sc-20-t0.mp3",
+      "voice": "en-AU-Neural2-B",
+      "accent": "en-AU",
+      "hash": "fc8749d30a1863b7"
+    },
+    "listening:ld:sc:20:1": {
+      "url": "/audio/listening/ld-sc-20-t1.mp3",
+      "voice": "en-AU-Neural2-A",
+      "accent": "en-AU",
+      "hash": "33813890c150f948"
+    },
+    "listening:ld:sc:21:0": {
+      "url": "/audio/listening/ld-sc-21-t0.mp3",
+      "voice": "en-GB-Neural2-B",
+      "accent": "en-GB",
+      "hash": "c3b50b02f422beb0"
+    },
+    "listening:ld:sc:22:0": {
+      "url": "/audio/listening/ld-sc-22-t0.mp3",
+      "voice": "en-GB-Neural2-A",
+      "accent": "en-GB",
+      "hash": "a29abf43cca29dd9"
+    },
+    "listening:ld:sc:23:0": {
+      "url": "/audio/listening/ld-sc-23-t0.mp3",
+      "voice": "en-AU-Neural2-A",
+      "accent": "en-AU",
+      "hash": "67ff93545d2f090d"
+    },
+    "listening:ld:sc:23:1": {
+      "url": "/audio/listening/ld-sc-23-t1.mp3",
+      "voice": "en-GB-Neural2-B",
+      "accent": "en-GB",
+      "hash": "7aa5c8d239699916"
+    },
+    "listening:ld:sc:24:0": {
+      "url": "/audio/listening/ld-sc-24-t0.mp3",
+      "voice": "en-GB-Neural2-A",
+      "accent": "en-GB",
+      "hash": "9df7cebd0f7488e9"
     },
     "listening:ld:sd:01:0": {
       "url": "/audio/listening/ld-sd-01-t0.mp3",
@@ -534,6 +678,114 @@
       "voice": "en-GB-Neural2-A",
       "accent": "en-GB",
       "hash": "f9f707fccea0eeba"
+    },
+    "listening:ld:sd:16:0": {
+      "url": "/audio/listening/ld-sd-16-t0.mp3",
+      "voice": "en-GB-Neural2-B",
+      "accent": "en-GB",
+      "hash": "a3e1c5c5e65bff0e"
+    },
+    "listening:ld:sd:16:1": {
+      "url": "/audio/listening/ld-sd-16-t1.mp3",
+      "voice": "en-GB-Neural2-F",
+      "accent": "en-GB",
+      "hash": "2be8afec8264f0d5"
+    },
+    "listening:ld:sd:17:0": {
+      "url": "/audio/listening/ld-sd-17-t0.mp3",
+      "voice": "en-AU-Neural2-A",
+      "accent": "en-AU",
+      "hash": "d65f32445cfa336d"
+    },
+    "listening:ld:sd:17:1": {
+      "url": "/audio/listening/ld-sd-17-t1.mp3",
+      "voice": "en-GB-Neural2-B",
+      "accent": "en-GB",
+      "hash": "97e00e6cd056615b"
+    },
+    "listening:ld:sd:18:0": {
+      "url": "/audio/listening/ld-sd-18-t0.mp3",
+      "voice": "en-AU-Neural2-B",
+      "accent": "en-AU",
+      "hash": "943c502b3be58604"
+    },
+    "listening:ld:sd:18:1": {
+      "url": "/audio/listening/ld-sd-18-t1.mp3",
+      "voice": "en-AU-Neural2-A",
+      "accent": "en-AU",
+      "hash": "04ee001fbeefc7ea"
+    },
+    "listening:ld:sd:19:0": {
+      "url": "/audio/listening/ld-sd-19-t0.mp3",
+      "voice": "en-GB-Neural2-A",
+      "accent": "en-GB",
+      "hash": "8f921179861a6628"
+    },
+    "listening:ld:sd:19:1": {
+      "url": "/audio/listening/ld-sd-19-t1.mp3",
+      "voice": "en-AU-Neural2-B",
+      "accent": "en-AU",
+      "hash": "abbed1719fc34b4b"
+    },
+    "listening:ld:sd:20:0": {
+      "url": "/audio/listening/ld-sd-20-t0.mp3",
+      "voice": "en-GB-Neural2-B",
+      "accent": "en-GB",
+      "hash": "987c934bb56123f8"
+    },
+    "listening:ld:sd:20:1": {
+      "url": "/audio/listening/ld-sd-20-t1.mp3",
+      "voice": "en-AU-Neural2-A",
+      "accent": "en-AU",
+      "hash": "65de1da94947d2ff"
+    },
+    "listening:ld:sd:21:0": {
+      "url": "/audio/listening/ld-sd-21-t0.mp3",
+      "voice": "en-GB-Neural2-B",
+      "accent": "en-GB",
+      "hash": "f1a218199c3feebe"
+    },
+    "listening:ld:sd:21:1": {
+      "url": "/audio/listening/ld-sd-21-t1.mp3",
+      "voice": "en-GB-Neural2-F",
+      "accent": "en-GB",
+      "hash": "4087a37e33b9ba61"
+    },
+    "listening:ld:sd:22:0": {
+      "url": "/audio/listening/ld-sd-22-t0.mp3",
+      "voice": "en-GB-Neural2-B",
+      "accent": "en-GB",
+      "hash": "3a504278d7a45180"
+    },
+    "listening:ld:sd:22:1": {
+      "url": "/audio/listening/ld-sd-22-t1.mp3",
+      "voice": "en-US-Neural2-F",
+      "accent": "en-US",
+      "hash": "81a1a159980a6665"
+    },
+    "listening:ld:sd:23:0": {
+      "url": "/audio/listening/ld-sd-23-t0.mp3",
+      "voice": "en-US-Neural2-D",
+      "accent": "en-US",
+      "hash": "edb891a407003df9"
+    },
+    "listening:ld:sd:23:1": {
+      "url": "/audio/listening/ld-sd-23-t1.mp3",
+      "voice": "en-GB-Neural2-F",
+      "accent": "en-GB",
+      "hash": "acc9fa56b5733458"
+    },
+    "listening:ld:sd:24:0": {
+      "url": "/audio/listening/ld-sd-24-t0.mp3",
+      "voice": "en-AU-Neural2-B",
+      "accent": "en-AU",
+      "hash": "92d939ae9a717320"
+    },
+    "listening:ld:sd:24:1": {
+      "url": "/audio/listening/ld-sd-24-t1.mp3",
+      "voice": "en-GB-Neural2-A",
+      "accent": "en-GB",
+      "hash": "4e197ec0d5b39d17"
     }
   }
 }

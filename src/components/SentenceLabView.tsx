@@ -58,7 +58,8 @@ const BAND_TABS: ReadonlyArray<{ id: ReadingBandFilter; label: string }> = [
   { id: 'all', label: 'Tất cả' },
   { id: '4.5-5.0', label: '4.5–5.0' },
   { id: '5.5', label: '5.5' },
-  { id: '6.0', label: '6.0' }
+  { id: '6.0', label: '6.0' },
+  { id: '6.5', label: '6.5' }
 ];
 
 export function SentenceLabView({
@@ -563,7 +564,13 @@ export function SentenceLabView({
               <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 truncate">
                 {SENTENCE_TRANSFORM_META[currentQuestion.item.transformTag].label}
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 shrink-0">
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 ${
+                  currentQuestion.item.band === '6.5'
+                    ? 'bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300'
+                    : 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+                }`}
+              >
                 Band {currentQuestion.item.band}
               </span>
             </div>
@@ -582,7 +589,15 @@ export function SentenceLabView({
                   currentQuestion.item.sentenceEn
                 )}
               </p>
-              <div className="flex justify-end">
+              <div className="flex items-center justify-between gap-2">
+                {currentQuestion.item.sourceAttribution ? (
+                  <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 truncate">
+                    Nguồn mở: {currentQuestion.item.sourceAttribution.source.split(',')[0]} ·{' '}
+                    {currentQuestion.item.sourceAttribution.license}
+                  </span>
+                ) : (
+                  <span />
+                )}
                 <button
                   type="button"
                   onClick={() =>

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { AuthModal } from './components/AuthModal';
 import { BottomNav } from './components/BottomNav';
 import { BulkModal } from './components/BulkModal';
@@ -7,8 +8,13 @@ import { DeckPickerModal, type DeckPickerInitialMode } from './components/DeckPi
 import { Header } from './components/Header';
 import { ImportChoiceModal } from './components/ImportChoiceModal';
 import { LexicalDrillView } from './components/LexicalDrillView';
-import { ListeningDistractorView } from './components/ListeningDistractorView';
 import { NotificationCenterModal } from './components/NotificationCenterModal';
+
+const ListeningDistractorView = lazy(() =>
+  import('./components/ListeningDistractorView').then((m) => ({
+    default: m.ListeningDistractorView
+  }))
+);
 import { OnboardingModal } from './components/OnboardingModal';
 import { ReadingView } from './components/ReadingView';
 import { PracticeHubView } from './components/PracticeHubView';
@@ -460,11 +466,20 @@ export function App() {
           )}
 
           {activeTab === 'practice' && activePracticeDrill === 'listening' && (
-            <ListeningDistractorView
-              onCompleteSession={(result) => handlePracticeComplete('listening', result)}
-              onClose={() => setActivePracticeDrill(null)}
-              onToast={showToast}
-            />
+            <Suspense
+              fallback={
+                <div className="flex-1 flex flex-col items-center justify-center gap-2 text-slate-500 dark:text-slate-400">
+                  <Loader2 className="w-6 h-6 animate-spin text-sky-500" aria-hidden="true" />
+                  <span className="text-xs font-semibold">Đang tải bài luyện Nghe...</span>
+                </div>
+              }
+            >
+              <ListeningDistractorView
+                onCompleteSession={(result) => handlePracticeComplete('listening', result)}
+                onClose={() => setActivePracticeDrill(null)}
+                onToast={showToast}
+              />
+            </Suspense>
           )}
 
           {activeTab === 'practice' && activePracticeDrill === 'speaking' && (

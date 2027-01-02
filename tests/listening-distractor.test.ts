@@ -47,8 +47,8 @@ function findOptionMentionIndex(fullTextLower: string, optionText: string): numb
 }
 
 describe('listeningDistractors dataset invariants', () => {
-  it('contains 45 unique items split evenly across all 3 trap types', () => {
-    expect(LISTENING_DISTRACTOR_ITEMS).toHaveLength(45);
+  it('contains 72 unique items split evenly across all 3 trap types', () => {
+    expect(LISTENING_DISTRACTOR_ITEMS).toHaveLength(72);
 
     const ids = new Set<string>();
     const trapCounts: Record<DistractorTrapType, number> = {
@@ -88,9 +88,9 @@ describe('listeningDistractors dataset invariants', () => {
       expect(matchedInTurn, `pivotPhrase "${item.pivotPhrase}" missing in ${item.id}`).toBe(true);
     }
 
-    expect(trapCounts.self_correction).toBe(15);
-    expect(trapCounts.speaker_disagreement).toBe(15);
-    expect(trapCounts.criteria_elimination).toBe(15);
+    expect(trapCounts.self_correction).toBe(24);
+    expect(trapCounts.speaker_disagreement).toBe(24);
+    expect(trapCounts.criteria_elimination).toBe(24);
   });
 
   it('enforces authentic Part 3 dialogues (2+ turns with A & B) and Part 4 monologues (1 turn)', () => {
@@ -146,12 +146,12 @@ describe('listeningDistractors dataset invariants', () => {
       rankCounts[correctRank as 0 | 1 | 2] += 1;
     }
 
-    expect(rankCounts[0]).toBe(5);
-    expect(rankCounts[1]).toBe(5);
-    expect(rankCounts[2]).toBe(5);
+    expect(rankCounts[0]).toBe(8);
+    expect(rankCounts[1]).toBe(8);
+    expect(rankCounts[2]).toBe(8);
   });
 
-  it('keeps listeningAudioManifest synchronized with all 89 turns across 45 items', () => {
+  it('keeps listeningAudioManifest synchronized with all 131 turns across 72 items', () => {
     const entries = (listeningAudioManifest as { entries: Record<string, { url: string }> }).entries;
     const expectedKeys = new Set<string>();
     for (const item of LISTENING_DISTRACTOR_ITEMS) {
@@ -162,13 +162,13 @@ describe('listeningDistractors dataset invariants', () => {
         expect(entries[key]?.url.startsWith('/audio/listening/')).toBe(true);
       });
     }
-    expect(expectedKeys.size).toBe(89);
-    expect(Object.keys(entries)).toHaveLength(89);
+    expect(expectedKeys.size).toBe(131);
+    expect(Object.keys(entries)).toHaveLength(131);
   });
 });
 
 describe('listeningDistractor domain helpers', () => {
-  it('filters by part and trapType and preserves option correctness after shuffling', () => {
+  it('filters by part, band, and trapType and preserves option correctness after shuffling', () => {
     const rng = makeSeededRng(1234);
     const part3 = buildDistractorSession({
       partFilter: 'part3',
@@ -177,8 +177,18 @@ describe('listeningDistractor domain helpers', () => {
       rng
     });
 
-    expect(part3.eligibleCount).toBe(15);
+    expect(part3.eligibleCount).toBe(24);
     expect(part3.questions).toHaveLength(10);
+
+    const upperBand = buildDistractorSession({
+      bandFilter: '6.0-6.5',
+      count: 40,
+      rng
+    });
+    expect(upperBand.eligibleCount).toBe(34);
+    expect(upperBand.questions.every((q) => q.item.band === '6.0' || q.item.band === '6.5')).toBe(
+      true
+    );
 
     for (const q of part3.questions) {
       expect(q.item.part).toBe('part3');
@@ -269,7 +279,7 @@ describe('listeningVoicePlan', () => {
       expect(single.voice).toBe(profiles[0].voice);
     }
 
-    expect(part3Checked).toBe(27);
+    expect(part3Checked).toBe(42);
     expect(accents.has('en-GB')).toBe(true);
     expect(accents.has('en-AU')).toBe(true);
     expect(accents.has('en-US')).toBe(true);
@@ -337,7 +347,7 @@ describe('listeningVoicePlan', () => {
     expect(midClause).not.toContain('<break');
   });
 
-  it('produces zero mid-word or mid-clause SSML breaks across the entire 45-item dataset', () => {
+  it('produces zero mid-word or mid-clause SSML breaks across the entire 72-item dataset', () => {
     for (const item of LISTENING_DISTRACTOR_ITEMS) {
       item.turns.forEach((turn, idx) => {
         const ssml = buildGoogleSsml(turn.text, item.pivotPhrase);

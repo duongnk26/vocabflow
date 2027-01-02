@@ -10,6 +10,7 @@ export type DistractorTrapType =
   | 'criteria_elimination';
 
 export type ListeningPartFilter = 'all' | 'part3' | 'part4';
+export type ListeningBandFilter = 'all' | '5.0-5.5' | '6.0-6.5';
 export type TrapFilter = 'all' | DistractorTrapType;
 
 export interface DialogueTurn {
@@ -22,7 +23,7 @@ export interface ListeningDistractorItem {
   id: string;
   part: 'part3' | 'part4';
   topic: string;
-  band: '5.0' | '5.5' | '6.0';
+  band: '5.0' | '5.5' | '6.0' | '6.5';
   trapType: DistractorTrapType;
   question: string;
   turns: DialogueTurn[];
@@ -120,18 +121,22 @@ function buildQuestionFromItem(
 export function buildDistractorSession(params: {
   items?: readonly ListeningDistractorItem[];
   partFilter?: ListeningPartFilter;
+  bandFilter?: ListeningBandFilter;
   trapFilter?: TrapFilter;
   count?: number;
   rng?: () => number;
 }): { questions: DistractorQuestion[]; eligibleCount: number } {
   const source = params.items ?? LISTENING_DISTRACTOR_ITEMS;
   const partFilter = params.partFilter ?? 'all';
+  const bandFilter = params.bandFilter ?? 'all';
   const trapFilter = params.trapFilter ?? 'all';
   const count = Math.max(1, params.count ?? 10);
   const rng = params.rng ?? Math.random;
 
   const eligible = source.filter((item) => {
     if (partFilter !== 'all' && item.part !== partFilter) return false;
+    if (bandFilter === '5.0-5.5' && item.band !== '5.0' && item.band !== '5.5') return false;
+    if (bandFilter === '6.0-6.5' && item.band !== '6.0' && item.band !== '6.5') return false;
     if (trapFilter !== 'all' && item.trapType !== trapFilter) return false;
     return true;
   });

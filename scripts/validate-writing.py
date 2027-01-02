@@ -16,8 +16,16 @@ TASK1_PATH = DATA_DIR / 'writingTask1.json'
 TASK2_PATH = DATA_DIR / 'writingTask2.json'
 GUIDED_PATH = DATA_DIR / 'writingGuided.json'
 PARAGRAPHS_PATH = DATA_DIR / 'writingParagraphs.json'
+ERROR_HUNT_PATH = DATA_DIR / 'writingErrorHunt.json'
 
 VALID_BANDS = {'4.5', '5.5', '6.0'}
+VALID_ERROR_HUNT_BANDS = {'5.5', '6.0', '6.5'}
+EXPECTED_ERROR_HUNT_CATEGORIES = {
+    'word_form': 20,
+    'active_passive': 15,
+    'cohesion': 15,
+    'agreement_tense': 10,
+}
 VALID_TASK1_FOCUS = {'trend_prep', 'overview', 'comparison', 'proportion'}
 VALID_VISUAL_TYPES = {'bar', 'line', 'table'}
 VALID_TASK2_MODES = {'connector', 'avoid_repeat', 'sentence_build'}
@@ -242,9 +250,90 @@ def validate_paragraphs(errors: list[str]) -> None:
     print(f'[WritingParagraphs] total={len(items)}, taskTypes={dict(sorted(ttypes.items()))}')
 
 
+def join_error_hunt_segments(segments: list[str]) -> str:
+    joined = ' '.join(str(s).strip() for s in segments if str(s).strip())
+    return re.sub(r'\s+([.,;:?!])', r'\1', joined)
+
+
+def validate_error_hunt(errors: list[str]) -> None:
+    items = json.loads(ERROR_HUNT_PATH.read_text(encoding='utf-8'))
+    if not isinstance(items, list) or len(items) != 60:
+        errors.append(
+            f'writingErrorHunt: expected 60 items, got {len(items) if isinstance(items, list) else type(items)}'
+        )
+        return
+
+    seen: set[str] = set()
+    cats = Counter()
+    bands = Counter()
+    for idx, item in enumerate(items):
+        iid = str(item.get('id', '')).strip()
+        if not iid or iid in seen:
+            errors.append(f'ErrorHunt[{idx}]: invalid/duplicate id {iid!r}')
+        seen.add(iid)
+
+        cat = item.get('category')
+        if cat not in EXPECTED_ERROR_HUNT_CATEGORIES:
+            errors.append(f'{iid}: invalid category {cat!r}')
+        else:
+            cats[cat] += 1
+
+        band = item.get('band')
+        if band not in VALID_ERROR_HUNT_BANDS:
+            errors.append(f'{iid}: invalid band {band!r}')
+        else:
+            bands[band] += 1
+
+        segs = item.get('segments')
+        err_idx = item.get('errorSegmentIndex')
+        if not isinstance(segs, list) or len(segs) < 3:
+            errors.append(f'{iid}: segments must be a list of >= 3 strings')
+            continue
+        if not isinstance(err_idx, int) or not (0 <= err_idx < len(segs)):
+            errors.append(f'{iid}: invalid errorSegmentIndex {err_idx!r}')
+            continue
+
+        opts = item.get('options')
+        ci = item.get('correctIndex')
+        if not isinstance(opts, list) or len(opts) != 4:
+            errors.append(f'{iid}: expected 4 options')
+            continue
+        if len({str(o).strip().lower() for o in opts if str(o).strip()}) != 4:
+            errors.append(f'{iid}: options must be 4 unique non-empty strings')
+        if ci not in (0, 1, 2, 3):
+            errors.append(f'{iid}: invalid correctIndex {ci!r}')
+            continue
+
+        primary = str(opts[ci]).strip()
+        fixes = item.get('acceptedFixes')
+        if not isinstance(fixes, list) or not all(str(f).strip() for f in fixes):
+            errors.append(f'{iid}: acceptedFixes must be a non-empty list of strings')
+        elif primary not in [str(f).strip() for f in fixes]:
+            errors.append(f'{iid}: primary option {primary!r} missing from acceptedFixes')
+
+        rebuilt_segs = list(segs)
+        rebuilt_segs[err_idx] = primary
+        rebuilt = join_error_hunt_segments(rebuilt_segs)
+        expected_sentence = str(item.get('correctedSentenceEn', '')).strip()
+        if rebuilt != expected_sentence:
+            errors.append(
+                f'{iid}: reconstructed sentence {rebuilt!r} != correctedSentenceEn {expected_sentence!r}'
+            )
+
+        for field in ('topic', 'ruleTipVi', 'explainVi'):
+            if not str(item.get(field, '')).strip():
+                errors.append(f'{iid}: empty {field}')
+
+    for cat, req_count in EXPECTED_ERROR_HUNT_CATEGORIES.items():
+        if cats[cat] != req_count:
+            errors.append(f'writingErrorHunt: category {cat!r} has {cats[cat]}, expected {req_count}')
+
+    print(f'[WritingErrorHunt] total={len(items)}, categories={dict(sorted(cats.items()))}, bands={dict(sorted(bands.items()))}')
+
+
 def main() -> None:
     errors: list[str] = []
-    for path in (TASK1_PATH, TASK2_PATH, GUIDED_PATH, PARAGRAPHS_PATH):
+    for path in (TASK1_PATH, TASK2_PATH, GUIDED_PATH, PARAGRAPHS_PATH, ERROR_HUNT_PATH):
         if not path.exists():
             errors.append(f'Missing {path}')
     if not errors:
@@ -252,6 +341,7 @@ def main() -> None:
         validate_task2(errors)
         validate_guided(errors)
         validate_paragraphs(errors)
+        validate_error_hunt(errors)
 
     if errors:
         print(f'\n[WRITING QUALITY GATE FAILED] {len(errors)} errors:')

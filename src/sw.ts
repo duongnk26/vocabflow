@@ -77,6 +77,24 @@ registerRoute(
 // Always fetch API routes live
 registerRoute(({ url }) => url.pathname.startsWith('/api/'), new NetworkOnly());
 
+// Runtime-cache content-hashed lazy-loaded dataset chunks excluded from precache
+registerRoute(
+  ({ url, sameOrigin }) =>
+    sameOrigin && /^\/assets\/.*-data-[^/]+\.js$/i.test(url.pathname),
+  new CacheFirst({
+    cacheName: 'vocabflow-lazy-data-chunks',
+    plugins: [
+      new CacheableResponsePlugin({
+        statuses: [0, 200]
+      }),
+      new ExpirationPlugin({
+        maxEntries: 30,
+        maxAgeSeconds: 60 * 60 * 24 * 60
+      })
+    ]
+  })
+);
+
 // Cache Google Fonts stylesheets & webfonts
 registerRoute(
   /^https:\/\/fonts\.googleapis\.com\/.*/i,

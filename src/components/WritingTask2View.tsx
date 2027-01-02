@@ -53,6 +53,7 @@ import { ConfirmModal, type ConfirmState } from './ConfirmModal';
 import { GuidedWriteArea } from './GuidedWriteArea';
 import { ParagraphWriteView } from './ParagraphWriteView';
 import { PracticeRewardBanner } from './PracticeRewardBanner';
+import { WritingErrorHuntView } from './WritingErrorHuntView';
 
 interface WritingTask2ViewProps {
   cards?: EffectiveCard[];
@@ -182,6 +183,10 @@ function WritingHelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
                 desc: 'Tự gõ 1–2 câu hoàn chỉnh có dùng từ mục tiêu (kéo từ thẻ FSRS đã học) hoặc bật chế độ Đề động FSRS để luyện không lặp.'
               },
               {
+                title: 'Soát lỗi (Error Hunt)',
+                desc: 'Chạm đúng cụm bị lỗi (từ loại, chủ/bị động, liên kết, hòa hợp S–V & thì) rồi sửa bằng trắc nghiệm hoặc tự gõ.'
+              },
+              {
                 title: 'Viết đoạn',
                 desc: 'Viết đoạn 60–90 từ theo khung PEEL (Task 2) hoặc Overview + số liệu (Task 1), được kiểm tra offline 4 tiêu chí TR/CC/LR/GRA kèm bài mẫu Band 6.0+.'
               }
@@ -217,7 +222,8 @@ export function WritingTask2View({
   onClose,
   onToast
 }: WritingTask2ViewProps) {
-  const [activeWorkspace, setActiveWorkspace] = useState<'drill' | 'paragraph'>('drill');
+  const [activeWorkspace, setActiveWorkspace] = useState<'drill' | 'error_hunt' | 'paragraph'>('drill');
+  const [errorHuntVisited, setErrorHuntVisited] = useState(false);
   const [paragraphVisited, setParagraphVisited] = useState(false);
   const [showDrillFilters, setShowDrillFilters] = useState(false);
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
@@ -537,7 +543,7 @@ export function WritingTask2View({
         <div
           role="tablist"
           aria-label="Chế độ luyện Viết"
-          className="flex-1 max-w-[260px] grid grid-cols-2 gap-0.5 p-0.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70"
+          className="flex-1 max-w-[310px] grid grid-cols-3 gap-0.5 p-0.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70"
         >
           <button
             type="button"
@@ -547,7 +553,7 @@ export function WritingTask2View({
               stopSpeaking();
               setActiveWorkspace('drill');
             }}
-            className={`py-1.5 px-2.5 rounded-[13px] text-xs font-extrabold whitespace-nowrap transition active:scale-[0.99] flex items-center justify-center gap-1 ${
+            className={`py-1.5 px-1.5 rounded-[13px] text-[11.5px] font-extrabold whitespace-nowrap transition active:scale-[0.99] flex items-center justify-center gap-1 ${
               activeWorkspace === 'drill'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -558,20 +564,37 @@ export function WritingTask2View({
           <button
             type="button"
             role="tab"
+            aria-selected={activeWorkspace === 'error_hunt'}
+            onClick={() => {
+              stopSpeaking();
+              setErrorHuntVisited(true);
+              setActiveWorkspace('error_hunt');
+            }}
+            className={`py-1.5 px-1.5 rounded-[13px] text-[11.5px] font-extrabold whitespace-nowrap transition active:scale-[0.99] flex items-center justify-center gap-1 ${
+              activeWorkspace === 'error_hunt'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            <span>Soát lỗi</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={activeWorkspace === 'paragraph'}
             onClick={() => {
               stopSpeaking();
               setParagraphVisited(true);
               setActiveWorkspace('paragraph');
             }}
-            className={`py-1.5 px-2.5 rounded-[13px] text-xs font-extrabold whitespace-nowrap transition active:scale-[0.99] flex items-center justify-center gap-1 ${
+            className={`py-1.5 px-1.5 rounded-[13px] text-[11.5px] font-extrabold whitespace-nowrap transition active:scale-[0.99] flex items-center justify-center gap-1 ${
               activeWorkspace === 'paragraph'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
-            <span>Viết đoạn · AI</span>
+            <Sparkles className="w-3 h-3 text-amber-500 shrink-0" aria-hidden="true" />
+            <span>Viết đoạn</span>
           </button>
         </div>
 
@@ -584,6 +607,25 @@ export function WritingTask2View({
           <HelpCircle className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
+
+      {/* Keep-alive Error Hunt Workspace */}
+      {errorHuntVisited && (
+        <div
+          className={
+            activeWorkspace === 'error_hunt'
+              ? 'flex-1 flex flex-col min-h-0'
+              : 'hidden'
+          }
+        >
+          <WritingErrorHuntView
+            accent={accent}
+            audioSource={audioSource}
+            isActive={activeWorkspace === 'error_hunt'}
+            onCompleteSession={onCompleteSession}
+            onToast={onToast}
+          />
+        </div>
+      )}
 
       {/* Keep-alive Paragraph Workspace */}
       {paragraphVisited && (

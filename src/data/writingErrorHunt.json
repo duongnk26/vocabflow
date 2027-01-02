@@ -1,0 +1,1502 @@
+[
+  {
+    "id": "eh:wf:01",
+    "category": "word_form",
+    "band": "5.5",
+    "topic": "cities",
+    "segments": [
+      "The rapid",
+      "develop",
+      "of urban public transport",
+      "has reduced",
+      "daily commuting times."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "development",
+      "developing",
+      "developed",
+      "developer"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["development", "growth", "expansion"],
+    "correctedSentenceEn": "The rapid development of urban public transport has reduced daily commuting times.",
+    "ruleTipVi": "Danh từ sau tính từ",
+    "explainVi": "Sau cụm 'The rapid' cần danh từ làm chủ ngữ ('development'), không dùng động từ nguyên mẫu 'develop'."
+  },
+  {
+    "id": "eh:wf:02",
+    "category": "word_form",
+    "band": "5.5",
+    "topic": "education",
+    "segments": [
+      "Online courses offer",
+      "flexibly",
+      "study schedules",
+      "for full-time employees",
+      "who want new skills."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "flexible",
+      "flexibility",
+      "flex",
+      "flexed"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["flexible"],
+    "correctedSentenceEn": "Online courses offer flexible study schedules for full-time employees who want new skills.",
+    "ruleTipVi": "Tính từ bổ nghĩa danh từ",
+    "explainVi": "Trước cụm danh từ 'study schedules' cần tính từ 'flexible', không dùng trạng từ 'flexibly'."
+  },
+  {
+    "id": "eh:wf:03",
+    "category": "word_form",
+    "band": "5.5",
+    "topic": "environment",
+    "segments": [
+      "Solar energy is",
+      "wide",
+      "regarded as a clean alternative",
+      "to coal-fired power stations",
+      "in sunny regions."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "widely",
+      "width",
+      "widen",
+      "wider"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["widely", "broadly"],
+    "correctedSentenceEn": "Solar energy is widely regarded as a clean alternative to coal-fired power stations in sunny regions.",
+    "ruleTipVi": "Trạng từ trước quá khứ phân từ",
+    "explainVi": "Để bổ nghĩa cho phân từ 'regarded', cần dùng trạng từ 'widely' thay vì tính từ 'wide'."
+  },
+  {
+    "id": "eh:wf:04",
+    "category": "word_form",
+    "band": "5.5",
+    "topic": "health",
+    "segments": [
+      "Regular walking can",
+      "significant",
+      "improve sleep quality",
+      "among older adults",
+      "living in big cities."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "significantly",
+      "significance",
+      "signify",
+      "insignificant"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["significantly", "substantially", "considerably", "markedly"],
+    "correctedSentenceEn": "Regular walking can significantly improve sleep quality among older adults living in big cities.",
+    "ruleTipVi": "Trạng từ bổ nghĩa động từ",
+    "explainVi": "Giữa động từ khuyết thiếu 'can' và động từ thường 'improve' cần trạng từ 'significantly'."
+  },
+  {
+    "id": "eh:wf:05",
+    "category": "word_form",
+    "band": "5.5",
+    "topic": "technology",
+    "segments": [
+      "Digital banking has improved",
+      "convenient",
+      "for rural customers",
+      "who previously travelled far",
+      "to visit a branch."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "convenience",
+      "conveniently",
+      "inconvenient",
+      "conveniences"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["convenience"],
+    "correctedSentenceEn": "Digital banking has improved convenience for rural customers who previously travelled far to visit a branch.",
+    "ruleTipVi": "Danh từ làm tân ngữ",
+    "explainVi": "Sau ngoại động từ 'improved' cần danh từ làm tân ngữ ('convenience'), không dùng tính từ 'convenient'."
+  },
+  {
+    "id": "eh:wf:06",
+    "category": "word_form",
+    "band": "5.5",
+    "topic": "work",
+    "segments": [
+      "Clear communication between teams",
+      "plays an",
+      "importance",
+      "role in meeting",
+      "tight project deadlines."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "important",
+      "importantly",
+      "unimportance",
+      "import"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["important"],
+    "correctedSentenceEn": "Clear communication between teams plays an important role in meeting tight project deadlines.",
+    "ruleTipVi": "Cụm 'play an important role'",
+    "explainVi": "Trước danh từ 'role' và sau mạo từ 'an' phải dùng tính từ 'important' (lưu ý mạo từ 'an' đi với nguyên âm)."
+  },
+  {
+    "id": "eh:wf:07",
+    "category": "word_form",
+    "band": "6.0",
+    "topic": "economy",
+    "segments": [
+      "Tourism generates steady",
+      "economy",
+      "benefits for small coastal towns",
+      "during the peak",
+      "summer holiday season."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "economic",
+      "economical",
+      "economically",
+      "economist"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["economic"],
+    "correctedSentenceEn": "Tourism generates steady economic benefits for small coastal towns during the peak summer holiday season.",
+    "ruleTipVi": "Phân biệt economic vs economy",
+    "explainVi": "Trước danh từ 'benefits' cần tính từ 'economic' (thuộc về kinh tế), không dùng danh từ 'economy' hay 'economical' (tiết kiệm)."
+  },
+  {
+    "id": "eh:wf:08",
+    "category": "word_form",
+    "band": "6.0",
+    "topic": "environment",
+    "segments": [
+      "Governments should encourage",
+      "the",
+      "recycle",
+      "of electronic devices",
+      "to cut toxic waste."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "recycling",
+      "recyclable",
+      "recycled",
+      "recycles"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["recycling"],
+    "correctedSentenceEn": "Governments should encourage the recycling of electronic devices to cut toxic waste.",
+    "ruleTipVi": "Danh từ sau 'the ... of'",
+    "explainVi": "Cấu trúc 'the + N + of' cần danh từ 'recycling' (việc tái chế), không dùng động từ nguyên mẫu 'recycle'."
+  },
+  {
+    "id": "eh:wf:09",
+    "category": "word_form",
+    "band": "6.0",
+    "topic": "society",
+    "segments": [
+      "Young graduates often struggle",
+      "with",
+      "finance",
+      "pressure when renting",
+      "their first apartment."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "financial",
+      "financially",
+      "financier",
+      "financed"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["financial"],
+    "correctedSentenceEn": "Young graduates often struggle with financial pressure when renting their first apartment.",
+    "ruleTipVi": "Collocation 'financial pressure'",
+    "explainVi": "Trước danh từ 'pressure' cần tính từ 'financial' để tạo cụm học thuật tự nhiên 'financial pressure'."
+  },
+  {
+    "id": "eh:wf:10",
+    "category": "word_form",
+    "band": "6.0",
+    "topic": "education",
+    "segments": [
+      "Schools must make sure",
+      "that all learners have",
+      "equally",
+      "access to modern computers",
+      "and reliable internet."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "equal",
+      "equality",
+      "equate",
+      "equation"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["equal"],
+    "correctedSentenceEn": "Schools must make sure that all learners have equal access to modern computers and reliable internet.",
+    "ruleTipVi": "Tính từ trước 'access'",
+    "explainVi": "Trước danh từ 'access' cần tính từ 'equal' ('equal access' = quyền tiếp cận bình đẳng)."
+  },
+  {
+    "id": "eh:wf:11",
+    "category": "word_form",
+    "band": "6.0",
+    "topic": "culture",
+    "segments": [
+      "Local festivals help preserve",
+      "the",
+      "culture",
+      "identity of smaller regions",
+      "in a globalised world."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "cultural",
+      "culturally",
+      "cultured",
+      "cultures"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["cultural"],
+    "correctedSentenceEn": "Local festivals help preserve the cultural identity of smaller regions in a globalised world.",
+    "ruleTipVi": "Tính từ 'cultural identity'",
+    "explainVi": "Cụm danh từ học thuật chuẩn là 'cultural identity' (bản sắc văn hóa), dùng tính từ 'cultural'."
+  },
+  {
+    "id": "eh:wf:12",
+    "category": "word_form",
+    "band": "6.0",
+    "topic": "science",
+    "segments": [
+      "Strict laboratory rules",
+      "are essential to guarantee",
+      "the",
+      "safe",
+      "of all student researchers."
+    ],
+    "errorSegmentIndex": 3,
+    "options": [
+      "safety",
+      "safely",
+      "safer",
+      "safest"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["safety"],
+    "correctedSentenceEn": "Strict laboratory rules are essential to guarantee the safety of all student researchers.",
+    "ruleTipVi": "Danh từ 'the safety of'",
+    "explainVi": "Sau mạo từ 'the' và trước 'of' cần danh từ 'safety' (sự an toàn), không dùng tính từ 'safe'."
+  },
+  {
+    "id": "eh:wf:13",
+    "category": "word_form",
+    "band": "6.0",
+    "topic": "work",
+    "segments": [
+      "Automated machines can complete",
+      "repetitive factory tasks",
+      "much more",
+      "efficient",
+      "than manual labourers."
+    ],
+    "errorSegmentIndex": 3,
+    "options": [
+      "efficiently",
+      "efficiency",
+      "inefficient",
+      "efficiencies"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["efficiently", "effectively"],
+    "correctedSentenceEn": "Automated machines can complete repetitive factory tasks much more efficiently than manual labourers.",
+    "ruleTipVi": "Trạng từ sau động từ thường",
+    "explainVi": "Bổ nghĩa cho động từ 'complete' trong so sánh hơn cần trạng từ 'efficiently' ('more efficiently')."
+  },
+  {
+    "id": "eh:wf:14",
+    "category": "word_form",
+    "band": "6.5",
+    "topic": "environment",
+    "segments": [
+      "Uncontrolled industrial growth",
+      "has caused serious",
+      "pollute",
+      "in several major rivers",
+      "across the region."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "pollution",
+      "polluted",
+      "pollutant",
+      "polluting"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["pollution"],
+    "correctedSentenceEn": "Uncontrolled industrial growth has caused serious pollution in several major rivers across the region.",
+    "ruleTipVi": "Danh từ sau tính từ 'serious'",
+    "explainVi": "Sau tính từ 'serious' cần danh từ không đếm được 'pollution' (sự ô nhiễm), không dùng động từ 'pollute'."
+  },
+  {
+    "id": "eh:wf:15",
+    "category": "word_form",
+    "band": "6.5",
+    "topic": "health",
+    "segments": [
+      "Higher taxes on sugary drinks",
+      "may reduce",
+      "consume",
+      "among teenagers",
+      "over the next decade."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "consumption",
+      "consumer",
+      "consuming",
+      "consumable"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["consumption"],
+    "correctedSentenceEn": "Higher taxes on sugary drinks may reduce consumption among teenagers over the next decade.",
+    "ruleTipVi": "Danh từ làm tân ngữ của 'reduce'",
+    "explainVi": "Sau ngoại động từ 'reduce' cần danh từ 'consumption' (lượng tiêu thụ), không dùng động từ nguyên mẫu 'consume'."
+  },
+  {
+    "id": "eh:wf:16",
+    "category": "word_form",
+    "band": "6.5",
+    "topic": "technology",
+    "segments": [
+      "Although artificial intelligence is",
+      "increasing",
+      "accurate in medical scans,",
+      "human doctors still make",
+      "the final diagnosis."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "increasingly",
+      "increase",
+      "increased",
+      "increases"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["increasingly"],
+    "correctedSentenceEn": "Although artificial intelligence is increasingly accurate in medical scans, human doctors still make the final diagnosis.",
+    "ruleTipVi": "Trạng từ bổ nghĩa tính từ",
+    "explainVi": "Trước tính từ 'accurate' cần trạng từ 'increasingly' (ngày càng) để tạo cụm học thuật 'increasingly accurate'."
+  },
+  {
+    "id": "eh:wf:17",
+    "category": "word_form",
+    "band": "6.5",
+    "topic": "economy",
+    "segments": [
+      "Rising housing costs",
+      "have made home",
+      "own",
+      "unrealistic for many",
+      "young working couples."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "ownership",
+      "owner",
+      "owning",
+      "owned"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["ownership"],
+    "correctedSentenceEn": "Rising housing costs have made home ownership unrealistic for many young working couples.",
+    "ruleTipVi": "Cụm danh từ 'home ownership'",
+    "explainVi": "Trong cấu trúc 'make + O + adj', tân ngữ là cụm danh từ 'home ownership' (việc sở hữu nhà)."
+  },
+  {
+    "id": "eh:wf:18",
+    "category": "word_form",
+    "band": "6.5",
+    "topic": "cities",
+    "segments": [
+      "Without careful",
+      "plan,",
+      "new residential suburbs",
+      "quickly experience water shortages",
+      "and poor drainage."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "planning,",
+      "planner,",
+      "planned,",
+      "plans,"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["planning,", "planning"],
+    "correctedSentenceEn": "Without careful planning, new residential suburbs quickly experience water shortages and poor drainage.",
+    "ruleTipVi": "Danh từ không đếm được 'planning'",
+    "explainVi": "Sau tính từ 'careful' cần danh từ 'planning' (công tác quy hoạch), không dùng động từ nguyên mẫu 'plan'."
+  },
+  {
+    "id": "eh:wf:19",
+    "category": "word_form",
+    "band": "6.5",
+    "topic": "society",
+    "segments": [
+      "Public trust in news media",
+      "depends heavily on the",
+      "reliable",
+      "of the sources",
+      "that journalists cite."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "reliability",
+      "reliably",
+      "rely",
+      "unreliable"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["reliability", "credibility"],
+    "correctedSentenceEn": "Public trust in news media depends heavily on the reliability of the sources that journalists cite.",
+    "ruleTipVi": "Danh từ 'the reliability of'",
+    "explainVi": "Giữa 'the' và 'of' phải dùng danh từ 'reliability' (độ tin cậy), không dùng tính từ 'reliable'."
+  },
+  {
+    "id": "eh:wf:20",
+    "category": "word_form",
+    "band": "6.5",
+    "topic": "education",
+    "segments": [
+      "Early childhood programmes",
+      "can shape a child's",
+      "emotion",
+      "well-being long before",
+      "primary school begins."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "emotional",
+      "emotionally",
+      "emotions",
+      "emote"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["emotional"],
+    "correctedSentenceEn": "Early childhood programmes can shape a child's emotional well-being long before primary school begins.",
+    "ruleTipVi": "Collocation 'emotional well-being'",
+    "explainVi": "Trước danh từ 'well-being' cần tính từ 'emotional' (thuộc về cảm xúc) để tạo cụm tự nhiên."
+  },
+  {
+    "id": "eh:ap:01",
+    "category": "active_passive",
+    "band": "5.5",
+    "topic": "cities",
+    "segments": [
+      "Three new metro lines",
+      "built",
+      "by the city council",
+      "to ease rush-hour traffic",
+      "near the port."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "were built",
+      "are build",
+      "have build",
+      "building"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["were built", "are being built", "have been built", "will be built"],
+    "correctedSentenceEn": "Three new metro lines were built by the city council to ease rush-hour traffic near the port.",
+    "ruleTipVi": "Bị động có 'by + tác nhân'",
+    "explainVi": "'Three new metro lines' là vật chịu tác động (có 'by the city council'), nên cần dạng bị động 'were built' thay vì 'built'."
+  },
+  {
+    "id": "eh:ap:02",
+    "category": "active_passive",
+    "band": "5.5",
+    "topic": "environment",
+    "segments": [
+      "A serious shortage of clean water",
+      "was happened",
+      "after several months",
+      "of unusually low rainfall",
+      "in the valley."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "happened",
+      "was happen",
+      "is happened",
+      "had been happened"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["happened", "occurred"],
+    "correctedSentenceEn": "A serious shortage of clean water happened after several months of unusually low rainfall in the valley.",
+    "ruleTipVi": "Nội động từ không chia bị động",
+    "explainVi": "'happen' (và 'occur') là nội động từ nên không bao giờ chia bị động 'was happened'."
+  },
+  {
+    "id": "eh:ap:03",
+    "category": "active_passive",
+    "band": "5.5",
+    "topic": "education",
+    "segments": [
+      "Students in rural provinces",
+      "should give",
+      "equal access to digital libraries",
+      "and trained science teachers",
+      "at secondary school."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "should be given",
+      "should gave",
+      "should giving",
+      "are give"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["should be given", "should be provided with", "ought to be given"],
+    "correctedSentenceEn": "Students in rural provinces should be given equal access to digital libraries and trained science teachers at secondary school.",
+    "ruleTipVi": "Bị động sau động từ khuyết thiếu",
+    "explainVi": "Học sinh là đối tượng được trao quyền tiếp cận, vì vậy sau 'should' cần bị động 'should be given'."
+  },
+  {
+    "id": "eh:ap:04",
+    "category": "active_passive",
+    "band": "5.5",
+    "topic": "technology",
+    "segments": [
+      "Most household bills",
+      "can pay",
+      "online within minutes",
+      "using a standard smartphone app",
+      "at any time."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "can be paid",
+      "can paying",
+      "are pay",
+      "can be pay"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["can be paid"],
+    "correctedSentenceEn": "Most household bills can be paid online within minutes using a standard smartphone app at any time.",
+    "ruleTipVi": "Bị động 'can be + V3/ed'",
+    "explainVi": "Chủ ngữ 'Most household bills' không thể tự thanh toán, nên cần dạng bị động 'can be paid'."
+  },
+  {
+    "id": "eh:ap:05",
+    "category": "active_passive",
+    "band": "5.5",
+    "topic": "health",
+    "segments": [
+      "The percentage of smokers",
+      "was decreased",
+      "steadily between 2010 and 2020",
+      "following stricter health warnings",
+      "on cigarette packets."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "decreased",
+      "is decreased",
+      "were decreased",
+      "has been decreased"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["decreased", "dropped", "declined", "fell"],
+    "correctedSentenceEn": "The percentage of smokers decreased steadily between 2010 and 2020 following stricter health warnings on cigarette packets.",
+    "ruleTipVi": "Động từ xu hướng Task 1 dùng chủ động",
+    "explainVi": "Khi miêu tả số liệu tự tăng/giảm (Task 1), dùng chủ động 'decreased' thay vì bị động 'was decreased'."
+  },
+  {
+    "id": "eh:ap:06",
+    "category": "active_passive",
+    "band": "6.0",
+    "topic": "environment",
+    "segments": [
+      "Tons of plastic waste",
+      "are dumping",
+      "into the ocean each year,",
+      "harming fish populations",
+      "and coastal habitats."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "are dumped",
+      "are dump",
+      "were dump",
+      "have dump"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["are dumped", "are being dumped"],
+    "correctedSentenceEn": "Tons of plastic waste are dumped into the ocean each year, harming fish populations and coastal habitats.",
+    "ruleTipVi": "Bị động hiện tại đơn",
+    "explainVi": "Rác thải nhựa không tự đổ ra biển; vì vậy cần bị động 'are dumped' (hoặc 'are being dumped')."
+  },
+  {
+    "id": "eh:ap:07",
+    "category": "active_passive",
+    "band": "6.0",
+    "topic": "work",
+    "segments": [
+      "All newly hired nurses",
+      "must complete",
+      "the safety course before",
+      "they allow",
+      "to work on night shifts."
+    ],
+    "errorSegmentIndex": 3,
+    "options": [
+      "they are allowed",
+      "they allowed",
+      "they are allow",
+      "they allowing"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["they are allowed", "they are permitted"],
+    "correctedSentenceEn": "All newly hired nurses must complete the safety course before they are allowed to work on night shifts.",
+    "ruleTipVi": "Cấu trúc 'be allowed to V'",
+    "explainVi": "Y tá cần được bệnh viện cho phép làm ca đêm, nên dùng bị động 'they are allowed'."
+  },
+  {
+    "id": "eh:ap:08",
+    "category": "active_passive",
+    "band": "6.0",
+    "topic": "culture",
+    "segments": [
+      "Several historic wooden bridges",
+      "have restored",
+      "by local craftspeople",
+      "to preserve the town's heritage",
+      "for future generations."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "have been restored",
+      "are restoring",
+      "have been restore",
+      "were restoring"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["have been restored", "were restored"],
+    "correctedSentenceEn": "Several historic wooden bridges have been restored by local craftspeople to preserve the town's heritage for future generations.",
+    "ruleTipVi": "Bị động hiện tại hoàn thành",
+    "explainVi": "Chủ ngữ là 'historic wooden bridges' kèm 'by local craftspeople', nên thiếu 'been': 'have been restored'."
+  },
+  {
+    "id": "eh:ap:09",
+    "category": "active_passive",
+    "band": "6.0",
+    "topic": "science",
+    "segments": [
+      "The total number of solar panels",
+      "was risen",
+      "sharply across Northern Europe",
+      "after electricity prices climbed",
+      "in late 2022."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "rose",
+      "was raised",
+      "had risen by",
+      "is risen"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["rose", "increased", "grew"],
+    "correctedSentenceEn": "The total number of solar panels rose sharply across Northern Europe after electricity prices climbed in late 2022.",
+    "ruleTipVi": "'rise' là nội động từ",
+    "explainVi": "'rise' không có dạng bị động 'was risen'. Quá khứ đơn đúng là 'rose' (phân biệt với 'raise' có tân ngữ)."
+  },
+  {
+    "id": "eh:ap:10",
+    "category": "active_passive",
+    "band": "6.0",
+    "topic": "society",
+    "segments": [
+      "The problem of youth unemployment",
+      "needs to address",
+      "through closer cooperation",
+      "between universities",
+      "and regional employers."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "needs to be addressed",
+      "needs to addressed",
+      "needs addressing by",
+      "is needing to address"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["needs to be addressed", "needs addressing", "must be addressed", "should be addressed"],
+    "correctedSentenceEn": "The problem of youth unemployment needs to be addressed through closer cooperation between universities and regional employers.",
+    "ruleTipVi": "Bị động với 'need to be + V3'",
+    "explainVi": "Vấn đề thất nghiệp là thứ được giải quyết, nên cần 'needs to be addressed' (hoặc 'needs addressing')."
+  },
+  {
+    "id": "eh:ap:11",
+    "category": "active_passive",
+    "band": "6.5",
+    "topic": "economy",
+    "segments": [
+      "Small independent shops",
+      "are gradually replacing",
+      "by global retail chains",
+      "in many busy city centres",
+      "around the world."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "are gradually being replaced",
+      "gradually replace",
+      "have gradually replacing",
+      "are gradual replaced"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["are gradually being replaced", "are gradually replaced", "have gradually been replaced"],
+    "correctedSentenceEn": "Small independent shops are gradually being replaced by global retail chains in many busy city centres around the world.",
+    "ruleTipVi": "Bị động tiếp diễn 'be being + V3'",
+    "explainVi": "Có tác nhân 'by global retail chains' chỉ quá trình đang diễn ra, nên cần bị động tiếp diễn 'are gradually being replaced'."
+  },
+  {
+    "id": "eh:ap:12",
+    "category": "active_passive",
+    "band": "6.5",
+    "topic": "technology",
+    "segments": [
+      "Many traditional office jobs",
+      "expected to change",
+      "considerably over the next decade",
+      "as artificial intelligence tools",
+      "become more reliable."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "are expected to change",
+      "are expecting to change",
+      "expect to change",
+      "were expect to change"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["are expected to change"],
+    "correctedSentenceEn": "Many traditional office jobs are expected to change considerably over the next decade as artificial intelligence tools become more reliable.",
+    "ruleTipVi": "Cấu trúc 'be expected to V'",
+    "explainVi": "Công việc không tự kỳ vọng mà 'được dự báo sẽ thay đổi' — thiếu động từ 'are': 'are expected to change'."
+  },
+  {
+    "id": "eh:ap:13",
+    "category": "active_passive",
+    "band": "6.5",
+    "topic": "education",
+    "segments": [
+      "The research findings",
+      "will present",
+      "at an international conference",
+      "once the final survey data",
+      "has been verified."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "will be presented",
+      "will presenting",
+      "are present",
+      "will been presented"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["will be presented"],
+    "correctedSentenceEn": "The research findings will be presented at an international conference once the final survey data has been verified.",
+    "ruleTipVi": "Bị động tương lai 'will be + V3'",
+    "explainVi": "Chủ ngữ 'The research findings' là đối tượng được trình bày, nên dùng 'will be presented'."
+  },
+  {
+    "id": "eh:ap:14",
+    "category": "active_passive",
+    "band": "6.5",
+    "topic": "environment",
+    "segments": [
+      "Valuable farmland along the coast",
+      "could lose",
+      "if sea levels continue",
+      "to rise at the current rate",
+      "until 2050."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "could be lost",
+      "could losing",
+      "could have lose",
+      "is lost"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["could be lost", "may be lost", "might be lost"],
+    "correctedSentenceEn": "Valuable farmland along the coast could be lost if sea levels continue to rise at the current rate until 2050.",
+    "ruleTipVi": "Bị động 'could be lost'",
+    "explainVi": "Đất nông nghiệp có thể 'bị mất đi' chứ không tự làm mất vật khác, nên cần 'could be lost'."
+  },
+  {
+    "id": "eh:ap:15",
+    "category": "active_passive",
+    "band": "6.5",
+    "topic": "science",
+    "segments": [
+      "Over the last two decades,",
+      "severe coastal flooding",
+      "has been occurred",
+      "more frequently",
+      "across low-lying regions."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "has occurred",
+      "is occurred",
+      "was occurred",
+      "had been occurred"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["has occurred", "has happened"],
+    "correctedSentenceEn": "Over the last two decades, severe coastal flooding has occurred more frequently across low-lying regions.",
+    "ruleTipVi": "Không chia bị động cho 'occur'",
+    "explainVi": "'occur' (xảy ra) là nội động từ nên không bao giờ chia bị động 'has been occurred'. Dùng chủ động 'has occurred' (khớp 'Over the last two decades')."
+  },
+  {
+    "id": "eh:co:01",
+    "category": "cohesion",
+    "band": "5.5",
+    "topic": "cities",
+    "segments": [
+      "Although",
+      "the high cost of electric buses,",
+      "many city councils plan",
+      "to replace older diesel fleets",
+      "before 2035."
+    ],
+    "errorSegmentIndex": 0,
+    "options": [
+      "Despite",
+      "Because",
+      "However,",
+      "Whereas"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["Despite", "In spite of"],
+    "correctedSentenceEn": "Despite the high cost of electric buses, many city councils plan to replace older diesel fleets before 2035.",
+    "ruleTipVi": "Despite + cụm danh từ",
+    "explainVi": "Phía sau là cụm danh từ 'the high cost of electric buses', nên phải dùng 'Despite' hoặc 'In spite of', không dùng 'Although' (+ mệnh đề)."
+  },
+  {
+    "id": "eh:co:02",
+    "category": "cohesion",
+    "band": "5.5",
+    "topic": "health",
+    "segments": [
+      "Many people work long hours at desks,",
+      "so",
+      "they should still make time",
+      "for at least thirty minutes",
+      "of daily exercise."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "yet",
+      "therefore",
+      "because",
+      "similarly"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["yet", "but"],
+    "correctedSentenceEn": "Many people work long hours at desks, yet they should still make time for at least thirty minutes of daily exercise.",
+    "ruleTipVi": "Quan hệ tương phản (yet / but)",
+    "explainVi": "Vế sau có từ 'still' mang nghĩa nhượng bộ/tương phản với việc ngồi làm lâu, nên dùng 'yet' hoặc 'but' thay vì 'so' (chỉ kết quả)."
+  },
+  {
+    "id": "eh:co:03",
+    "category": "cohesion",
+    "band": "5.5",
+    "topic": "education",
+    "segments": [
+      "Because of",
+      "tuition fees have risen steadily,",
+      "more graduates now rely",
+      "on government student loans",
+      "during university."
+    ],
+    "errorSegmentIndex": 0,
+    "options": [
+      "Because",
+      "Despite",
+      "Due to",
+      "In spite of"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["Because", "Since", "As"],
+    "correctedSentenceEn": "Because tuition fees have risen steadily, more graduates now rely on government student loans during university.",
+    "ruleTipVi": "Because + mệnh đề (S + V)",
+    "explainVi": "Theo sau là mệnh đề đầy đủ 'tuition fees have risen steadily', nên cần liên từ 'Because' (hoặc 'Since' / 'As'), không dùng 'Because of'."
+  },
+  {
+    "id": "eh:co:04",
+    "category": "cohesion",
+    "band": "5.5",
+    "topic": "work",
+    "segments": [
+      "Although",
+      "remote work reduces travel stress,",
+      "but some employees",
+      "feel isolated",
+      "without daily office contact."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "some employees",
+      "so some employees",
+      "yet some employees",
+      "however some employees"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["some employees", "many employees"],
+    "correctedSentenceEn": "Although remote work reduces travel stress, some employees feel isolated without daily office contact.",
+    "ruleTipVi": "Không dùng kép 'Although ... but'",
+    "explainVi": "Trong tiếng Anh không ghép 'Although' với 'but' trong cùng một câu. Bỏ 'but' để câu chuẩn ngữ pháp."
+  },
+  {
+    "id": "eh:co:05",
+    "category": "cohesion",
+    "band": "5.5",
+    "topic": "environment",
+    "segments": [
+      "The factory closed last spring;",
+      "however,",
+      "air quality in nearby neighbourhoods",
+      "has improved considerably",
+      "over the past year."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "as a result,",
+      "in contrast,",
+      "nevertheless,",
+      "otherwise,"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["as a result,", "consequently,", "therefore,", "thus,"],
+    "correctedSentenceEn": "The factory closed last spring; as a result, air quality in nearby neighbourhoods has improved considerably over the past year.",
+    "ruleTipVi": "Quan hệ nguyên nhân – kết quả",
+    "explainVi": "Nhà máy đóng cửa dẫn đến chất lượng không khí tốt hơn (quan hệ nhân–quả), không dùng 'however' (tương phản)."
+  },
+  {
+    "id": "eh:co:06",
+    "category": "cohesion",
+    "band": "6.0",
+    "topic": "technology",
+    "segments": [
+      "E-books are easy to carry on a tablet.",
+      "In contrast,",
+      "they allow readers to adjust text size",
+      "and search for key terms",
+      "within seconds."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "In addition,",
+      "However,",
+      "As a result,",
+      "Instead,"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["In addition,", "Moreover,", "Furthermore,", "Besides,"],
+    "correctedSentenceEn": "E-books are easy to carry on a tablet. In addition, they allow readers to adjust text size and search for key terms within seconds.",
+    "ruleTipVi": "Bổ sung ý cùng chiều",
+    "explainVi": "Cả hai câu đều nêu ưu điểm của sách điện tử, nên cần cụm bổ sung như 'In addition,' hoặc 'Moreover,' thay vì 'In contrast,'."
+  },
+  {
+    "id": "eh:co:07",
+    "category": "cohesion",
+    "band": "6.0",
+    "topic": "economy",
+    "segments": [
+      "Public libraries remain popular,",
+      "however",
+      "young adults still borrow printed books",
+      "less frequently than they did",
+      "twenty years ago."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "although",
+      "therefore",
+      "moreover",
+      "consequently"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["although", "though", "even though", "yet", "but"],
+    "correctedSentenceEn": "Public libraries remain popular, although young adults still borrow printed books less frequently than they did twenty years ago.",
+    "ruleTipVi": "Tránh lỗi comma splice với 'however'",
+    "explainVi": "Không dùng dấu phẩy đơn trước 'however' để nối 2 mệnh đề độc lập. Đổi sang liên từ 'although' (hoặc 'but' / 'yet')."
+  },
+  {
+    "id": "eh:co:08",
+    "category": "cohesion",
+    "band": "6.0",
+    "topic": "society",
+    "segments": [
+      "Cities should invest in bike lanes",
+      "because of",
+      "this measure encourages",
+      "more residents to cycle",
+      "instead of driving."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "because",
+      "despite",
+      "due to",
+      "therefore"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["because", "since", "as"],
+    "correctedSentenceEn": "Cities should invest in bike lanes because this measure encourages more residents to cycle instead of driving.",
+    "ruleTipVi": "Because + mệnh đề đầy đủ",
+    "explainVi": "Cụm 'this measure encourages...' là một mệnh đề có chủ ngữ và động từ, nên dùng 'because', không dùng 'because of'."
+  },
+  {
+    "id": "eh:co:09",
+    "category": "cohesion",
+    "band": "6.0",
+    "topic": "culture",
+    "segments": [
+      "While older visitors enjoy guided tours,",
+      "on the other hand,",
+      "younger tourists often prefer",
+      "exploring local streets",
+      "at their own pace."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "many",
+      "however,",
+      "whereas,",
+      "but"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["many"],
+    "correctedSentenceEn": "While older visitors enjoy guided tours, many younger tourists often prefer exploring local streets at their own pace.",
+    "ruleTipVi": "Không lặp 'While ... on the other hand'",
+    "explainVi": "'While' đã thể hiện sự đối lập giữa hai nhóm khách; thêm 'on the other hand,' gây thừa ý liên kết."
+  },
+  {
+    "id": "eh:co:10",
+    "category": "cohesion",
+    "band": "6.0",
+    "topic": "science",
+    "segments": [
+      "Laboratory tests were promising.",
+      "Nevertheless,",
+      "the research team received",
+      "additional funding to run",
+      "larger clinical trials."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "Consequently,",
+      "However,",
+      "By contrast,",
+      "Otherwise,"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["Consequently,", "Therefore,", "As a result,", "Thus,"],
+    "correctedSentenceEn": "Laboratory tests were promising. Consequently, the research team received additional funding to run larger clinical trials.",
+    "ruleTipVi": "Kết quả hợp logic, không đối lập",
+    "explainVi": "Kết quả thí nghiệm khả quan kéo theo việc được cấp thêm kinh phí — dùng 'Consequently,' hoặc 'As a result,' thay vì 'Nevertheless,'."
+  },
+  {
+    "id": "eh:co:11",
+    "category": "cohesion",
+    "band": "6.5",
+    "topic": "environment",
+    "segments": [
+      "Single-use plastics remain cheap to produce.",
+      "In contrast,",
+      "strict recycling targets alone",
+      "cannot prevent litter",
+      "from reaching rivers."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "Consequently,",
+      "Similarly,",
+      "For instance,",
+      "However,"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["Consequently,", "Therefore,", "As a result,", "As a consequence,", "Thus,"],
+    "correctedSentenceEn": "Single-use plastics remain cheap to produce. Consequently, strict recycling targets alone cannot prevent litter from reaching rivers.",
+    "ruleTipVi": "Từ nối chỉ hệ quả, không tương phản",
+    "explainVi": "Vì nhựa dùng một lần rẻ nên chỉ tiêu tái chế không đủ ngăn rác đổ ra sông — đây là quan hệ nhân–quả, nên dùng 'Consequently,' hoặc 'As a result,' thay vì 'In contrast,'."
+  },
+  {
+    "id": "eh:co:12",
+    "category": "cohesion",
+    "band": "6.5",
+    "topic": "work",
+    "segments": [
+      "Despite of",
+      "the higher initial salary,",
+      "she declined the offer",
+      "because the daily commute",
+      "took nearly two hours."
+    ],
+    "errorSegmentIndex": 0,
+    "options": [
+      "Despite",
+      "Although",
+      "Because",
+      "Whereas"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["Despite", "In spite of"],
+    "correctedSentenceEn": "Despite the higher initial salary, she declined the offer because the daily commute took nearly two hours.",
+    "ruleTipVi": "Không viết 'Despite of'",
+    "explainVi": "'Despite' không đi kèm 'of'. Viết đúng là 'Despite' hoặc 'In spite of'."
+  },
+  {
+    "id": "eh:co:13",
+    "category": "cohesion",
+    "band": "6.5",
+    "topic": "education",
+    "segments": [
+      "Universities teach theoretical frameworks.",
+      "For example,",
+      "vocational colleges focus directly",
+      "on hands-on skills",
+      "needed by local employers."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "By contrast,",
+      "Therefore,",
+      "In fact,",
+      "As a result,"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["By contrast,", "In contrast,", "Conversely,", "However,"],
+    "correctedSentenceEn": "Universities teach theoretical frameworks. By contrast, vocational colleges focus directly on hands-on skills needed by local employers.",
+    "ruleTipVi": "Đối chiếu hai đối tượng khác nhau",
+    "explainVi": "Đại học (lý thuyết) và cao đẳng nghề (thực hành) được so sánh tương phản — dùng 'By contrast,' thay vì 'For example,'."
+  },
+  {
+    "id": "eh:co:14",
+    "category": "cohesion",
+    "band": "6.5",
+    "topic": "cities",
+    "segments": [
+      "The city expanded bus routes,",
+      "which encouraged more commuters",
+      "to leave their cars at home.",
+      "These policy",
+      "reduced peak-hour congestion noticeably."
+    ],
+    "errorSegmentIndex": 3,
+    "options": [
+      "This policy",
+      "Those policy",
+      "They policy",
+      "Their policy"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["This policy", "This shift", "This measure", "This change", "This"],
+    "correctedSentenceEn": "The city expanded bus routes, which encouraged more commuters to leave their cars at home. This policy reduced peak-hour congestion noticeably.",
+    "ruleTipVi": "Hòa hợp đại từ chỉ định 'This + N số ít'",
+    "explainVi": "'policy' là danh từ số ít quy chiếu về giải pháp vừa nêu, nên phải dùng 'This policy' (không dùng 'These policy')."
+  },
+  {
+    "id": "eh:co:15",
+    "category": "cohesion",
+    "band": "6.5",
+    "topic": "health",
+    "segments": [
+      "Air pollution affects elderly residents severely.",
+      "Similarly,",
+      "heavy traffic noise can disrupt",
+      "their sleep quality",
+      "and raise stress levels."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "Furthermore,",
+      "However,",
+      "Otherwise,",
+      "On the contrary,"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["Furthermore,", "In addition,", "Moreover,", "Besides,"],
+    "correctedSentenceEn": "Air pollution affects elderly residents severely. Furthermore, heavy traffic noise can disrupt their sleep quality and raise stress levels.",
+    "ruleTipVi": "Phân biệt bổ sung vs tương đồng",
+    "explainVi": "Tiếng ồn giao thông là một tác nhân gây hại khác được cộng thêm (không phải so sánh giống nhau giữa hai đối tượng), nên dùng 'Furthermore,' / 'In addition,'."
+  },
+  {
+    "id": "eh:at:01",
+    "category": "agreement_tense",
+    "band": "5.5",
+    "topic": "education",
+    "segments": [
+      "The quality of online lectures",
+      "have improved",
+      "considerably since universities",
+      "upgraded their recording studios",
+      "three years ago."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "has improved",
+      "are improving",
+      "improve",
+      "had improved"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["has improved"],
+    "correctedSentenceEn": "The quality of online lectures has improved considerably since universities upgraded their recording studios three years ago.",
+    "ruleTipVi": "Chủ ngữ chính là 'The quality'",
+    "explainVi": "Chủ ngữ chính là danh từ số ít 'The quality' (không phải 'lectures'), kèm mệnh đề 'since', nên dùng 'has improved'."
+  },
+  {
+    "id": "eh:at:02",
+    "category": "agreement_tense",
+    "band": "5.5",
+    "topic": "environment",
+    "segments": [
+      "Since 2015,",
+      "the government",
+      "invested",
+      "billions of dollars",
+      "into offshore wind farms."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "has invested",
+      "is investing",
+      "invests",
+      "will invest"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["has invested", "has been investing"],
+    "correctedSentenceEn": "Since 2015, the government has invested billions of dollars into offshore wind farms.",
+    "ruleTipVi": "Hiện tại hoàn thành với 'Since + mốc năm'",
+    "explainVi": "Dấu hiệu 'Since 2015' diễn tả hành động kéo dài từ quá khứ đến hiện tại, nên dùng thì hiện tại hoàn thành 'has invested'."
+  },
+  {
+    "id": "eh:at:03",
+    "category": "agreement_tense",
+    "band": "5.5",
+    "topic": "work",
+    "segments": [
+      "Each of the survey participants",
+      "were asked",
+      "to describe their weekly hours",
+      "and preferred working location",
+      "in detail."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "was asked",
+      "have asked",
+      "are asked",
+      "asking"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["was asked", "is asked"],
+    "correctedSentenceEn": "Each of the survey participants was asked to describe their weekly hours and preferred working location in detail.",
+    "ruleTipVi": "'Each of + N số nhiều' chia số ít",
+    "explainVi": "Cụm chủ ngữ bắt đầu bằng 'Each of' luôn đi với động từ số ít ('was asked'), không phải 'were asked'."
+  },
+  {
+    "id": "eh:at:04",
+    "category": "agreement_tense",
+    "band": "5.5",
+    "topic": "cities",
+    "segments": [
+      "By 2020,",
+      "the city's total car ownership",
+      "has doubled",
+      "compared with the figure recorded",
+      "in 2005."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "had doubled",
+      "doubled",
+      "doubles",
+      "is doubling"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["had doubled"],
+    "correctedSentenceEn": "By 2020, the city's total car ownership had doubled compared with the figure recorded in 2005.",
+    "ruleTipVi": "Quá khứ hoàn thành với 'By + năm cũ'",
+    "explainVi": "Cấu trúc 'By + mốc năm trong quá khứ' (2020) cần thì quá khứ hoàn thành 'had doubled' để chỉ kết quả trước mốc đó."
+  },
+  {
+    "id": "eh:at:05",
+    "category": "agreement_tense",
+    "band": "6.0",
+    "topic": "health",
+    "segments": [
+      "A number of medical experts",
+      "argues",
+      "that preventive check-ups",
+      "reduce long-term hospital costs",
+      "for ageing populations."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "argue",
+      "is arguing",
+      "has argued",
+      "arguing"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["argue"],
+    "correctedSentenceEn": "A number of medical experts argue that preventive check-ups reduce long-term hospital costs for ageing populations.",
+    "ruleTipVi": "'A number of + N' chia số nhiều",
+    "explainVi": "Cụm 'A number of' nghĩa là 'một số/nhiều', đi với động từ số nhiều 'argue' (khác với 'The number of' chia số ít)."
+  },
+  {
+    "id": "eh:at:06",
+    "category": "agreement_tense",
+    "band": "6.0",
+    "topic": "economy",
+    "segments": [
+      "The chart shows that",
+      "household spending on entertainment",
+      "rise",
+      "steadily from 2012",
+      "to 2019."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "rose",
+      "rises",
+      "has risen",
+      "is rising"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["rose", "increased", "grew"],
+    "correctedSentenceEn": "The chart shows that household spending on entertainment rose steadily from 2012 to 2019.",
+    "ruleTipVi": "Quá khứ đơn cho giai đoạn đã khép",
+    "explainVi": "Giai đoạn 'from 2012 to 2019' đã kết thúc hoàn toàn trong quá khứ, nên phải dùng quá khứ đơn 'rose'."
+  },
+  {
+    "id": "eh:at:07",
+    "category": "agreement_tense",
+    "band": "6.0",
+    "topic": "technology",
+    "segments": [
+      "One of the main advantages",
+      "of cloud storage platforms",
+      "are",
+      "instant document sharing",
+      "across different devices."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "is",
+      "were",
+      "have been",
+      "being"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["is"],
+    "correctedSentenceEn": "One of the main advantages of cloud storage platforms is instant document sharing across different devices.",
+    "ruleTipVi": "'One of + N số nhiều' chia số ít",
+    "explainVi": "Chủ ngữ chính là 'One' (số ít), không phải 'advantages' hay 'platforms', nên động từ phải là 'is'."
+  },
+  {
+    "id": "eh:at:08",
+    "category": "agreement_tense",
+    "band": "6.0",
+    "topic": "society",
+    "segments": [
+      "Between 2000 and 2010,",
+      "the number of international tourists",
+      "have grown",
+      "by nearly forty percent",
+      "across Southeast Asia."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "grew",
+      "grows",
+      "is growing",
+      "has grown"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["grew", "increased", "rose"],
+    "correctedSentenceEn": "Between 2000 and 2010, the number of international tourists grew by nearly forty percent across Southeast Asia.",
+    "ruleTipVi": "Tránh hiện tại hoàn thành với năm cũ",
+    "explainVi": "'Between 2000 and 2010' là khoảng thời gian đã kết thúc, không được dùng hiện tại hoàn thành 'have grown' — dùng quá khứ đơn 'grew'."
+  },
+  {
+    "id": "eh:at:09",
+    "category": "agreement_tense",
+    "band": "6.5",
+    "topic": "science",
+    "segments": [
+      "Neither the laboratory manager",
+      "nor the junior assistants",
+      "was informed",
+      "about the sudden change",
+      "in the testing schedule."
+    ],
+    "errorSegmentIndex": 2,
+    "options": [
+      "were informed",
+      "has been informed",
+      "is informed",
+      "informing"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["were informed"],
+    "correctedSentenceEn": "Neither the laboratory manager nor the junior assistants were informed about the sudden change in the testing schedule.",
+    "ruleTipVi": "Hòa hợp với chủ ngữ gần nhất",
+    "explainVi": "Trong cấu trúc 'Neither ... nor ...', động từ chia theo chủ ngữ đứng gần nhất ('the junior assistants' — số nhiều), nên dùng 'were informed'."
+  },
+  {
+    "id": "eh:at:10",
+    "category": "agreement_tense",
+    "band": "6.5",
+    "topic": "culture",
+    "segments": [
+      "Spending two years abroad",
+      "give",
+      "young professionals a deeper understanding",
+      "of workplace expectations",
+      "in different cultures."
+    ],
+    "errorSegmentIndex": 1,
+    "options": [
+      "gives",
+      "have given",
+      "are giving",
+      "were giving"
+    ],
+    "correctIndex": 0,
+    "acceptedFixes": ["gives"],
+    "correctedSentenceEn": "Spending two years abroad gives young professionals a deeper understanding of workplace expectations in different cultures.",
+    "ruleTipVi": "Danh động từ (V-ing) làm chủ ngữ số ít",
+    "explainVi": "Chủ ngữ là cụm danh động từ 'Spending two years abroad' (một trải nghiệm — số ít), nên động từ hiện tại đơn phải là 'gives'."
+  }
+]

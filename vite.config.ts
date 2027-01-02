@@ -16,6 +16,7 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'icon.svg', 'manifest.webmanifest'],
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        globIgnores: ['**/*-data-*.js'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024
       },
       devOptions: {
@@ -49,6 +50,15 @@ export default defineConfig({
             id.includes('src/data/readingSentences.json')
           ) {
             return 'reading-data';
+          }
+          if (
+            id.includes('src/data/listeningDistractors.json') ||
+            id.includes('src/data/listeningAudioManifest.json')
+          ) {
+            return 'listening-data';
+          }
+          if (id.includes('src/data/writingErrorHunt.json')) {
+            return 'writing-error-hunt-data';
           }
         }
       }

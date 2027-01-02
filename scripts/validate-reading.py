@@ -14,6 +14,7 @@ PASSAGES_PATH = REPO_ROOT / 'src' / 'data' / 'readingPassages.json'
 SENTENCES_PATH = REPO_ROOT / 'src' / 'data' / 'readingSentences.json'
 
 VALID_BANDS = {'4.5', '5.0', '5.5', '6.0'}
+VALID_SENTENCE_BANDS = {'4.5', '5.0', '5.5', '6.0', '6.5'}
 VALID_TOPICS = {
     'education',
     'environment',
@@ -296,8 +297,8 @@ def validate_sentences(errors: list[str]) -> None:
         return
 
     items = json.loads(SENTENCES_PATH.read_text(encoding='utf-8'))
-    if not isinstance(items, list) or len(items) < 40:
-        errors.append(f'Expected >= 40 sentence items, got {len(items) if isinstance(items, list) else type(items)}')
+    if not isinstance(items, list) or len(items) < 64:
+        errors.append(f'Expected >= 64 sentence items, got {len(items) if isinstance(items, list) else type(items)}')
         return
 
     seen_ids: set[str] = set()
@@ -318,7 +319,7 @@ def validate_sentences(errors: list[str]) -> None:
             errors.append(f'{iid}: invalid type {stype!r}')
         else:
             type_counts[stype] += 1
-        if band not in VALID_BANDS:
+        if band not in VALID_SENTENCE_BANDS:
             errors.append(f'{iid}: invalid band {band!r}')
         else:
             band_counts[band] += 1
@@ -356,10 +357,10 @@ def validate_sentences(errors: list[str]) -> None:
                 if not str(attr.get('license', '')).strip():
                     errors.append(f'{iid}: sourceAttribution missing non-empty license')
 
-    if type_counts['sentence_paraphrase'] < 24:
-        errors.append(f'sentence_paraphrase too few: {type_counts["sentence_paraphrase"]} (min 24)')
-    if type_counts['pronoun_reference'] < 16:
-        errors.append(f'pronoun_reference too few: {type_counts["pronoun_reference"]} (min 16)')
+    if type_counts['sentence_paraphrase'] < 38:
+        errors.append(f'sentence_paraphrase too few: {type_counts["sentence_paraphrase"]} (min 38)')
+    if type_counts['pronoun_reference'] < 26:
+        errors.append(f'pronoun_reference too few: {type_counts["pronoun_reference"]} (min 26)')
 
     print(f'[Sentences] total={len(items)}, types={dict(sorted(type_counts.items()))}, bands={dict(sorted(band_counts.items()))}')
 

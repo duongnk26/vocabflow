@@ -20,6 +20,7 @@ import {
   type DistractorAnswerRecord,
   type DistractorOption,
   type DistractorQuestion,
+  type ListeningBandFilter,
   type ListeningDistractorItem,
   type ListeningPartFilter,
   type TrapFilter
@@ -57,6 +58,7 @@ export function ListeningDistractorView({
   onToast
 }: ListeningDistractorViewProps) {
   const [partFilter, setPartFilter] = useState<ListeningPartFilter>('all');
+  const [bandFilter, setBandFilter] = useState<ListeningBandFilter>('all');
   const [trapFilter, setTrapFilter] = useState<TrapFilter>('all');
   const [questionCount, setQuestionCount] = useState<5 | 10 | 15>(10);
   const [speed, setSpeed] = useState<(typeof PLAYBACK_SPEEDS)[number]>(1.0);
@@ -83,10 +85,11 @@ export function ListeningDistractorView({
       buildDistractorSession({
         items: LISTENING_DISTRACTOR_ITEMS,
         partFilter,
+        bandFilter,
         trapFilter,
         count: questionCount
       }),
-    [partFilter, trapFilter, questionCount, sessionSeed]
+    [partFilter, bandFilter, trapFilter, questionCount, sessionSeed]
   );
 
   const questions = retryQuestions ?? generated.questions;
@@ -420,6 +423,32 @@ export function ListeningDistractorView({
               </div>
 
               <div className="flex items-center gap-1">
+                {(
+                  [
+                    { id: 'all', label: 'Mọi band' },
+                    { id: '5.0-5.5', label: '5.0–5.5' },
+                    { id: '6.0-6.5', label: '6.0–6.5' }
+                  ] as const
+                ).map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => {
+                      setBandFilter(b.id);
+                      resetProgress();
+                    }}
+                    className={`px-2 py-1 rounded-lg text-[10.5px] font-bold whitespace-nowrap transition ${
+                      bandFilter === b.id
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {b.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1">
                 {([5, 10, 15] as const).map((cnt) => (
                   <button
                     key={cnt}
@@ -580,12 +609,13 @@ export function ListeningDistractorView({
             type="button"
             onClick={() => {
               setPartFilter('all');
+              setBandFilter('all');
               setTrapFilter('all');
               resetProgress();
             }}
             className="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold"
           >
-            Xem tất cả 45 câu
+            Xem tất cả {LISTENING_DISTRACTOR_ITEMS.length} câu
           </button>
         </div>
       ) : (
@@ -599,7 +629,13 @@ export function ListeningDistractorView({
                     ? 'Part 3 · Hội thoại'
                     : 'Part 4 · Bài giảng'}
                 </span>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                    currentQuestion.item.band === '6.5'
+                      ? 'bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300'
+                      : 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
                   Band {currentQuestion.item.band}
                 </span>
                 {accentBadges.length > 0 && (

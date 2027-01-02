@@ -15,7 +15,7 @@ MANIFEST_PATH = REPO_ROOT / 'src' / 'data' / 'listeningAudioManifest.json'
 PUBLIC_DIR = REPO_ROOT / 'public'
 
 VALID_PARTS = {'part3', 'part4'}
-VALID_BANDS = {'5.0', '5.5', '6.0'}
+VALID_BANDS = {'5.0', '5.5', '6.0', '6.5'}
 VALID_TRAPS = {'self_correction', 'speaker_disagreement', 'criteria_elimination'}
 VALID_SPEAKERS = {'A', 'B'}
 
@@ -62,8 +62,8 @@ def main() -> None:
     manifest_raw = json.loads(MANIFEST_PATH.read_text(encoding='utf-8'))
     manifest_entries = manifest_raw.get('entries', {}) if isinstance(manifest_raw, dict) else {}
 
-    if not isinstance(items, list) or len(items) < 45:
-        errors.append(f'Expected >= 45 items, got {len(items) if isinstance(items, list) else type(items)}')
+    if not isinstance(items, list) or len(items) < 72:
+        errors.append(f'Expected >= 72 items, got {len(items) if isinstance(items, list) else type(items)}')
 
     seen_ids: set[str] = set()
     expected_keys: set[str] = set()
