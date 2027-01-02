@@ -25,7 +25,7 @@
 | **`v2.0`** | Vận hành Hướng A | Vận hành | Không | Tuần 1 | `Done` | `ExamPlanner`, `mixed_smart`, 2 Custom Decks, Push 20:00 |
 | **`v2.1`** | Quality Gates & Kiểm toán Lõi Đọc–Nghe | GĐ 1 | Không | Tuần 1–2 | `Done` | Nhánh `feat/v2.1-audit-reading-listening` — 4 validator, OpenStax CC BY 4.0, audit R/L & disclaimer TTS |
 | **`v2.2`** | Audit Từ vựng, Viết–Nói & AI Rubric | GĐ 1 | Không | Tuần 2–3 | `Done` | Nhánh `feat/v2.2-audit-vocab-writing-speaking` — hoàn tất GĐ1, `validate-speaking.py`, fix `w-t1-01`/`00s`, cleaned 82+86 collocations, calibrated AI rubrics |
-| **`v2.3`** | Coach Snapshot Tuần (1 chạm) | GĐ 2A | Không | Tuần 3 | `Planned` | Xuất text Zalo/Messenger + ảnh PNG tối Chủ Nhật (0 chi phí DB) |
+| **`v2.3`** | Coach Snapshot Tuần (1 chạm) | GĐ 2A | Không | Tuần 3 | `Done` | Nhánh `feat/v2.3-coach-snapshot` — `coachExport.ts` + `CoachSnapshotModal.tsx` (text Zalo/Messenger + PNG Canvas 2D 1080×1350, 0 chi phí DB) |
 | **`v2.4`** | Study Assignments & Photo Proof | GĐ 2A | Không | Tuần 4–5 | `Planned` | Dexie `v4`, giao bài trong/ngoài app, nén ảnh local, cộng Streak & Weekly Goal |
 | **`v2.5`** | Micro-drills 6.5 & PWA Guardrails | GĐ 2A | Không | Tuần 5–6 | `Planned` | 60 câu `Writing Error Hunt` + mở rộng nhẹ Distractors/Sentence Lab + `globIgnores` |
 | **`v2.6`** | Bộ từ `ielts6to65` & Target Band 6.5 | GĐ 2A | Không | Tuần 7–8 | `Planned` | 250–300 từ `ielts65:...` (0 MB MP3 mới), nấc Band 6.5 trên `ReadinessDashboard` |
@@ -53,9 +53,9 @@
 - [x] Hiệu chỉnh prompt `server/writingFeedback.ts` (Band 5.0–6.0, không ép từ C2, không lạm dụng liên từ cơ học, thêm `errorTags`, ghi rõ `±0.5 band`) & `server/speakingFeedback.ts` (`targetBand`, ưu tiên lưu loát & dàn ý 1p).
 - [x] Cập nhật `ATTRIBUTION.md`, unit tests và chốt báo cáo Audit GĐ1.
 
-### `v2.3` — Coach Snapshot Tuần (`Planned`)
-- [ ] Tạo `src/domain/coachExport.ts` sinh text Zalo/Messenger 1 chạm + thẻ ảnh PNG (Canvas/SVG) tái sử dụng `weeklyDigest.ts`.
-- [ ] Kiểm tra khớp 100% với `WeeklyRecapCard.tsx` trên iOS Safari & Android Chrome.
+### `v2.3` — Coach Snapshot Tuần (`Done`)
+- [x] Tạo `src/domain/coachExport.ts` sinh text Zalo/Messenger 1 chạm + thẻ ảnh PNG (Canvas 2D 1080×1350) tái sử dụng `weeklyDigest.ts`.
+- [x] Tạo `src/components/CoachSnapshotModal.tsx`, tích hợp vào `WeeklyRecapCard.tsx` (100% khớp số liệu, hỗ trợ Web Share / tải PNG / nhấn giữ iOS Safari).
 
 ### `v2.4` — Trung tâm Giao bài & Nộp ảnh Bài làm giấy (`Planned`)
 - [ ] Tạo `src/domain/studyAssignments.ts` (`in_app | external_book`, `in_app | answer_sheet | photo_proof`).

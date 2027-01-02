@@ -28,6 +28,7 @@ interface ProgressViewProps {
   practiceSessions?: PracticeSessionLog[];
   streakEval: StreakEvaluation;
   settings: UserSettings;
+  studentName?: string | null;
   activeStudyDeck: DeckId;
   highlightWeeklyRecap?: boolean;
   onUpdateSettings: (next: UserSettings) => Promise<void>;
@@ -48,6 +49,7 @@ export function ProgressView({
   practiceSessions = [],
   streakEval,
   settings,
+  studentName = null,
   activeStudyDeck,
   highlightWeeklyRecap = false,
   onUpdateSettings,
@@ -316,6 +318,7 @@ export function ProgressView({
         practiceSessions={practiceSessions}
         streakEval={streakEval}
         settings={settings}
+        studentName={studentName}
         highlighted={highlightWeeklyRecap}
         onPracticeLeeches={onPracticeLeeches}
         onToast={onToast}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   CalendarClock,
@@ -6,16 +6,22 @@ import {
   Clock,
   Copy,
   Flame,
+  ImageDown,
   Sparkles,
   TrendingDown,
   TrendingUp,
   Trophy
 } from 'lucide-react';
+import {
+  buildCoachSnapshotData,
+  copyTextToClipboard,
+  formatCoachSnapshotText,
+  readStoredCoachStudentName
+} from '../domain/coachExport';
 import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
 import {
   computeWeeklyDigestSummary,
   detectUserTimezone,
-  formatWeeklyDigestShareText,
   normalizeNotificationSettings
 } from '../domain/notifications';
 import {
@@ -23,6 +29,7 @@ import {
   formatPointsVi
 } from '../domain/practiceMotivation';
 import type { StreakEvaluation } from '../domain/streak';
+import { CoachSnapshotModal } from './CoachSnapshotModal';
 import type {
   CoreIeltsSkillId,
   EffectiveCard,
@@ -44,6 +51,7 @@ interface WeeklyRecapCardProps {
   practiceSessions?: PracticeSessionLog[];
   streakEval: StreakEvaluation;
   settings: UserSettings;
+  studentName?: string | null;
   highlighted?: boolean;
   onPracticeLeeches?: (cardIds: string[], label: string) => void;
   onToast?: (msg: string) => void;
@@ -55,11 +63,22 @@ export function WeeklyRecapCard({
   practiceSessions = [],
   streakEval,
   settings,
+  studentName = null,
   highlighted = false,
   onPracticeLeeches,
   onToast
 }: WeeklyRecapCardProps) {
   const [copied, setCopied] = useState(false);
+  const [coachModalOpen, setCoachModalOpen] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const detectedTz = useMemo(() => detectUserTimezone(), []);
   const notif = useMemo(
@@ -100,26 +119,27 @@ export function WeeklyRecapCard({
   );
 
   const handleCopySummary = async () => {
-    const text = formatWeeklyDigestShareText(summary);
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-      setCopied(true);
-      onToast?.('Đã sao chép tổng kết tuần!');
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
+    const resolvedStudentName = readStoredCoachStudentName() ?? studentName;
+    const coachSnapshot = buildCoachSnapshotData({
+      summary,
+      cards,
+      reviewLogs,
+      leechThreshold: settings.leechThreshold,
+      studentName: resolvedStudentName,
+      streakMode: streakEval.mode
+    });
+    const text = formatCoachSnapshotText(coachSnapshot);
+    const ok = await copyTextToClipboard(text);
+    if (!ok) {
       onToast?.('Không thể sao chép trên trình duyệt này.');
+      return;
     }
+    setCopied(true);
+    onToast?.('Đã sao chép báo cáo tuần cho Zalo/Messenger!');
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800);
   };
 
   const renderDeltaBadge = (delta: number | null, suffix = '') => {
@@ -159,30 +179,10 @@ export function WeeklyRecapCard({
           <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
             Tổng kết 7 ngày qua
           </h2>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 shrink-0">
-            {summary.rangeLabel}
-          </span>
         </div>
-
-        <button
-          type="button"
-          onClick={() => void handleCopySummary()}
-          aria-label="Sao chép tổng kết tuần"
-          title="Sao chép tổng kết tuần"
-          className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/80 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-200 inline-flex items-center gap-1 transition active:scale-95 shrink-0"
-        >
-          {copied ? (
-            <>
-              <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
-              <span>Đã chép</span>
-            </>
-          ) : (
-            <>
-              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Chép</span>
-            </>
-          )}
-        </button>
+        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 shrink-0">
+          {summary.rangeLabel}
+        </span>
       </div>
 
       {/* Headline */}
@@ -400,6 +400,48 @@ export function WeeklyRecapCard({
           </div>
         )}
       </div>
+
+      {/* Coach Snapshot (1-tap export) */}
+      <div className="pt-3 border-t border-slate-100 dark:border-slate-700/70 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setCoachModalOpen(true)}
+          className="flex-1 min-h-[44px] px-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98]"
+        >
+          <ImageDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Xuất báo cáo tuần</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => void handleCopySummary()}
+          aria-label="Sao chép báo cáo tuần cho Zalo hoặc Messenger"
+          className="min-h-[44px] px-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-100 text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition active:scale-[0.98]"
+        >
+          {copied ? (
+            <>
+              <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
+              <span className="text-emerald-600 dark:text-emerald-400">Đã chép</span>
+            </>
+          ) : (
+            <>
+              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Chép Zalo</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      <CoachSnapshotModal
+        open={coachModalOpen}
+        summary={summary}
+        cards={cards}
+        reviewLogs={reviewLogs}
+        leechThreshold={settings.leechThreshold}
+        streakMode={streakEval.mode}
+        defaultStudentName={studentName}
+        onClose={() => setCoachModalOpen(false)}
+        onToast={onToast}
+      />
     </div>
   );
 }

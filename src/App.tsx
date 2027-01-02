@@ -497,6 +497,7 @@ export function App() {
               practiceSessions={store.practiceSessions}
               streakEval={store.streakEval}
               settings={store.settings}
+              studentName={store.user?.name ?? null}
               activeStudyDeck={store.studyDeckFilter}
               highlightWeeklyRecap={weeklyRecapHighlight}
               onUpdateSettings={store.updateSettings}
