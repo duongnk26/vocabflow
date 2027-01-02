@@ -18,6 +18,13 @@ export type SentenceTransformTag =
   | 'pronoun_they_it'
   | 'pronoun_former_latter';
 
+export interface SentenceSourceAttribution {
+  source: string;
+  license: string;
+  url?: string;
+  adapted?: boolean;
+}
+
 export interface ReadingSentenceItem {
   id: string;
   type: SentenceDrillType;
@@ -31,6 +38,7 @@ export interface ReadingSentenceItem {
   correctIndex: 0 | 1 | 2 | 3;
   distractorTrapIndex: 0 | 1 | 2 | 3;
   explanationVi: string;
+  sourceAttribution?: SentenceSourceAttribution;
 }
 
 export interface ReadingSentenceOption {

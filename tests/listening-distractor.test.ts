@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import listeningAudioManifest from '../src/data/listeningAudioManifest.json';
 import {
   buildGoogleSsml,
   buildListeningAudioFilename,
@@ -148,6 +149,21 @@ describe('listeningDistractors dataset invariants', () => {
     expect(rankCounts[0]).toBe(5);
     expect(rankCounts[1]).toBe(5);
     expect(rankCounts[2]).toBe(5);
+  });
+
+  it('keeps listeningAudioManifest synchronized with all 89 turns across 45 items', () => {
+    const entries = (listeningAudioManifest as { entries: Record<string, { url: string }> }).entries;
+    const expectedKeys = new Set<string>();
+    for (const item of LISTENING_DISTRACTOR_ITEMS) {
+      item.turns.forEach((_turn, idx) => {
+        const key = buildListeningTurnAudioKey(item.id, idx);
+        expectedKeys.add(key);
+        expect(entries[key], `Missing manifest entry for ${key}`).toBeDefined();
+        expect(entries[key]?.url.startsWith('/audio/listening/')).toBe(true);
+      });
+    }
+    expect(expectedKeys.size).toBe(89);
+    expect(Object.keys(entries)).toHaveLength(89);
   });
 });
 

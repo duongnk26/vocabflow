@@ -4,6 +4,7 @@ import {
   buildShuffledChoiceOptions,
   computePassageAttemptSummary,
   computeReadingWpm,
+  countAnswerWords,
   evaluateGapFillAnswer,
   filterPassages,
   groupPassageParagraphs,
@@ -240,6 +241,35 @@ describe('Reading Micro-Passage domain engine', () => {
       for (const c of contradictions) {
         expect(c.passagePhrase.trim().length, `${q.id} empty passagePhrase`).toBeGreaterThan(0);
         expect(c.questionPhrase.trim().length, `${q.id} empty questionPhrase`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('uses declarative statements for all Y/N/NG prompts and keeps every gap-fill acceptedAnswer within maxWords', () => {
+    const ynngQuestions = PASSAGES.flatMap((p) =>
+      p.questions.filter((q) => q.type === 'tfng' && q.mode === 'ynng')
+    );
+    expect(ynngQuestions.length).toBeGreaterThan(0);
+    for (const q of ynngQuestions) {
+      const prompt = q.prompt.trim();
+      expect(prompt.endsWith('?'), `${q.id} ynng prompt must be declarative`).toBe(false);
+      expect(
+        /^(Does the writer|Does the passage|Do the )\b/i.test(prompt),
+        `${q.id} ynng prompt must not be a yes/no question`
+      ).toBe(false);
+    }
+
+    const gapQuestions = PASSAGES.flatMap((p) =>
+      p.questions.filter((q): q is GapFillQuestion => q.type === 'gap_fill')
+    );
+    expect(gapQuestions).toHaveLength(36);
+    for (const q of gapQuestions) {
+      for (const ans of q.acceptedAnswers) {
+        const wc = countAnswerWords(ans);
+        expect(wc, `${q.id} acceptedAnswer "${ans}" empty`).toBeGreaterThanOrEqual(1);
+        expect(wc, `${q.id} acceptedAnswer "${ans}" exceeds maxWords=${q.maxWords}`).toBeLessThanOrEqual(
+          q.maxWords
+        );
       }
     }
   });

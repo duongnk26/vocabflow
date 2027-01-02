@@ -176,18 +176,24 @@
     "band": "5.5",
     "topic": "society",
     "transformTag": "cause_effect",
-    "sentenceEn": "Higher life expectancy combined with falling birth rates has produced a rapidly aging population in many industrialized nations.",
-    "targetPhrase": "has produced a rapidly aging population",
-    "prompt": "Chọn câu đồng nghĩa chuẩn IELTS Reading:",
+    "sentenceEn": "At the same time, high population areas can lead to tensions between demographic groups, as well as environmental strain.",
+    "targetPhrase": "can lead to tensions between demographic groups",
+    "prompt": "Chọn câu đồng nghĩa chuẩn IELTS Reading (trích học liệu mở OpenStax):",
     "options": [
-      "Longer lifespans and declining fertility have accelerated demographic aging across numerous developed countries.",
-      "An aging population has forced people in developed countries to retire earlier and live shorter lives.",
-      "Rising birth rates in industrialized nations have balanced the impact of longer life expectancy.",
-      "Developing nations currently have higher life expectancy than all industrialized economies."
+      "Densely populated regions may trigger conflict among different population groups and place pressure on the environment.",
+      "Environmental strain forces demographic groups to abandon dense cities so that social conflict disappears completely.",
+      "Low-density rural areas consistently experience stronger environmental pressure than crowded urban centers.",
+      "Tensions between demographic groups are the only factor that creates high population density in modern cities."
     ],
     "correctIndex": 0,
-    "distractorTrapIndex": 2,
-    "explanationVi": "life expectancy = lifespans; falling birth rates = declining fertility; industrialized nations = developed countries."
+    "distractorTrapIndex": 1,
+    "explanationVi": "high population areas = densely populated regions; can lead to = may trigger; tensions = conflict; environmental strain = pressure on the environment. Bẫy đảo chiều nguyên nhân–kết quả.",
+    "sourceAttribution": {
+      "source": "OpenStax, Introduction to Sociology 3e, Section 20.2 Urbanization",
+      "license": "CC BY 4.0",
+      "url": "https://openstax.org/books/introduction-to-sociology-3e/pages/20-2-urbanization",
+      "adapted": false
+    }
   },
   {
     "id": "rs:sp:11",
@@ -233,18 +239,24 @@
     "band": "5.5",
     "topic": "nature",
     "transformTag": "nominalization",
-    "sentenceEn": "Migratory birds navigate thousands of kilometers without getting lost because they detect subtle shifts in Earth's magnetic field.",
-    "targetPhrase": "detect subtle shifts in Earth's magnetic field",
-    "prompt": "Chọn câu đồng nghĩa đúng cấu trúc:",
+    "sentenceEn": "The core threat to biodiversity on the planet, and therefore a threat to human welfare, is the combination of human population growth and resource exploitation.",
+    "targetPhrase": "the combination of human population growth and resource exploitation",
+    "prompt": "Chọn câu paraphrase giữ đúng quan hệ danh từ hóa (OpenStax):",
     "options": [
-      "Sensitivity to minor magnetic variations enables migrating species to travel vast distances accurately.",
-      "Changes in Earth's magnetic field prevent migratory birds from returning to their breeding grounds.",
-      "Birds fly shorter distances each year so they no longer need magnetic navigation.",
-      "Only tropical birds rely on magnetic fields during seasonal migrations."
+      "As human numbers expand and natural resources are heavily exploited together, both global biodiversity and human well-being face their greatest danger.",
+      "Human welfare improves whenever resource exploitation accelerates faster than population growth across the planet.",
+      "Biodiversity loss is caused solely by natural climate cycles rather than how people use resources.",
+      "Protecting human welfare requires ignoring global biodiversity until population growth stops entirely."
     ],
     "correctIndex": 0,
-    "distractorTrapIndex": 1,
-    "explanationVi": "detect subtle shifts = sensitivity to minor variations; navigate without getting lost = travel ... accurately."
+    "distractorTrapIndex": 2,
+    "explanationVi": "Cụm danh từ hóa \"the combination of human population growth and resource exploitation\" được mở thành mệnh đề động từ \"As human numbers expand and natural resources are heavily exploited together\".",
+    "sourceAttribution": {
+      "source": "OpenStax, Biology 2e, Section 47.3 Threats to Biodiversity",
+      "license": "CC BY 4.0",
+      "url": "https://openstax.org/books/biology-2e/pages/47-3-threats-to-biodiversity",
+      "adapted": false
+    }
   },
   {
     "id": "rs:sp:14",
@@ -308,19 +320,25 @@
     "type": "sentence_paraphrase",
     "band": "6.0",
     "topic": "economy",
-    "transformTag": "concession_comparison",
-    "sentenceEn": "While GDP growth remained positive throughout the decade, household purchasing power stagnated once rising housing and healthcare costs were factored in.",
-    "targetPhrase": "once rising housing and healthcare costs were factored in",
-    "prompt": "Chọn câu paraphrase sát nghĩa nhất (Band 6.0):",
+    "transformTag": "cause_effect",
+    "sentenceEn": "If the government adjusts minimum wage for inflation only infrequently, minimum wage workers are losing purchasing power from their nominal wages.",
+    "targetPhrase": "are losing purchasing power from their nominal wages",
+    "prompt": "Chọn câu paraphrase sát nghĩa nhất (Band 6.0 · OpenStax):",
     "options": [
-      "Despite continuous economic expansion, families saw little real income gain after accounting for steeper housing and medical expenses.",
-      "Rapidly rising healthcare bills forced the country's GDP to shrink sharply during the decade.",
-      "Housing prices fell steadily over ten years, boosting overall household purchasing power.",
-      "Positive GDP growth automatically guarantees higher living standards for every family."
+      "When authorities rarely raise the statutory minimum wage to match rising prices, low-wage employees can buy less even if their headline pay stays the same.",
+      "Infrequent government updates to the minimum wage automatically reduce national inflation over the long term.",
+      "Workers earning the minimum wage gain stronger real income whenever prices rise faster than their nominal pay.",
+      "Nominal wages and real purchasing power always increase at exactly the same rate regardless of government policy."
     ],
     "correctIndex": 0,
-    "distractorTrapIndex": 3,
-    "explanationVi": "GDP growth positive = continuous economic expansion; stagnated = little real gain; once ... factored in = after accounting for."
+    "distractorTrapIndex": 2,
+    "explanationVi": "adjusts ... infrequently = rarely raise ... to match rising prices; losing purchasing power from their nominal wages = can buy less even if their headline pay stays the same.",
+    "sourceAttribution": {
+      "source": "OpenStax, Principles of Economics 3e, Section 22.4 The Confusion Over Inflation",
+      "license": "CC BY 4.0",
+      "url": "https://openstax.org/books/principles-economics-3e/pages/22-4-the-confusion-over-inflation",
+      "adapted": true
+    }
   },
   {
     "id": "rs:sp:18",
@@ -328,18 +346,24 @@
     "band": "6.0",
     "topic": "science",
     "transformTag": "active_passive",
-    "sentenceEn": "Not until independent laboratories replicated the experiment across three continents did the wider scientific community accept the controversial finding.",
-    "targetPhrase": "Not until independent laboratories replicated the experiment",
-    "prompt": "Chọn câu diễn đạt lại đúng logic thời gian:",
+    "sentenceEn": "Exotic species are species that have been intentionally or unintentionally introduced into an ecosystem in which they did not evolve.",
+    "targetPhrase": "have been intentionally or unintentionally introduced",
+    "prompt": "Chọn câu chuyển bị động sang chủ động chuẩn xác (OpenStax):",
     "options": [
-      "The disputed result gained broad acceptance only after separate teams confirmed it in multiple regions.",
-      "Scientists immediately endorsed the finding before any other laboratory tested the method.",
-      "Three independent laboratories failed to reproduce the original experimental outcome.",
-      "The finding was rejected permanently even after global teams successfully repeated the study."
+      "The term exotic species describes organisms that people or other forces bring—on purpose or by accident—into a habitat outside their native range.",
+      "Exotic species evolve rapidly inside ecosystems where they have already lived for thousands of generations.",
+      "Only species deliberately released by scientists qualify as exotic species in ecological studies.",
+      "Native species are always introduced accidentally into unfamiliar environments before they can evolve."
     ],
     "correctIndex": 0,
-    "distractorTrapIndex": 1,
-    "explanationVi": "Cấu trúc đảo ngữ 'Not until X did Y' = 'Y happened only after X'. replicated = confirmed/repeated; controversial = disputed."
+    "distractorTrapIndex": 2,
+    "explanationVi": "Bị động \"have been intentionally or unintentionally introduced\" = chủ động \"bring—on purpose or by accident\"; \"in which they did not evolve\" = \"outside their native range\". Bẫy \"Only ... deliberately\" bỏ sót ý \"unintentionally\".",
+    "sourceAttribution": {
+      "source": "OpenStax, Biology 2e, Section 47.3 Threats to Biodiversity",
+      "license": "CC BY 4.0",
+      "url": "https://openstax.org/books/biology-2e/pages/47-3-threats-to-biodiversity",
+      "adapted": false
+    }
   },
   {
     "id": "rs:sp:19",
@@ -442,18 +466,24 @@
     "band": "6.0",
     "topic": "nature",
     "transformTag": "cause_effect",
-    "sentenceEn": "Coral bleaching intensifies when unusually warm ocean currents persist, depriving marine polyps of the microscopic algae that supply their color and nourishment.",
-    "targetPhrase": "depriving marine polyps of the microscopic algae",
-    "prompt": "Chọn câu diễn đạt đúng cơ chế trong câu:",
+    "sentenceEn": "Scientists predict that the addition of this “greenhouse gas” to the atmosphere is resulting in climate change that will significantly impact biodiversity in the coming century.",
+    "targetPhrase": "is resulting in climate change that will significantly impact biodiversity",
+    "prompt": "Chọn câu diễn đạt đúng chuỗi nguyên nhân – hệ quả (OpenStax):",
     "options": [
-      "Prolonged ocean warming worsens coral bleaching by cutting corals off from the tiny algae that feed and color them.",
-      "Microscopic algae cause unusually warm ocean currents whenever corals lose their bright color.",
-      "Coral polyps turn brighter during extended periods of warm water because they absorb extra algae.",
-      "Brief drops in ocean temperature permanently destroy all algae living near coral reefs."
+      "Researchers forecast that adding more greenhouse gas to the air is driving climatic shifts expected to strongly affect species diversity over the next hundred years.",
+      "Rapid biodiversity loss over the coming century is predicted to completely eliminate greenhouse gases from Earth’s atmosphere.",
+      "Scientists believe that adding greenhouse gas to the atmosphere affects climate only slightly, with no effect on living organisms.",
+      "Historical biodiversity changes in the last century already stopped all predicted climate shifts."
     ],
     "correctIndex": 0,
     "distractorTrapIndex": 1,
-    "explanationVi": "depriving X of Y = cutting X off from Y (tước mất/cắt đứt nguồn tảo cung cấp thức ăn và màu sắc). Bẫy đảo ngược vai trò của tảo."
+    "explanationVi": "predict = forecast; is resulting in = is driving; climate change = climatic shifts; significantly impact biodiversity = strongly affect species diversity; in the coming century = over the next hundred years.",
+    "sourceAttribution": {
+      "source": "OpenStax, Biology 2e, Section 47.3 Threats to Biodiversity",
+      "license": "CC BY 4.0",
+      "url": "https://openstax.org/books/biology-2e/pages/47-3-threats-to-biodiversity",
+      "adapted": false
+    }
   },
   {
     "id": "rs:pr:01",
@@ -630,20 +660,26 @@
     "id": "rs:pr:10",
     "type": "pronoun_reference",
     "band": "5.5",
-    "topic": "society",
+    "topic": "environment",
     "transformTag": "pronoun_this",
-    "sentenceEn": "Public libraries increasingly offer free coding workshops and tax-filing help alongside book loans. This broader role helps explain why attendance has stayed resilient.",
-    "targetPhrase": "This broader role",
-    "prompt": "Cụm 'This broader role' chỉ điều gì?",
+    "sentenceEn": "The three greatest proximate threats to biodiversity are habitat loss, overharvesting, and the introduction of exotic species. The first two of these are a direct result of human population growth and resource use.",
+    "targetPhrase": "The first two of these",
+    "prompt": "Cụm \"The first two of these\" trong câu hai quy chiếu tới hai mối đe dọa nào? (OpenStax)",
     "options": [
-      "offering practical workshops and support services in addition to lending books",
-      "closing reading rooms to install private offices",
-      "charging visitors high fees for borrowing textbooks",
-      "removing printed novels from community libraries"
+      "habitat loss and overharvesting",
+      "overharvesting and the introduction of exotic species",
+      "human population growth and resource use",
+      "habitat loss and the introduction of exotic species"
     ],
     "correctIndex": 0,
     "distractorTrapIndex": 1,
-    "explanationVi": "'This broader role' (vai trò mở rộng hơn này) tóm tắt việc thư viện cung cấp thêm lớp học lập trình và hỗ trợ khai thuế ngoài việc cho mượn sách."
+    "explanationVi": "\"these\" thay cho 3 mối đe dọa vừa liệt kê (habitat loss, overharvesting, introduction of exotic species). \"The first two\" chỉ đúng hai yếu tố đầu tiên: habitat loss và overharvesting.",
+    "sourceAttribution": {
+      "source": "OpenStax, Biology 2e, Section 47.3 Threats to Biodiversity",
+      "license": "CC BY 4.0",
+      "url": "https://openstax.org/books/biology-2e/pages/47-3-threats-to-biodiversity",
+      "adapted": false
+    }
   },
   {
     "id": "rs:pr:11",

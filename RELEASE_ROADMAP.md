@@ -1,0 +1,92 @@
+# VocabFlow Release Roadmap — IELTS 5.0 → 6.5 (`v2.0` → `v2.8.x`)
+
+> **Nguồn hoạch định:** [IELTS_5_TO_65_PLAN.md](IELTS_5_TO_65_PLAN.md)  
+> **Cập nhật lần cuối:** 2027-01-02  
+> **Kiến trúc:** Hybrid A + B (*App điều phối, rèn phản xạ ngắn & chấm bài — Sách Cambridge là nguồn đề dài chuẩn*)
+
+---
+
+## 1. Nguyên tắc phát hành & Ranh giới kỹ thuật cứng
+
+1. **Không để việc code làm chậm ngày bắt đầu học:** Học viên vận hành Hướng A ngay trên `v2.0.0`. Các version tiếp theo phát hành cuốn chiếu **Just-in-Time** đón đầu lịch 24 tuần.
+2. **Tách nhỏ để dễ review & rollback (Zero Big-Bang PR):** Mỗi version giải quyết 1 mục tiêu rõ ràng; không gom Audit + Migration DB + UI mới vào cùng 1 PR.
+3. **Không bị nghẽn bởi tư liệu sách:** Toàn bộ `v2.1` → `v2.6` có **0 phụ thuộc** vào ảnh đáp án sách; `v2.7`–`v2.8.x` tách riêng Engine và Content Packs (`data-only releases`).
+4. **3 ranh giới kỹ thuật bất biến:**
+   - **Audio Budget:** `public/audio` hiện ở mức **49 MB** → đặt trần cứng **≤ 55 MB** (`v2.5` tối đa ~3–4 MB; `v2.6` dùng on-demand `/api/tts` / Web Speech = 0 MB).
+   - **PWA Precache:** `vite.config.ts` đang dùng `globPatterns: ['**/*.{js,css,...}']` — bắt buộc bổ sung `globIgnores` trước khi nạp các chunk dữ liệu lớn ở `v2.5`–`v2.7`.
+   - **Local-only Media & Backward Compatibility:** Ảnh `photo_proof` nén client-side và chỉ lưu cục bộ trong IndexedDB (**không** đẩy vào `api/sync.ts` / Neon); giữ nguyên **100% `cardId` cũ** (`g11:...`, `ox3k:<slug>`, `ielts:<topic>:<slug>`, `custom:...`).
+
+---
+
+## 2. Bảng theo dõi các Version
+
+| Version | Tên bản phát hành | Giai đoạn | Phụ thuộc sách | Thời điểm khớp lịch | Trạng thái | Ghi chú |
+| :--- | :--- | :---: | :---: | :--- | :---: | :--- |
+| **`v2.0`** | Vận hành Hướng A | Vận hành | Không | Tuần 1 | `Done` | `ExamPlanner`, `mixed_smart`, 2 Custom Decks, Push 20:00 |
+| **`v2.1`** | Quality Gates & Kiểm toán Lõi Đọc–Nghe | GĐ 1 | Không | Tuần 1–2 | `Done` | Nhánh `feat/v2.1-audit-reading-listening` — 4 validator, OpenStax CC BY 4.0, audit R/L & disclaimer TTS |
+| **`v2.2`** | Audit Từ vựng, Viết–Nói & AI Rubric | GĐ 1 | Không | Tuần 2–3 | `Planned` | Audit `ielts4to6`, `oxford3000Enrichment`, Writing/Speaking & prompt AI Band 5.0–6.0 |
+| **`v2.3`** | Coach Snapshot Tuần (1 chạm) | GĐ 2A | Không | Tuần 3 | `Planned` | Xuất text Zalo/Messenger + ảnh PNG tối Chủ Nhật (0 chi phí DB) |
+| **`v2.4`** | Study Assignments & Photo Proof | GĐ 2A | Không | Tuần 4–5 | `Planned` | Dexie `v4`, giao bài trong/ngoài app, nén ảnh local, cộng Streak & Weekly Goal |
+| **`v2.5`** | Micro-drills 6.5 & PWA Guardrails | GĐ 2A | Không | Tuần 5–6 | `Planned` | 60 câu `Writing Error Hunt` + mở rộng nhẹ Distractors/Sentence Lab + `globIgnores` |
+| **`v2.6`** | Bộ từ `ielts6to65` & Target Band 6.5 | GĐ 2A | Không | Tuần 7–8 | `Planned` | 250–300 từ `ielts65:...` (0 MB MP3 mới), nấc Band 6.5 trên `ReadinessDashboard` |
+| **`v2.7`** | Engine `Book Answer Sheet` + Sách Đợt 1 | GĐ 2B | Có *(Đợt 1)* | Tuần 8–9 | `Planned` | Phiếu trả lời 9 dạng câu, bấm giờ, lưu WIP, đẩy từ sai vào FSRS + `validate-books.py` |
+| **`v2.8.1`** | Content Pack: Sách Đợt 2 (Cam 16–17) | GĐ 2B | Có *(Đợt 2)* | Tháng 3–4 | `Planned` | Data-only release (`src/data/books/`) |
+| **`v2.8.2`** | Content Pack: Sách Đợt 3 (Cam 18–19/20) | GĐ 2B | Có *(Đợt 3)* | Tháng 5–6 | `Planned` | Data-only release + preset lịch Full Mock Test 90p |
+
+---
+
+## 3. Chi tiết phạm vi & Checklist từng Version
+
+### `v2.1` — Quality Gates & Kiểm toán Lõi Đọc–Nghe (`Done`)
+- [x] Nâng cấp `scripts/validate-reading.py` (đồng bộ `direct_contradiction`, kiểm tra chuẩn `ynng` trần thuật, `gap_fill`, `paraphraseMap`, `sourceAttribution`).
+- [x] Tạo `scripts/validate-listening.py` (đối soát 45 câu, 89 entries manifest & file MP3, văn nói & SSML).
+- [x] Tạo `scripts/validate-writing.py` (chuẩn bị sẵn bệ phóng cho `v2.2`).
+- [x] Kiểm toán & sửa lỗi chuẩn Cambridge trong `src/data/readingPassages.json` (36 đoạn / 144 câu; giữ nguyên 100% ID).
+- [x] Kiểm toán & nâng chuẩn `src/data/readingSentences.json` (giữ nguyên 40 ID, bổ sung câu học thuật xác minh từ OpenStax CC BY 4.0).
+- [x] Kiểm toán `src/data/listeningDistractors.json` & tái sinh TTS tăng dần cho các lượt bị sửa.
+- [x] Thêm disclaimer minh bạch TTS trong `src/components/ListeningDistractorView.tsx`.
+- [x] Cập nhật `ATTRIBUTION.md`, bổ sung unit test khóa chuẩn mới và xuất báo cáo Audit GĐ1 (phần Đọc–Nghe).
+
+### `v2.2` — Audit Từ vựng, Viết–Nói & AI Rubric (`Planned`)
+- [ ] Nâng cấp `scripts/validate-ielts4to6.py`; đối chiếu `ielts4to6.json` & `oxford3000Enrichment.json` với Oxford 3000/5000, AWL, NAWL, Pearson ACL, `ipa-dict` (0 đổi `cardId`).
+- [ ] Kiểm toán 100% số liệu SVG Task 1 (`writingTask1.json`), tránh đa đáp án đúng ở `writingTask2.json`, rà soát `writingGuided.json`, `writingParagraphs.json`, `speakingCueCards.json`.
+- [ ] Hiệu chỉnh prompt `server/writingFeedback.ts` (Band 5.0–6.0, không ép từ C2, gắn tag 4 nhóm lỗi) & `server/speakingFeedback.ts` (ưu tiên lưu loát & dàn ý 1p aim 5.0).
+- [ ] Cập nhật `ATTRIBUTION.md` và chốt báo cáo Audit GĐ1.
+
+### `v2.3` — Coach Snapshot Tuần (`Planned`)
+- [ ] Tạo `src/domain/coachExport.ts` sinh text Zalo/Messenger 1 chạm + thẻ ảnh PNG (Canvas/SVG) tái sử dụng `weeklyDigest.ts`.
+- [ ] Kiểm tra khớp 100% với `WeeklyRecapCard.tsx` trên iOS Safari & Android Chrome.
+
+### `v2.4` — Trung tâm Giao bài & Nộp ảnh Bài làm giấy (`Planned`)
+- [ ] Tạo `src/domain/studyAssignments.ts` (`in_app | external_book`, `in_app | answer_sheet | photo_proof`).
+- [ ] Nâng cấp Dexie `version(4)`: bảng `studyAssignments` & `localPhotoProofs` (nén client-side, tuyệt đối local-only).
+- [ ] Nối hoàn thành bài ngoài vào `PracticeSessionLog` để cộng Streak & Weekly IELTS Goal (giữ cap 3đ/ngày).
+- [ ] Hiển thị danh sách bài ngoài đã hoàn thành trong `coachExport.ts`.
+
+### `v2.5` — Micro-drills 6.5 & PWA Guardrails (`Planned`)
+- [ ] Thêm `src/data/writingErrorHunt.json` (60 câu: `word_form` 20, `active_passive` 15, `cohesion` 15, `agreement_tense` 10) + `WritingErrorHuntView.tsx`.
+- [ ] Mở rộng nhẹ `listeningDistractors.json` (+20–30 câu Band `6.0–6.5`, tăng tối đa ~3–4 MB MP3) & `readingSentences.json` (+20–30 câu phức Passage 3 nguồn mở).
+- [ ] Cấu hình `manualChunks` + `globIgnores` trong `vite.config.ts` để chặn precache các chunk dữ liệu lớn.
+
+### `v2.6` — Bộ từ `ielts6to65` & Target Band 6.5 (`Planned`)
+- [ ] Tạo `src/data/ielts6to65.json` (250–300 mục, `cardId` `ielts65:<topic>:<slug>`, lazy chunk riêng, audio on-demand `/api/tts` / Web Speech = 0 MB MP3).
+- [ ] Mở rộng `BuiltInDeckId`, `IeltsBandTarget`, `UserSettings.targetBand?: '6.0' | '6.5'`, `catalogLoader.ts`, `examPlanner.ts`, `ReadinessDashboard.tsx`.
+
+### `v2.7` — Engine `Book Answer Sheet` + Sách Đợt 1 (`Planned`)
+- [ ] Tạo `src/domain/bookAnswerSheet.ts` (9 `questionType`, biến thể US/UK & `(optional)`, chỉ metadata & đáp án).
+- [ ] Tạo `src/components/BookAnswerSheetView.tsx` (bấm giờ chuẩn thi, lưu WIP, thống kê lỗi theo dạng, đẩy từ sai vào Custom FSRS Deck).
+- [ ] Tạo `scripts/validate-books.py` và số hóa Đợt 1 từ ảnh đáp án user cung cấp (Hard Stop mọi chữ mờ).
+
+### `v2.8.x` — Content Packs Sách Cuốn chiếu (`Planned`)
+- [ ] `v2.8.1`: Số hóa *Cambridge 16–17* (`src/data/books/`).
+- [ ] `v2.8.2`: Số hóa *Cambridge 18–19* (và *20* nếu có) + preset lịch Full Mock Test 90p.
+
+---
+
+## 4. Cổng phát hành chung (Definition of Done)
+
+Trước khi merge/deploy bất kỳ version nào từ `v2.1` → `v2.8.x`:
+1. **Audit Gate:** Đi qua [`.agents/skills/ielts-cambridge-audit/SKILL.md`](.agents/skills/ielts-cambridge-audit/SKILL.md) — 0 cảnh báo rủi ro **Cao** chưa xử lý.
+2. **Automated Checks:** Pass 100% `python3 scripts/validate-*.py`, `npm run typecheck`, `npm test`, `npm run build`.
+3. **Budget Check:** `du -sh public/audio` ≤ **55 MB** và kiểm tra precache manifest trong `dist/`.
+4. **Mobile Smoke Test** *(với bản có UI/Storage/Audio)*: Kiểm tra trên iOS Safari / Android Chrome (bàn phím ảo, khóa màn hình, chia sẻ Zalo/Messenger).

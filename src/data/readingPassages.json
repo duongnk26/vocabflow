@@ -230,8 +230,7 @@
         "sentenceAfter": "in subjects such as literature.",
         "expectedPosHint": "noun (số ít)",
         "acceptedAnswers": [
-          "interest",
-          "declining interest"
+          "interest"
         ],
         "evidenceSentenceIds": [
           "s3"
@@ -330,7 +329,7 @@
         "mode": "ynng",
         "answer": "YES",
         "trapType": "paraphrase_true",
-        "prompt": "Does the writer agree that repeated highlighting can make students overestimate how well they know a subject?",
+        "prompt": "Repeated highlighting can make students overestimate how well they know a subject.",
         "evidenceSentenceIds": [
           "s2"
         ],
@@ -512,8 +511,7 @@
         "sentenceAfter": "and save energy.",
         "expectedPosHint": "noun phrase (chỉ hóa đơn/chi phí)",
         "acceptedAnswers": [
-          "water bills",
-          "municipal water"
+          "water bills"
         ],
         "evidenceSentenceIds": [
           "s5"
@@ -1753,12 +1751,12 @@
         "mode": "tfng",
         "answer": "FALSE",
         "trapType": "direct_contradiction",
-        "prompt": "The smart bins require heavy underground electricity cables to power their presses.",
+        "prompt": "The smart bins rely on electricity from underground city power cables rather than solar energy.",
         "evidenceSentenceIds": [
           "s1"
         ],
         "evidenceQuote": "solar-powered waste bins",
-        "explanationVi": "FALSE: các thùng rác chạy bằng năng lượng mặt trời ('solar-powered'), không cần dây điện ngầm.",
+        "explanationVi": "FALSE: câu s1 nêu rõ các thùng rác chạy bằng năng lượng mặt trời (solar-powered), trái ngược trực tiếp với nhận định dùng cáp điện ngầm thay vì năng lượng mặt trời.",
         "paraphraseMap": [
           {
             "passagePhrase": "waste bins",
@@ -1767,7 +1765,7 @@
           },
           {
             "passagePhrase": "solar-powered",
-            "questionPhrase": "require heavy underground electricity cables",
+            "questionPhrase": "underground city power cables rather than solar energy",
             "relation": "contradiction"
           }
         ]
@@ -2445,12 +2443,24 @@
         "mode": "ynng",
         "answer": "YES",
         "trapType": "paraphrase_true",
-        "prompt": "Does the writer believe differences inside the same age group are wider than gaps across generations?",
+        "prompt": "Differences in work attitudes inside the same age group are wider than gaps across generations.",
         "evidenceSentenceIds": [
           "s2"
         ],
         "evidenceQuote": "far greater variation in work attitudes within a single age group than between different generations",
-        "explanationVi": "YES: khảo sát cho thấy khác biệt TRONG cùng độ tuổi lớn hơn nhiều so với giữa các thế hệ."
+        "explanationVi": "YES: khảo sát cho thấy khác biệt TRONG cùng độ tuổi lớn hơn nhiều so với giữa các thế hệ.",
+        "paraphraseMap": [
+          {
+            "passagePhrase": "far greater variation in work attitudes within a single age group",
+            "questionPhrase": "Differences in work attitudes inside the same age group are wider",
+            "relation": "paraphrase"
+          },
+          {
+            "passagePhrase": "between different generations",
+            "questionPhrase": "gaps across generations",
+            "relation": "paraphrase"
+          }
+        ]
       },
       {
         "id": "rp:soc:03:q2",
@@ -3483,22 +3493,21 @@
         "mode": "tfng",
         "answer": "FALSE",
         "trapType": "qualifier_extreme",
-        "prompt": "Developers claim digital apps alone guarantee that endangered languages will never be lost.",
+        "prompt": "Memorizing isolated words through digital apps alone guarantees that endangered languages will remain alive.",
         "evidenceSentenceIds": [
-          "s5",
-          "s6"
+          "s5"
         ],
         "evidenceQuote": "memorizing isolated words alone cannot keep a language truly alive",
-        "explanationVi": "FALSE: bài nhấn mạnh ứng dụng giúp khơi dậy niềm tự hào và thực hành chào hỏi, nhưng từ vựng đơn lẻ không đủ nếu thiếu sử dụng hằng ngày.",
+        "explanationVi": "FALSE: câu s5 phản bác trực tiếp nhận định này — các nhà phê bình lưu ý rằng chỉ học thuộc từ đơn lẻ không thể giúp ngôn ngữ thực sự tồn tại nếu thiếu giao tiếp hằng ngày.",
         "paraphraseMap": [
           {
-            "passagePhrase": "keep a language truly alive",
-            "questionPhrase": "endangered languages will never be lost",
+            "passagePhrase": "memorizing isolated words alone",
+            "questionPhrase": "Memorizing isolated words through digital apps alone",
             "relation": "paraphrase"
           },
           {
-            "passagePhrase": "memorizing isolated words alone cannot keep a language truly alive",
-            "questionPhrase": "digital apps alone guarantee ... will never be lost",
+            "passagePhrase": "cannot keep a language truly alive",
+            "questionPhrase": "guarantees that endangered languages will remain alive",
             "relation": "contradiction"
           }
         ]
@@ -3525,8 +3534,7 @@
         "sentenceAfter": "to preserve local heritage.",
         "expectedPosHint": "noun phrase",
         "acceptedAnswers": [
-          "plant names",
-          "folk songs"
+          "plant names"
         ],
         "evidenceSentenceIds": [
           "s3"
@@ -3614,7 +3622,7 @@
         "mode": "ynng",
         "answer": "NO",
         "trapType": "qualifier_extreme",
-        "prompt": "Does the passage suggest shared loans have permanently resolved all historical disputes over artifacts?",
+        "prompt": "Shared loans have permanently resolved all historical disputes over cultural artifacts.",
         "evidenceSentenceIds": [
           "s6"
         ],

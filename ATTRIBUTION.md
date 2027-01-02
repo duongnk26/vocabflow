@@ -36,3 +36,23 @@ VocabFlow's built-in **Oxford 3000** vocabulary dataset ([`src/data/oxford3000.j
 - Added curated manual meanings, IPA, and natural example sentences for function words, contractions, and multi-word expressions.
 
 The compiled dataset (`src/data/oxford3000.json`) is generated reproducibly via [`scripts/build-oxford3000.py`](scripts/build-oxford3000.py). Any adapted dictionary data derived from CC BY-SA 4.0 sources remains subject to the terms of CC BY-SA 4.0.
+
+---
+
+# IELTS Reading & Listening Datasets
+
+## 1. OpenStax Textbooks (CC BY 4.0) — Used in `src/data/readingSentences.json`
+Selected Band 5.5–6.0 academic sentences in VocabFlow's Sentence Lab ([`src/data/readingSentences.json`](src/data/readingSentences.json)) are excerpted from the following open-licensed textbooks published by **OpenStax (Rice University)** under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/):
+
+- **OpenStax, *Introduction to Sociology 3e*** — Section 20.2 *Urbanization* (`rs:sp:10`, verbatim excerpt)
+  - URL: https://openstax.org/books/introduction-to-sociology-3e/pages/20-2-urbanization
+- **OpenStax, *Biology 2e*** — Section 47.3 *Threats to Biodiversity* (`rs:sp:13`, `rs:sp:18`, `rs:sp:24`, `rs:pr:10`, verbatim excerpts)
+  - URL: https://openstax.org/books/biology-2e/pages/47-3-threats-to-biodiversity
+- **OpenStax, *Principles of Economics 3e*** — Section 22.4 *The Confusion Over Inflation* (`rs:sp:17`, minor trim omitting trailing `", as Figure 22.6 shows."`)
+  - URL: https://openstax.org/books/principles-economics-3e/pages/22-4-the-confusion-over-inflation
+
+Each attributed item carries an explicit `sourceAttribution` object (`source`, `license`, `url`, `adapted`). Multiple-choice paraphrase options, distractor traps, and Vietnamese explanations are original instructional material authored for VocabFlow and do not imply endorsement by OpenStax or Rice University.
+
+## 2. Controlled Synthetic Micro-Drills (Tier 3 — Internal Practice Material)
+- [`src/data/readingPassages.json`](src/data/readingPassages.json) (36 short micro-passages, 144 questions) and the remaining unattributed entries in [`src/data/readingSentences.json`](src/data/readingSentences.json) are **original synthetic micro-drills** authored for short mobile reflex practice.
+- [`src/data/listeningDistractors.json`](src/data/listeningDistractors.json) (45 short Part 3–4 distractor drills with neural TTS audio in `public/audio/listening/`) are **original synthetic micro-drills**, not official Cambridge IELTS exams or recordings. Learners are explicitly advised in the UI to pair these drills with official Cambridge audio.

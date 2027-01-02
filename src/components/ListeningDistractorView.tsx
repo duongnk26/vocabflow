@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Headphones,
+  Info,
   Play,
   RotateCcw,
   Square,
@@ -380,6 +381,13 @@ export function ListeningDistractorView({
               : `${generated.eligibleCount} câu`}
           </span>
         </div>
+
+        <p className="flex items-start gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/70 text-[11px] leading-snug text-slate-600 dark:text-slate-300">
+          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+          <span>
+            Luyện phản xạ bắt bẫy ngắn (giọng đọc tổng hợp TTS) — kết hợp audio Cambridge chính hãng để rèn ngữ điệu thi thật Part 3–4.
+          </span>
+        </p>
 
         {/* Filters */}
         {!retryQuestions && !finished && (
