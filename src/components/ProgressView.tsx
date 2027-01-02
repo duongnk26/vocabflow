@@ -18,6 +18,7 @@ import type {
   EffectiveCard,
   PracticeSessionLog,
   ReviewLog,
+  StudyAssignment,
   UserSettings
 } from '../types/vocab';
 
@@ -26,6 +27,7 @@ interface ProgressViewProps {
   customDecks: CustomDeck[];
   reviewLogs: ReviewLog[];
   practiceSessions?: PracticeSessionLog[];
+  studyAssignments?: StudyAssignment[];
   streakEval: StreakEvaluation;
   settings: UserSettings;
   studentName?: string | null;
@@ -47,6 +49,7 @@ export function ProgressView({
   customDecks,
   reviewLogs,
   practiceSessions = [],
+  studyAssignments = [],
   streakEval,
   settings,
   studentName = null,
@@ -316,6 +319,7 @@ export function ProgressView({
         cards={cards}
         reviewLogs={reviewLogs}
         practiceSessions={practiceSessions}
+        studyAssignments={studyAssignments}
         streakEval={streakEval}
         settings={settings}
         studentName={studentName}

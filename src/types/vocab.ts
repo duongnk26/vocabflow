@@ -31,6 +31,65 @@ export type AudioSourcePreference = 'online_first' | 'offline_only';
 export type TabId = 'study' | 'practice' | 'vocab' | 'progress' | 'settings';
 export type CoreIeltsSkillId = 'listening' | 'speaking' | 'reading' | 'writing';
 export type PracticeSkillId = CoreIeltsSkillId | 'colloc';
+export type AssignmentSkillId = 'vocab' | 'listening' | 'reading' | 'writing' | 'speaking';
+export type AssignmentSourceType = 'in_app' | 'external_book';
+export type AssignmentSubmissionMode = 'in_app' | 'answer_sheet' | 'photo_proof';
+export type AssignmentStatus = 'pending' | 'completed';
+
+export interface AssignmentCompletion {
+  completedAt: number;
+  completedStudyDate: string; // YYYY-MM-DD (anchored to user's rolloverHour)
+  completedWeekKey: string; // ISO week key e.g. "2027-W01"
+  scoreText?: string;
+  correctCount?: number | null;
+  totalCount?: number | null;
+  errorTags?: string[];
+  photoProofIds?: string[];
+  photoNote?: string;
+  selfReflection?: string;
+  linkedSessionId?: string | null;
+}
+
+export interface StudyAssignment {
+  id: string;
+  title: string;
+  skill: AssignmentSkillId;
+  sourceType: AssignmentSourceType;
+  submissionMode: AssignmentSubmissionMode;
+  bookRef?: string;
+  targetMinutes: number;
+  dueDate: string; // YYYY-MM-DD
+  weekKey: string; // ISO week key e.g. "2027-W01"
+  weekIndex?: number;
+  status: AssignmentStatus;
+  notes?: string;
+  completion?: AssignmentCompletion;
+  isDeleted: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/**
+ * Strictly local-only compressed photo proof record stored in IndexedDB.
+ * NEVER included in cloud sync payloads or JSON backups.
+ */
+export interface LocalPhotoProofRecord {
+  id: string;
+  assignmentId: string;
+  mimeType: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  blob: Blob;
+  thumbnailBlob?: Blob;
+  createdAt: number;
+}
+
+export interface LocalPhotoProofSummary {
+  totalCount: number;
+  totalBytes: number;
+  countByAssignmentId: Record<string, number>;
+}
 export type StatusFilter = 'all' | CardCategory | 'suspended' | 'leech';
 export type NewCardOrder = 'reviews_first' | 'new_first' | 'mix';
 export type ReviewOrder = 'due_asc' | 'interval_asc';
@@ -313,6 +372,7 @@ export interface BackupV2Payload {
     customDecks?: CustomDeck[];
     reviewLogs: ReviewLog[];
     practiceSessions?: PracticeSessionLog[];
+    studyAssignments?: StudyAssignment[];
   };
 }
 

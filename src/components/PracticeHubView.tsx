@@ -20,6 +20,7 @@ import {
 import {
   DAILY_IELTS_CAP_POINTS,
   formatPointsVi,
+  getIsoWeekKeyFromStudyDate,
   isCoreIeltsSkill,
   QUALITY_GATE_MIN_ACCURACY_PCT,
   SKILL_BASE_POINTS,
@@ -27,7 +28,19 @@ import {
   WEEKLY_IELTS_TARGET_POINTS,
   type WeeklyIeltsProgress
 } from '../domain/practiceMotivation';
+import type { CreateStudyAssignmentInput } from '../domain/studyAssignments';
 import type { StreakEvaluation } from '../domain/streak';
+import type { AssignmentCompletionInput } from '../storage/repository';
+import type {
+  AssignmentSkillId,
+  LocalPhotoProofRecord,
+  LocalPhotoProofSummary,
+  StudyAssignment
+} from '../types/vocab';
+import { AssignmentEditorSheet } from './AssignmentEditorSheet';
+import { AssignmentSubmitSheet } from './AssignmentSubmitSheet';
+import { StudyAssignmentsCard } from './StudyAssignmentsCard';
+import { PhotoLightboxDialog, StudyAssignmentsSheet } from './StudyAssignmentsSheet';
 import { WeeklyIeltsCard } from './WeeklyIeltsCard';
 
 interface PracticeHubViewProps {
@@ -36,7 +49,22 @@ interface PracticeHubViewProps {
   streakEval: StreakEvaluation;
   studyDateStr: string;
   writingEnabled: boolean;
+  assignments: StudyAssignment[];
+  photoProofSummary: LocalPhotoProofSummary;
   onSelectSkill: (skillId: PracticeSkillId) => void;
+  onOpenVocabStudy: () => void;
+  onSaveAssignment: (input: CreateStudyAssignmentInput) => Promise<void>;
+  onSaveAssignmentsBulk: (inputs: CreateStudyAssignmentInput[]) => Promise<void>;
+  onCompleteAssignment: (
+    id: string,
+    input: AssignmentCompletionInput,
+    options?: { newPhotos?: LocalPhotoProofRecord[]; removedPhotoIds?: string[] }
+  ) => Promise<void>;
+  onReopenAssignment: (id: string) => Promise<void>;
+  onDeleteAssignment: (assignment: StudyAssignment) => void;
+  onGetAssignmentPhotos: (assignmentId: string) => Promise<LocalPhotoProofRecord[]>;
+  onPruneOldPhotos: () => void;
+  onToast?: (msg: string) => void;
 }
 
 const SKILL_STYLE: Record<
@@ -223,9 +251,41 @@ export function PracticeHubView({
   streakEval,
   studyDateStr,
   writingEnabled,
-  onSelectSkill
+  assignments,
+  photoProofSummary,
+  onSelectSkill,
+  onOpenVocabStudy,
+  onSaveAssignment,
+  onSaveAssignmentsBulk,
+  onCompleteAssignment,
+  onReopenAssignment,
+  onDeleteAssignment,
+  onGetAssignmentPhotos,
+  onPruneOldPhotos,
+  onToast
 }: PracticeHubViewProps) {
   const [helpOpen, setHelpOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editorMode, setEditorMode] = useState<'create' | 'preset'>('create');
+  const [editingAssignment, setEditingAssignment] = useState<StudyAssignment | null>(null);
+  const [managerOpen, setManagerOpen] = useState(false);
+  const [submitTarget, setSubmitTarget] = useState<StudyAssignment | null>(null);
+  const [lightboxState, setLightboxState] = useState<{ blob: Blob; title: string } | null>(null);
+
+  const currentWeekKey = useMemo(
+    () => weeklyEval.currentWeekKey || getIsoWeekKeyFromStudyDate(studyDateStr),
+    [weeklyEval.currentWeekKey, studyDateStr]
+  );
+  const vocabEarnedToday =
+    streakEval.stats.streak > 0 && streakEval.stats.lastStudyDate === studyDateStr;
+
+  const handleLaunchInApp = (skill: AssignmentSkillId) => {
+    if (skill === 'vocab') {
+      onOpenVocabStudy();
+    } else {
+      onSelectSkill(skill);
+    }
+  };
 
   const availableSkills = useMemo<PracticeSkillId[]>(
     () =>
@@ -257,6 +317,32 @@ export function PracticeHubView({
         streakEval={streakEval}
         onSelectSkill={onSelectSkill}
         onOpenHelp={() => setHelpOpen(true)}
+      />
+
+      {/* Study Assignments & Local Photo Proof Hub (v2.4) */}
+      <StudyAssignmentsCard
+        assignments={assignments}
+        photoProofSummary={photoProofSummary}
+        practiceHistory={history}
+        vocabEarnedToday={vocabEarnedToday}
+        studyDateStr={studyDateStr}
+        currentWeekKey={currentWeekKey}
+        onOpenCreate={() => {
+          setEditingAssignment(null);
+          setEditorMode('create');
+          setEditorOpen(true);
+        }}
+        onOpenPresets={() => {
+          setEditingAssignment(null);
+          setEditorMode('preset');
+          setEditorOpen(true);
+        }}
+        onOpenAll={() => setManagerOpen(true)}
+        onOpenSubmit={(assignment) => setSubmitTarget(assignment)}
+        onLaunchInApp={handleLaunchInApp}
+        onQuickCompleteInApp={(assignment) => {
+          void onCompleteAssignment(assignment.id, {});
+        }}
       />
 
       {/* Today's Recommendation Card (minimal: icon + title + duration + CTA) */}
@@ -424,6 +510,72 @@ export function PracticeHubView({
       </section>
 
       <PracticeHelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+
+      <AssignmentEditorSheet
+        open={editorOpen}
+        initialMode={editorMode}
+        editingAssignment={editingAssignment}
+        studyDateStr={studyDateStr}
+        onClose={() => {
+          setEditorOpen(false);
+          setEditingAssignment(null);
+        }}
+        onSaveSingle={onSaveAssignment}
+        onSaveBulk={onSaveAssignmentsBulk}
+      />
+
+      <AssignmentSubmitSheet
+        open={submitTarget !== null}
+        assignment={submitTarget}
+        onClose={() => setSubmitTarget(null)}
+        onLoadPhotos={onGetAssignmentPhotos}
+        onSubmit={async (assignmentId, input, options) => {
+          await onCompleteAssignment(assignmentId, input, options);
+        }}
+        onReopen={onReopenAssignment}
+        onOpenLightbox={(blob, title) => setLightboxState({ blob, title })}
+        onToast={onToast}
+      />
+
+      <StudyAssignmentsSheet
+        open={managerOpen}
+        assignments={assignments}
+        photoProofSummary={photoProofSummary}
+        studyDateStr={studyDateStr}
+        currentWeekKey={currentWeekKey}
+        onClose={() => setManagerOpen(false)}
+        onCreateNew={() => {
+          setManagerOpen(false);
+          setEditingAssignment(null);
+          setEditorMode('create');
+          setEditorOpen(true);
+        }}
+        onOpenPresets={() => {
+          setManagerOpen(false);
+          setEditingAssignment(null);
+          setEditorMode('preset');
+          setEditorOpen(true);
+        }}
+        onEdit={(assignment) => {
+          setManagerOpen(false);
+          setEditingAssignment(assignment);
+          setEditorMode('create');
+          setEditorOpen(true);
+        }}
+        onSubmitOrView={(assignment) => {
+          setManagerOpen(false);
+          setSubmitTarget(assignment);
+        }}
+        onDelete={onDeleteAssignment}
+        onPruneOldPhotos={onPruneOldPhotos}
+      />
+
+      <PhotoLightboxDialog
+        blob={lightboxState?.blob ?? null}
+        title={lightboxState?.title ?? ''}
+        onClose={() => setLightboxState(null)}
+        onToast={onToast}
+      />
     </main>
   );
 }

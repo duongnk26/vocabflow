@@ -4,10 +4,16 @@ import type { TabId } from '../types/vocab';
 interface BottomNavProps {
   activeTab: TabId;
   dueBadgeCount: number;
+  practiceBadgeCount?: number;
   onSelectTab: (tab: TabId) => void;
 }
 
-export function BottomNav({ activeTab, dueBadgeCount, onSelectTab }: BottomNavProps) {
+export function BottomNav({
+  activeTab,
+  dueBadgeCount,
+  practiceBadgeCount = 0,
+  onSelectTab
+}: BottomNavProps) {
   const itemClass = (tab: TabId) =>
     `flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1 rounded-2xl transition ${
       activeTab === tab
@@ -46,7 +52,14 @@ export function BottomNav({ activeTab, dueBadgeCount, onSelectTab }: BottomNavPr
         onClick={() => onSelectTab('practice')}
         className={itemClass('practice')}
       >
-        <Compass className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
+        <div className="relative">
+          <Compass className="w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
+          {practiceBadgeCount > 0 && (
+            <span className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums">
+              {practiceBadgeCount > 99 ? '99+' : practiceBadgeCount}
+            </span>
+          )}
+        </div>
         <span className={`text-[11px] mt-0.5 whitespace-nowrap ${activeTab === 'practice' ? 'font-bold' : 'font-semibold'}`}>
           Luyện thi
         </span>

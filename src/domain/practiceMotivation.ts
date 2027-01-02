@@ -45,6 +45,8 @@ export interface PracticeSessionInput {
   correctItems: number;
   durationSec: number;
   takesCount?: number;
+  /** True when recording a completed external book / paper proof (always qualified, keeps honest accuracyPct) */
+  isExternalProof?: boolean;
 }
 
 export interface WeeklyIeltsProgress {
@@ -189,7 +191,12 @@ export function buildPracticeSessionLog(
   let qualified = false;
   let accuracyPct = 0;
 
-  if (input.skill === 'speaking') {
+  if (input.isExternalProof) {
+    // External Cambridge/paper proofs honor honest Band 4.5–5.0 scores (< 60%)
+    // and ungraded paper essays (totalItems === 0) while still obeying the daily 3-pt cap.
+    qualified = true;
+    accuracyPct = totalItems > 0 ? Math.round((correctItems / totalItems) * 100) : 100;
+  } else if (input.skill === 'speaking') {
     const takesCount = Math.max(0, Math.floor(Number.isFinite(input.takesCount) ? (input.takesCount ?? 0) : 0));
     qualified = takesCount >= 1 || durationSec >= SPEAKING_MIN_DURATION_SEC;
     accuracyPct = qualified ? 100 : 0;

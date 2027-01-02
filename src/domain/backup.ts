@@ -10,6 +10,7 @@ import type {
   PracticeSessionLog,
   Rating,
   ReviewLog,
+  StudyAssignment,
   UserCustomCard,
   UserSettings,
   UserStats
@@ -17,6 +18,7 @@ import type {
 import { sanitizeCustomDeck } from './customDecks';
 import { getLocalDateStr } from './date';
 import { sanitizeLexicalEnrichment } from './lexical';
+import { sanitizeStudyAssignment } from './studyAssignments';
 
 export interface ParsedBackup {
   version: 1 | 2;
@@ -27,6 +29,7 @@ export interface ParsedBackup {
   customDecks: CustomDeck[];
   reviewLogs: ReviewLog[];
   practiceSessions?: PracticeSessionLog[];
+  studyAssignments?: StudyAssignment[];
   totalWordCount: number;
   exportedAt?: string;
 }
@@ -39,6 +42,7 @@ export function createBackupV2Payload(data: {
   customDecks?: CustomDeck[];
   reviewLogs: ReviewLog[];
   practiceSessions?: PracticeSessionLog[];
+  studyAssignments?: StudyAssignment[];
 }): BackupV2Payload {
   return {
     app: 'VocabFlow',
@@ -154,6 +158,12 @@ export function parseBackupJSON(
           }))
       : [];
 
+    const normalizedStudyAssignments = Array.isArray(data.studyAssignments)
+      ? data.studyAssignments
+          .map((a) => sanitizeStudyAssignment(a, now))
+          .filter((a): a is StudyAssignment => Boolean(a))
+      : undefined;
+
     return {
       version: 2,
       stats: data.stats,
@@ -163,6 +173,9 @@ export function parseBackupJSON(
       customDecks: normalizedCustomDecks,
       reviewLogs: normalizedReviewLogs,
       practiceSessions: normalizedPracticeSessions,
+      ...(normalizedStudyAssignments !== undefined
+        ? { studyAssignments: normalizedStudyAssignments }
+        : {}),
       totalWordCount: Math.max(0, totalWordCount),
       exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : undefined
     };

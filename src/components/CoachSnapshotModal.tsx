@@ -19,6 +19,7 @@ import {
   readStoredCoachStudentName,
   sanitizeStudentName,
   writeStoredCoachStudentName,
+  type CoachExternalTaskSummary,
   type GeneratedCoachPng
 } from '../domain/coachExport';
 import type { StreakEvaluation } from '../domain/streak';
@@ -32,6 +33,7 @@ interface CoachSnapshotModalProps {
   reviewLogs: ReviewLog[];
   leechThreshold?: number;
   streakMode?: StreakEvaluation['mode'];
+  externalTasks?: CoachExternalTaskSummary[];
   defaultStudentName?: string | null;
   onClose: () => void;
   onToast?: (msg: string) => void;
@@ -44,6 +46,7 @@ export function CoachSnapshotModal({
   reviewLogs,
   leechThreshold,
   streakMode,
+  externalTasks,
   defaultStudentName,
   onClose,
   onToast
@@ -116,9 +119,10 @@ export function CoachSnapshotModal({
         reviewLogs,
         leechThreshold,
         studentName: debouncedName,
-        streakMode
+        streakMode,
+        externalTasks
       }),
-    [summary, cards, reviewLogs, leechThreshold, debouncedName, streakMode]
+    [summary, cards, reviewLogs, leechThreshold, debouncedName, streakMode, externalTasks]
   );
 
   const shareText = useMemo(() => formatCoachSnapshotText(snapshot), [snapshot]);

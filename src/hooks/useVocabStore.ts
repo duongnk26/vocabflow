@@ -20,9 +20,11 @@ import { syncAppBadge } from '../domain/pushClient';
 import { configureTts, preloadVoices } from '../domain/tts';
 import { DEFAULT_SETTINGS } from '../storage/migration';
 import {
+  createEmptyPhotoProofSummary,
   LAST_DECK_STORAGE_KEY,
   ONBOARDING_DONE_STORAGE_KEY,
   repository,
+  type AssignmentCompletionInput,
   type ReviewUndoSnapshot
 } from '../storage/repository';
 import type { OnboardingChoice } from '../components/OnboardingModal';
@@ -31,20 +33,25 @@ import { readPracticeHistory } from '../domain/practiceHub';
 import {
   derivePracticeHistoryFromSessions,
   evaluateWeeklyIeltsProgress,
+  formatPointsVi,
   type PracticeSessionInput,
   type PracticeSessionRewardDelta
 } from '../domain/practiceMotivation';
+import { ASSIGNMENT_SKILL_META, type CreateStudyAssignmentInput } from '../domain/studyAssignments';
 import type { ReadingKeyVocab } from '../domain/readingPassage';
 import type {
   ConcreteStudyMode,
   CustomDeck,
   DeckId,
   EffectiveCard,
+  LocalPhotoProofRecord,
+  LocalPhotoProofSummary,
   MigrationMetaRecord,
   PracticeSessionLog,
   Rating,
   ReviewAttemptMeta,
   ReviewLog,
+  StudyAssignment,
   UserSettings,
   UserStats
 } from '../types/vocab';
@@ -88,6 +95,10 @@ export function useVocabStore(showToast: (msg: string) => void) {
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [reviewLogs, setReviewLogs] = useState<ReviewLog[]>([]);
   const [practiceSessions, setPracticeSessions] = useState<PracticeSessionLog[]>([]);
+  const [studyAssignments, setStudyAssignments] = useState<StudyAssignment[]>([]);
+  const [photoProofSummary, setPhotoProofSummary] = useState<LocalPhotoProofSummary>(
+    createEmptyPhotoProofSummary
+  );
   const [isPersisted, setIsPersisted] = useState(false);
   const [migrationMeta, setMigrationMeta] = useState<MigrationMetaRecord | null>(null);
 
@@ -141,6 +152,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
     setSettings(hydrated.settings);
     setReviewLogs(hydrated.reviewLogs);
     setPracticeSessions(hydrated.practiceSessions);
+    setStudyAssignments(hydrated.studyAssignments);
+    setPhotoProofSummary(hydrated.photoProofSummary);
     setMigrationMeta(hydrated.migrationMeta);
     setLastSyncedAt(hydrated.syncMeta.lastSyncedAt);
     setSyncError(hydrated.syncMeta.lastError);
@@ -202,6 +215,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
         setSettings(hydrated.settings);
         setReviewLogs(hydrated.reviewLogs);
         setPracticeSessions(hydrated.practiceSessions);
+        setStudyAssignments(hydrated.studyAssignments);
+        setPhotoProofSummary(hydrated.photoProofSummary);
         setIsPersisted(hydrated.isPersisted);
         setMigrationMeta(hydrated.migrationMeta);
         setLastSyncedAt(hydrated.syncMeta.lastSyncedAt);
@@ -683,6 +698,133 @@ export function useVocabStore(showToast: (msg: string) => void) {
       return res.rewardDelta;
     },
     [queueBackgroundSync, showToast]
+  );
+
+  const saveStudyAssignment = useCallback(
+    async (input: CreateStudyAssignmentInput) => {
+      const saved = await repository.saveStudyAssignment(input);
+      const next = await repository.getStudyAssignments();
+      setStudyAssignments(next);
+      showToast(input.id ? 'Đã cập nhật bài tập!' : 'Đã giao bài tập mới!');
+      return saved;
+    },
+    [showToast]
+  );
+
+  const saveStudyAssignmentsBulk = useCallback(
+    async (inputs: CreateStudyAssignmentInput[]) => {
+      if (inputs.length === 0) return [];
+      const saved = await repository.saveStudyAssignmentsBulk(inputs);
+      const next = await repository.getStudyAssignments();
+      setStudyAssignments(next);
+      showToast(`Đã thêm ${saved.length} bài tập vào tuần này!`);
+      return saved;
+    },
+    [showToast]
+  );
+
+  const completeStudyAssignment = useCallback(
+    async (
+      id: string,
+      input: AssignmentCompletionInput = {},
+      options?: { newPhotos?: LocalPhotoProofRecord[]; removedPhotoIds?: string[] }
+    ) => {
+      const now = Date.now();
+      const res = await repository.completeStudyAssignment(id, input, {
+        ...options,
+        nowMs: now
+      });
+      const nextList = await repository.getStudyAssignments();
+      setStudyAssignments(nextList);
+      setPhotoProofSummary(res.photoProofSummary);
+
+      if (res.rewardDelta) {
+        setPracticeSessions(res.sessions);
+        setStats(res.stats);
+        setNowTick(now);
+        const skillLabel = ASSIGNMENT_SKILL_META[res.assignment.skill].shortLabel;
+        if (res.rewardDelta.comboShieldForged) {
+          showToast('🛡️ Đã nộp bài & Combo Song Kiếm rèn thành công 1 Khiên kỷ luật!');
+        } else if (res.rewardDelta.justBalancedFourSkills && res.rewardDelta.justReachedWeeklyGoal) {
+          showToast('🏆 Đã nộp bài! Đạt chuẩn 6đ & sáng đủ 4 kỹ năng tuần!');
+        } else if (res.rewardDelta.justReachedWeeklyGoal) {
+          showToast('🎯 Đã nộp bài! Chúc mừng bạn đạt mục tiêu 6/6đ tuần!');
+        } else if (res.rewardDelta.cappedOut) {
+          showToast('Đã nộp bài ✓ (hôm nay đã đạt trần 3đ/ngày — lịch sử vẫn lưu).');
+        } else if (res.rewardDelta.pointsAdded > 0) {
+          showToast(
+            `Đã nộp bài! +${formatPointsVi(res.rewardDelta.pointsAdded)}đ tuần IELTS · ${skillLabel} ✓`
+          );
+        } else {
+          showToast('Đã nộp bài tập thành công ✓');
+        }
+        queueBackgroundSync();
+      } else {
+        showToast(
+          res.assignment.sourceType === 'external_book'
+            ? 'Đã lưu cập nhật bài nộp ✓'
+            : 'Đã đánh dấu hoàn thành ✓'
+        );
+      }
+      return res;
+    },
+    [queueBackgroundSync, showToast]
+  );
+
+  const reopenStudyAssignment = useCallback(
+    async (id: string) => {
+      const updated = await repository.reopenStudyAssignment(id);
+      if (updated) {
+        const nextList = await repository.getStudyAssignments();
+        setStudyAssignments(nextList);
+        showToast('Đã mở lại bài tập.');
+      }
+    },
+    [showToast]
+  );
+
+  const deleteStudyAssignment = useCallback(
+    async (id: string) => {
+      const nextSummary = await repository.deleteStudyAssignment(id);
+      const nextList = await repository.getStudyAssignments();
+      setStudyAssignments(nextList);
+      setPhotoProofSummary(nextSummary);
+      showToast('Đã xóa bài tập.');
+    },
+    [showToast]
+  );
+
+  const getAssignmentPhotos = useCallback(
+    async (assignmentId: string) => repository.getPhotoProofsForAssignment(assignmentId),
+    []
+  );
+
+  const deleteAssignmentPhoto = useCallback(
+    async (photoId: string) => {
+      const res = await repository.deletePhotoProof(photoId);
+      setPhotoProofSummary(res.photoProofSummary);
+      if (res.assignment) {
+        const nextList = await repository.getStudyAssignments();
+        setStudyAssignments(nextList);
+      }
+      showToast('Đã xóa ảnh trên máy.');
+    },
+    [showToast]
+  );
+
+  const pruneOldAssignmentPhotos = useCallback(
+    async (olderThanDays = 30) => {
+      const res = await repository.pruneOldPhotoProofs(olderThanDays);
+      setPhotoProofSummary(res.photoProofSummary);
+      setStudyAssignments(res.studyAssignments);
+      if (res.deletedCount > 0) {
+        showToast(`Đã dọn ${res.deletedCount} ảnh cũ (giữ nguyên điểm & lịch sử).`);
+      } else {
+        showToast('Không có ảnh nào cũ hơn 30 ngày.');
+      }
+      return res;
+    },
+    [showToast]
   );
 
   const completeOnboarding = useCallback(
@@ -1240,6 +1382,8 @@ export function useVocabStore(showToast: (msg: string) => void) {
     weeklyIeltsEval,
     practiceSessions,
     practiceHistory,
+    studyAssignments,
+    photoProofSummary,
     settings,
     reviewLogs,
     isPersisted,
@@ -1276,6 +1420,14 @@ export function useVocabStore(showToast: (msg: string) => void) {
     ensureParaphraseCatalog,
     ensureLexicalDrillCatalog,
     recordPracticeSession,
+    saveStudyAssignment,
+    saveStudyAssignmentsBulk,
+    completeStudyAssignment,
+    reopenStudyAssignment,
+    deleteStudyAssignment,
+    getAssignmentPhotos,
+    deleteAssignmentPhoto,
+    pruneOldAssignmentPhotos,
     completeOnboarding,
     rateCard,
     undoLastReview,

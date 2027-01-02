@@ -36,6 +36,7 @@ import {
 } from './domain/practiceHub';
 import type { ReadingLaunchConfig } from './domain/readingProgress';
 import type { PracticeSessionInput } from './domain/practiceMotivation';
+import { summarizeAssignmentsForWeek } from './domain/studyAssignments';
 import {
   dismissPushNudge,
   isPushNudgeDismissed,
@@ -280,6 +281,16 @@ export function App() {
 
   const isPracticeFocusMode = activeTab === 'practice' && activePracticeDrill !== null;
 
+  const assignmentBadgeCount = useMemo(
+    () =>
+      summarizeAssignmentsForWeek(
+        store.studyAssignments,
+        studyDateStr,
+        store.weeklyIeltsEval.currentWeekKey
+      ).urgentPendingCount,
+    [store.studyAssignments, studyDateStr, store.weeklyIeltsEval.currentWeekKey]
+  );
+
   return (
     <div className="mx-auto w-full max-w-[480px] h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-900 shadow-2xl relative overflow-hidden border-x border-slate-200/70 dark:border-slate-800/80">
       {!isPracticeFocusMode && (
@@ -376,7 +387,44 @@ export function App() {
               streakEval={store.streakEval}
               studyDateStr={studyDateStr}
               writingEnabled={true}
+              assignments={store.studyAssignments}
+              photoProofSummary={store.photoProofSummary}
               onSelectSkill={openPracticeSkill}
+              onOpenVocabStudy={() => {
+                setActivePracticeDrill(null);
+                setActiveTab('study');
+              }}
+              onSaveAssignment={async (input) => {
+                await store.saveStudyAssignment(input);
+              }}
+              onSaveAssignmentsBulk={async (inputs) => {
+                await store.saveStudyAssignmentsBulk(inputs);
+              }}
+              onCompleteAssignment={async (id, input, options) => {
+                await store.completeStudyAssignment(id, input, options);
+              }}
+              onReopenAssignment={store.reopenStudyAssignment}
+              onDeleteAssignment={(assignment) =>
+                setConfirmState({
+                  title: 'Xóa bài tập này?',
+                  message: `Bài "${assignment.title}" và các ảnh đính kèm trên máy sẽ bị xóa. Điểm tuần IELTS đã ghi nhận vẫn giữ nguyên.`,
+                  onConfirm: () => {
+                    void store.deleteStudyAssignment(assignment.id);
+                  }
+                })
+              }
+              onGetAssignmentPhotos={store.getAssignmentPhotos}
+              onPruneOldPhotos={() =>
+                setConfirmState({
+                  title: 'Dọn ảnh cũ hơn 30 ngày?',
+                  message:
+                    'Chỉ xóa ảnh bài làm đã lưu trên máy quá 30 ngày để giải phóng bộ nhớ. Toàn bộ lịch sử bài tập, điểm số và Streak vẫn giữ nguyên 100%.',
+                  onConfirm: () => {
+                    void store.pruneOldAssignmentPhotos(30);
+                  }
+                })
+              }
+              onToast={showToast}
             />
           )}
 
@@ -495,6 +543,7 @@ export function App() {
               customDecks={store.customDecks}
               reviewLogs={store.reviewLogs}
               practiceSessions={store.practiceSessions}
+              studyAssignments={store.studyAssignments}
               streakEval={store.streakEval}
               settings={store.settings}
               studentName={store.user?.name ?? null}
@@ -569,6 +618,7 @@ export function App() {
         <BottomNav
           activeTab={activeTab}
           dueBadgeCount={store.studyQueue.length}
+          practiceBadgeCount={assignmentBadgeCount}
           onSelectTab={(tab) => {
             setActivePracticeDrill(null);
             setActiveTab(tab);

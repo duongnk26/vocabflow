@@ -23,9 +23,18 @@ import {
   buildPracticeSessionLog,
   computeSessionRewardDelta,
   evaluateWeeklyIeltsProgress,
+  getIsoWeekKeyFromStudyDate,
   type PracticeSessionInput,
   type PracticeSessionRewardDelta
 } from '../domain/practiceMotivation';
+import {
+  buildAssignmentScoreText,
+  buildExternalAssignmentSessionId,
+  createStudyAssignment,
+  mapAssignmentSkillToPracticeSkill,
+  type CreateStudyAssignmentInput
+} from '../domain/studyAssignments';
+import { MAX_PHOTOS_PER_ASSIGNMENT } from '../domain/photoProof';
 import {
   createCustomDeckId,
   isCustomDeckId,
@@ -41,17 +50,21 @@ import {
   mergeUserProfile
 } from '../../server/syncLogic';
 import type {
+  AssignmentCompletion,
   CardProgress,
   CustomDeck,
   CustomDeckColor,
   DeckId,
   EffectiveCard,
   IeltsBandTarget,
+  LocalPhotoProofRecord,
+  LocalPhotoProofSummary,
   MigrationMetaRecord,
   PracticeSessionLog,
   Rating,
   ReviewAttemptMeta,
   ReviewLog,
+  StudyAssignment,
   SyncMetaRecord,
   UserCustomCard,
   UserProfileRecord,
@@ -80,6 +93,8 @@ export interface HydratedState {
   settings: UserSettings;
   reviewLogs: ReviewLog[];
   practiceSessions: PracticeSessionLog[];
+  studyAssignments: StudyAssignment[];
+  photoProofSummary: LocalPhotoProofSummary;
   profileUpdatedAt: number;
   migration: MigrationRunResult;
   migrationMeta: MigrationMetaRecord | null;
@@ -87,6 +102,40 @@ export interface HydratedState {
   isPersisted: boolean;
   needsOnboarding: boolean;
   loadedDecks: DeckId[];
+}
+
+export interface AssignmentCompletionInput {
+  correctCount?: number | null;
+  totalCount?: number | null;
+  manualScoreText?: string;
+  errorTags?: string[];
+  photoNote?: string;
+  selfReflection?: string;
+}
+
+export function createEmptyPhotoProofSummary(): LocalPhotoProofSummary {
+  return { totalCount: 0, totalBytes: 0, countByAssignmentId: {} };
+}
+
+export async function computePhotoProofSummary(
+  targetDb: VocabFlowDB
+): Promise<LocalPhotoProofSummary> {
+  const rows = await targetDb.localPhotoProofs.toArray();
+  const countByAssignmentId: Record<string, number> = {};
+  let totalBytes = 0;
+  for (const row of rows) {
+    if (!row) continue;
+    const size =
+      (typeof row.sizeBytes === 'number' && Number.isFinite(row.sizeBytes) ? row.sizeBytes : row.blob?.size ?? 0) +
+      (row.thumbnailBlob?.size ?? 0);
+    totalBytes += Math.max(0, size);
+    countByAssignmentId[row.assignmentId] = (countByAssignmentId[row.assignmentId] ?? 0) + 1;
+  }
+  return {
+    totalCount: rows.length,
+    totalBytes,
+    countByAssignmentId
+  };
 }
 
 export interface ReviewUndoSnapshot {
@@ -493,17 +542,29 @@ export class VocabRepository {
     isPersisted = false,
     needsOnboarding = false
   ): Promise<HydratedState> {
-    const [progressRows, customRows, customDeckRows, reviewLogs, practiceSessions, profileRaw, migrationRaw, syncRaw] =
-      await Promise.all([
-        this.db.cardProgress.toArray(),
-        this.db.userCustomCards.toArray(),
-        this.db.customDecks.toArray(),
-        this.db.reviewLogs.toArray(),
-        this.db.practiceSessions.toArray(),
-        this.db.meta.get('profile'),
-        this.db.meta.get('migration'),
-        this.db.meta.get('sync')
-      ]);
+    const [
+      progressRows,
+      customRows,
+      customDeckRows,
+      reviewLogs,
+      practiceSessions,
+      assignmentRows,
+      photoProofSummary,
+      profileRaw,
+      migrationRaw,
+      syncRaw
+    ] = await Promise.all([
+      this.db.cardProgress.toArray(),
+      this.db.userCustomCards.toArray(),
+      this.db.customDecks.toArray(),
+      this.db.reviewLogs.toArray(),
+      this.db.practiceSessions.toArray(),
+      this.db.studyAssignments.toArray(),
+      computePhotoProofSummary(this.db),
+      this.db.meta.get('profile'),
+      this.db.meta.get('migration'),
+      this.db.meta.get('sync')
+    ]);
 
     const profile = (profileRaw as UserProfileRecord | undefined) || {
       key: 'profile' as const,
@@ -539,6 +600,10 @@ export class VocabRepository {
       ? ['grade11', 'oxford3000', 'ielts4to6']
       : getLoadedDecks();
 
+    const studyAssignments = assignmentRows
+      .filter((a) => !a.isDeleted)
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.createdAt - b.createdAt);
+
     return {
       cards,
       customDecks,
@@ -546,6 +611,8 @@ export class VocabRepository {
       settings: profile.settings,
       reviewLogs,
       practiceSessions: practiceSessions.sort((a, b) => a.completedAt - b.completedAt),
+      studyAssignments,
+      photoProofSummary,
       profileUpdatedAt,
       migration,
       migrationMeta: (migrationRaw as MigrationMetaRecord | undefined) || null,
@@ -623,6 +690,417 @@ export class VocabRepository {
   async getPracticeSessions(): Promise<PracticeSessionLog[]> {
     const rows = await this.db.practiceSessions.toArray();
     return rows.sort((a, b) => a.completedAt - b.completedAt);
+  }
+
+  async getStudyAssignments(): Promise<StudyAssignment[]> {
+    const rows = await this.db.studyAssignments.toArray();
+    return rows
+      .filter((a) => !a.isDeleted)
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.createdAt - b.createdAt);
+  }
+
+  async saveStudyAssignment(
+    input: CreateStudyAssignmentInput,
+    nowMs: number = Date.now()
+  ): Promise<StudyAssignment> {
+    const profileRaw = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
+    const rolloverHour = profileRaw?.settings?.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+    const existing = input.id ? await this.db.studyAssignments.get(input.id) : undefined;
+    const built = createStudyAssignment(input, nowMs, rolloverHour);
+
+    const record: StudyAssignment = existing
+      ? {
+          ...existing,
+          title: built.title,
+          skill: built.skill,
+          sourceType: built.sourceType,
+          submissionMode: built.submissionMode,
+          bookRef: built.bookRef,
+          targetMinutes: built.targetMinutes,
+          dueDate: built.dueDate,
+          weekKey: built.weekKey,
+          weekIndex: built.weekIndex ?? existing.weekIndex,
+          notes: built.notes,
+          isDeleted: false,
+          updatedAt: nowMs
+        }
+      : built;
+
+    await this.db.studyAssignments.put(record);
+    return record;
+  }
+
+  async saveStudyAssignmentsBulk(
+    inputs: CreateStudyAssignmentInput[],
+    nowMs: number = Date.now()
+  ): Promise<StudyAssignment[]> {
+    if (inputs.length === 0) return [];
+    const profileRaw = (await this.db.meta.get('profile')) as UserProfileRecord | undefined;
+    const rolloverHour = profileRaw?.settings?.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+    const records = inputs.map((input, idx) =>
+      createStudyAssignment(input, nowMs + idx, rolloverHour)
+    );
+    await this.db.studyAssignments.bulkPut(records);
+    return records;
+  }
+
+  async completeStudyAssignment(
+    id: string,
+    input: AssignmentCompletionInput = {},
+    options?: {
+      newPhotos?: LocalPhotoProofRecord[];
+      removedPhotoIds?: string[];
+      nowMs?: number;
+    }
+  ): Promise<{
+    assignment: StudyAssignment;
+    rewardDelta: PracticeSessionRewardDelta | null;
+    stats: UserStats;
+    sessions: PracticeSessionLog[];
+    photoProofSummary: LocalPhotoProofSummary;
+  }> {
+    const nowMs = options?.nowMs ?? Date.now();
+    const newPhotos = options?.newPhotos ?? [];
+    const removedIds = new Set(options?.removedPhotoIds ?? []);
+
+    let updatedAssignment!: StudyAssignment;
+    let rewardDelta: PracticeSessionRewardDelta | null = null;
+    let updatedStats!: UserStats;
+    let allSessions: PracticeSessionLog[] = [];
+
+    await this.db.transaction(
+      'rw',
+      [
+        this.db.studyAssignments,
+        this.db.localPhotoProofs,
+        this.db.practiceSessions,
+        this.db.meta
+      ],
+      async () => {
+        const existing = await this.db.studyAssignments.get(id);
+        if (!existing || existing.isDeleted) {
+          throw new Error('Không tìm thấy bài tập này.');
+        }
+
+        const [profileRaw, existingSessions, existingPhotos] = await Promise.all([
+          this.db.meta.get('profile'),
+          this.db.practiceSessions.toArray(),
+          this.db.localPhotoProofs.where('assignmentId').equals(id).toArray()
+        ]);
+
+        const profile = profileRaw as UserProfileRecord | undefined;
+        const baseSettings = profile?.settings || { ...DEFAULT_SETTINGS };
+        const rolloverHour = baseSettings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
+        const baseStats = profile?.stats || createDefaultStats(new Date(nowMs), rolloverHour);
+        updatedStats = baseStats;
+        allSessions = existingSessions.sort((a, b) => a.completedAt - b.completedAt);
+
+        // Manage local-only compressed photo proofs (hard cap MAX_PHOTOS_PER_ASSIGNMENT)
+        if (removedIds.size > 0) {
+          const toDelete = existingPhotos.filter((p) => removedIds.has(p.id)).map((p) => p.id);
+          if (toDelete.length > 0) {
+            await this.db.localPhotoProofs.bulkDelete(toDelete);
+          }
+        }
+
+        const keptLocalPhotoIds = existingPhotos
+          .filter((p) => !removedIds.has(p.id))
+          .sort((a, b) => a.createdAt - b.createdAt)
+          .map((p) => p.id);
+
+        // Preserve any non-local photo IDs (e.g., metadata from backup) minus explicitly removed ones
+        const existingMetaPhotoIds = (existing.completion?.photoProofIds ?? []).filter(
+          (pid) => !removedIds.has(pid) && !keptLocalPhotoIds.includes(pid)
+        );
+
+        const availableSlots = Math.max(0, MAX_PHOTOS_PER_ASSIGNMENT - keptLocalPhotoIds.length);
+        const photosToInsert = newPhotos.slice(0, availableSlots).map((p) => ({
+          ...p,
+          assignmentId: id
+        }));
+        if (photosToInsert.length > 0) {
+          await this.db.localPhotoProofs.bulkPut(photosToInsert);
+        }
+
+        const mergedPhotoIds = Array.from(
+          new Set([
+            ...existingMetaPhotoIds,
+            ...keptLocalPhotoIds,
+            ...photosToInsert.map((p) => p.id)
+          ])
+        ).slice(0, MAX_PHOTOS_PER_ASSIGNMENT);
+
+        const prevCompletion = existing.completion;
+        const studyDate =
+          prevCompletion?.completedStudyDate ?? getStudyDateStr(new Date(nowMs), rolloverHour);
+        const weekKey = prevCompletion?.completedWeekKey ?? getIsoWeekKeyFromStudyDate(studyDate);
+        const completedAt = prevCompletion?.completedAt ?? nowMs;
+
+        const cleanTotal =
+          typeof input.totalCount === 'number' && Number.isFinite(input.totalCount) && input.totalCount > 0
+            ? Math.floor(input.totalCount)
+            : null;
+        const cleanCorrect =
+          typeof input.correctCount === 'number' &&
+          Number.isFinite(input.correctCount) &&
+          input.correctCount >= 0
+            ? cleanTotal !== null
+              ? Math.min(cleanTotal, Math.floor(input.correctCount))
+              : Math.floor(input.correctCount)
+            : null;
+
+        const scoreText = buildAssignmentScoreText({
+          correctCount: cleanCorrect,
+          totalCount: cleanTotal,
+          manualScoreText: input.manualScoreText
+        });
+        const cleanErrorTags = Array.isArray(input.errorTags)
+          ? Array.from(new Set(input.errorTags.map((t) => t.trim()).filter(Boolean))).slice(0, 8)
+          : undefined;
+        const cleanPhotoNote = input.photoNote?.trim().slice(0, 240) || undefined;
+        const cleanReflection = input.selfReflection?.trim().slice(0, 320) || undefined;
+
+        let linkedSessionId = prevCompletion?.linkedSessionId ?? null;
+
+        // Idempotent motivation wiring: ONLY for external_book when no linkedSessionId exists yet
+        if (existing.sourceType === 'external_book' && !linkedSessionId) {
+          const deterministicId = buildExternalAssignmentSessionId(existing.id);
+          const alreadyExistsInDb = existingSessions.some((s) => s.id === deterministicId);
+          linkedSessionId = deterministicId;
+
+          if (!alreadyExistsInDb) {
+            const beforeEval = evaluateWeeklyIeltsProgress(existingSessions, {
+              now: nowMs,
+              rolloverHour
+            });
+
+            const session = buildPracticeSessionLog(
+              {
+                id: deterministicId,
+                skill: mapAssignmentSkillToPracticeSkill(existing.skill),
+                totalItems: cleanTotal ?? 0,
+                correctItems: cleanCorrect ?? 0,
+                durationSec: Math.max(60, existing.targetMinutes * 60),
+                isExternalProof: true
+              },
+              { now: nowMs, rolloverHour }
+            );
+            await this.db.practiceSessions.put(session);
+
+            allSessions = [...existingSessions.filter((s) => s.id !== session.id), session].sort(
+              (a, b) => a.completedAt - b.completedAt
+            );
+
+            const afterEval = evaluateWeeklyIeltsProgress(allSessions, {
+              now: nowMs,
+              rolloverHour
+            });
+
+            let comboResult = { awarded: false, forgedShield: false };
+            const combo = applyIeltsComboShieldBonus(
+              baseStats,
+              session.studyDate,
+              new Date(nowMs),
+              rolloverHour
+            );
+            if (combo.awarded) {
+              updatedStats = combo.stats;
+              comboResult = { awarded: true, forgedShield: combo.forgedShield };
+              await this.db.meta.put({
+                key: 'profile',
+                stats: updatedStats,
+                settings: baseSettings,
+                updatedAt: nowMs
+              });
+            }
+
+            // ONLY sync practiceSessions (+ profile if combo shield awarded). NEVER sync localPhotoProofs!
+            await markDirty(this.db, {
+              practiceSessionIds: [session.id],
+              profileDirty: comboResult.awarded
+            });
+
+            rewardDelta = computeSessionRewardDelta(beforeEval, afterEval, session, comboResult);
+          }
+        }
+
+        const completion: AssignmentCompletion = {
+          completedAt,
+          completedStudyDate: studyDate,
+          completedWeekKey: weekKey,
+          ...(scoreText ? { scoreText } : {}),
+          ...(cleanCorrect !== null ? { correctCount: cleanCorrect } : {}),
+          ...(cleanTotal !== null ? { totalCount: cleanTotal } : {}),
+          ...(cleanErrorTags && cleanErrorTags.length > 0 ? { errorTags: cleanErrorTags } : {}),
+          ...(mergedPhotoIds.length > 0 ? { photoProofIds: mergedPhotoIds } : {}),
+          ...(cleanPhotoNote ? { photoNote: cleanPhotoNote } : {}),
+          ...(cleanReflection ? { selfReflection: cleanReflection } : {}),
+          ...(linkedSessionId ? { linkedSessionId } : {})
+        };
+
+        updatedAssignment = {
+          ...existing,
+          status: 'completed',
+          completion,
+          updatedAt: nowMs
+        };
+
+        await this.db.studyAssignments.put(updatedAssignment);
+      }
+    );
+
+    const photoProofSummary = await computePhotoProofSummary(this.db);
+    return {
+      assignment: updatedAssignment,
+      rewardDelta,
+      stats: updatedStats,
+      sessions: allSessions,
+      photoProofSummary
+    };
+  }
+
+  async reopenStudyAssignment(
+    id: string,
+    nowMs: number = Date.now()
+  ): Promise<StudyAssignment | null> {
+    const existing = await this.db.studyAssignments.get(id);
+    if (!existing || existing.isDeleted) return null;
+    // Preserve completion.linkedSessionId so re-submitting later stays strictly idempotent
+    const updated: StudyAssignment = {
+      ...existing,
+      status: 'pending',
+      updatedAt: nowMs
+    };
+    await this.db.studyAssignments.put(updated);
+    return updated;
+  }
+
+  async deleteStudyAssignment(
+    id: string,
+    nowMs: number = Date.now()
+  ): Promise<LocalPhotoProofSummary> {
+    await this.db.transaction(
+      'rw',
+      [this.db.studyAssignments, this.db.localPhotoProofs],
+      async () => {
+        const existing = await this.db.studyAssignments.get(id);
+        if (existing) {
+          await this.db.studyAssignments.put({
+            ...existing,
+            isDeleted: true,
+            updatedAt: nowMs
+          });
+        }
+        const photoKeys = await this.db.localPhotoProofs
+          .where('assignmentId')
+          .equals(id)
+          .primaryKeys();
+        if (photoKeys.length > 0) {
+          await this.db.localPhotoProofs.bulkDelete(photoKeys as string[]);
+        }
+      }
+    );
+    return computePhotoProofSummary(this.db);
+  }
+
+  async getPhotoProofsForAssignment(assignmentId: string): Promise<LocalPhotoProofRecord[]> {
+    const rows = await this.db.localPhotoProofs
+      .where('assignmentId')
+      .equals(assignmentId)
+      .toArray();
+    return rows.sort((a, b) => a.createdAt - b.createdAt);
+  }
+
+  async deletePhotoProof(
+    photoId: string,
+    nowMs: number = Date.now()
+  ): Promise<{ photoProofSummary: LocalPhotoProofSummary; assignment: StudyAssignment | null }> {
+    let updatedAssignment: StudyAssignment | null = null;
+    await this.db.transaction(
+      'rw',
+      [this.db.localPhotoProofs, this.db.studyAssignments],
+      async () => {
+        const photo = await this.db.localPhotoProofs.get(photoId);
+        if (!photo) return;
+        await this.db.localPhotoProofs.delete(photoId);
+        const assignment = await this.db.studyAssignments.get(photo.assignmentId);
+        if (assignment?.completion?.photoProofIds) {
+          const nextIds = assignment.completion.photoProofIds.filter((pid) => pid !== photoId);
+          updatedAssignment = {
+            ...assignment,
+            completion: {
+              ...assignment.completion,
+              photoProofIds: nextIds.length > 0 ? nextIds : undefined
+            },
+            updatedAt: nowMs
+          };
+          await this.db.studyAssignments.put(updatedAssignment);
+        }
+      }
+    );
+    const photoProofSummary = await computePhotoProofSummary(this.db);
+    return { photoProofSummary, assignment: updatedAssignment };
+  }
+
+  async pruneOldPhotoProofs(
+    olderThanDays: number = 30,
+    nowMs: number = Date.now()
+  ): Promise<{
+    deletedCount: number;
+    freedBytes: number;
+    photoProofSummary: LocalPhotoProofSummary;
+    studyAssignments: StudyAssignment[];
+  }> {
+    const cutoffMs = nowMs - Math.max(0, olderThanDays) * 24 * 60 * 60 * 1000;
+    let deletedCount = 0;
+    let freedBytes = 0;
+
+    await this.db.transaction(
+      'rw',
+      [this.db.localPhotoProofs, this.db.studyAssignments],
+      async () => {
+        const oldPhotos = await this.db.localPhotoProofs
+          .where('createdAt')
+          .below(cutoffMs)
+          .toArray();
+        if (oldPhotos.length === 0) return;
+
+        const removedByAssignment = new Map<string, Set<string>>();
+        for (const p of oldPhotos) {
+          freedBytes += (p.sizeBytes || p.blob?.size || 0) + (p.thumbnailBlob?.size ?? 0);
+          let set = removedByAssignment.get(p.assignmentId);
+          if (!set) {
+            set = new Set();
+            removedByAssignment.set(p.assignmentId, set);
+          }
+          set.add(p.id);
+        }
+
+        await this.db.localPhotoProofs.bulkDelete(oldPhotos.map((p) => p.id));
+        deletedCount = oldPhotos.length;
+
+        for (const [assignmentId, removedSet] of removedByAssignment.entries()) {
+          const assignment = await this.db.studyAssignments.get(assignmentId);
+          if (!assignment?.completion?.photoProofIds) continue;
+          const nextIds = assignment.completion.photoProofIds.filter((pid) => !removedSet.has(pid));
+          await this.db.studyAssignments.put({
+            ...assignment,
+            completion: {
+              ...assignment.completion,
+              photoProofIds: nextIds.length > 0 ? nextIds : undefined
+            },
+            updatedAt: nowMs
+          });
+        }
+      }
+    );
+
+    const [photoProofSummary, studyAssignments] = await Promise.all([
+      computePhotoProofSummary(this.db),
+      this.getStudyAssignments()
+    ]);
+
+    return { deletedCount, freedBytes, photoProofSummary, studyAssignments };
   }
 
   async recordPracticeSession(
@@ -1387,14 +1865,24 @@ export class VocabRepository {
     customDecks: CustomDeck[];
     reviewLogs: ReviewLog[];
     practiceSessions: PracticeSessionLog[];
+    studyAssignments: StudyAssignment[];
   }> {
-    const [profileRaw, progress, customCards, customDecks, reviewLogs, practiceSessions] = await Promise.all([
+    const [
+      profileRaw,
+      progress,
+      customCards,
+      customDecks,
+      reviewLogs,
+      practiceSessions,
+      studyAssignments
+    ] = await Promise.all([
       this.db.meta.get('profile'),
       this.db.cardProgress.toArray(),
       this.db.userCustomCards.toArray(),
       this.db.customDecks.toArray(),
       this.db.reviewLogs.toArray(),
-      this.db.practiceSessions.toArray()
+      this.db.practiceSessions.toArray(),
+      this.db.studyAssignments.toArray()
     ]);
     const profile = (profileRaw as UserProfileRecord | undefined) || {
       key: 'profile' as const,
@@ -1409,7 +1897,9 @@ export class VocabRepository {
       customCards,
       customDecks,
       reviewLogs,
-      practiceSessions: practiceSessions.sort((a, b) => a.completedAt - b.completedAt)
+      practiceSessions: practiceSessions.sort((a, b) => a.completedAt - b.completedAt),
+      // Note: localPhotoProofs blobs are strictly local-only and intentionally excluded from backups
+      studyAssignments: studyAssignments.sort((a, b) => a.createdAt - b.createdAt)
     };
   }
 
@@ -1426,11 +1916,15 @@ export class VocabRepository {
         this.db.customDecks,
         this.db.reviewLogs,
         this.db.practiceSessions,
+        this.db.studyAssignments,
         this.db.meta
       ],
       async () => {
         const incomingSessions = Array.isArray(backup.practiceSessions)
           ? backup.practiceSessions
+          : [];
+        const incomingAssignments = Array.isArray(backup.studyAssignments)
+          ? backup.studyAssignments
           : [];
         if (mode === 'overwrite') {
           await this.db.cardProgress.clear();
@@ -1438,12 +1932,18 @@ export class VocabRepository {
           await this.db.customDecks.clear();
           await this.db.reviewLogs.clear();
           await this.db.practiceSessions.clear();
+          if (incomingAssignments.length > 0 || backup.studyAssignments !== undefined) {
+            await this.db.studyAssignments.clear();
+          }
 
           if (backup.progress.length > 0) await this.db.cardProgress.bulkPut(backup.progress);
           if (backup.customCards.length > 0) await this.db.userCustomCards.bulkPut(backup.customCards);
           if (backup.customDecks.length > 0) await this.db.customDecks.bulkPut(backup.customDecks);
           if (backup.reviewLogs.length > 0) await this.db.reviewLogs.bulkPut(backup.reviewLogs);
           if (incomingSessions.length > 0) await this.db.practiceSessions.bulkPut(incomingSessions);
+          if (incomingAssignments.length > 0) {
+            await this.db.studyAssignments.bulkPut(incomingAssignments);
+          }
 
           await this.db.meta.put({
             key: 'profile',
@@ -1551,6 +2051,21 @@ export class VocabRepository {
         if (changedCustom.length > 0) await this.db.userCustomCards.bulkPut(changedCustom);
         if (backup.reviewLogs.length > 0) await this.db.reviewLogs.bulkPut(backup.reviewLogs);
         if (incomingSessions.length > 0) await this.db.practiceSessions.bulkPut(incomingSessions);
+
+        if (incomingAssignments.length > 0) {
+          const existingAssignments = await this.db.studyAssignments.toArray();
+          const asgMap = new Map(existingAssignments.map((a) => [a.id, a]));
+          const changedAssignments: StudyAssignment[] = [];
+          for (const incoming of incomingAssignments) {
+            const prev = asgMap.get(incoming.id);
+            if (!prev || incoming.updatedAt > prev.updatedAt) {
+              changedAssignments.push(incoming);
+            }
+          }
+          if (changedAssignments.length > 0) {
+            await this.db.studyAssignments.bulkPut(changedAssignments);
+          }
+        }
 
         const currentProfile = (profileRaw as UserProfileRecord | undefined) || {
           key: 'profile' as const,

@@ -28,6 +28,7 @@ import {
   CORE_IELTS_SKILLS,
   formatPointsVi
 } from '../domain/practiceMotivation';
+import { extractCompletedExternalTasksForWeek } from '../domain/studyAssignments';
 import type { StreakEvaluation } from '../domain/streak';
 import { CoachSnapshotModal } from './CoachSnapshotModal';
 import type {
@@ -35,6 +36,7 @@ import type {
   EffectiveCard,
   PracticeSessionLog,
   ReviewLog,
+  StudyAssignment,
   UserSettings
 } from '../types/vocab';
 
@@ -49,6 +51,7 @@ interface WeeklyRecapCardProps {
   cards: EffectiveCard[];
   reviewLogs: ReviewLog[];
   practiceSessions?: PracticeSessionLog[];
+  studyAssignments?: StudyAssignment[];
   streakEval: StreakEvaluation;
   settings: UserSettings;
   studentName?: string | null;
@@ -61,6 +64,7 @@ export function WeeklyRecapCard({
   cards,
   reviewLogs,
   practiceSessions = [],
+  studyAssignments = [],
   streakEval,
   settings,
   studentName = null,
@@ -118,6 +122,11 @@ export function WeeklyRecapCard({
     ]
   );
 
+  const weeklyExternalTasks = useMemo(
+    () => extractCompletedExternalTasksForWeek(studyAssignments, summary.weekKey),
+    [studyAssignments, summary.weekKey]
+  );
+
   const handleCopySummary = async () => {
     const resolvedStudentName = readStoredCoachStudentName() ?? studentName;
     const coachSnapshot = buildCoachSnapshotData({
@@ -126,7 +135,8 @@ export function WeeklyRecapCard({
       reviewLogs,
       leechThreshold: settings.leechThreshold,
       studentName: resolvedStudentName,
-      streakMode: streakEval.mode
+      streakMode: streakEval.mode,
+      externalTasks: weeklyExternalTasks
     });
     const text = formatCoachSnapshotText(coachSnapshot);
     const ok = await copyTextToClipboard(text);
@@ -323,6 +333,27 @@ export function WeeklyRecapCard({
         </div>
       )}
 
+      {/* Completed External Book / Paper Tasks (v2.4) */}
+      {weeklyExternalTasks.length > 0 && (
+        <div className="p-3 rounded-2xl bg-sky-50/65 dark:bg-sky-950/25 border border-sky-200/75 dark:border-sky-800/55 space-y-1.5">
+          <div className="text-xs font-extrabold text-sky-900 dark:text-sky-200">
+            📚 Bài sách ngoài đã nộp tuần này ({weeklyExternalTasks.length})
+          </div>
+          <ul className="space-y-1 text-[11px] text-slate-700 dark:text-slate-200">
+            {weeklyExternalTasks.map((task, idx) => (
+              <li key={`${task.title}-${idx}`} className="flex items-start justify-between gap-2">
+                <span className="min-w-0 truncate">• {task.title}</span>
+                {task.scoreText && (
+                  <span className="font-bold text-emerald-700 dark:text-emerald-300 tabular-nums shrink-0">
+                    {task.scoreText}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Personalized insights strip */}
       <div className="space-y-2 pt-1 text-xs">
         {summary.habit.hasEnoughData && summary.habit.peakHabitTime && (
@@ -438,6 +469,7 @@ export function WeeklyRecapCard({
         reviewLogs={reviewLogs}
         leechThreshold={settings.leechThreshold}
         streakMode={streakEval.mode}
+        externalTasks={weeklyExternalTasks}
         defaultStudentName={studentName}
         onClose={() => setCoachModalOpen(false)}
         onToast={onToast}
