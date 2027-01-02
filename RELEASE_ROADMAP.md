@@ -30,9 +30,11 @@
 | **`v2.5`** | Micro-drills 6.5 & PWA Guardrails | GĐ 2A | Không | Tuần 5–6 | `Done` | Nhánh `feat/v2.5-microdrills-65-pwa-guardrails` — 60 câu `Writing Error Hunt` + +27 Distractors (72 câu, 131 audio) + +24 Sentence Lab Band 6.0–6.5 (64 câu) + `globIgnores` & runtime `CacheFirst` |
 | **`v2.6`** | Bộ từ `ielts6to65` & Target Band 6.5 | GĐ 2A | Không | Tuần 7–8 | `Done` | Nhánh `feat/v2.6-ielts6to65-target-band-65` — 270 mục `ielts65:...` (0 MB MP3 mới, lazy chunk), nấc Band 6.5 trên `ReadinessDashboard`, `ExamPlanner`, `Settings` |
 | **`v2.7`** | Engine `Book Answer Sheet` + Cam 16–21 Roadmap | GĐ 2B | Không *(Engine xong; Sách Đợt 1 chờ ảnh)* | Tuần 8–9 | `Done` | Nhánh `feat/v2.7-book-answer-sheet-engine` — Phiếu trắng bấm giờ + 9 dạng câu + `validate-books.py` + demo pack |
-| **`v2.7.1`** | Content Pack: Sách Đợt 1 (Cam 16–17) | GĐ 2B | Có *(Đợt 1)* | Tuần 8–9 | `Planned` | Data-only release (`src/data/books/`) từ ảnh đáp án user cung cấp |
-| **`v2.8.1`** | Content Pack: Sách Đợt 2 (Cam 18–19) | GĐ 2B | Có *(Đợt 2)* | Tháng 3–4 | `Planned` | Data-only release (`src/data/books/`) |
-| **`v2.8.2`** | Content Pack: Sách Đợt 3 (Cam 20–21) | GĐ 2B | Có *(Đợt 3)* | Tháng 5–6 | `Planned` | Data-only release + preset lịch Full Mock Test 90p |
+| **`v2.7.1`** | Content Pack: Sách Đợt 1A (Cam 18) | GĐ 2B | Có *(Đợt 1A)* | Tuần 8–9 | `Planned` | Data-only release (`src/data/books/`) — 4 đề Cam đầu tiên cho GĐ 1 (hoặc cuốn Cam có sẵn) |
+| **`v2.7.2`** | Content Pack: Sách Đợt 1B (Cam 19) | GĐ 2B | Có *(Đợt 1B)* | Tháng 3–4 | `Planned` | Data-only release (`src/data/books/`) — hoàn tất cặp 8 đề nền & bài dài Cam 18–19 |
+| **`v2.7.3`** | 3 Mức Thưởng Độc lập (Streak · Sao · Cúp) & Vá lỗi Cam→App | GĐ 2B | Sau `v2.7.1` | Sau khi có đề Cam đầu | `Planned` | Tách độc lập ⭐ Sao tuần App (`6đ`) và 🏆 Cúp tuần Đề thật (Cam + Full Writing `≥30p`, tự tính `2/3/4 bài/tuần` theo lộ trình 6 tháng); nút Vá lỗi Cam→App; nâng thẻ Đề thật; lịch 5 buổi chính |
+| **`v2.8.1`** | Content Pack: Sách Đợt 2 (Cam 20–21) + Preset Mock 90p | GĐ 2B | Có *(Đợt 2)* | Tháng 5–6 | `Planned` | Data-only release (8 Full Test mới nhất) + preset lịch Full Mock Test 90p |
+| **`v2.8.2`** | Content Pack Dự phòng (Cam 16–17) | GĐ 2B | Tùy chọn | Khi hết 16 đề | `Optional` | Data-only release dự phòng nếu học viên làm nhanh hết bộ 4 cuốn lõi Cam 18–21 |
 
 ---
 
@@ -79,10 +81,27 @@
 - [x] Tạo `src/data/books/index.ts` (registry Cam 16–21 + phiếu mẫu thử nghiệm 9 dạng câu) & `scripts/validate-books.py` (kèm cổng chống bản quyền) & chunk rule `books-<slug>-data` trong `vite.config.ts`.
 - [x] Nối `submissionMode: 'answer_sheet'` trên `AssignmentEditorSheet`, `StudyAssignmentsCard`, `PracticeHubView` & cập nhật lộ trình sách sang **Cambridge 16–21**.
 
-### `v2.7.1` & `v2.8.x` — Content Packs Sách Cuốn chiếu (`Planned`)
-- [ ] `v2.7.1`: Số hóa *Cambridge 16–17* (Đợt 1) từ ảnh đáp án user cung cấp (Hard Stop mọi chữ mờ).
-- [ ] `v2.8.1`: Số hóa *Cambridge 18–19* (`src/data/books/`).
-- [ ] `v2.8.2`: Số hóa *Cambridge 20–21* + preset lịch Full Mock Test 90p.
+### `v2.7.3` — 3 Mức Thưởng Độc lập, Vá lỗi Cam→App & Lịch 5 Buổi Chính (`Planned` — làm sau `v2.7.1`)
+- [ ] **Tách độc lập cơ chế điểm (`practiceMotivation.ts` & `repository.ts`):**
+  - Vòng `6đ/tuần` (cap `3đ/ngày`) + **`⭐ Sao tuần` cộng dồn** (và Chuỗi tuần App) **chỉ tính bài ngắn trong app** (`listening`, `reading`, `writing`, `speaking`, `colloc`).
+  - Bài `external_book` / `Book Answer Sheet` / `Photo Proof` **không** cộng vào vòng `6đ` này (chống tính đúp & chống lách bài app hằng ngày; vẫn giữ cơ chế Combo Khiên bảo vệ Streak khi cần).
+- [ ] **Thêm cơ chế `🏆 Cúp tuần Đề thật` (cộng dồn Tổng Cúp + Chuỗi tuần Cúp):**
+  - Phạm vi gộp chung: **Sách Cambridge (`Book Answer Sheet`) + Full Writing giấy (`Photo Proof`)**.
+  - **Tự tính mục tiêu tuần** theo kế hoạch mặc định 6 tháng (suy ra từ `ExamPlanner` / tuần bắt đầu lộ trình 24 tuần, có tùy chọn chỉnh tay): **GĐ 1 (Tuần 1–8): `2 bài/tuần`** · **GĐ 2 (Tuần 9–16): `3 bài/tuần`** · **GĐ 3 (Tuần 17–24): `4 bài/tuần`**.
+  - **Mỗi bài hợp lệ = 1 suất (`1/2`, `1/3`, `1/4`) với ngưỡng tối thiểu `≥ 30 phút/bài`:** bài tách ngắn (1 Passage 15–20p hoặc 1 Part Listening 15p) phải ghép 2 phần (vd: `Passage 1+2`, `Part 1+2` / `Part 3+4`) hoặc tăng số lượng câu để đạt `≥ 30p` mới tính 1 suất Cúp.
+- [ ] **Hiển thị rõ 3 mức thưởng độc lập** trên `WeeklyIeltsCard.tsx`, `ProgressView.tsx`, `coachExport.ts` & `CoachSnapshotModal.tsx`:
+  - **Mức 1:** `🔥 Streak ngày` (mốc 30 ngày từ vựng FSRS + 5 câu/ngày).
+  - **Mức 2:** `⭐ Sao tuần App` (`x/6đ` · tổng Sao cộng dồn · Chuỗi tuần App).
+  - **Mức 3:** `🏆 Cúp tuần Đề thật` (`x/target bài ≥ 30p` · tổng Cúp cộng dồn · Chuỗi tuần Cúp).
+- [ ] **Giữ tách biệt lối vào UX & nâng thẻ Đề thật (`PracticeHubView.tsx`):** Đưa `Phiếu trả lời Sách Cambridge` ra khỏi mục *Bổ trợ* thành thẻ **Thử thách Đề thật (🏆 Cúp tuần)** riêng biệt (hiện tiến độ `x/target` tuần + badge *Đang làm dở*); không nhồi tab Cam vào màn luyện ngắn `ReadingView` / `ListeningDistractorView`.
+- [ ] **Thêm nút 1 chạm "Vá lỗi ngay trên app" (`BookAnswerSheetView.tsx`):** ở màn kết quả sau khi chấm phiếu Cam, điều hướng thẳng từ dạng câu yếu nhất sang đúng bài drill trên app (`T/F/NG` / `Y/N/NG` → Reading micro-passage / `Sentence Lab`; `Matching / Heading / Summary` → `Paraphrase Match 6.5`; `Listening MCQ / Part 3–4` → `Listening Distractors` lọc Part 3–4; `Gap-fill / Spelling` → `Dictation` trên `Cam Listening — Spelling & Traps`).
+- [ ] **Cập nhật lịch mẫu tuần (`studyAssignments.ts`):** Đồng bộ sang nhịp **5 buổi chính (1 skill/buổi, 1,5–2 giờ) + 2 ngày ôn từ nhẹ (15–20p, nghỉ đề dài)**, mặc định `submissionMode: 'answer_sheet'` cho bài Cam Reading/Listening, đảm bảo mọi buổi Đề thật trong preset đạt chuẩn **`targetMinutes ≥ 30`** và trỏ đúng bộ 4 cuốn lõi **Cambridge 18–21**.
+
+### `v2.7.1`, `v2.7.2` & `v2.8.x` — Content Packs Sách Cuốn chiếu (`Planned`)
+- [ ] `v2.7.1`: Số hóa *Cambridge 18* (Đợt 1A — 4 đề lõi đầu tiên cho GĐ 1) từ ảnh đáp án user cung cấp (Hard Stop mọi chữ mờ).
+- [ ] `v2.7.2`: Số hóa *Cambridge 19* (Đợt 1B — hoàn tất cặp 8 đề nền & bài dài Cam 18–19).
+- [ ] `v2.8.1`: Số hóa *Cambridge 20–21* (Đợt 2 — 8 Full Test nguyên vẹn mới nhất) + preset lịch Full Mock Test 90p.
+- [ ] `v2.8.2` *(Tùy chọn)*: Số hóa *Cambridge 16–17* làm gói dự phòng nếu học viên hoàn thành sớm hết 16 đề lõi Cam 18–21.
 
 ---
 

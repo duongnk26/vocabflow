@@ -45,82 +45,89 @@ VocabFlow hiện được thiết kế vững chắc cho chặng **IELTS 4.0 →
 3. **Tạo sẵn 2 Custom Deck hứng lỗi sai từ Cambridge:**
    - `Cam Reading — Paraphrases`: lưu cặp từ đề bài ↔ từ trong bài đọc mỗi khi sai hoặc ngập ngừng.
    - `Cam Listening — Spelling & Traps`: lưu từ nghe nhầm, sai chính tả (Part 1 & Part 4), hoặc bẫy `pivotPhrase`.
-4. **Luật nghiệm thu cuối tuần (trị bệnh thiếu BTVN 7/35 buổi):**
-   - **21:00 tối Chủ Nhật hằng tuần**, Tuấn chụp màn hình tab **Progress** gửi người kèm/phụ huynh:
-     - `Hardcore Streak` (không đứt chuỗi).
-     - `Weekly IELTS Goal` đạt tối thiểu **6/6 điểm tuần** (tối đa 3đ/ngày — không cày dồn cuối tuần).
-     - Thống kê `ReadingProgressCard` / `ParagraphWriteView` + danh sách bài Cambridge đã làm.
+4. **Luật nghiệm thu cuối tuần & 3 mức thưởng độc lập (từ `v2.7.3` — trị bệnh thiếu BTVN 7/35 buổi):**
+   - **21:00 tối Chủ Nhật hằng tuần**, Tuấn xuất **Coach Snapshot** gửi người kèm/phụ huynh với **3 đường ray thưởng tách biệt 100% (không cộng chéo)**:
+     - **Mức 1 — 🔥 Streak ngày (Từ vựng FSRS):** Ôn FSRS + 5 câu/ngày → mốc thưởng **30 ngày Streak** *(Combo Khiên hỗ trợ bảo vệ ngày bận)*.
+     - **Mức 2 — ⭐ Sao tuần (Luyện App hằng ngày):** **Chỉ tính bài ngắn trong app** đạt tối thiểu **`6/6 điểm/tuần`** *(tối đa 3đ/ngày, không cày dồn)* → **+1 ⭐ Sao cộng dồn** + Chuỗi tuần App.
+     - **Mức 3 — 🏆 Cúp tuần (Thử thách Đề thật: Sách Cam + Full Writing giấy):** **Tách riêng khỏi vòng `6đ` App**; tự tính mục tiêu theo lộ trình 6 tháng (**GĐ 1: `2 bài/tuần`** · **GĐ 2: `3 bài/tuần`** · **GĐ 3: `4 bài/tuần`**), mỗi bài hợp lệ đạt **tối thiểu `≥ 30 phút`** → **+1 🏆 Cúp cộng dồn** + Chuỗi tuần Cúp.
+   - Kèm thống kê `ReadingProgressCard` / `ParagraphWriteView` + danh sách bài Đề thật đã hoàn thành trong tuần.
 
 ---
 
-## A.2. Lộ trình 3 giai đoạn (24 tuần · 1,5–2 giờ/ngày · 10–12 giờ/tuần)
+## A.2. Lộ trình 3 giai đoạn (24 tuần · 5 buổi chính 1 skill/buổi · 2 ngày ôn từ nhẹ · ~9–11 giờ/tuần)
+
+> **Nguyên tắc chống quá tải:** Không ép cày đề dài 7/7 ngày. Duy trì **5 buổi chính/tuần (mỗi buổi 1 kỹ năng, 1,5–2 giờ)** + **2 ngày nhẹ (15–20 phút chỉ ôn thẻ FSRS đến hạn, nghỉ đề dài)** để giữ kỷ luật bền vững qua 24 tuần.  
+> **Bộ sách lõi 4 cuốn:** **`Cambridge 18–21` (16 đề)** là vừa khít lộ trình 6 tháng (tiết kiệm chi phí & công số hóa); **`Cambridge 16–17`** chỉ dùng làm gói dự phòng nếu học viên làm hết sớm.
 
 ### Giai đoạn 1 (Tháng 1–2 | Tuần 1–8): Xây nền & Vá lỗ hổng cốt lõi
 
-> **Tỷ trọng:** **70% VocabFlow · 30% Tài liệu ngoài (Cambridge 10–13)**  
+> **Tỷ trọng:** **70% VocabFlow · 30% Tài liệu ngoài (`Cambridge 18` — bộ lõi 4 cuốn `Cam 18–21`)**  
+> **Mục tiêu Cúp Đề thật (tự tính từ `v2.7.3`):** **`2 bài/tuần`** *(mỗi buổi tối thiểu `≥ 30 phút` — ghép 2 phần ngắn thành 1 block)*  
 > **Mục tiêu đầu ra cuối Tháng 2:** Listening **5.5** *(~19–20/40)* · Reading **5.5** *(~20–21/40)* · Writing **5.5** · Speaking **5.0**
 
 - **Từ vựng (25–30p/ngày trên VocabFlow):**
   - Hoàn tất **682 mục `ielts4to6`** (12 chủ đề IELTS + Task 1 + Linking + AWL).
   - Chỉ số cần giữ trên `ReadinessDashboard.tsx`: **True Retention ≥ 85%** và **Spelling Accuracy ≥ 80%**.
-- **Listening (30p/ngày):**
-  - *Trên VocabFlow:* Hoàn thành **45 câu Distractor** (`ListeningDistractorView.tsx`) trong 3 tuần đầu để hình thành phản xạ bắt cụm chuyển hướng (`pivotPhrase`) và né 3 bẫy `self_correction`, `speaker_disagreement`, `criteria_elimination`.
-  - *Ngoài app (15p/ngày):* Nghe chép / bắt từ khóa từ **Cambridge 10–12 (Part 1 & Part 2)**, BBC 6 Minute English hoặc Listen-a-Minute.
+- **Listening (30–40p/buổi):**
+  - *Trên VocabFlow:* Hoàn thành **72 câu Distractor** (`ListeningDistractorView.tsx`, 45 lõi + 27 mở rộng `v2.5`) trong các tuần đầu để hình thành phản xạ bắt cụm chuyển hướng (`pivotPhrase`) và né 3 bẫy `self_correction`, `speaker_disagreement`, `criteria_elimination`.
+  - *Ngoài app (tính suất Cúp Đề thật ≥ 30p):* Làm **`Cambridge 18` ghép `Part 1 + Part 2`** (tổng ~30–35p kể cả nghe lại/soát lỗi) trên `Book Answer Sheet`.
   - **Quy trình bắt buộc 5 bước:** *(1) Nghe làm bài → (2) Nghe lại đoạn sai không xem chữ → (3) Mở transcript gạch chân paraphrase → (4) Đọc nhại (shadowing) 2 lượt → (5) Nạp từ sai/nghe trượt vào `Cam Listening — Spelling & Traps`.*
-- **Reading (30p/buổi · 4 buổi/tuần):**
-  - *Trên VocabFlow:* Quét hết **36 Micro-passages** (ưu tiên lọc `tfng` và `heading_match`), **40 câu Sentence Lab** (`active_passive`, `nominalization`, quy chiếu `this/they/former-latter`), và **Paraphrase Match**.
-  - *Ngoài app (từ Tuần 5):* Làm tách lẻ **Passage 1 & Passage 2 của Cambridge 12–13** (chưa ép 60p full test; yêu cầu Tuấn giải thích được *dẫn chứng ở câu nào & vì sao các phương án khác sai*).
-- **Writing (30–40p/buổi · 3 buổi/tuần):**
-  - *Trên VocabFlow:* Quét hết **105 Task 2 Drills** (`connector`, `avoid_repeat`, `sentence_build`) + **30 Task 1 Drills** + **Lexical Drill (`word_form`)** để sửa dứt điểm lỗi từ loại & liên kết yếu.
-  - Viết **2 đoạn/tuần** trong `ParagraphWriteView.tsx` (12 đề Task 2 PEEL + 6 đề Task 1 Overview = khớp đúng 8–9 tuần). Sau khi bấm **AI chấm**, bắt buộc viết **Revision 2** trong Portfolio để sửa triệt để lỗi AI chỉ ra.
-- **Speaking (15–20p/buổi · 3 buổi/tuần):**
+- **Reading (35–45p/buổi):**
+  - *Trên VocabFlow:* Quét hết **36 Micro-passages** (ưu tiên lọc `tfng` và `heading_match`), **64 câu Sentence Lab** (`active_passive`, `nominalization`, quy chiếu `this/they/former-latter`), và **Paraphrase Match**.
+  - *Ngoài app (tính suất Cúp Đề thật ≥ 30p, từ Tuần 3–5):* Làm ghép **`Passage 1 + Passage 2` của `Cambridge 18`** (~35–40p; chưa ép 60p full test; yêu cầu Tuấn giải thích được *dẫn chứng ở câu nào & vì sao các phương án khác sai*).
+- **Writing (30–40p/buổi):**
+  - *Trên VocabFlow:* Quét hết **105 Task 2 Drills** (`connector`, `avoid_repeat`, `sentence_build`) + **30 Task 1 Drills** + **60 câu `Writing Error Hunt`** + **Lexical Drill (`word_form`)** để sửa dứt điểm lỗi từ loại & liên kết yếu.
+  - Viết **1–2 đoạn/tuần** trong `ParagraphWriteView.tsx` (12 đề Task 2 PEEL + 6 đề Task 1 Overview). Sau khi bấm **AI chấm**, bắt buộc viết **Revision 2** trong Portfolio để sửa triệt để lỗi AI chỉ ra.
+- **Speaking (15–20p/buổi · Thứ 7 nhẹ):**
   - *Trên VocabFlow:* Hoàn thành **12/24 Cue Cards**. Tuần 1–4 ưu tiên chế độ **Nói 3 lượt (2:30 → 2:00 → 1:30)** để bỏ tật ngắt quãng; Tuần 5–8 chuyển sang chế độ **Thi thử (1p dàn ý + 2p nói + 3 câu Part 3)** kèm AI chấm audio và nghe lại bản ghi âm.
 
 ---
 
 ### Giai đoạn 2 (Tháng 3–4 | Tuần 9–16): Lên bài dài & Xử lý dạng bài khó
 
-> **Tỷ trọng:** **35% VocabFlow · 65% Cambridge IELTS 14–16 + Full Essay**  
+> **Tỷ trọng:** **35% VocabFlow · 65% `Cambridge 18` (phần còn lại) + `Cambridge 19` + Full Essay giấy**  
+> **Mục tiêu Cúp Đề thật (tự tính từ `v2.7.3`):** **`3 bài/tuần`** *(mỗi buổi tối thiểu `≥ 30 phút` — gồm bài Cam + Full Writing giấy)*  
 > **Mục tiêu đầu ra cuối Tháng 4:** Listening **6.0** *(~23–25/40)* · Reading **6.0** *(~24–26/40)* · Writing **5.5–6.0** · Speaking **5.0**
 
 - **Từ vựng (20p/ngày trên VocabFlow):**
-  - Chuyển `ExamPlannerCard.tsx` sang **`ielts_full`** (bổ sung **Oxford 3000 tầng B1–B2**, ưu tiên 772 từ B2) + ôn đều 2 Custom Decks Cambridge.
-- **Listening (35–45p/ngày — trọng tâm nhảy band):**
+  - Bật **`Target Band 6.5`** (nạp **270 mục `ielts6to65`**) & chuyển `ExamPlannerCard.tsx` sang **`ielts_full`** (bổ sung **Oxford 3000 tầng B1–B2**, ưu tiên 772 từ B2) + ôn đều 2 Custom Decks Cambridge.
+- **Listening (35–45p/buổi — trọng tâm nhảy band):**
   - **Chiến thuật phân bổ điểm số để chạm 6.0 → 6.5:** Part 1 (**8–9/10**) + Part 2 (**7–8/10**) + Part 4 (**6/10**) + Part 3 (**4–5/10**) = **25–28/40**.
-  - Làm **3–4 đề Listening/tuần (Cambridge 14–16)**, Tuần 9–12 tách Part luyện sâu, Tuần 13–16 ghép full 30 phút.
+  - Làm **`Cambridge 18` phần còn lại (`Part 3 + Part 4`)**, rồi chuyển sang trọn bộ **`Cambridge 19`** (30–40p/buổi trên `Book Answer Sheet`).
   - **Rèn chuyên đề Part 4 Note Completion (5–7 phút liên tục):** đọc trước 10 chỗ trống trong 45s, đánh dấu *loại từ cần điền (N/V/Adj/số)*, bắt **signpost words** (*however, moving on to, another key factor, in addition to...*) để không bị trôi mạch.
   - Bổ sung luyện riêng **Map/Plan Labelling (Part 2)** và **Matching (Part 3)** từ bộ chuyên đề.
-- **Reading (45–60p/buổi · 4 buổi/tuần):**
-  - Chuyển hoàn toàn sang **Passage dài (750–900 từ)** trong **Cambridge 14–16**, bấm đồng hồ **20 phút/Passage**.
+- **Reading (45–60p/buổi):**
+  - Hoàn tất **`Passage 3` của `Cambridge 18`** (ghép kèm câu phức `Sentence Lab` / phân tích lỗi để đạt ≥ 30–40p) rồi chuyển hoàn toàn sang **Passage dài (750–900 từ)** trong **`Cambridge 19`**, bấm đồng hồ **20 phút/Passage** (ghép `P2 + P3` = 40p hoặc 3 bài).
   - **Tuần 9–12 — Chuyên đề 3 phần yếu nhất của Tuấn:**
     1. **Matching Information:** làm sau cùng (sau khi đã scan chi tiết làm Gap-fill/T/F/NG) để tiết kiệm thời gian và đã nắm sơ đồ bài đọc.
     2. **Yes/No/Not Given:** rèn phân biệt quan điểm tác giả (`claim/view`) và từ cực đoan (`all, only, never, most`).
     3. **Passage 3:** tập đọc kỹ câu phức/nhiều mệnh đề quan hệ, không cố hiểu 100% từ hiếm.
-  - Sau mỗi Passage lập **Bảng Paraphrase** (tối thiểu 5–8 cặp/bài) và nạp thẳng vào `Cam Reading — Paraphrases`.
-- **Writing (2–3 buổi/tuần):**
-  - Chuyển sang viết **Full Task 2 (250–280 từ, 40 phút)** và **Full Task 1 (150–180 từ, 20 phút)** trên giấy hoặc Google Docs *(tắt spellcheck/autocorrect)*.
+  - Sau mỗi bài bấm nút **Vá lỗi ngay trên app** (từ `v2.7.3`) & đẩy tối thiểu 5–8 cặp paraphrase mới thẳng vào `Cam Reading — Paraphrases`.
+- **Writing (45–60p/buổi — tính suất Cúp Đề thật):**
+  - Chuyển sang viết **Full Task 2 (250–280 từ, 40 phút)** và **Full Task 1 (150–180 từ, 20 phút)** trên giấy hoặc Google Docs *(tắt spellcheck/autocorrect)* → chụp **`Photo Proof`** nộp vào app.
   - Bổ sung học các dạng biểu đồ app chưa có: **Pie chart, Process, Map, Mixed charts**.
   - **Checklist 5 phút cuối bắt buộc tự soát 4 lỗi cố hữu của Tuấn:**
     1. Lỗi từ loại (`N / V / Adj / Adv`).
     2. Chia động từ S–V và thì.
     3. Thể chủ động / bị động.
     4. Lặp từ & thiếu từ nối giữa các câu/đoạn.
-  - Duy trì `LexicalDrillView` chế độ `word_form` 2 lần/tuần trên VocabFlow.
-- **Speaking (20p/buổi · 2–3 buổi/tuần):**
+  - Duy trì `LexicalDrillView` chế độ `word_form` & `Writing Error Hunt` trên VocabFlow.
+- **Speaking (20p/buổi · Thứ 7 nhẹ):**
   - Hoàn thành **12 Cue Cards còn lại** trên VocabFlow ở chế độ **Thi thử (1p dàn ý + Part 2 + Part 3)** kèm AI chấm. Mục tiêu giữ vững **5.0–5.5** (không dồn quá nhiều thời gian ở đây để ưu tiên L/R/W).
 
 ---
 
 ### Giai đoạn 3 (Tháng 5–6 | Tuần 17–24): Full Test áp lực thời gian & Chốt điểm
 
-> **Tỷ trọng:** **20% VocabFlow · 80% Full Mock Test (Cambridge 17–19)**  
+> **Tỷ trọng:** **20% VocabFlow · 80% Full Mock Test (`Cambridge 20–21` — 8 Full Test nguyên vẹn mới nhất)**  
+> **Mục tiêu Cúp Đề thật (tự tính từ `v2.7.3`):** **`4 bài/tuần`** *(2 Full Test L+R 90p + 2 Full Writing 60p)*  
 > **Mục tiêu đầu ra cuối Tháng 6:** Listening **6.5** *(26–29/40)* · Reading **6.5** *(27–29/40)* · Writing **6.0** · Speaking **5.0+**
 
-- **Lịch tuần chuẩn (Tuần 17–22):**
-  - **2 buổi Full Test L + R liền mạch (90 phút không nghỉ):** Reading chia giờ nghiêm ngặt **15p (P1) – 20p (P2) – 25p (P3)**; không cố nán lại câu khó quá 90 giây.
-  - **2 buổi "mổ xẻ đề" sâu (60p/buổi):** ghi bảng thống kê mọi câu sai theo nguyên nhân gốc (*thiếu từ vựng / trượt paraphrase / sập bẫy distractor / hết giờ / sai chính tả*). **Bước này mới là đòn bẩy kéo từ 6.0 lên 6.5.**
-  - **2 buổi Full Writing 60 phút:** viết liền mạch Task 1 (20p) + Task 2 (40p) rèn sức bền và kiểm soát thời gian.
-  - **2 buổi Speaking 15–20p:** ôn lại trên VocabFlow các chủ đề khó (*Technology, Environment, Economy, Society*).
+- **Lịch tuần chuẩn (Tuần 17–22 — giữ nhịp 5 buổi chính + 2 ngày nhẹ):**
+  - **2 buổi Full Test L + R liền mạch (90 phút không nghỉ — tính 2 suất Cúp):** Reading chia giờ nghiêm ngặt **15p (P1) – 20p (P2) – 25p (P3)**; không cố nán lại câu khó quá 90 giây.
+  - **2 buổi Full Writing 60 phút (tính 2 suất Cúp):** viết liền mạch Task 1 (20p) + Task 2 (40p) trên giấy nộp `Photo Proof`, rèn sức bền và kiểm soát thời gian.
+  - **1 buổi "mổ xẻ đề" sâu (60p) + Vá lỗi trên app:** ghi bảng thống kê mọi câu sai theo nguyên nhân gốc (*thiếu từ vựng / trượt paraphrase / sập bẫy distractor / hết giờ / sai chính tả*), bấm **Vá lỗi ngay trên app**. **Bước này mới là đòn bẩy kéo từ 6.0 lên 6.5.**
+  - **Thứ 7 nhẹ (20p):** Speaking Mock chủ đề khó (*Technology, Environment, Economy, Society*) + ôn từ FSRS.
 - **2 tuần cuối trước thi (Tuần 23–24):**
   - Chỉnh **`dailyNewLimit = 0`** trên VocabFlow; chỉ ôn thẻ đến hạn (FSRS due) và 2 Custom Decks lỗi sai.
   - Làm **2 đề Full Test chuẩn giờ thi thật (9:00 sáng)**, không nhồi kiến thức mới, giữ giấc ngủ và tâm lý ổn định.
@@ -129,27 +136,29 @@ VocabFlow hiện được thiết kế vững chắc cho chặng **IELTS 4.0 →
 
 ## A.3. Thời khóa biểu mẫu 1 tuần & Checklist nghiệm thu cuối tuần
 
-### Thời khóa biểu mẫu (Thứ 2 → Chủ Nhật · trung bình 1,5–2 giờ/ngày)
+### Thời khóa biểu mẫu (5 buổi chính 1 skill/buổi + 2 ngày nhẹ · ~9–11 giờ/tuần)
 
-| Ngày | Giai đoạn 1 (Tháng 1–2) | Giai đoạn 2 (Tháng 3–4) | Giai đoạn 3 (Tháng 5–6) |
+> **Lưu ý:** Ký hiệu **`🏆`** đánh dấu các buổi **Đề thật `≥ 30 phút`** được tính vào **Cúp tuần** (*GĐ 1: `2/2` · GĐ 2: `3/3` · GĐ 3: `4/4`*). Các buổi còn lại là nhịp luyện ngắn trên app (tích **`6/6đ` → `1 ⭐ Sao tuần`**) và ôn từ FSRS hằng ngày (giữ **`🔥 Streak`**).
+
+| Ngày | Giai đoạn 1 (Tháng 1–2 · `🏆 2 bài`) | Giai đoạn 2 (Tháng 3–4 · `🏆 3 bài`) | Giai đoạn 3 (Tháng 5–6 · `🏆 4 bài`) |
 | :--- | :--- | :--- | :--- |
-| **Thứ 2** | Từ vựng (`mixed_smart` + 5 câu) · Listening Distractor + Nghe chép P1 | Từ vựng (B1–B2 + Deck) · Listening Cam P1+P2+P4 | Từ vựng (ôn due) · **Full Test L+R #1 (90p)** |
-| **Thứ 3** | Từ vựng · Reading Micro-passage + Sentence Lab | Từ vựng · Reading 1–2 Passage (20p/bài) + Bảng Paraphrase | Từ vựng · **Mổ xẻ đề #1 (60p)** + Nạp Custom Deck |
-| **Thứ 4** | Từ vựng · Writing Drills + Đoạn PEEL #1 (AI chấm + Rev 2) | Từ vựng · **Full Writing Task 2 (40p)** + Soát 4 lỗi | Từ vựng · **Full Writing 60p #1** (Task 1 + Task 2) |
-| **Thứ 5** | Từ vựng · Speaking (2 Cue Cards, 3 lượt) · Listening chép P2 | Từ vựng · Listening Cam P3+P4 + Sửa transcript · Speaking 1 đề | Từ vựng · **Full Test L+R #2 (90p)** |
-| **Thứ 6** | Từ vựng · Reading Micro-passage (T/F/NG, Heading) | Từ vựng · Reading chuyên đề Matching Info / Y/N/NG / P3 | Từ vựng · **Mổ xẻ đề #2 (60p)** + Speaking 1 đề |
-| **Thứ 7** | Từ vựng · Writing Task 1 Drills + Đoạn Overview · Speaking 1 đề | Từ vựng · **Full Writing Task 1 (20p)** (Pie/Process/Map) · Speaking 1 đề | Từ vựng · **Full Writing 60p #2** + Speaking 1 đề |
-| **Chủ Nhật** | Ôn due nhẹ · Bù bài thiếu (nếu có) · **Gửi ảnh Progress 21:00** | Ôn Custom Deck · Listening 1 đề lẻ · **Gửi ảnh Progress 21:00** | Nghỉ chủ động / Ôn nhẹ từ Leech · **Gửi báo cáo tuần 21:00** |
+| **Thứ 2** *(Listening)* | Từ vựng (`mixed_smart` + 5 câu) · App Listening Distractor ngắn | Từ vựng (B1–B2) · **`🏆` Cam 18 P3–4 / Cam 19 L (35p)** | Từ vựng (ôn due) · **`🏆` Full Test L+R #1 (90p, Cam 20)** |
+| **Thứ 3** *(Reading)* | Từ vựng · App Micro-passage + Sentence Lab | Từ vựng · **`🏆` Cam 18 P3 / Cam 19 R (40–45p)** + Vá lỗi App | Từ vựng · **Mổ xẻ đề #1 (60p)** + Vá lỗi trên App |
+| **Thứ 4** *(Writing)* | Từ vựng · App Writing Drills + Error Hunt + đoạn PEEL (Rev 2) | Từ vựng · **`🏆` Full Writing Task 2 + Task 1 giấy (60p, Photo Proof)** | Từ vựng · **`🏆` Full Writing 60p #1 (Photo Proof)** |
+| **Thứ 5** *(Listening)* | Từ vựng · **`🏆` Cam 18 Listening Part 1+2 (30–35p)** | Từ vựng · App Listening Distractor 6.5 + Soát transcript | Từ vựng · **`🏆` Full Test L+R #2 (90p, Cam 21)** |
+| **Thứ 6** *(Reading)* | Từ vựng · **`🏆` Cam 18 Reading Passage 1+2 (35–40p)** | Từ vựng · App Sentence Lab / Paraphrase 6.5 (chuyên đề yếu) | Từ vựng · **`🏆` Full Writing 60p #2 (Photo Proof)** |
+| **Thứ 7** *(Ngày nhẹ · Speaking)* | Ôn từ FSRS (15p) · Speaking 2 Cue Cards (3 lượt, 20p) | Ôn từ FSRS (15p) · Speaking 1 đề Thi thử (20p) | Ôn từ FSRS (15p) · Speaking Mock chủ đề khó (20p) |
+| **Chủ Nhật** *(Nghỉ đề dài)* | Chỉ ôn từ FSRS (15p) · **Xuất `Coach Snapshot` 21:00** | Chỉ ôn Custom Deck (15p) · **Xuất `Coach Snapshot` 21:00** | Chỉ ôn nhẹ từ Leech (15p) · **Xuất `Coach Snapshot` 21:00** |
 
 ### Checklist nghiệm thu tối Chủ Nhật (dành cho người kèm / phụ huynh)
 
-- [ ] **Hardcore Streak** còn sống (không rớt chuỗi quá 1 ngày trong tuần)?
-- [ ] **Weekly IELTS Goal** đạt **≥ 6/6 điểm** và chạm đủ 4 trụ L–S–R–W?
+- [ ] **Mức 1 — 🔥 Streak ngày (Từ vựng):** Còn sống (không đứt chuỗi; hướng mốc **30 ngày**)?
+- [ ] **Mức 2 — ⭐ Sao tuần (Luyện App):** Đạt **`6/6 điểm`** *chỉ tính bài ngắn trong app* và chạm đủ 4 trụ L–S–R–W?
+- [ ] **Mức 3 — 🏆 Cúp tuần (Đề thật ≥ 30p):** Đạt đủ **`2/2` (GĐ 1) · `3/3` (GĐ 2) · `4/4` (GĐ 3)** bài Sách Cam / Full Writing giấy?
 - [ ] **True Retention 7 ngày** trên `ReadinessDashboard` đạt **≥ 85%**? (nếu thấp hơn → hạ `dailyNewLimit` xuống 10)
 - [ ] **Spelling Accuracy 7 ngày** đạt **≥ 80%**? (nếu thấp hơn → làm bài tập "Top từ hay gõ sai")
-- [ ] Đã hoàn thành đủ số bài **Cambridge + bảng phân tích lỗi sai** theo đúng giai đoạn?
 - [ ] Đã nạp ít nhất **15–25 từ/cụm paraphrase mới** từ đề Cambridge vào Custom Deck?
-- [ ] Đã viết và **sửa lại Revision 2** cho ít nhất 1–2 bài Writing trong tuần?
+- [ ] Đã viết và **sửa lại Revision 2** cho ít nhất 1 bài Writing trong tuần?
 
 ---
 
@@ -160,13 +169,13 @@ VocabFlow hiện được thiết kế vững chắc cho chặng **IELTS 4.0 →
 | Kỹ năng | Có cần gia sư? | Lý do thực tế với hồ sơ Tuấn | Phương án tối ưu chi phí |
 | :--- | :---: | :--- | :--- |
 | **Writing** *(5.0 → 6.0)* | **NÊN (Tháng 3–6)** | Tháng 1–2 dùng VocabFlow AI chấm đoạn là đủ. Nhưng từ Tháng 3 khi viết **Full Essay (250+ từ)** và **Map/Process**, học sinh khó tự phát hiện lỗi *lập luận hụt ý (Task Response)* và *lỗi ngữ pháp lặp hệ thống*. | Thuê **1 buổi chữa bài/tuần (60p)** hoặc **gói chấm chi tiết 2 bài/tuần** trong 3 tháng cuối (~12–16 Task 2 + ~12 Task 1). |
-| **Reading** *(5.0 → 6.5)* | **Tùy chọn (4–6 buổi đầu Tháng 3)** | Nếu hết Tháng 2 Tuấn vẫn kẹt ở **Matching Information, Y/N/NG và Passage 3**, tự mò rất dễ mất 1–2 tháng sai phương pháp. | Chỉ cần **4–6 buổi chiến thuật 1-1** đầu Tháng 3 để chốt quy trình xử lý 3 dạng khó + chia giờ; sau đó tự cày Cambridge 14–19. |
+| **Reading** *(5.0 → 6.5)* | **Tùy chọn (4–6 buổi đầu Tháng 3)** | Nếu hết Tháng 2 Tuấn vẫn kẹt ở **Matching Information, Y/N/NG và Passage 3**, tự mò rất dễ mất 1–2 tháng sai phương pháp. | Chỉ cần **4–6 buổi chiến thuật 1-1** đầu Tháng 3 để chốt quy trình xử lý 3 dạng khó + chia giờ; sau đó tự cày Cambridge 18–21. |
 | **Listening** *(4.5 → 6.5)* | **KHÔNG** *(trừ khi cuối Tháng 3 kẹt ≤ 5.0)* | Gia sư không nghe hộ được; nhảy +2.0 band bắt buộc đến từ **tự nghe sâu + soi transcript + dictation + nạp từ vựng** hằng ngày. | Tự cày theo lộ trình trên. Chỉ nhờ gia sư gỡ phương pháp 2–3 buổi nếu cuối Tháng 3 vẫn dưới **18/40**. |
 | **Speaking** *(4.5 → 5.0)* | **KHÔNG học dài hạn** *(chỉ Mock cuối)* | Aim **5.0** khá nhẹ; VocabFlow (3 lượt + 1p dàn ý + AI chấm audio) hoàn toàn kéo được lên **5.0–5.5**. | Đăng ký **2–3 buổi Mock Test Speaking 1-1** ở Tháng 5–6 để làm quen áp lực đối diện giám khảo thật. |
 
 ### 2 quy tắc "sống còn" trước khi chi tiền gia sư
 
-1. **Cổng kiểm tra kỷ luật 4 tuần đầu:** Vì Tuấn từng thiếu 7/35 buổi BTVN, **không thuê gia sư ngay Tháng 1 để "nhắc học"** (dễ tạo tâm lý ỷ lại vào giờ học với thầy/cô). Chỉ bắt đầu chi tiền gia sư ở Tháng 3 nếu 4 tuần đầu Tuấn giữ được `Hardcore Streak` + `Weekly IELTS ≥ 6đ/tuần` + tự làm đủ bài nghe/đọc Tháng 1.
+1. **Cổng kiểm tra kỷ luật 4 tuần đầu:** Vì Tuấn từng thiếu 7/35 buổi BTVN, **không thuê gia sư ngay Tháng 1 để "nhắc học"** (dễ tạo tâm lý ỷ lại vào giờ học với thầy/cô). Chỉ bắt đầu chi tiền gia sư ở Tháng 3 nếu 4 tuần đầu Tuấn giữ được đủ cả 3 chỉ số: **`🔥 Hardcore Streak`** + **`⭐ Sao tuần App (6đ)`** + **`🏆 Cúp tuần Đề thật`**.
 2. **Nếu bạn không có thời gian soát bài mỗi tối Chủ Nhật:** Thứ cần thuê ở Tháng 1–2 không phải gia sư kiến thức giá cao, mà là **1 buổi check-in kỷ luật 20–30 phút/tuần** (trợ giảng/mentor giá mềm) chỉ để kiểm tra Streak, nghe thử 1 bản ghi âm Speaking, và xác nhận Tuấn đã làm đúng bài Cambridge.
 
 ---
@@ -186,9 +195,9 @@ Giữ nguyên và nâng chuẩn toàn bộ các bài luyện ngắn để học 
 - **Micro-drills 4 kỹ năng:** Reading micro-passages & Sentence Lab, Listening Distractors ngắn (1–3 lượt nói), Writing drills + đoạn ngắn PEEL/Overview + Error Hunt, Speaking 3 lượt / Exam Mode (1p dàn ý + Part 2 + Part 3): 15–20 phút/ngày.
 
 ### 2. Bài dài nâng band & bài không hợp mobile (Kết hợp App + Sách ngoài)
-App vẫn là **trung tâm giao việc & theo dõi** duy nhất. Với mọi bài dài (Passage 2–3, full 60p Reading, Part 3–4 Listening audio thật, Full Essay Writing), mục học trên app hiển thị rõ: *“Làm bài XX ở tài liệu YY”*, kèm 2 chế độ trả kết quả:
-- **Chế độ 1 — Chụp ảnh nộp bài (`photo_proof` + Score Log):** Dùng cho **Writing Full Essay**, bài làm giấy, hoặc sách chưa có Answer-Key DB. Học sinh làm trên giấy/laptop → chụp ảnh bài làm + tự nhập điểm/số câu sai → tính thẳng vào **Streak**, **Weekly IELTS Goal** và **báo cáo tuần**.
-- **Chế độ 2 — Phiếu trả lời tương tác (`answer_sheet` / Answer-Key DB):** Dùng cho các cuốn bạn mua chính hãng và chụp trang đáp án gửi lên. Học sinh đọc/nghe trực tiếp trên sách → bấm giờ & chọn `A/B/C/D`, `T/F/NG`, `Y/N/NG`, `Matching A–F`, điền từ ngay trên app → app chấm tự động, phân tích dạng câu còn yếu và đẩy từ vựng/paraphrase sai về **Custom FSRS Deck**.
+App vẫn là **trung tâm giao việc & theo dõi** duy nhất nhưng **giữ tách biệt lối vào UX** giữa bài ngắn trên điện thoại (30–40p/ngày) và buổi ngồi bàn mở sách (`≥ 30p/buổi`). Với mọi bài dài (Passage 1+2 / 2–3, full 60p Reading, Listening audio thật, Full Essay Writing), mục học trên app hiển thị rõ: *“Làm bài XX ở tài liệu YY”*, kèm 2 chế độ trả kết quả:
+- **Chế độ 1 — Chụp ảnh nộp bài (`photo_proof` + Score Log):** Dùng cho **Writing Full Essay**, bài làm giấy, hoặc sách chưa có Answer-Key DB. Học sinh làm trên giấy/laptop → chụp ảnh bài làm + tự nhập điểm/số câu sai → tính vào báo cáo tuần và *(từ `v2.7.3`)* cộng suất **`🏆 Cúp tuần Đề thật`** riêng biệt (yêu cầu `≥ 30p/bài`, không tính đúp vào vòng `6đ` App).
+- **Chế độ 2 — Phiếu trả lời tương tác (`answer_sheet` / Answer-Key DB):** Dùng cho các cuốn bạn mua chính hãng và chụp trang đáp án gửi lên. Học sinh đọc/nghe trực tiếp trên sách → bấm giờ & chọn `A/B/C/D`, `T/F/NG`, `Y/N/NG`, `Matching A–F`, điền từ ngay trên app → app chấm tự động, phân tích dạng câu còn yếu, đẩy từ vựng/paraphrase sai về **Custom FSRS Deck**, và *(từ `v2.7.3`)* mở nút **1 chạm "Vá lỗi ngay trên app"** nối ngược về đúng bài drill cần luyện.
 
 ### 3. Các hạng mục chủ động CẮT BỎ khỏi App (so với bản Hướng B cũ)
 | Hạng mục cũ (đã cắt) | Lý do loại bỏ | Giải pháp thay thế trong Hybrid A + B |
@@ -271,17 +280,19 @@ Rà soát toàn bộ dữ liệu ngắn hiện có trong `src/data/*` và prompt
 Giải quyết yêu cầu *"mọi việc học sinh cần làm đều theo dõi được trên app"* và trị triệt để bệnh **thiếu BTVN 7/35 buổi**.
 - **Domain mới (`src/domain/studyAssignments.ts`):** cấu trúc giao nhiệm vụ ngày/tuần gộp chung việc **trong app** lẫn **tài liệu ngoài**:
   - `id`, `title`, `skill` (`vocab | listening | reading | writing | speaking`), `targetMinutes`, `weekIndex` / `dueDate`.
-  - `sourceType`: `'in_app' | 'external_book'` (kèm `bookRef`, vd: `"Cambridge 15 · Test 2 · Reading P1–P2"`).
+  - `sourceType`: `'in_app' | 'external_book'` (kèm `bookRef`, vd: `"Cambridge 18 · Test 2 · Reading P1–P2"`).
   - `submissionMode`: `'in_app' | 'answer_sheet' | 'photo_proof'`.
   - `completion`: `{ completedAt, scoreText?, correctCount?, totalCount?, errorTags?, photoNote?, selfReflection? }`.
 - **Nộp ảnh bài làm giấy (Photo Proof):**
   - Cho phép chụp/chọn ảnh bài làm giấy từ điện thoại → **nén client-side** (WebP/JPEG nhẹ, không đẩy ảnh gốc nặng vào Neon hay localStorage) → lưu thumbnail cục bộ + tùy chọn đính kèm/xuất khi gửi báo cáo tuần cho giáo viên/phụ huynh.
-- **Kết nối động lực:** hoàn thành bài sách ngoài được cộng điểm hợp lý vào **Streak / Weekly IELTS Goal** (giữ nguyên luật cap điểm/ngày tránh cày dồn).
+- **Kết nối động lực:**
+  - *(Ở `v2.4` đã phát hành)*: hoàn thành bài ngoài tạm cộng vào `Weekly IELTS Goal` (cap `3đ/ngày`).
+  - *(Nâng cấp ở `v2.7.3`)*: **tách độc lập 100%** để chống tính đúp — vòng `6đ/tuần` + **`⭐ Sao tuần`** **chỉ tính bài ngắn trong app**; toàn bộ bài sách Cambridge + Full Writing giấy (`≥ 30p/bài`) chuyển sang đường ray riêng **`🏆 Cúp tuần Đề thật`** (tự tính mục tiêu `2 / 3 / 4 bài/tuần` theo kế hoạch 6 tháng mặc định).
 
 #### 2. Coach Snapshot tuần (Báo cáo giáo viên / phụ huynh — 0 chi phí DB)
 - Tận dụng `computeWeeklyDigest` (`src/domain/weeklyDigest.ts`) & `WeeklyRecapCard.tsx`.
 - Tạo `src/domain/coachExport.ts`: nút **"Xuất báo cáo tuần"** 1 chạm sinh:
-  - **Bản text gọn chuẩn Zalo/Messenger** (copy 1 chạm): Tuần báo cáo, **Hardcore Streak**, số ngày học, **True Retention**, **Spelling Accuracy**, **Weekly IELTS Points** (4 trụ L–S–R–W), danh sách bài **sách ngoài đã hoàn thành / điểm số**, và **Top 5 từ Leech / hay gõ sai**.
+  - **Bản text gọn chuẩn Zalo/Messenger** (copy 1 chạm): Tuần báo cáo, **3 mức thưởng độc lập** (`🔥 Streak ngày` · `⭐ Sao tuần App` · `🏆 Cúp tuần Đề thật`), số ngày học, **True Retention**, **Spelling Accuracy**, danh sách bài **sách ngoài / Full Writing đã hoàn thành**, và **Top 5 từ Leech / hay gõ sai**.
   - **Ảnh thẻ PNG summary** (render client-side canvas/SVG) gửi nhóm phụ huynh / giáo viên tối Chủ Nhật.
 
 #### 3. Mở rộng Micro-drills hợp mobile (giữ nhịp 30–40p/ngày, nâng trần 6.0 → 6.5)
@@ -319,28 +330,31 @@ Giải quyết yêu cầu *"mọi việc học sinh cần làm đều theo dõi 
     }
 
     export interface BookSectionSheet {
-      bookId: string;              // vd: "cambridge-17"
+      bookId: string;              // vd: "cambridge-18"
       bookTitle: string;
       testNumber: number;
       skill: 'reading' | 'listening';
-      sectionId: string;           // vd: "r-p1", "r-full", "l-full"
-      label: string;               // vd: "Reading Passage 2"
-      recommendedMinutes: number;  // 15 / 20 / 25 / 60 hoặc 30+10
+      sectionId: string;           // vd: "r-p1-p2", "r-full", "l-full"
+      label: string;               // vd: "Reading Passage 1 + 2"
+      recommendedMinutes: number;  // ≥ 30 để tính suất Cúp tuần (35 / 40 / 60 hoặc 30+10)
       items: BookAnswerKeyItem[];
     }
     ```
-- **UX trên mobile (`src/components/BookAnswerSheetView.tsx`):**
-  - Đồng hồ bấm giờ chuẩn thi (từng Passage 15–20–25p, Full Reading 60p có cảnh báo mốc, Full Listening 30p + 10p chuyển đáp án).
+- **UX trên mobile (`src/components/BookAnswerSheetView.tsx` & `v2.7.3`):**
+  - **Giữ tách biệt lối vào** khỏi 4 kỹ năng ngắn trên app; từ `v2.7.3` nâng thành thẻ **`Thử thách Đề thật (🏆 Cúp tuần)`** riêng biệt trên `PracticeHubView.tsx` (tách khỏi mục *Bổ trợ*).
+  - Đồng hồ bấm giờ chuẩn thi (khối ghép ≥ 30–40p, Full Reading 60p có cảnh báo mốc, Full Listening 30p + 10p chuyển đáp án).
   - Giao diện danh sách câu gọn nhẹ, chọn nhanh `T/F/NG`, `Y/N/NG`, `A–F`, `A–D` hoặc ô điền từ; tự động lưu WIP tránh mất bài khi khóa màn hình.
   - Chấm điểm tự động tái sử dụng `areUsUkVariants` & `normalizeAnswer` (`src/domain/studyModes.ts`).
-  - Màn kết quả: hiện **% đúng theo từng dạng bài** (`Matching Info`, `Y/N/NG`, `Part 4`, ...), gợi ý dạng cần ôn, và nút **1 chạm lưu toàn bộ từ/paraphrase của câu sai vào Custom FSRS Deck**.
+  - Màn kết quả: hiện **% đúng theo từng dạng bài** (`Matching Info`, `Y/N/NG`, `Part 4`, ...), nút **1 chạm lưu từ/paraphrase sai vào Custom FSRS Deck**, và *(từ `v2.7.3`)* nút **1 chạm "Vá lỗi ngay trên app"** điều hướng từ dạng câu yếu nhất sang đúng bài drill tương ứng (`Reading` / `Sentence Lab` / `Paraphrase Match 6.5` / `Listening Distractors Part 3–4` / `Dictation`).
 
-#### 2. Quy trình số hóa cuốn chiếu theo đợt (bạn gửi ảnh trang đáp án — mình làm DB)
-| Đợt | Thời điểm dự kiến | Tài liệu gợi ý | Cách phối hợp |
-| :---: | :---: | :--- | :--- |
-| **Đợt 1** | Tháng 1–2 | *Cambridge 16–17* *(format hiện hành)* | Bạn chụp bảng đáp án + mục lục dạng bài → agent số hóa theo Checklist Mục 6 của `cambridge-standards.md`, dừng hỏi lại mọi chữ mờ. |
-| **Đợt 2** | Tháng 3–4 | *Cambridge 18–19* | Bổ sung vào `src/data/books/` + kiểm tra chéo bằng validator tự động. |
-| **Đợt 3** | Tháng 5–6 | *Cambridge 20–21* *(mới nhất, phát hành 07/2026)* | Hoàn thiện bộ đề luyện áp lực thời gian sát đề thi thật 2026–2027. |
+#### 2. Quy trình số hóa cuốn chiếu theo đợt (4 cuốn lõi `Cam 18–21` + 2 cuốn dự phòng)
+| Đợt | Version | Thời điểm dự kiến | Tài liệu | Cách phối hợp |
+| :---: | :---: | :---: | :--- | :--- |
+| **Đợt 1A** | `v2.7.1` | Tháng 1–2 | *Cambridge 18* *(4 đề lõi GĐ 1)* | Bạn chụp bảng đáp án + mục lục dạng bài → agent số hóa theo Checklist Mục 6 của `cambridge-standards.md`, dừng hỏi lại mọi chữ mờ. |
+| **Đợt 1B** | `v2.7.2` | Tháng 3–4 | *Cambridge 19* *(hoàn tất 8 đề nền & bài dài)* | Bổ sung vào `src/data/books/` + kiểm tra chéo bằng `validate-books.py`. |
+| **Nâng cấp UX/Cúp** | `v2.7.3` | Sau `v2.7.1` | *Không cần ảnh sách* | Tách 3 mức thưởng độc lập (**Streak · Sao · Cúp**), ngưỡng `≥ 30p/bài`, nút **Vá lỗi Cam→App**, lịch 5 buổi chính. |
+| **Đợt 2** | `v2.8.1` | Tháng 5–6 | *Cambridge 20–21* *(8 Full Test mới nhất)* | Hoàn thiện bộ Full Mock Test 90p sát đề thi thật 2026–2027. |
+| **Dự phòng** | `v2.8.2` | *Tùy chọn* | *Cambridge 16–17* | Chỉ số hóa thêm nếu học viên hoàn thành sớm hết 16 đề lõi Cam 18–21. |
 
 > **Cam kết an toàn khi số hóa ảnh:** Mọi ký tự, số thứ tự câu, dấu ngoặc tùy chọn `(the)` hoặc phân biệt `FALSE` vs `NO` bị mờ/che khuất trên ảnh sẽ **bị dừng lại và liệt kê hỏi bạn xác nhận** — tuyệt đối không tự suy đoán đáp án chính thức.
 
@@ -383,7 +397,10 @@ Giải quyết yêu cầu *"mọi việc học sinh cần làm đều theo dõi 
 ### Chỉ số Đo lường Thành công (KPI)
 
 #### Cho Hướng A (Học viên Nguyễn Anh Tuấn — sau 24 tuần)
-- **Kỷ luật học tập:** Duy trì **≥ 85% số ngày có Streak** trong 24 tuần; **≥ 20/24 tuần** đạt `Weekly IELTS ≥ 6đ`.
+- **Kỷ luật học tập (3 mức thưởng độc lập):**
+  - **Mức 1 (`🔥 Streak ngày`):** Duy trì **≥ 85% số ngày có Streak** trong 24 tuần (các mốc **30 ngày** liên tiếp).
+  - **Mức 2 (`⭐ Sao tuần App`):** **≥ 20/24 tuần** đạt **`6/6đ` bài ngắn trong app** (cộng dồn Tổng Sao).
+  - **Mức 3 (`🏆 Cúp tuần Đề thật`):** **≥ 20/24 tuần** đạt đủ target tự tính **`2/3/4 bài ≥ 30p`** (*Sách Cam 18–21 + Full Writing giấy*, cộng dồn Tổng Cúp).
 - **Chỉ số từ vựng:** Hoàn thành `ielts4to6` (682 từ) trong Tháng 1–2; giữ `True Retention 30d ≥ 85%`, `Spelling Accuracy ≥ 85%`.
 - **Mốc điểm thi thử (Mock Test Cambridge):**
   - Cuối Tháng 2: L **5.5** · R **5.5** · W **5.5** · S **5.0**
