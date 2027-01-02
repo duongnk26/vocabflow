@@ -33,6 +33,7 @@ const FORMAT_LABELS: Record<ImportFormat, string> = {
 
 const SOURCE_BADGE: Record<BuiltInDeckId, string> = {
   ielts4to6: 'IELTS',
+  ielts6to65: 'IELTS 6.5',
   oxford3000: 'Oxford',
   grade11: 'Anh 11'
 };
@@ -40,6 +41,7 @@ const SOURCE_BADGE: Record<BuiltInDeckId, string> = {
 function defaultTagForDeck(deck: DeckId): string {
   if (deck === 'grade11') return 'Unit 1';
   if (deck === 'ielts4to6') return 'IELTS: Education';
+  if (deck === 'ielts6to65') return 'IELTS 6.5: Hedging & Stance';
   if (isCustomDeckId(deck)) return 'general';
   return 'Oxford 3000: Core';
 }
@@ -108,6 +110,7 @@ export function BulkModal({
       return newDeckName.trim() || 'Bộ từ mới';
     }
     if (deckSelection === 'ielts4to6') return 'IELTS 4.0 → 6.0';
+    if (deckSelection === 'ielts6to65') return 'IELTS 6.0 → 6.5';
     if (deckSelection === 'oxford3000') return 'Oxford 3000';
     if (deckSelection === 'grade11') return 'Tiếng Anh 11';
     const found = customDecks.find((d) => d.id === deckSelection);
@@ -337,6 +340,7 @@ export function BulkModal({
                   )}
                   <optgroup label="Kho từ chuẩn">
                     <option value="ielts4to6">🎯 IELTS 4.0 → 6.0</option>
+                    <option value="ielts6to65">🚀 IELTS 6.0 → 6.5</option>
                     <option value="oxford3000">🌍 Oxford 3000</option>
                     <option value="grade11">📘 Tiếng Anh 11</option>
                   </optgroup>

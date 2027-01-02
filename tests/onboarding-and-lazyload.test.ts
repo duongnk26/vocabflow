@@ -28,13 +28,21 @@ describe('Lazy catalog loader', () => {
     expect(isDeckLoaded('grade11')).toBe(true);
     expect(isDeckLoaded('oxford3000')).toBe(false);
     expect(isDeckLoaded('ielts4to6')).toBe(false);
+    expect(isDeckLoaded('ielts6to65')).toBe(false);
 
     // Load only IELTS deck
     const withIelts = await loadCatalogDecks(['ielts4to6']);
     expect(isDeckLoaded('ielts4to6')).toBe(true);
+    expect(isDeckLoaded('ielts6to65')).toBe(false);
     expect(isDeckLoaded('oxford3000')).toBe(false);
     expect(withIelts.ieltsCards.length).toBe(STATIC_CATALOG.ieltsCards.length);
+    expect(withIelts.ielts65Cards).toHaveLength(0);
     expect(withIelts.oxfordCards).toHaveLength(0);
+
+    // Load IELTS 6.0-6.5 lazily
+    const withIelts65 = await loadCatalogDecks(['ielts6to65']);
+    expect(isDeckLoaded('ielts6to65')).toBe(true);
+    expect(withIelts65.ielts65Cards.length).toBe(STATIC_CATALOG.ielts65Cards.length);
 
     // Load full catalog and verify exact match with STATIC_CATALOG
     const full = await loadFullCatalog();
@@ -109,6 +117,27 @@ describe('1-step Onboarding detection', () => {
     expect(hydrated.needsOnboarding).toBe(false);
     // Because user has ox3k:achieve progress, oxford3000 chunk was auto-loaded for accurate streak/review counts
     expect(isDeckLoaded('oxford3000')).toBe(true);
+
+    await db.delete();
+  });
+
+  it('auto-loads ielts6to65 when user has ielts65:* progress or targetBand 6.5', async () => {
+    const db = new VocabFlowDB(`vf_onboard_65_${Date.now()}_${Math.random()}`);
+    await db.cardProgress.put({
+      cardId: 'ielts65:hedging:plausible',
+      repetitions: 1,
+      interval: 1,
+      easeFactor: 2.5,
+      nextReview: Date.now() + 86_400_000,
+      isNew: false,
+      lastReviewed: Date.now() - 5_000,
+      updatedAt: Date.now()
+    });
+
+    const repo = new VocabRepository(db);
+    const hydrated = await repo.init();
+    expect(hydrated.needsOnboarding).toBe(false);
+    expect(isDeckLoaded('ielts6to65')).toBe(true);
 
     await db.delete();
   });

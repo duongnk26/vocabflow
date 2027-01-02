@@ -8,7 +8,7 @@ import {
   Volume2,
   XCircle
 } from 'lucide-react';
-import { IELTS_4_TO_6_TOPICS } from '../data/decks';
+import { IELTS_4_TO_6_TOPICS, IELTS_65_TOPICS } from '../data/decks';
 import { inferDeck, matchesUnitFilter } from '../domain/deckHelpers';
 import { getCleanCollocations } from '../domain/lexicalDrill';
 import type {
@@ -58,7 +58,8 @@ const BAND_TABS: ReadonlyArray<{ id: ParaphraseBandFilter; label: string }> = [
   { id: 'all', label: 'Tất cả' },
   { id: '4.5-5.0', label: '4.5–5.0' },
   { id: '5.5', label: '5.5' },
-  { id: '6.0', label: '6.0' }
+  { id: '6.0', label: '6.0' },
+  { id: '6.5', label: '6.5' }
 ];
 
 export function ParaphraseMatchView({
@@ -572,7 +573,10 @@ export function ParaphraseMatchView({
               >
                 Tất cả chủ đề
               </button>
-              {IELTS_4_TO_6_TOPICS.map((topic) => (
+              {(generated.effectiveScope === 'current_deck' && deckFilter === 'ielts6to65'
+                ? IELTS_65_TOPICS
+                : [...IELTS_4_TO_6_TOPICS, ...IELTS_65_TOPICS]
+              ).map((topic) => (
                 <button
                   key={topic.id}
                   type="button"

@@ -45,6 +45,9 @@ export default defineConfig({
           ) {
             return 'ielts4to6-data';
           }
+          if (id.includes('src/data/ielts6to65.json')) {
+            return 'ielts6to65-data';
+          }
           if (
             id.includes('src/data/readingPassages.json') ||
             id.includes('src/data/readingSentences.json')

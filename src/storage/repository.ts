@@ -428,9 +428,13 @@ export class VocabRepository {
 
     if (!this.explicitCatalog && !needsOnboarding) {
       const neededDecks = new Set<DeckId>([preferredDeck || settings.defaultDeck || 'grade11']);
+      if (settings.targetBand === '6.5') {
+        neededDecks.add('ielts6to65');
+      }
       for (const p of progressRows) {
         if (p.cardId.startsWith('ox3k:')) neededDecks.add('oxford3000');
         else if (p.cardId.startsWith('ielts:')) neededDecks.add('ielts4to6');
+        else if (p.cardId.startsWith('ielts65:')) neededDecks.add('ielts6to65');
       }
       await this.ensureDecksLoaded(Array.from(neededDecks));
     }
@@ -597,7 +601,7 @@ export class VocabRepository {
       .filter((d) => !d.isDeleted)
       .sort((a, b) => a.createdAt - b.createdAt);
     const loadedDecks: DeckId[] = this.explicitCatalog
-      ? ['grade11', 'oxford3000', 'ielts4to6']
+      ? ['grade11', 'oxford3000', 'ielts4to6', 'ielts6to65']
       : getLoadedDecks();
 
     const studyAssignments = assignmentRows

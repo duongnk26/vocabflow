@@ -9,6 +9,7 @@ import {
   Target,
   Volume2
 } from 'lucide-react';
+import { CATALOG_EXPECTED_COUNTS } from '../data/catalogCore';
 import { MATURE_INTERVAL_DAYS } from '../domain/sm2';
 import {
   computeIeltsReadinessTiers,
@@ -17,6 +18,7 @@ import {
   computeTopSpellingMistakes,
   generateReadinessRecommendations,
   RETENTION_WARNING_THRESHOLD,
+  sanitizeUserTargetBand,
   SPELLING_WARNING_THRESHOLD,
   type ReadinessTierId,
   type RecommendationActionType
@@ -28,7 +30,8 @@ import type {
   DeckId,
   EffectiveCard,
   ReviewLog,
-  UserSettings
+  UserSettings,
+  UserTargetBand
 } from '../types/vocab';
 
 interface ReadinessDashboardProps {
@@ -49,7 +52,8 @@ const TIER_BAR_COLOR: Record<ReadinessTierId, string> = {
   a1_a2: 'from-emerald-500 to-teal-400',
   b1: 'from-sky-500 to-cyan-400',
   b2: 'from-indigo-500 to-violet-500',
-  ielts_topics: 'from-amber-500 to-orange-400'
+  ielts_topics: 'from-amber-500 to-orange-400',
+  ielts_65: 'from-fuchsia-500 to-rose-500'
 };
 
 export function ReadinessDashboard({
@@ -69,7 +73,11 @@ export function ReadinessDashboard({
   const [selectedTargetDeck, setSelectedTargetDeck] = useState<string>('__auto__');
   const [savingMistakes, setSavingMistakes] = useState(false);
 
-  const readiness = useMemo(() => computeIeltsReadinessTiers(cards), [cards]);
+  const targetBand: UserTargetBand = sanitizeUserTargetBand(settings.targetBand);
+  const readiness = useMemo(
+    () => computeIeltsReadinessTiers(cards, { targetBand }),
+    [cards, targetBand]
+  );
   const ret7 = useMemo(() => computeRetention(reviewLogs, 7, now), [reviewLogs, now]);
   const ret30 = useMemo(() => computeRetention(reviewLogs, 30, now), [reviewLogs, now]);
   const spell7 = useMemo(() => computeSpellingAccuracy(reviewLogs, 7, now), [reviewLogs, now]);
@@ -101,6 +109,8 @@ export function ReadinessDashboard({
       await onUpdateSettings({ ...settings, desiredRetention: 0.95 });
     } else if (actionType === 'focus_a1_a2') {
       onJumpToTier('oxford3000', 'a1-a2');
+    } else if (actionType === 'focus_ielts_65') {
+      onJumpToTier('ielts6to65', 'all');
     } else if (actionType === 'practice_spelling') {
       if (topMistakes.length > 0) {
         onPracticeMistakes(topMistakes.map((m) => m.cardId));
@@ -139,16 +149,52 @@ export function ReadinessDashboard({
             <div className="flex items-center gap-2 min-w-0">
               <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
               <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                Lộ trình IELTS 4.0 → 6.0
+                Lộ trình IELTS 4.0 → {targetBand}
               </h2>
             </div>
             <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 shrink-0">
-              Band ~{readiness.estimatedBand.toFixed(1)} / 6.0
+              Band ~{readiness.estimatedBand.toFixed(1)} / {targetBand}
             </span>
           </div>
         )}
 
-        <div className="p-3 rounded-2xl bg-gradient-to-br from-indigo-50/70 to-violet-50/60 dark:from-indigo-950/35 dark:to-violet-950/25 border border-indigo-100 dark:border-indigo-900/50 space-y-2">
+        <div className="p-3 rounded-2xl bg-gradient-to-br from-indigo-50/70 to-violet-50/60 dark:from-indigo-950/35 dark:to-violet-950/25 border border-indigo-100 dark:border-indigo-900/50 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+              Mục tiêu Band
+            </span>
+            <div
+              role="group"
+              aria-label="Mục tiêu Band IELTS"
+              className="inline-flex rounded-xl bg-white/90 dark:bg-slate-900/80 p-0.5 border border-indigo-100 dark:border-indigo-900/50"
+            >
+              {(['6.0', '6.5'] as const).map((b) => {
+                const active = targetBand === b;
+                return (
+                  <button
+                    key={b}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      if (!active) {
+                        void onUpdateSettings({ ...settings, targetBand: b });
+                      }
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
+                      active
+                        ? b === '6.5'
+                          ? 'bg-gradient-to-r from-fuchsia-600 to-rose-500 text-white shadow-xs'
+                          : 'bg-indigo-600 text-white shadow-xs'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {b === '6.5' ? '6.5 🚀' : '6.0 🎯'}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-slate-700 dark:text-slate-200">
               Đã thuộc vững (≥{MATURE_INTERVAL_DAYS} ngày):{' '}
@@ -163,7 +209,7 @@ export function ReadinessDashboard({
 
           <div className="w-full h-2.5 rounded-full bg-white/80 dark:bg-slate-900/80 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-indigo-500 to-violet-500 transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-indigo-500 to-fuchsia-500 transition-all duration-500"
               style={{ width: `${Math.min(100, Math.max(readiness.overallPct > 0 ? 3 : 0, readiness.overallPct))}%` }}
             />
           </div>
@@ -173,54 +219,77 @@ export function ReadinessDashboard({
             <span>4.5</span>
             <span>5.0</span>
             <span>5.5</span>
-            <span className="text-indigo-600 dark:text-indigo-400">6.0 🎯</span>
+            {targetBand === '6.5' ? (
+              <>
+                <span>6.0</span>
+                <span className="text-fuchsia-600 dark:text-fuchsia-400">6.5 🚀</span>
+              </>
+            ) : (
+              <span className="text-indigo-600 dark:text-indigo-400">6.0 🎯</span>
+            )}
           </div>
+
+          {targetBand === '6.5' && (
+            <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-snug pt-0.5">
+              Bộ IELTS 6.0→6.5 phát âm theo yêu cầu (tự lưu cache trên máy, không tốn dung lượng gói cài đặt).
+            </p>
+          )}
         </div>
       </div>
 
-      {/* 4 Mastery Tiers */}
+      {/* Mastery Tiers (4 for Band 6.0, 5 for Band 6.5) */}
       <div className="space-y-2.5">
         <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          Tiến độ theo 4 nấc từ vựng
+          Tiến độ theo {readiness.tiers.length} nấc từ vựng
         </div>
         <div className="space-y-2.5">
-          {readiness.tiers.map((tier) => (
-            <div
-              key={tier.id}
-              className="p-2.5 rounded-2xl bg-slate-50/90 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800 space-y-1.5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                      {tier.label}
-                    </span>
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/70 dark:border-slate-700">
-                      {tier.bandLabel}
-                    </span>
+          {readiness.tiers.map((tier) => {
+            const isLoadingPlaceholder = tier.total === 0 && tier.id === 'ielts_65';
+            const displayTotal = isLoadingPlaceholder
+              ? CATALOG_EXPECTED_COUNTS.ielts6to65
+              : tier.total;
+            return (
+              <div
+                key={tier.id}
+                className="p-2.5 rounded-2xl bg-slate-50/90 dark:bg-slate-900/70 border border-slate-100 dark:border-slate-800 space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                        {tier.label}
+                      </span>
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/70 dark:border-slate-700">
+                        {tier.bandLabel}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Thuộc:{' '}
+                      <strong className="text-slate-700 dark:text-slate-200">
+                        {tier.mastered}/{displayTotal}
+                      </strong>{' '}
+                      {isLoadingPlaceholder ? '(đang nạp bộ từ...)' : `(${tier.masteredPct}%)`}
+                      {tier.learning > 0 && <span> • Đang học: {tier.learning}</span>}
+                    </div>
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    Thuộc: <strong className="text-slate-700 dark:text-slate-200">{tier.mastered}/{tier.total}</strong> ({tier.masteredPct}%)
-                    {tier.learning > 0 && <span> • Đang học: {tier.learning}</span>}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onJumpToTier(tier.deckId, tier.unitFilter)}
+                    className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 border border-slate-200/80 dark:border-slate-700 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1 shrink-0 transition active:scale-95"
+                  >
+                    <span>Học</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onJumpToTier(tier.deckId, tier.unitFilter)}
-                  className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 border border-slate-200/80 dark:border-slate-700 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1 shrink-0 transition active:scale-95"
-                >
-                  <span>Học</span>
-                  <ArrowRight className="w-3 h-3" />
-                </button>
+                <div className="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full bg-gradient-to-r ${TIER_BAR_COLOR[tier.id]} transition-all duration-500`}
+                    style={{ width: `${Math.min(100, Math.max(tier.masteredPct > 0 ? 2 : 0, tier.masteredPct))}%` }}
+                  />
+                </div>
               </div>
-              <div className="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
-                <div
-                  className={`h-full rounded-full bg-gradient-to-r ${TIER_BAR_COLOR[tier.id]} transition-all duration-500`}
-                  style={{ width: `${Math.min(100, Math.max(tier.masteredPct > 0 ? 2 : 0, tier.masteredPct))}%` }}
-                />
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

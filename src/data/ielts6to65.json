@@ -1,0 +1,6294 @@
+[
+  [
+    "plausible",
+    "adj",
+    "/ˈplɔːzəbl/",
+    "hợp lý, có vẻ đáng tin",
+    "The committee rejected the proposal because the funding forecast did not seem plausible.",
+    "Ủy ban đã bác bỏ đề xuất vì dự báo kinh phí có vẻ không hợp lý.",
+    "hedging",
+    "6.5",
+    [
+      "plausible explanation",
+      "plausible alternative"
+    ],
+    [
+      "credible",
+      "believable",
+      "reasonable"
+    ],
+    [
+      "plausible (adj)",
+      "plausibly (adv)",
+      "plausibility (n)"
+    ]
+  ],
+  [
+    "ostensibly",
+    "adv",
+    "/ɒˈstensəbli/",
+    "về bề ngoài, mang danh nghĩa",
+    "The new tax was ostensibly introduced to reduce plastic waste across coastal cities.",
+    "Loại thuế mới về bề ngoài được đưa ra nhằm giảm rác thải nhựa ở các thành phố ven biển.",
+    "hedging",
+    "6.5",
+    [
+      "ostensibly designed to",
+      "ostensibly aimed at"
+    ],
+    [
+      "seemingly",
+      "on the surface",
+      "superficially"
+    ],
+    [
+      "ostensible (adj)",
+      "ostensibly (adv)"
+    ]
+  ],
+  [
+    "tentatively",
+    "adv",
+    "/ˈtentətɪvli/",
+    "một cách dè dặt, thận trọng",
+    "Researchers tentatively concluded that sleep quality mediates memory retention in older adults.",
+    "Các nhà nghiên cứu kết luận một cách dè dặt rằng chất lượng giấc ngủ ảnh hưởng đến việc ghi nhớ ở người lớn tuổi.",
+    "hedging",
+    "6.5",
+    [
+      "tentatively suggest",
+      "tentatively conclude"
+    ],
+    [
+      "cautiously",
+      "provisionally",
+      "hesitantly"
+    ],
+    [
+      "tentative (adj)",
+      "tentatively (adv)"
+    ]
+  ],
+  [
+    "contentious",
+    "adj",
+    "/kənˈtenʃəs/",
+    "gây tranh cãi",
+    "Whether governments should regulate social media algorithms remains a contentious issue.",
+    "Việc chính phủ có nên quản lý thuật toán mạng xã hội hay không vẫn là một vấn đề gây tranh cãi.",
+    "hedging",
+    "6.5",
+    [
+      "contentious issue",
+      "contentious debate"
+    ],
+    [
+      "controversial",
+      "debatable",
+      "disputed"
+    ],
+    [
+      "contentious (adj)",
+      "contention (n)",
+      "contend (v)"
+    ]
+  ],
+  [
+    "speculative",
+    "adj",
+    "/ˈspekjʊlətɪv/",
+    "mang tính suy đoán",
+    "Without longitudinal surveys, any claim about remote work productivity remains speculative.",
+    "Nếu thiếu khảo sát dài hạn, mọi khẳng định về năng suất làm việc từ xa vẫn mang tính suy đoán.",
+    "hedging",
+    "6.5",
+    [
+      "purely speculative",
+      "speculative claim"
+    ],
+    [
+      "conjectural",
+      "unproven",
+      "hypothetical"
+    ],
+    [
+      "speculate (v)",
+      "speculation (n)",
+      "speculative (adj)"
+    ]
+  ],
+  [
+    "unsubstantiated",
+    "adj",
+    "/ˌʌnsəbˈstænʃieɪtɪd/",
+    "chưa có cơ sở chứng minh",
+    "Examiners penalize unsubstantiated generalizations that lack concrete supporting examples.",
+    "Giám khảo trừ điểm các khái quát chưa có cơ sở chứng minh và thiếu ví dụ cụ thể.",
+    "hedging",
+    "6.5",
+    [
+      "unsubstantiated claim",
+      "unsubstantiated rumor"
+    ],
+    [
+      "unsupported",
+      "unverified",
+      "groundless"
+    ],
+    [
+      "substantiate (v)",
+      "unsubstantiated (adj)"
+    ]
+  ],
+  [
+    "ambiguous",
+    "adj",
+    "/æmˈbɪɡjuəs/",
+    "mơ hồ, có thể hiểu nhiều nghĩa",
+    "The survey wording was ambiguous, leading respondents to interpret the question differently.",
+    "Cách diễn đạt trong khảo sát khá mơ hồ khiến người trả lời hiểu câu hỏi theo nhiều cách khác nhau.",
+    "hedging",
+    "6.5",
+    [
+      "ambiguous statement",
+      "ambiguous result"
+    ],
+    [
+      "unclear",
+      "vague",
+      "equivocal"
+    ],
+    [
+      "ambiguous (adj)",
+      "ambiguity (n)",
+      "ambiguously (adv)"
+    ]
+  ],
+  [
+    "hypothetical",
+    "adj",
+    "/ˌhaɪpəˈθetɪkl/",
+    "mang tính giả định",
+    "The lecturer used a hypothetical scenario to illustrate how interest rates affect borrowing.",
+    "Giảng viên dùng một tình huống giả định để minh họa cách lãi suất tác động đến việc vay vốn.",
+    "hedging",
+    "6.5",
+    [
+      "hypothetical scenario",
+      "hypothetical situation"
+    ],
+    [
+      "theoretical",
+      "supposed",
+      "assumed"
+    ],
+    [
+      "hypothesis (n)",
+      "hypothesize (v)",
+      "hypothetical (adj)"
+    ]
+  ],
+  [
+    "conceive",
+    "verb",
+    "/kənˈsiːv/",
+    "hình dung, thai nghén ý tưởng",
+    "It is difficult to conceive how rural clinics could operate without reliable electricity.",
+    "Thật khó hình dung các trạm y tế nông thôn có thể hoạt động thế nào nếu thiếu điện ổn định.",
+    "hedging",
+    "6.5",
+    [
+      "conceive a plan",
+      "hard to conceive"
+    ],
+    [
+      "imagine",
+      "envisage",
+      "devise"
+    ],
+    [
+      "conceive (v)",
+      "concept (n)",
+      "conceivable (adj)"
+    ]
+  ],
+  [
+    "conceivably",
+    "adv",
+    "/kənˈsiːvəbli/",
+    "có thể hình dung được, có khả năng",
+    "Automated marking could conceivably save teachers several hours of grading every week.",
+    "Chấm bài tự động có khả năng giúp giáo viên tiết kiệm nhiều giờ chấm mỗi tuần.",
+    "hedging",
+    "6.5",
+    [
+      "could conceivably",
+      "conceivably lead to"
+    ],
+    [
+      "possibly",
+      "plausibly",
+      "potentially"
+    ],
+    [
+      "conceivable (adj)",
+      "conceivably (adv)",
+      "conceive (v)"
+    ]
+  ],
+  [
+    "purport",
+    "verb",
+    "/pəˈpɔːt/",
+    "tự nhận, tuyên bố (chưa chắc đúng)",
+    "Several diet apps purport to predict weight loss without consulting medical professionals.",
+    "Một số ứng dụng ăn kiêng tự nhận có thể dự đoán mức giảm cân mà không cần tham khảo bác sĩ.",
+    "hedging",
+    "6.5",
+    [
+      "purport to show",
+      "purport to be"
+    ],
+    [
+      "claim",
+      "profess",
+      "allege"
+    ],
+    [
+      "purport (v)",
+      "purported (adj)",
+      "purportedly (adv)"
+    ]
+  ],
+  [
+    "allege",
+    "verb",
+    "/əˈledʒ/",
+    "cáo buộc, cho rằng (chưa kiểm chứng)",
+    "Critics allege that the stadium contract favored private developers over local residents.",
+    "Giới phê bình cho rằng hợp đồng sân vận động ưu ái nhà đầu tư tư nhân hơn người dân địa phương.",
+    "hedging",
+    "6.5",
+    [
+      "allege that",
+      "widely alleged"
+    ],
+    [
+      "claim",
+      "assert",
+      "accuse"
+    ],
+    [
+      "allege (v)",
+      "allegation (n)",
+      "allegedly (adv)"
+    ]
+  ],
+  [
+    "assert",
+    "verb",
+    "/əˈsɜːt/",
+    "khẳng định chắc nịch",
+    "Some economists assert that modest inflation encourages households to spend rather than hoard cash.",
+    "Một số nhà kinh tế khẳng định lạm phát nhẹ khuyến khích hộ gia đình chi tiêu thay vì tích trữ tiền mặt.",
+    "hedging",
+    "6.5",
+    [
+      "assert that",
+      "boldly assert"
+    ],
+    [
+      "claim",
+      "maintain",
+      "state"
+    ],
+    [
+      "assert (v)",
+      "assertion (n)",
+      "assertive (adj)"
+    ]
+  ],
+  [
+    "contend",
+    "verb",
+    "/kənˈtend/",
+    "cho rằng, lập luận rằng",
+    "Historians contend that trade routes accelerated the spread of printing across Europe.",
+    "Các nhà sử học lập luận rằng các tuyến thương mại đã đẩy nhanh sự lan truyền kỹ thuật in khắp châu Âu.",
+    "hedging",
+    "6.5",
+    [
+      "contend that",
+      "strongly contend"
+    ],
+    [
+      "argue",
+      "maintain",
+      "claim"
+    ],
+    [
+      "contend (v)",
+      "contention (n)",
+      "contentious (adj)"
+    ]
+  ],
+  [
+    "postulate",
+    "verb",
+    "/ˈpɒstjuleɪt/",
+    "đưa ra giả thuyết",
+    "Scientists postulate that early agricultural societies emerged near fertile river valleys.",
+    "Các nhà khoa học đưa ra giả thuyết rằng xã hội nông nghiệp sơ khai hình thành gần các thung lũng sông màu mỡ.",
+    "hedging",
+    "6.5",
+    [
+      "postulate that",
+      "postulate a theory"
+    ],
+    [
+      "hypothesize",
+      "propose",
+      "theorize"
+    ],
+    [
+      "postulate (v)",
+      "postulation (n)"
+    ]
+  ],
+  [
+    "overstate",
+    "verb",
+    "/ˌəʊvəˈsteɪt/",
+    "nói quá, thổi phồng tầm quan trọng",
+    "Politicians often overstate the short-term employment gains from hosting major sporting events.",
+    "Các chính trị gia thường nói quá lợi ích việc làm ngắn hạn khi đăng cai sự kiện thể thao lớn.",
+    "hedging",
+    "6.5",
+    [
+      "overstate the case",
+      "overstate the benefits"
+    ],
+    [
+      "exaggerate",
+      "inflate",
+      "overemphasize"
+    ],
+    [
+      "overstate (v)",
+      "overstatement (n)"
+    ]
+  ],
+  [
+    "understate",
+    "verb",
+    "/ˌʌndəˈsteɪt/",
+    "nói giảm, đánh giá thấp mức độ",
+    "Official statistics may understate youth unemployment because part-time workers are excluded.",
+    "Số liệu chính thức có thể đánh giá thấp tỷ lệ thất nghiệp ở giới trẻ vì loại trừ lao động bán thời gian.",
+    "hedging",
+    "6.5",
+    [
+      "understate the risk",
+      "understate the impact"
+    ],
+    [
+      "downplay",
+      "minimize",
+      "underestimate"
+    ],
+    [
+      "understate (v)",
+      "understatement (n)"
+    ]
+  ],
+  [
+    "warrant",
+    "verb",
+    "/ˈwɒrənt/",
+    "đáng được, đòi hỏi (hành động/xem xét)",
+    "The unexpected rise in respiratory illness warrants further investigation by health officials.",
+    "Mức tăng bất ngờ của bệnh hô hấp đòi hỏi giới chức y tế điều tra thêm.",
+    "hedging",
+    "6.5",
+    [
+      "warrant attention",
+      "warrant further study"
+    ],
+    [
+      "justify",
+      "deserve",
+      "call for"
+    ],
+    [
+      "warrant (v)",
+      "warranted (adj)",
+      "unwarranted (adj)"
+    ]
+  ],
+  [
+    "cast doubt on",
+    "verb phrase",
+    "/kɑːst daʊt ɒn/",
+    "làm dấy lên nghi ngờ về",
+    "Conflicting trial results cast doubt on the effectiveness of the new treatment.",
+    "Kết quả thử nghiệm mâu thuẫn làm dấy lên nghi ngờ về hiệu quả của phương pháp điều trị mới.",
+    "hedging",
+    "6.5",
+    [
+      "cast doubt on the claim",
+      "cast serious doubt on"
+    ],
+    [
+      "question",
+      "challenge",
+      "undercut"
+    ],
+    [
+      "doubt (n)",
+      "doubtful (adj)",
+      "doubtfully (adv)"
+    ]
+  ],
+  [
+    "call into question",
+    "verb phrase",
+    "/kɔːl ˈɪntuː ˈkwestʃən/",
+    "đặt dấu hỏi về, nghi ngờ tính đúng đắn",
+    "Flawed sampling methods call into question the reliability of the entire report.",
+    "Phương pháp chọn mẫu sai sót đặt dấu hỏi về độ tin cậy của toàn bộ báo cáo.",
+    "hedging",
+    "6.5",
+    [
+      "call into question the validity",
+      "seriously call into question"
+    ],
+    [
+      "challenge",
+      "dispute",
+      "cast doubt on"
+    ],
+    [
+      "question (v)",
+      "questionable (adj)"
+    ]
+  ],
+  [
+    "lend weight to",
+    "verb phrase",
+    "/lend weɪt tuː/",
+    "củng cố thêm sức nặng cho",
+    "Recent satellite images lend weight to the argument that sea ice is thinning rapidly.",
+    "Ảnh vệ tinh gần đây củng cố thêm sức nặng cho lập luận rằng băng biển đang mỏng đi nhanh chóng.",
+    "hedging",
+    "6.5",
+    [
+      "lend weight to the view",
+      "lend weight to evidence"
+    ],
+    [
+      "support",
+      "reinforce",
+      "back up"
+    ],
+    [
+      "weight (n)",
+      "weighty (adj)"
+    ]
+  ],
+  [
+    "draw a distinction",
+    "verb phrase",
+    "/drɔː ə dɪˈstɪŋkʃn/",
+    "phân biệt rạch ròi giữa hai khái niệm",
+    "The essay fails to draw a distinction between temporary stress and clinical anxiety.",
+    "Bài luận chưa phân biệt rạch ròi giữa căng thẳng tạm thời và rối loạn lo âu lâm sàng.",
+    "hedging",
+    "6.5",
+    [
+      "draw a clear distinction",
+      "draw a sharp distinction"
+    ],
+    [
+      "differentiate",
+      "distinguish",
+      "separate"
+    ],
+    [
+      "distinction (n)",
+      "distinct (adj)",
+      "distinctly (adv)"
+    ]
+  ],
+  [
+    "by no means",
+    "phrase",
+    "/baɪ nəʊ miːnz/",
+    "hoàn toàn không phải",
+    "Installing solar panels is by no means a complete solution to rising electricity demand.",
+    "Lắp đặt tấm pin mặt trời hoàn toàn không phải là giải pháp trọn vẹn cho nhu cầu điện tăng cao.",
+    "hedging",
+    "6.5",
+    [
+      "by no means certain",
+      "by no means guaranteed"
+    ],
+    [
+      "not at all",
+      "far from",
+      "certainly not"
+    ],
+    [
+      "mean (n)",
+      "meaningful (adj)"
+    ]
+  ],
+  [
+    "to a lesser extent",
+    "phrase",
+    "/tuː ə ˈlesər ɪkˈstent/",
+    "ở mức độ thấp hơn",
+    "Housing prices rose sharply in the capital and, to a lesser extent, in coastal towns.",
+    "Giá nhà tăng mạnh ở thủ đô và ở mức độ thấp hơn tại các thị trấn ven biển.",
+    "hedging",
+    "6.5",
+    [
+      "to a lesser extent overall",
+      "affected to a lesser extent"
+    ],
+    [
+      "less strongly",
+      "more modestly",
+      "partially"
+    ],
+    [
+      "extent (n)",
+      "extensive (adj)"
+    ]
+  ],
+  [
+    "insofar as",
+    "conj",
+    "/ˌɪnsəʊˈfɑːr æz/",
+    "trong chừng mực mà",
+    "Homework is beneficial insofar as it helps students review concepts learned in class.",
+    "Bài tập về nhà có ích trong chừng mực nó giúp học sinh ôn lại các khái niệm đã học trên lớp.",
+    "hedging",
+    "6.5",
+    [
+      "insofar as it relates",
+      "valid insofar as"
+    ],
+    [
+      "to the degree that",
+      "as far as",
+      "provided that"
+    ],
+    [
+      "far (adv)",
+      "extent (n)"
+    ]
+  ],
+  [
+    "cautious",
+    "adj",
+    "/ˈkɔːʃəs/",
+    "thận trọng, dè dặt",
+    "Analysts remain cautious about predicting a rapid recovery in international air travel.",
+    "Các nhà phân tích vẫn thận trọng khi dự đoán sự phục hồi nhanh của ngành hàng không quốc tế.",
+    "hedging",
+    "6.5",
+    [
+      "cautious approach",
+      "cautious optimism"
+    ],
+    [
+      "careful",
+      "guarded",
+      "prudent"
+    ],
+    [
+      "caution (n)",
+      "cautious (adj)",
+      "cautiously (adv)"
+    ]
+  ],
+  [
+    "tentative",
+    "adj",
+    "/ˈtentətɪv/",
+    "tạm thời, chưa chắc chắn",
+    "The panel released a tentative schedule pending feedback from regional universities.",
+    "Hội đồng đã công bố lịch trình tạm thời trong khi chờ phản hồi từ các trường đại học địa phương.",
+    "hedging",
+    "6.5",
+    [
+      "tentative conclusion",
+      "tentative findings"
+    ],
+    [
+      "provisional",
+      "preliminary",
+      "uncertain"
+    ],
+    [
+      "tentative (adj)",
+      "tentatively (adv)"
+    ]
+  ],
+  [
+    "impartial",
+    "adj",
+    "/ɪmˈpɑːʃl/",
+    "khách quan, không thiên vị",
+    "Journalists are expected to remain impartial when reporting on election campaigns.",
+    "Nhà báo được kỳ vọng giữ thái độ khách quan khi đưa tin về các chiến dịch tranh cử.",
+    "hedging",
+    "6.5",
+    [
+      "impartial observer",
+      "impartial review"
+    ],
+    [
+      "unbiased",
+      "neutral",
+      "objective"
+    ],
+    [
+      "impartial (adj)",
+      "impartiality (n)",
+      "impartially (adv)"
+    ]
+  ],
+  [
+    "subjective",
+    "adj",
+    "/səbˈdʒektɪv/",
+    "mang tính chủ quan",
+    "Measuring happiness is difficult because life satisfaction is largely subjective.",
+    "Đo lường hạnh phúc rất khó vì sự hài lòng với cuộc sống phần lớn mang tính chủ quan.",
+    "hedging",
+    "6.5",
+    [
+      "subjective judgment",
+      "subjective experience"
+    ],
+    [
+      "personal",
+      "individual",
+      "biased"
+    ],
+    [
+      "subject (n)",
+      "subjective (adj)",
+      "subjectivity (n)"
+    ]
+  ],
+  [
+    "anecdotal",
+    "adj",
+    "/ˌænɪkˈdəʊtl/",
+    "mang tính giai thoại, thiếu thống kê",
+    "Anecdotal evidence suggests the bike lanes cut travel time, yet no formal count exists.",
+    "Bằng chứng mang tính giai thoại cho rằng làn xe đạp giảm thời gian đi lại nhưng chưa có thống kê chính thức.",
+    "hedging",
+    "6.5",
+    [
+      "anecdotal evidence",
+      "anecdotal reports"
+    ],
+    [
+      "informal",
+      "unverified",
+      "personal"
+    ],
+    [
+      "anecdote (n)",
+      "anecdotal (adj)"
+    ]
+  ],
+  [
+    "inconclusive",
+    "adj",
+    "/ˌɪnkənˈkluːsɪv/",
+    "chưa đi đến kết luận rõ ràng",
+    "Initial lab tests proved inconclusive, so the team repeated the experiment with larger samples.",
+    "Các xét nghiệm ban đầu chưa rõ kết luận nên nhóm đã lặp lại thí nghiệm với mẫu lớn hơn.",
+    "hedging",
+    "6.5",
+    [
+      "inconclusive results",
+      "inconclusive evidence"
+    ],
+    [
+      "indecisive",
+      "uncertain",
+      "ambiguous"
+    ],
+    [
+      "conclude (v)",
+      "conclusive (adj)",
+      "inconclusive (adj)"
+    ]
+  ],
+  [
+    "untenable",
+    "adj",
+    "/ʌnˈtenəbl/",
+    "không thể đứng vững, không duy trì được",
+    "Rising fuel subsidies became financially untenable once global oil prices doubled.",
+    "Việc trợ giá nhiên liệu ngày càng tăng trở nên không thể duy trì về tài chính khi giá dầu thế giới tăng gấp đôi.",
+    "hedging",
+    "6.5",
+    [
+      "untenable position",
+      "financially untenable"
+    ],
+    [
+      "indefensible",
+      "unsustainable",
+      "unworkable"
+    ],
+    [
+      "tenable (adj)",
+      "untenable (adj)"
+    ]
+  ],
+  [
+    "equivocal",
+    "adj",
+    "/ɪˈkwɪvəkl/",
+    "mập mờ, nước đôi",
+    "The minister gave an equivocal answer when asked whether tuition fees would rise next year.",
+    "Bộ trưởng đã đưa ra câu trả lời mập mờ khi được hỏi liệu học phí có tăng vào năm tới không.",
+    "hedging",
+    "6.5",
+    [
+      "equivocal response",
+      "equivocal findings"
+    ],
+    [
+      "ambiguous",
+      "vague",
+      "evasive"
+    ],
+    [
+      "equivocal (adj)",
+      "equivocally (adv)",
+      "unequivocal (adj)"
+    ]
+  ],
+  [
+    "unequivocal",
+    "adj",
+    "/ˌʌnɪˈkwɪvəkl/",
+    "dứt khoát, không còn gì nghi ngờ",
+    "The medical board issued an unequivocal warning against using unapproved supplements.",
+    "Hội đồng y khoa đưa ra cảnh báo dứt khoát phản đối việc sử dụng thực phẩm bổ sung chưa được phê duyệt.",
+    "hedging",
+    "6.5",
+    [
+      "unequivocal support",
+      "unequivocal evidence"
+    ],
+    [
+      "clear",
+      "unambiguous",
+      "explicit"
+    ],
+    [
+      "unequivocal (adj)",
+      "unequivocally (adv)"
+    ]
+  ],
+  [
+    "nuanced",
+    "adj",
+    "/ˈnjuːɑːnst/",
+    "tinh tế, đa chiều",
+    "Higher-scoring essays present a nuanced view that recognizes both benefits and drawbacks.",
+    "Các bài luận điểm cao trình bày góc nhìn tinh tế, thừa nhận cả lợi ích lẫn hạn chế.",
+    "hedging",
+    "6.5",
+    [
+      "nuanced understanding",
+      "nuanced argument"
+    ],
+    [
+      "balanced",
+      "subtle",
+      "refined"
+    ],
+    [
+      "nuance (n)",
+      "nuanced (adj)"
+    ]
+  ],
+  [
+    "pragmatic",
+    "adj",
+    "/præɡˈmætɪk/",
+    "thực tế, thiết thực",
+    "City planners adopted a pragmatic approach by upgrading bus lanes before building a subway.",
+    "Các nhà quy hoạch chọn cách tiếp cận thực tế bằng việc nâng cấp làn xe buýt trước khi xây tàu điện ngầm.",
+    "hedging",
+    "6.5",
+    [
+      "pragmatic approach",
+      "pragmatic solution"
+    ],
+    [
+      "practical",
+      "realistic",
+      "sensible"
+    ],
+    [
+      "pragmatic (adj)",
+      "pragmatism (n)",
+      "pragmatically (adv)"
+    ]
+  ],
+  [
+    "plausibly",
+    "adv",
+    "/ˈplɔːzəbli/",
+    "một cách hợp lý, có căn cứ",
+    "The decline in library visits can plausibly be explained by wider access to e-books.",
+    "Sự sụt giảm lượt đến thư viện có thể được giải thích hợp lý nhờ khả năng tiếp cận sách điện tử rộng hơn.",
+    "hedging",
+    "6.5",
+    [
+      "plausibly argue",
+      "plausibly explain"
+    ],
+    [
+      "reasonably",
+      "credibly",
+      "believably"
+    ],
+    [
+      "plausible (adj)",
+      "plausibly (adv)",
+      "plausibility (n)"
+    ]
+  ],
+  [
+    "conceivable",
+    "adj",
+    "/kənˈsiːvəbl/",
+    "có thể xảy ra, có thể nghĩ đến",
+    "Under a conceivable scenario, smaller towns may lose more than half their working-age residents.",
+    "Trong một kịch bản có thể xảy ra, các thị trấn nhỏ có thể mất hơn một nửa dân số trong độ tuổi lao động.",
+    "hedging",
+    "6.5",
+    [
+      "conceivable outcome",
+      "conceivable alternative"
+    ],
+    [
+      "possible",
+      "imaginable",
+      "plausible"
+    ],
+    [
+      "conceive (v)",
+      "conceivable (adj)",
+      "conceivably (adv)"
+    ]
+  ],
+  [
+    "notionally",
+    "adv",
+    "/ˈnəʊʃənəli/",
+    "trên danh nghĩa, về lý thuyết",
+    "The course is notionally free, yet students still pay steep fees for lab materials.",
+    "Khóa học trên danh nghĩa là miễn phí nhưng sinh viên vẫn phải trả khoản phí cao cho vật liệu phòng thí nghiệm.",
+    "hedging",
+    "6.5",
+    [
+      "notionally free",
+      "notionally equal"
+    ],
+    [
+      "theoretically",
+      "nominally",
+      "ostensibly"
+    ],
+    [
+      "notion (n)",
+      "notional (adj)",
+      "notionally (adv)"
+    ]
+  ],
+  [
+    "implicitly",
+    "adv",
+    "/ɪmˈplɪsɪtli/",
+    "một cách ngầm hiểu, hàm ý",
+    "The advertisement implicitly suggests that bottled water is safer than municipal tap water.",
+    "Quảng cáo ngầm gợi ý rằng nước đóng chai an toàn hơn nước máy đô thị.",
+    "hedging",
+    "6.5",
+    [
+      "implicitly assume",
+      "implicitly suggest"
+    ],
+    [
+      "indirectly",
+      "tacitly",
+      "by implication"
+    ],
+    [
+      "implicit (adj)",
+      "implicitly (adv)",
+      "imply (v)"
+    ]
+  ],
+  [
+    "explicitly",
+    "adv",
+    "/ɪkˈsplɪsɪtli/",
+    "một cách rõ ràng, tường minh",
+    "The author never explicitly blames parents for declining reading habits among teenagers.",
+    "Tác giả không bao giờ đổ lỗi rõ ràng cho phụ huynh về thói quen đọc sách suy giảm của thanh thiếu niên.",
+    "hedging",
+    "6.5",
+    [
+      "explicitly state",
+      "explicitly mention"
+    ],
+    [
+      "clearly",
+      "directly",
+      "overtly"
+    ],
+    [
+      "explicit (adj)",
+      "explicitly (adv)"
+    ]
+  ],
+  [
+    "purportedly",
+    "adv",
+    "/pəˈpɔːtɪdli/",
+    "được cho là, nghe nói là",
+    "The gadget purportedly cuts household heating bills by up to thirty percent.",
+    "Thiết bị này được cho là giúp cắt giảm hóa đơn sưởi ấm hộ gia đình tới ba mươi phần trăm.",
+    "hedging",
+    "6.5",
+    [
+      "purportedly designed",
+      "purportedly effective"
+    ],
+    [
+      "allegedly",
+      "reportedly",
+      "supposedly"
+    ],
+    [
+      "purport (v)",
+      "purportedly (adv)"
+    ]
+  ],
+  [
+    "allegedly",
+    "adv",
+    "/əˈledʒɪdli/",
+    "bị cáo buộc là, được cho là",
+    "Several firms allegedly concealed pollution readings before the annual inspection.",
+    "Một số công ty bị cáo buộc đã che giấu chỉ số ô nhiễm trước đợt thanh tra thường niên.",
+    "hedging",
+    "6.5",
+    [
+      "allegedly involved",
+      "allegedly failed"
+    ],
+    [
+      "reportedly",
+      "supposedly",
+      "purportedly"
+    ],
+    [
+      "allege (v)",
+      "allegation (n)",
+      "allegedly (adv)"
+    ]
+  ],
+  [
+    "debatably",
+    "adv",
+    "/dɪˈbeɪtəbli/",
+    "còn gây tranh cãi, chưa thể chắc chắn",
+    "The transition to clean energy is debatably the most urgent challenge facing modern policy.",
+    "Quá trình chuyển đổi sang năng lượng sạch còn là thách thức cấp bách gây tranh luận nhất của chính sách hiện đại.",
+    "hedging",
+    "6.5",
+    [
+      "debatably the best",
+      "debatably more effective"
+    ],
+    [
+      "arguably",
+      "questionably",
+      "contestably"
+    ],
+    [
+      "debate (v)",
+      "debatable (adj)",
+      "debatably (adv)"
+    ]
+  ],
+  [
+    "provisional",
+    "adj",
+    "/prəˈvɪʒənl/",
+    "tạm thời, dự kiến",
+    "These provisional figures may change once all rural districts submit their census forms.",
+    "Các số liệu tạm thời này có thể thay đổi sau khi mọi huyện nông thôn nộp biểu mẫu điều tra dân số.",
+    "hedging",
+    "6.5",
+    [
+      "provisional estimate",
+      "provisional data"
+    ],
+    [
+      "tentative",
+      "temporary",
+      "preliminary"
+    ],
+    [
+      "provisional (adj)",
+      "provisionally (adv)",
+      "provision (n)"
+    ]
+  ],
+  [
+    "preliminary",
+    "adj",
+    "/prɪˈlɪmɪnəri/",
+    "sơ bộ, ban đầu",
+    "Preliminary findings indicate a modest drop in screen time after the school ban.",
+    "Các phát hiện sơ bộ cho thấy thời gian dùng màn hình giảm nhẹ sau lệnh cấm của trường.",
+    "hedging",
+    "6.5",
+    [
+      "preliminary findings",
+      "preliminary study"
+    ],
+    [
+      "initial",
+      "preparatory",
+      "early"
+    ],
+    [
+      "preliminary (adj)",
+      "preliminarily (adv)"
+    ]
+  ],
+  [
+    "indisputable",
+    "adj",
+    "/ˌɪndɪˈspjuːtəbl/",
+    "không thể chối cãi",
+    "There is indisputable proof linking prolonged air pollution to chronic lung disease.",
+    "Có bằng chứng không thể chối cãi liên hệ ô nhiễm không khí kéo dài với bệnh phổi mãn tính.",
+    "hedging",
+    "6.5",
+    [
+      "indisputable fact",
+      "indisputable evidence"
+    ],
+    [
+      "undeniable",
+      "irrefutable",
+      "unquestionable"
+    ],
+    [
+      "dispute (v)",
+      "indisputable (adj)",
+      "indisputably (adv)"
+    ]
+  ],
+  [
+    "irrefutable",
+    "adj",
+    "/ˌɪrɪˈfjuːtəbl/",
+    "không thể bác bỏ",
+    "Auditors uncovered irrefutable evidence of double billing in the transport budget.",
+    "Kiểm toán viên đã phát hiện bằng chứng không thể bác bỏ về việc kê khống hóa đơn trong ngân sách giao thông.",
+    "hedging",
+    "6.5",
+    [
+      "irrefutable proof",
+      "irrefutable evidence"
+    ],
+    [
+      "incontestable",
+      "indisputable",
+      "conclusive"
+    ],
+    [
+      "refute (v)",
+      "irrefutable (adj)"
+    ]
+  ],
+  [
+    "refute",
+    "verb",
+    "/rɪˈfjuːt/",
+    "bác bỏ (bằng bằng chứng)",
+    "The new data refute the earlier claim that coastal erosion is slowing down.",
+    "Dữ liệu mới bác bỏ nhận định trước đây rằng xói mòn bờ biển đang chậm lại.",
+    "hedging",
+    "6.5",
+    [
+      "refute an argument",
+      "refute the claim"
+    ],
+    [
+      "disprove",
+      "rebut",
+      "contradict"
+    ],
+    [
+      "refute (v)",
+      "refutation (n)",
+      "irrefutable (adj)"
+    ]
+  ],
+  [
+    "rebut",
+    "verb",
+    "/rɪˈbʌt/",
+    "phản bác lại (lập luận)",
+    "The scientist used field measurements to rebut criticisms of her forecasting model.",
+    "Nhà khoa học đã dùng số đo thực địa để phản bác các chỉ trích đối với mô hình dự báo của cô.",
+    "hedging",
+    "6.5",
+    [
+      "rebut criticism",
+      "rebut an allegation"
+    ],
+    [
+      "refute",
+      "counter",
+      "dispute"
+    ],
+    [
+      "rebut (v)",
+      "rebuttal (n)"
+    ]
+  ],
+  [
+    "concede",
+    "verb",
+    "/kənˈsiːd/",
+    "thừa nhận (một phần ý đối lập)",
+    "Supporters of online exams concede that internet outages can disrupt student performance.",
+    "Những người ủng hộ thi trực tuyến thừa nhận sự cố mất mạng có thể ảnh hưởng đến bài làm của thí sinh.",
+    "hedging",
+    "6.5",
+    [
+      "concede that",
+      "reluctantly concede"
+    ],
+    [
+      "admit",
+      "acknowledge",
+      "grant"
+    ],
+    [
+      "concede (v)",
+      "concession (n)"
+    ]
+  ],
+  [
+    "concession",
+    "noun",
+    "/kənˈseʃn/",
+    "sự nhượng bộ, thừa nhận một phần",
+    "Making a brief concession to opposing views often strengthens a persuasive essay.",
+    "Đưa ra một sự nhượng bộ ngắn với quan điểm trái chiều thường giúp bài luận thuyết phục hơn.",
+    "hedging",
+    "6.5",
+    [
+      "make a concession",
+      "brief concession"
+    ],
+    [
+      "admission",
+      "compromise",
+      "acknowledgment"
+    ],
+    [
+      "concede (v)",
+      "concession (n)"
+    ]
+  ],
+  [
+    "misleading",
+    "adj",
+    "/ˌmɪsˈliːdɪŋ/",
+    "gây hiểu lầm",
+    "Presenting percentages without sample sizes can be deeply misleading to casual readers.",
+    "Trình bày tỷ lệ phần trăm mà thiếu cỡ mẫu có thể gây hiểu lầm nghiêm trọng cho người đọc.",
+    "hedging",
+    "6.5",
+    [
+      "misleading headline",
+      "misleading statistics"
+    ],
+    [
+      "deceptive",
+      "inaccurate",
+      "confusing"
+    ],
+    [
+      "mislead (v)",
+      "misleading (adj)"
+    ]
+  ],
+  [
+    "overgeneralize",
+    "verb",
+    "/ˌəʊvəˈdʒenrəlaɪz/",
+    "khái quát hóa quá mức",
+    "Writers should not overgeneralize from a single case study to an entire generation.",
+    "Người viết không nên khái quát hóa quá mức từ một nghiên cứu đơn lẻ sang cả một thế hệ.",
+    "hedging",
+    "6.5",
+    [
+      "tend to overgeneralize",
+      "avoid overgeneralizing"
+    ],
+    [
+      "oversimplify",
+      "exaggerate",
+      "broaden unduly"
+    ],
+    [
+      "generalize (v)",
+      "overgeneralize (v)",
+      "generalization (n)"
+    ]
+  ],
+  [
+    "oversimplify",
+    "verb",
+    "/ˌəʊvəˈsɪmplɪfaɪ/",
+    "đơn giản hóa quá mức",
+    "Blaming youth crime solely on video games tends to oversimplify a complex social issue.",
+    "Đổ lỗi tội phạm thanh thiếu niên hoàn toàn do trò chơi điện tử là đơn giản hóa quá mức một vấn đề xã hội phức tạp.",
+    "hedging",
+    "6.5",
+    [
+      "oversimplify the issue",
+      "dangerously oversimplify"
+    ],
+    [
+      "trivialize",
+      "flatten",
+      "overgeneralize"
+    ],
+    [
+      "simplify (v)",
+      "oversimplify (v)",
+      "simplification (n)"
+    ]
+  ],
+  [
+    "skew",
+    "verb",
+    "/skjuː/",
+    "làm lệch, bóp méo phân bố số liệu",
+    "Recruiting only university students could skew the findings toward younger, wealthier users.",
+    "Chỉ tuyển sinh viên đại học có thể làm lệch kết quả nghiêng về nhóm người dùng trẻ và khá giả hơn.",
+    "hedging",
+    "6.5",
+    [
+      "skew the results",
+      "skew the data"
+    ],
+    [
+      "distort",
+      "bias",
+      "slant"
+    ],
+    [
+      "skew (v)",
+      "skewed (adj)"
+    ]
+  ],
+  [
+    "unfounded",
+    "adj",
+    "/ʌnˈfaʊndɪd/",
+    "vô căn cứ",
+    "Later studies showed that fears of widespread job loss from ATMs were largely unfounded.",
+    "Các nghiên cứu sau đó cho thấy nỗi lo mất việc hàng loạt do máy ATM phần lớn là vô căn cứ.",
+    "hedging",
+    "6.5",
+    [
+      "unfounded fear",
+      "unfounded criticism"
+    ],
+    [
+      "groundless",
+      "baseless",
+      "unsupported"
+    ],
+    [
+      "found (v)",
+      "unfounded (adj)"
+    ]
+  ],
+  [
+    "questionable",
+    "adj",
+    "/ˈkwestʃənəbl/",
+    "đáng nghi ngờ, chưa chắc đáng tin",
+    "Using outdated tourist surveys to plan metro routes is of questionable value.",
+    "Sử dụng khảo sát du khách lỗi thời để quy hoạch tuyến tàu điện ngầm có giá trị đáng nghi ngờ.",
+    "hedging",
+    "6.5",
+    [
+      "questionable validity",
+      "questionable ethics"
+    ],
+    [
+      "dubious",
+      "doubtful",
+      "debatable"
+    ],
+    [
+      "question (v)",
+      "questionable (adj)",
+      "questionably (adv)"
+    ]
+  ],
+  [
+    "dubious",
+    "adj",
+    "/ˈdjuːbiəs/",
+    "hoài nghi, không đáng tin",
+    "Many nutritionists remain dubious about pills promising instant cognitive improvement.",
+    "Nhiều chuyên gia dinh dưỡng vẫn hoài nghi về các loại thuốc hứa hẹn cải thiện nhận thức tức thì.",
+    "hedging",
+    "6.5",
+    [
+      "dubious claim",
+      "remain dubious"
+    ],
+    [
+      "skeptical",
+      "doubtful",
+      "questionable"
+    ],
+    [
+      "dubious (adj)",
+      "dubiously (adv)"
+    ]
+  ],
+  [
+    "skeptical",
+    "adj",
+    "/ˈskeptɪkl/",
+    "hoài nghi, chưa dễ tin",
+    "Teachers were initially skeptical about introducing tablets in primary classrooms.",
+    "Giáo viên ban đầu khá hoài nghi về việc đưa máy tính bảng vào lớp học tiểu học.",
+    "hedging",
+    "6.5",
+    [
+      "skeptical about",
+      "deeply skeptical"
+    ],
+    [
+      "doubtful",
+      "unconvinced",
+      "critical"
+    ],
+    [
+      "skeptic (n)",
+      "skeptical (adj)",
+      "skepticism (n)"
+    ]
+  ],
+  [
+    "skepticism",
+    "noun",
+    "/ˈskeptɪsɪzm/",
+    "thái độ hoài nghi khoa học",
+    "A healthy dose of skepticism helps readers evaluate bold health headlines online.",
+    "Một mức độ hoài nghi hợp lý giúp người đọc đánh giá các tiêu đề sức khỏe giật gân trên mạng.",
+    "hedging",
+    "6.5",
+    [
+      "widespread skepticism",
+      "healthy skepticism"
+    ],
+    [
+      "doubt",
+      "distrust",
+      "disbelief"
+    ],
+    [
+      "skeptic (n)",
+      "skeptical (adj)",
+      "skepticism (n)"
+    ]
+  ],
+  [
+    "consensus",
+    "noun",
+    "/kənˈsensəs/",
+    "sự đồng thuận rộng rãi",
+    "There is broad scientific consensus that greenhouse emissions drive global temperature rise.",
+    "Có sự đồng thuận khoa học rộng rãi rằng khí thải nhà kính thúc đẩy sự gia tăng nhiệt độ toàn cầu.",
+    "hedging",
+    "6.5",
+    [
+      "broad consensus",
+      "reach a consensus"
+    ],
+    [
+      "agreement",
+      "accord",
+      "unanimity"
+    ],
+    [
+      "consensus (n)",
+      "consensual (adj)"
+    ]
+  ],
+  [
+    "prevailing",
+    "adj",
+    "/prɪˈveɪlɪŋ/",
+    "thịnh hành, chiếm ưu thế hiện tại",
+    "The report challenged the prevailing assumption that longer office hours raise output.",
+    "Báo cáo đã thách thức giả định thịnh hành rằng làm việc nhiều giờ hơn sẽ tăng năng suất.",
+    "hedging",
+    "6.5",
+    [
+      "prevailing view",
+      "prevailing assumption"
+    ],
+    [
+      "dominant",
+      "current",
+      "widespread"
+    ],
+    [
+      "prevail (v)",
+      "prevailing (adj)",
+      "prevalent (adj)"
+    ]
+  ],
+  [
+    "orthodox",
+    "adj",
+    "/ˈɔːθədɒks/",
+    "chính thống, theo lối mòn truyền thống",
+    "The economist questioned orthodox models that ignore environmental costs.",
+    "Nhà kinh tế học đã đặt câu hỏi cho các mô hình chính thống bỏ qua chi phí môi trường.",
+    "hedging",
+    "6.5",
+    [
+      "orthodox view",
+      "orthodox economics"
+    ],
+    [
+      "conventional",
+      "traditional",
+      "mainstream"
+    ],
+    [
+      "orthodox (adj)",
+      "orthodoxy (n)",
+      "unorthodox (adj)"
+    ]
+  ],
+  [
+    "unorthodox",
+    "adj",
+    "/ʌnˈɔːθədɒks/",
+    "khác thường, không theo lối truyền thống",
+    "The school tried an unorthodox grading system centered on written feedback instead of numbers.",
+    "Nhà trường thử nghiệm hệ thống đánh giá khác thường tập trung vào nhận xét viết thay vì điểm số.",
+    "hedging",
+    "6.5",
+    [
+      "unorthodox method",
+      "unorthodox approach"
+    ],
+    [
+      "unconventional",
+      "alternative",
+      "innovative"
+    ],
+    [
+      "orthodox (adj)",
+      "unorthodox (adj)"
+    ]
+  ],
+  [
+    "assumption",
+    "noun",
+    "/əˈsʌmpʃn/",
+    "giả định (chưa được kiểm chứng)",
+    "The policy rests on the assumption that commuters will switch buses once fares fall.",
+    "Chính sách dựa trên giả định rằng người đi làm sẽ chuyển sang xe buýt khi giá vé giảm.",
+    "hedging",
+    "6.5",
+    [
+      "underlying assumption",
+      "false assumption"
+    ],
+    [
+      "presumption",
+      "supposition",
+      "premise"
+    ],
+    [
+      "assume (v)",
+      "assumption (n)"
+    ]
+  ],
+  [
+    "premise",
+    "noun",
+    "/ˈpremɪs/",
+    "tiền đề lập luận",
+    "His entire argument collapses if the opening premise about falling birth rates is inaccurate.",
+    "Toàn bộ lập luận của ông ấy sụp đổ nếu tiền đề mở đầu về tỷ lệ sinh giảm là không chính xác.",
+    "hedging",
+    "6.5",
+    [
+      "basic premise",
+      "flawed premise"
+    ],
+    [
+      "assumption",
+      "basis",
+      "foundation"
+    ],
+    [
+      "premise (n)",
+      "premised (adj)"
+    ]
+  ],
+  [
+    "inference",
+    "noun",
+    "/ˈɪnfərəns/",
+    "sự suy luận từ bằng chứng",
+    "Readers must avoid jumping to an inference that is not directly supported by the passage.",
+    "Người đọc phải tránh vội đưa ra suy luận không được đoạn văn hỗ trợ trực tiếp.",
+    "hedging",
+    "6.5",
+    [
+      "draw an inference",
+      "valid inference"
+    ],
+    [
+      "deduction",
+      "conclusion",
+      "implication"
+    ],
+    [
+      "infer (v)",
+      "inference (n)",
+      "inferential (adj)"
+    ]
+  ],
+  [
+    "implication",
+    "noun",
+    "/ˌɪmplɪˈkeɪʃn/",
+    "hệ quả, hàm ý sâu xa",
+    "Longer working lifespans carry major implications for national pension planning.",
+    "Tuổi lao động kéo dài mang lại những hệ quả lớn đối với việc hoạch định lương hưu quốc gia.",
+    "hedging",
+    "6.5",
+    [
+      "policy implication",
+      "broader implications"
+    ],
+    [
+      "consequence",
+      "ramification",
+      "significance"
+    ],
+    [
+      "imply (v)",
+      "implication (n)",
+      "implicit (adj)"
+    ]
+  ],
+  [
+    "caveat",
+    "noun",
+    "/ˈkæviæt/",
+    "lưu ý giới hạn, điều kiện kèm theo",
+    "The study welcomes hybrid work, with the caveat that junior staff still need mentoring.",
+    "Nghiên cứu ủng hộ mô hình làm việc kết hợp với lưu ý rằng nhân viên mới vẫn cần được kèm cặp.",
+    "hedging",
+    "6.5",
+    [
+      "important caveat",
+      "with the caveat that"
+    ],
+    [
+      "warning",
+      "qualification",
+      "proviso"
+    ],
+    [
+      "caveat (n)",
+      "caveated (adj)"
+    ]
+  ],
+  [
+    "proviso",
+    "noun",
+    "/prəˈvaɪzəʊ/",
+    "điều kiện ràng buộc, lưu ý giới hạn",
+    "The grant supports rooftop solar projects with the proviso that panels meet recycling rules.",
+    "Khoản tài trợ hỗ trợ điện mặt trời mái nhà với điều kiện pin phải đáp ứng quy định tái chế.",
+    "hedging",
+    "6.5",
+    [
+      "with the proviso that",
+      "important proviso"
+    ],
+    [
+      "caveat",
+      "condition",
+      "stipulation"
+    ],
+    [
+      "proviso (n)",
+      "provisional (adj)"
+    ]
+  ],
+  [
+    "with reservations",
+    "phrase",
+    "/wɪð ˌrezəˈveɪʃnz/",
+    "với sự dè dặt, chưa hoàn toàn đồng tình",
+    "Parents accepted the extended school calendar with reservations about summer heat.",
+    "Phụ huynh chấp nhận lịch học kéo dài nhưng vẫn dè dặt về cái nóng mùa hè.",
+    "hedging",
+    "6.5",
+    [
+      "accept with reservations",
+      "agree with reservations"
+    ],
+    [
+      "cautiously",
+      "hesitantly",
+      "guardedly"
+    ],
+    [
+      "reserve (v)",
+      "reservation (n)",
+      "reserved (adj)"
+    ]
+  ],
+  [
+    "misgiving",
+    "noun",
+    "/mɪsˈɡɪvɪŋ/",
+    "nỗi lo ngại, sự không yên tâm",
+    "Despite strong sales, retailers voiced misgivings about rising warehouse costs.",
+    "Dù doanh số tăng mạnh, các nhà bán lẻ vẫn bày tỏ lo ngại về chi phí kho bãi leo thang.",
+    "hedging",
+    "6.5",
+    [
+      "voice misgivings",
+      "grave misgiving"
+    ],
+    [
+      "doubt",
+      "apprehension",
+      "reservation"
+    ],
+    [
+      "misgiving (n)",
+      "misgive (v)"
+    ]
+  ],
+  [
+    "tenuous",
+    "adj",
+    "/ˈtenjuəs/",
+    "mong manh, yếu ớt (mối liên hệ)",
+    "The link between classroom wall color and exam scores remains tenuous at best.",
+    "Mối liên hệ giữa màu sơn tường lớp học và điểm thi vẫn rất mong manh.",
+    "hedging",
+    "6.5",
+    [
+      "tenuous link",
+      "tenuous evidence"
+    ],
+    [
+      "weak",
+      "fragile",
+      "flimsy"
+    ],
+    [
+      "tenuous (adj)",
+      "tenuously (adv)"
+    ]
+  ],
+  [
+    "substantive",
+    "adj",
+    "/ˈsʌbstəntɪv/",
+    "thực chất, có giá trị cốt lõi",
+    "Analysts demanded substantive reforms rather than minor changes to reporting rules.",
+    "Các nhà phân tích yêu cầu cải cách thực chất thay vì những chỉnh sửa nhỏ trong quy định báo cáo.",
+    "hedging",
+    "6.5",
+    [
+      "substantive reform",
+      "substantive evidence"
+    ],
+    [
+      "meaningful",
+      "significant",
+      "concrete"
+    ],
+    [
+      "substance (n)",
+      "substantive (adj)",
+      "substantiate (v)"
+    ]
+  ],
+  [
+    "categorical",
+    "adj",
+    "/ˌkætɪˈɡɒrɪkl/",
+    "tuyệt đối, khẳng định dứt khoát",
+    "Academic writing rarely supports categorical claims when human behavior is involved.",
+    "Văn viết học thuật hiếm khi ủng hộ các khẳng định tuyệt đối khi liên quan đến hành vi con người.",
+    "hedging",
+    "6.5",
+    [
+      "categorical statement",
+      "categorical denial"
+    ],
+    [
+      "absolute",
+      "unconditional",
+      "definitive"
+    ],
+    [
+      "category (n)",
+      "categorical (adj)",
+      "categorically (adv)"
+    ]
+  ],
+  [
+    "generalization",
+    "noun",
+    "/ˌdʒenrəlaɪˈzeɪʃn/",
+    "sự khái quát hóa",
+    "Sweeping generalizations often weaken the credibility of an IELTS Task 2 essay.",
+    "Những khái quát hóa quá rộng thường làm yếu đi tính thuyết phục của bài luận IELTS Task 2.",
+    "hedging",
+    "6.5",
+    [
+      "sweeping generalization",
+      "broad generalization"
+    ],
+    [
+      "simplification",
+      "abstraction",
+      "blanket claim"
+    ],
+    [
+      "generalize (v)",
+      "generalization (n)",
+      "general (adj)"
+    ]
+  ],
+  [
+    "nuance",
+    "noun",
+    "/ˈnjuːɑːns/",
+    "sắc thái tinh tế",
+    "Skilled readers notice subtle nuances that distinguish disagreement from complete rejection.",
+    "Người đọc giỏi nhận ra những sắc thái tinh tế phân biệt sự bất đồng với việc bác bỏ hoàn toàn.",
+    "hedging",
+    "6.5",
+    [
+      "subtle nuance",
+      "political nuance"
+    ],
+    [
+      "subtlety",
+      "distinction",
+      "shade"
+    ],
+    [
+      "nuance (n)",
+      "nuanced (adj)"
+    ]
+  ],
+  [
+    "credibility",
+    "noun",
+    "/ˌkredəˈbɪləti/",
+    "độ tin cậy, uy tín học thuật",
+    "Citing peer-reviewed surveys immediately strengthens the credibility of a research essay.",
+    "Trích dẫn các khảo sát có phản biện đồng cấp lập tức củng cố độ tin cậy của bài nghiên cứu.",
+    "hedging",
+    "6.5",
+    [
+      "gain credibility",
+      "undermine credibility"
+    ],
+    [
+      "reliability",
+      "believability",
+      "trustworthiness"
+    ],
+    [
+      "credible (adj)",
+      "credibility (n)",
+      "credibly (adv)"
+    ]
+  ],
+  [
+    "plausibility",
+    "noun",
+    "/ˌplɔːzəˈbɪləti/",
+    "tính hợp lý, độ đáng tin",
+    "Peer reviewers assess the plausibility of each conclusion against existing literature.",
+    "Người phản biện đánh giá tính hợp lý của từng kết luận dựa trên tài liệu nghiên cứu hiện có.",
+    "hedging",
+    "6.5",
+    [
+      "evaluate the plausibility",
+      "high plausibility"
+    ],
+    [
+      "credibility",
+      "believability",
+      "reasonableness"
+    ],
+    [
+      "plausible (adj)",
+      "plausibility (n)",
+      "plausibly (adv)"
+    ]
+  ],
+  [
+    "fallacy",
+    "noun",
+    "/ˈfæləsi/",
+    "ngụy biện, quan niệm sai lầm",
+    "Assuming that higher spending always guarantees better schools is a common fallacy.",
+    "Cho rằng chi tiêu cao hơn luôn đảm bảo trường học tốt hơn là một quan niệm sai lầm phổ biến.",
+    "hedging",
+    "6.5",
+    [
+      "common fallacy",
+      "logical fallacy"
+    ],
+    [
+      "misconception",
+      "error",
+      "myth"
+    ],
+    [
+      "fallacy (n)",
+      "fallacious (adj)"
+    ]
+  ],
+  [
+    "misconception",
+    "noun",
+    "/ˌmɪskənˈsepʃn/",
+    "sự hiểu lầm phổ biến",
+    "A widespread misconception holds that bilingualism delays early language development.",
+    "Một sự hiểu lầm phổ biến cho rằng song ngữ làm chậm phát triển ngôn ngữ sớm.",
+    "hedging",
+    "6.5",
+    [
+      "common misconception",
+      "dispel a misconception"
+    ],
+    [
+      "myth",
+      "fallacy",
+      "misunderstanding"
+    ],
+    [
+      "misconceive (v)",
+      "misconception (n)"
+    ]
+  ],
+  [
+    "unconvincing",
+    "adj",
+    "/ˌʌnkənˈvɪnsɪŋ/",
+    "thiếu sức thuyết phục",
+    "The proposed explanation for the drop in recycling rates sounded unconvincing to residents.",
+    "Lời giải thích được đưa ra cho sự sụt giảm tỷ lệ tái chế nghe thiếu sức thuyết phục đối với cư dân.",
+    "hedging",
+    "6.5",
+    [
+      "unconvincing argument",
+      "unconvincing excuse"
+    ],
+    [
+      "weak",
+      "implausible",
+      "dubious"
+    ],
+    [
+      "convince (v)",
+      "convincing (adj)",
+      "unconvincing (adj)"
+    ]
+  ],
+  [
+    "warranted",
+    "adj",
+    "/ˈwɒrəntɪd/",
+    "chính đáng, có cơ sở",
+    "Strict safety checks are fully warranted when introducing autonomous delivery vehicles.",
+    "Các kiểm tra an toàn nghiêm ngặt là hoàn toàn chính đáng khi đưa xe giao hàng tự động vào hoạt động.",
+    "hedging",
+    "6.5",
+    [
+      "fully warranted",
+      "warranted concern"
+    ],
+    [
+      "justified",
+      "reasonable",
+      "appropriate"
+    ],
+    [
+      "warrant (v)",
+      "warranted (adj)",
+      "unwarranted (adj)"
+    ]
+  ],
+  [
+    "unwarranted",
+    "adj",
+    "/ʌnˈwɒrəntɪd/",
+    "không chính đáng, thái quá",
+    "Critics described the sudden fare increase as an unwarranted burden on low-income commuters.",
+    "Giới phê bình mô tả việc tăng giá vé đột ngột là gánh nặng không chính đáng đối với người thu nhập thấp.",
+    "hedging",
+    "6.5",
+    [
+      "unwarranted assumption",
+      "unwarranted criticism"
+    ],
+    [
+      "unjustified",
+      "excessive",
+      "groundless"
+    ],
+    [
+      "warrant (v)",
+      "unwarranted (adj)"
+    ]
+  ],
+  [
+    "partial",
+    "adj",
+    "/ˈpɑːʃl/",
+    "một phần, chưa toàn diện",
+    "Renewable grids offer only a partial answer unless energy storage capacity also expands.",
+    "Lưới điện tái tạo chỉ mang lại lời giải một phần trừ khi năng lực lưu trữ năng lượng cũng mở rộng.",
+    "hedging",
+    "6.5",
+    [
+      "partial solution",
+      "partial explanation"
+    ],
+    [
+      "incomplete",
+      "limited",
+      "qualified"
+    ],
+    [
+      "partial (adj)",
+      "partially (adv)",
+      "partiality (n)"
+    ]
+  ],
+  [
+    "qualified approval",
+    "noun phrase",
+    "/ˈkwɒlɪfaɪd əˈpruːvl/",
+    "sự chấp thuận có điều kiện",
+    "The council issued qualified approval, allowing pilot bike lanes only on wider avenues.",
+    "Hội đồng chấp thuận có điều kiện, chỉ cho phép thí điểm làn xe đạp trên các đại lộ rộng.",
+    "hedging",
+    "6.5",
+    [
+      "give qualified approval",
+      "win qualified approval"
+    ],
+    [
+      "conditional consent",
+      "limited backing",
+      "guarded support"
+    ],
+    [
+      "qualify (v)",
+      "approval (n)"
+    ]
+  ],
+  [
+    "disputable",
+    "adj",
+    "/dɪˈspjuːtəbl/",
+    "còn có thể tranh luận",
+    "The long-term economic payoff of mega-events remains highly disputable.",
+    "Lợi ích kinh tế dài hạn của các siêu sự kiện vẫn rất dễ gây tranh luận.",
+    "hedging",
+    "6.5",
+    [
+      "disputable point",
+      "highly disputable"
+    ],
+    [
+      "debatable",
+      "contestable",
+      "controversial"
+    ],
+    [
+      "dispute (v)",
+      "disputable (adj)",
+      "indisputable (adj)"
+    ]
+  ],
+  [
+    "contested",
+    "adj",
+    "/kənˈtestɪd/",
+    "bị tranh chấp, còn nhiều ý kiến trái chiều",
+    "Urban greenbelt boundaries remain a contested topic between builders and conservationists.",
+    "Ranh giới vành đai xanh đô thị vẫn là chủ đề gây tranh chấp giữa nhà thầu và người bảo tồn.",
+    "hedging",
+    "6.5",
+    [
+      "contested issue",
+      "fiercely contested"
+    ],
+    [
+      "disputed",
+      "debated",
+      "controversial"
+    ],
+    [
+      "contest (v)",
+      "contested (adj)",
+      "contestable (adj)"
+    ]
+  ],
+  [
+    "presumptuous",
+    "adj",
+    "/prɪˈzʌmptʃuəs/",
+    "võ đoán, tự phụ",
+    "It would be presumptuous to declare the reform a success after just three months.",
+    "Sẽ là võ đoán nếu tuyên bố cuộc cải cách thành công chỉ sau ba tháng.",
+    "hedging",
+    "6.5",
+    [
+      "presumptuous claim",
+      "seem presumptuous"
+    ],
+    [
+      "overconfident",
+      "premature",
+      "bold"
+    ],
+    [
+      "presume (v)",
+      "presumption (n)",
+      "presumptuous (adj)"
+    ]
+  ],
+  [
+    "precursor",
+    "noun",
+    "/priːˈkɜːsə/",
+    "tiền thân, yếu tố báo trước",
+    "Early telegraph networks served as a vital precursor to modern global communications.",
+    "Mạng lưới điện báo sơ khai đóng vai trò là tiền thân quan trọng của truyền thông toàn cầu hiện đại.",
+    "abstract",
+    "6.5",
+    [
+      "important precursor",
+      "precursor to"
+    ],
+    [
+      "forerunner",
+      "antecedent",
+      "harbinger"
+    ],
+    [
+      "precursor (n)",
+      "precursory (adj)"
+    ]
+  ],
+  [
+    "threshold",
+    "noun",
+    "/ˈθreʃhəʊld/",
+    "ngưỡng, mức giới hạn",
+    "Noise above a certain threshold can disrupt sleep and impair daytime concentration.",
+    "Tiếng ồn vượt quá một ngưỡng nhất định có thể làm gián đoạn giấc ngủ và giảm tập trung ban ngày.",
+    "abstract",
+    "6.5",
+    [
+      "critical threshold",
+      "exceed a threshold"
+    ],
+    [
+      "limit",
+      "boundary",
+      "level"
+    ],
+    [
+      "threshold (n)",
+      "thresholded (adj)"
+    ]
+  ],
+  [
+    "proliferation",
+    "noun",
+    "/prəˌlɪfəˈreɪʃn/",
+    "sự gia tăng nhanh chóng, lan rộng",
+    "The proliferation of low-cost sensors has transformed urban air quality monitoring.",
+    "Sự gia tăng nhanh chóng của cảm biến giá rẻ đã thay đổi việc giám sát chất lượng không khí đô thị.",
+    "abstract",
+    "6.5",
+    [
+      "rapid proliferation",
+      "proliferation of"
+    ],
+    [
+      "spread",
+      "surge",
+      "expansion"
+    ],
+    [
+      "proliferate (v)",
+      "proliferation (n)"
+    ]
+  ],
+  [
+    "catalyst",
+    "noun",
+    "/ˈkætəlɪst/",
+    "chất xúc tác, động lực thúc đẩy",
+    "High-speed rail often acts as a catalyst for investment in secondary cities.",
+    "Đường sắt cao tốc thường đóng vai trò là chất xúc tác thu hút đầu tư vào các thành phố vệ tinh.",
+    "abstract",
+    "6.5",
+    [
+      "catalyst for change",
+      "act as a catalyst"
+    ],
+    [
+      "trigger",
+      "spark",
+      "stimulus"
+    ],
+    [
+      "catalyst (n)",
+      "catalyze (v)",
+      "catalytic (adj)"
+    ]
+  ],
+  [
+    "paradigm",
+    "noun",
+    "/ˈpærədaɪm/",
+    "mô hình tư duy, khuôn mẫu lý thuyết",
+    "Remote learning triggered a paradigm shift in how universities deliver lecture content.",
+    "Học từ xa đã tạo ra sự chuyển dịch mô hình trong cách các trường đại học truyền đạt bài giảng.",
+    "abstract",
+    "6.5",
+    [
+      "paradigm shift",
+      "dominant paradigm"
+    ],
+    [
+      "model",
+      "framework",
+      "pattern"
+    ],
+    [
+      "paradigm (n)",
+      "paradigmatic (adj)"
+    ]
+  ],
+  [
+    "viability",
+    "noun",
+    "/ˌvaɪəˈbɪləti/",
+    "tính khả thi, khả năng tồn tại bền vững",
+    "Auditors questioned the long-term viability of the subsidy program as tax revenue shrank.",
+    "Kiểm toán viên đặt dấu hỏi về tính khả thi dài hạn của chương trình trợ cấp khi nguồn thu thuế giảm.",
+    "abstract",
+    "6.5",
+    [
+      "economic viability",
+      "long-term viability"
+    ],
+    [
+      "feasibility",
+      "sustainability",
+      "workability"
+    ],
+    [
+      "viable (adj)",
+      "viability (n)"
+    ]
+  ],
+  [
+    "ambiguity",
+    "noun",
+    "/ˌæmbɪˈɡjuːəti/",
+    "sự mơ hồ, thiếu rõ ràng",
+    "Clear grading rubrics reduce ambiguity and help students understand assessment goals.",
+    "Thang chấm điểm rõ ràng giúp giảm sự mơ hồ và giúp học sinh hiểu mục tiêu đánh giá.",
+    "abstract",
+    "6.5",
+    [
+      "avoid ambiguity",
+      "source of ambiguity"
+    ],
+    [
+      "uncertainty",
+      "vagueness",
+      "obscurity"
+    ],
+    [
+      "ambiguous (adj)",
+      "ambiguity (n)",
+      "ambiguously (adv)"
+    ]
+  ],
+  [
+    "equilibrium",
+    "noun",
+    "/ˌiːkwɪˈlɪbriəm/",
+    "trạng thái cân bằng",
+    "Healthy wetlands maintain a delicate equilibrium between water storage and wildlife habitats.",
+    "Đất ngập nước khỏe mạnh duy trì trạng thái cân bằng mong manh giữa trữ nước và môi trường sống hoang dã.",
+    "abstract",
+    "6.5",
+    [
+      "restore equilibrium",
+      "delicate equilibrium"
+    ],
+    [
+      "balance",
+      "stability",
+      "symmetry"
+    ],
+    [
+      "equilibrium (n)",
+      "equilibrate (v)"
+    ]
+  ],
+  [
+    "precedent",
+    "noun",
+    "/ˈpresɪdənt/",
+    "tiền lệ",
+    "The court ruling set an important precedent for future data protection disputes.",
+    "Phán quyết của tòa án đã tạo ra một tiền lệ quan trọng cho các tranh chấp bảo vệ dữ liệu sau này.",
+    "abstract",
+    "6.5",
+    [
+      "set a precedent",
+      "historical precedent"
+    ],
+    [
+      "example",
+      "benchmark",
+      "standard"
+    ],
+    [
+      "precedent (n)",
+      "unprecedented (adj)",
+      "precede (v)"
+    ]
+  ],
+  [
+    "proximity",
+    "noun",
+    "/prɒkˈsɪməti/",
+    "sự gần gũi về khoảng cách hoặc thời gian",
+    "Proximity to public transit remains a primary factor in apartment pricing.",
+    "Sự gần gũi với giao thông công cộng vẫn là yếu tố hàng đầu quyết định giá căn hộ.",
+    "abstract",
+    "6.5",
+    [
+      "close proximity",
+      "proximity to"
+    ],
+    [
+      "nearness",
+      "closeness",
+      "adjacency"
+    ],
+    [
+      "proximate (adj)",
+      "proximity (n)"
+    ]
+  ],
+  [
+    "allocation",
+    "noun",
+    "/ˌæləˈkeɪʃn/",
+    "sự phân bổ (ngân sách, tài nguyên)",
+    "Fair allocation of healthcare funding requires tracking disease rates across every province.",
+    "Phân bổ công bằng ngân sách y tế đòi hỏi theo dõi tỷ lệ bệnh tật ở mọi tỉnh thành.",
+    "abstract",
+    "6.5",
+    [
+      "resource allocation",
+      "budget allocation"
+    ],
+    [
+      "distribution",
+      "assignment",
+      "allotment"
+    ],
+    [
+      "allocate (v)",
+      "allocation (n)"
+    ]
+  ],
+  [
+    "deterioration",
+    "noun",
+    "/dɪˌtɪəriəˈreɪʃn/",
+    "sự suy giảm chất lượng, xuống cấp",
+    "Delayed maintenance accelerated the deterioration of rural bridges and drainage pipes.",
+    "Việc trì hoãn bảo trì đã đẩy nhanh sự xuống cấp của cầu đường và cống thoát nước nông thôn.",
+    "abstract",
+    "6.5",
+    [
+      "rapid deterioration",
+      "deterioration in quality"
+    ],
+    [
+      "decline",
+      "degradation",
+      "worsening"
+    ],
+    [
+      "deteriorate (v)",
+      "deterioration (n)"
+    ]
+  ],
+  [
+    "depletion",
+    "noun",
+    "/dɪˈpliːʃn/",
+    "sự cạn kiệt dần",
+    "Groundwater depletion threatens irrigation systems in several arid farming regions.",
+    "Sự cạn kiệt nước ngầm đe dọa hệ thống tưới tiêu ở nhiều vùng canh tác khô hạn.",
+    "abstract",
+    "6.5",
+    [
+      "resource depletion",
+      "ozone depletion"
+    ],
+    [
+      "exhaustion",
+      "drain",
+      "reduction"
+    ],
+    [
+      "deplete (v)",
+      "depletion (n)"
+    ]
+  ],
+  [
+    "stagnation",
+    "noun",
+    "/stæɡˈneɪʃn/",
+    "sự đình trệ, trì trệ",
+    "Prolonged wage stagnation reduced household purchasing power across major cities.",
+    "Tình trạng đình trệ tiền lương kéo dài làm suy giảm sức mua của hộ gia đình tại các thành phố lớn.",
+    "abstract",
+    "6.5",
+    [
+      "economic stagnation",
+      "wage stagnation"
+    ],
+    [
+      "inertia",
+      "standstill",
+      "sluggishness"
+    ],
+    [
+      "stagnate (v)",
+      "stagnation (n)",
+      "stagnant (adj)"
+    ]
+  ],
+  [
+    "volatility",
+    "noun",
+    "/ˌvɒləˈtɪləti/",
+    "sự biến động thất thường",
+    "Energy price volatility complicates long-term budgeting for small manufacturers.",
+    "Sự biến động giá năng lượng gây khó khăn cho việc lập ngân sách dài hạn của các nhà sản xuất nhỏ.",
+    "abstract",
+    "6.5",
+    [
+      "market volatility",
+      "price volatility"
+    ],
+    [
+      "instability",
+      "fluctuation",
+      "unpredictability"
+    ],
+    [
+      "volatile (adj)",
+      "volatility (n)"
+    ]
+  ],
+  [
+    "vulnerability",
+    "noun",
+    "/ˌvʌlnərəˈbɪləti/",
+    "tính dễ bị tổn thương",
+    "Coastal flooding highlighted the vulnerability of low-lying transport hubs.",
+    "Lũ lụt ven biển cho thấy rõ tính dễ bị tổn thương của các đầu mối giao thông vùng trũng.",
+    "abstract",
+    "6.5",
+    [
+      "reduce vulnerability",
+      "extreme vulnerability"
+    ],
+    [
+      "susceptibility",
+      "exposure",
+      "weakness"
+    ],
+    [
+      "vulnerable (adj)",
+      "vulnerability (n)"
+    ]
+  ],
+  [
+    "correlation",
+    "noun",
+    "/ˌkɒrəˈleɪʃn/",
+    "mối tương quan thống kê",
+    "Researchers observed a strong correlation between green space access and lower stress levels.",
+    "Các nhà nghiên cứu quan sát thấy mối tương quan chặt chẽ giữa tiếp cận mảng xanh và mức căng thẳng thấp hơn.",
+    "abstract",
+    "6.5",
+    [
+      "strong correlation",
+      "positive correlation"
+    ],
+    [
+      "link",
+      "association",
+      "connection"
+    ],
+    [
+      "correlate (v)",
+      "correlation (n)",
+      "correlative (adj)"
+    ]
+  ],
+  [
+    "causation",
+    "noun",
+    "/kɔːˈzeɪʃn/",
+    "quan hệ nhân quả",
+    "A statistical link between two trends does not automatically prove direct causation.",
+    "Một liên hệ thống kê giữa hai xu hướng không tự động chứng minh quan hệ nhân quả trực tiếp.",
+    "abstract",
+    "6.5",
+    [
+      "prove causation",
+      "direct causation"
+    ],
+    [
+      "cause and effect",
+      "origin",
+      "determination"
+    ],
+    [
+      "cause (v)",
+      "causal (adj)",
+      "causation (n)"
+    ]
+  ],
+  [
+    "mechanism",
+    "noun",
+    "/ˈmekənɪzm/",
+    "cơ chế vận hành",
+    "Cities need transparent feedback mechanisms so residents can report broken streetlights.",
+    "Các thành phố cần cơ chế phản hồi minh bạch để cư dân báo cáo đèn đường bị hỏng.",
+    "abstract",
+    "6.5",
+    [
+      "funding mechanism",
+      "defense mechanism"
+    ],
+    [
+      "system",
+      "process",
+      "procedure"
+    ],
+    [
+      "mechanism (n)",
+      "mechanical (adj)",
+      "mechanize (v)"
+    ]
+  ],
+  [
+    "framework",
+    "noun",
+    "/ˈfreɪmwɜːk/",
+    "khuôn khổ (pháp lý, lý thuyết)",
+    "Parliament introduced a new regulatory framework to oversee artificial intelligence tools.",
+    "Quốc hội đã ban hành khuôn khổ quản lý mới để giám sát các công cụ trí tuệ nhân tạo.",
+    "abstract",
+    "6.5",
+    [
+      "legal framework",
+      "conceptual framework"
+    ],
+    [
+      "structure",
+      "system",
+      "model"
+    ],
+    [
+      "frame (v)",
+      "framework (n)"
+    ]
+  ],
+  [
+    "parameter",
+    "noun",
+    "/pəˈræmɪtə/",
+    "thông số, giới hạn phạm vi",
+    "Engineers adjusted each design parameter to ensure the bridge stayed within safe limits.",
+    "Các kỹ sư điều chỉnh từng thông số thiết kế để đảm bảo cây cầu nằm trong giới hạn an toàn.",
+    "abstract",
+    "6.5",
+    [
+      "key parameter",
+      "within parameters"
+    ],
+    [
+      "limit",
+      "boundary",
+      "variable"
+    ],
+    [
+      "parameter (n)",
+      "parametric (adj)"
+    ]
+  ],
+  [
+    "constraint",
+    "noun",
+    "/kənˈstreɪnt/",
+    "sự ràng buộc, hạn chế",
+    "Budget constraints forced the museum to postpone its planned renovation by two years.",
+    "Những ràng buộc ngân sách buộc bảo tàng phải hoãn kế hoạch cải tạo thêm hai năm.",
+    "abstract",
+    "6.5",
+    [
+      "budget constraint",
+      "time constraint"
+    ],
+    [
+      "limitation",
+      "restriction",
+      "restraint"
+    ],
+    [
+      "constrain (v)",
+      "constraint (n)",
+      "constrained (adj)"
+    ]
+  ],
+  [
+    "incentivization",
+    "noun",
+    "/ɪnˌsentɪvaɪˈzeɪʃn/",
+    "cơ chế khuyến khích",
+    "Careful incentivization encourages hospitals to prioritize preventive screenings.",
+    "Cơ chế khuyến khích hợp lý thúc đẩy bệnh viện ưu tiên tầm soát phòng bệnh.",
+    "abstract",
+    "6.5",
+    [
+      "financial incentivization",
+      "proper incentivization"
+    ],
+    [
+      "motivation",
+      "encouragement",
+      "inducement"
+    ],
+    [
+      "incentive (n)",
+      "incentivize (v)",
+      "incentivization (n)"
+    ]
+  ],
+  [
+    "coexistence",
+    "noun",
+    "/ˌkəʊɪɡˈzɪstəns/",
+    "sự cùng tồn tại",
+    "Urban wildlife programs promote peaceful coexistence between residents and native birds.",
+    "Các chương trình động vật hoang dã đô thị thúc đẩy sự cùng tồn tại hòa bình giữa cư dân và chim bản địa.",
+    "abstract",
+    "6.5",
+    [
+      "peaceful coexistence",
+      "coexistence of"
+    ],
+    [
+      "harmony",
+      "cohabitation",
+      "mutual survival"
+    ],
+    [
+      "coexist (v)",
+      "coexistence (n)"
+    ]
+  ],
+  [
+    "convergence",
+    "noun",
+    "/kənˈvɜːdʒəns/",
+    "sự hội tụ, xích lại gần nhau",
+    "Digital devices illustrate the convergence of photography, banking, and navigation.",
+    "Thiết bị số minh họa sự hội tụ của nhiếp ảnh, ngân hàng và định vị.",
+    "abstract",
+    "6.5",
+    [
+      "media convergence",
+      "gradual convergence"
+    ],
+    [
+      "merging",
+      "alignment",
+      "fusion"
+    ],
+    [
+      "converge (v)",
+      "convergence (n)",
+      "convergent (adj)"
+    ]
+  ],
+  [
+    "divergence",
+    "noun",
+    "/daɪˈvɜːdʒəns/",
+    "sự phân kỳ, khác biệt ngày càng rõ",
+    "Regional exams revealed a widening divergence in math scores between urban and rural schools.",
+    "Các kỳ thi vùng cho thấy sự phân kỳ ngày càng rõ về điểm toán giữa trường thành thị và nông thôn.",
+    "abstract",
+    "6.5",
+    [
+      "sharp divergence",
+      "divergence of opinion"
+    ],
+    [
+      "difference",
+      "split",
+      "separation"
+    ],
+    [
+      "diverge (v)",
+      "divergence (n)",
+      "divergent (adj)"
+    ]
+  ],
+  [
+    "hierarchy",
+    "noun",
+    "/ˈhaɪərɑːki/",
+    "hệ thống phân cấp",
+    "Flat team structures reduce rigid hierarchy and speed up everyday decision-making.",
+    "Cơ cấu nhóm phẳng giảm bớt sự phân cấp cứng nhắc và tăng tốc độ ra quyết định hằng ngày.",
+    "abstract",
+    "6.5",
+    [
+      "social hierarchy",
+      "corporate hierarchy"
+    ],
+    [
+      "ranking",
+      "order",
+      "chain of command"
+    ],
+    [
+      "hierarchy (n)",
+      "hierarchical (adj)"
+    ]
+  ],
+  [
+    "stratification",
+    "noun",
+    "/ˌstrætɪfɪˈkeɪʃn/",
+    "sự phân tầng xã hội",
+    "Equal access to higher education helps soften rigid social stratification over time.",
+    "Tiếp cận bình đẳng giáo dục đại học giúp làm dịu sự phân tầng xã hội cứng nhắc theo thời gian.",
+    "abstract",
+    "6.5",
+    [
+      "social stratification",
+      "economic stratification"
+    ],
+    [
+      "division",
+      "layering",
+      "hierarchy"
+    ],
+    [
+      "stratify (v)",
+      "stratification (n)"
+    ]
+  ],
+  [
+    "magnitude",
+    "noun",
+    "/ˈmæɡnɪtjuːd/",
+    "quy mô, tầm cỡ",
+    "Lawmakers underestimated the magnitude of coastal housing demand after the pandemic.",
+    "Các nhà lập pháp đã đánh giá thấp quy mô nhu cầu nhà ở ven biển sau đại dịch.",
+    "abstract",
+    "6.5",
+    [
+      "sheer magnitude",
+      "order of magnitude"
+    ],
+    [
+      "scale",
+      "extent",
+      "size"
+    ],
+    [
+      "magnitude (n)",
+      "magnify (v)"
+    ]
+  ],
+  [
+    "incidence",
+    "noun",
+    "/ˈɪnsɪdəns/",
+    "tỷ lệ xuất hiện (bệnh, sự cố)",
+    "Public vaccination programs sharply lowered the incidence of seasonal infections.",
+    "Các chương trình tiêm chủng công cộng đã giảm mạnh tỷ lệ mắc bệnh theo mùa.",
+    "abstract",
+    "6.5",
+    [
+      "high incidence",
+      "incidence of disease"
+    ],
+    [
+      "frequency",
+      "occurrence",
+      "rate"
+    ],
+    [
+      "incident (n)",
+      "incidence (n)",
+      "incidental (adj)"
+    ]
+  ],
+  [
+    "prevalence",
+    "noun",
+    "/ˈprevələns/",
+    "mức độ phổ biến",
+    "Survey data highlight the rising prevalence of burnout among young healthcare workers.",
+    "Dữ liệu khảo sát làm nổi bật mức độ phổ biến ngày càng tăng của tình trạng kiệt sức ở nhân viên y tế trẻ.",
+    "abstract",
+    "6.5",
+    [
+      "high prevalence",
+      "rising prevalence"
+    ],
+    [
+      "frequency",
+      "commonness",
+      "widespread nature"
+    ],
+    [
+      "prevalent (adj)",
+      "prevalence (n)"
+    ]
+  ],
+  [
+    "retention",
+    "noun",
+    "/rɪˈtenʃn/",
+    "khả năng giữ chân, lưu giữ",
+    "Mentoring schemes markedly improve staff retention during the first year of employment.",
+    "Chương trình cố vấn cải thiện rõ rệt khả năng giữ chân nhân viên trong năm đầu làm việc.",
+    "abstract",
+    "6.5",
+    [
+      "staff retention",
+      "memory retention"
+    ],
+    [
+      "preservation",
+      "keeping",
+      "maintenance"
+    ],
+    [
+      "retain (v)",
+      "retention (n)"
+    ]
+  ],
+  [
+    "attainment",
+    "noun",
+    "/əˈteɪnmənt/",
+    "thành tựu, trình độ đạt được",
+    "Early reading support strongly predicts long-term educational attainment.",
+    "Hỗ trợ đọc từ sớm dự báo mạnh mẽ trình độ học vấn đạt được trong dài hạn.",
+    "abstract",
+    "6.5",
+    [
+      "educational attainment",
+      "level of attainment"
+    ],
+    [
+      "achievement",
+      "accomplishment",
+      "completion"
+    ],
+    [
+      "attain (v)",
+      "attainment (n)",
+      "attainable (adj)"
+    ]
+  ],
+  [
+    "orientation",
+    "noun",
+    "/ˌɔːriənˈteɪʃn/",
+    "định hướng",
+    "New undergraduates attend a week-long orientation covering academic research skills.",
+    "Tân sinh viên tham dự tuần định hướng kéo dài một tuần về kỹ năng nghiên cứu học thuật.",
+    "abstract",
+    "6.5",
+    [
+      "career orientation",
+      "academic orientation"
+    ],
+    [
+      "direction",
+      "focus",
+      "introduction"
+    ],
+    [
+      "orient (v)",
+      "orientation (n)"
+    ]
+  ],
+  [
+    "continuum",
+    "noun",
+    "/kənˈtɪnjuəm/",
+    "chuỗi biến thiên liên tục",
+    "Language proficiency exists along a continuum rather than in strictly separated boxes.",
+    "Năng lực ngôn ngữ tồn tại theo một chuỗi liên tục chứ không nằm trong những ô tách biệt cứng nhắc.",
+    "abstract",
+    "6.5",
+    [
+      "along a continuum",
+      "broad continuum"
+    ],
+    [
+      "spectrum",
+      "gradient",
+      "range"
+    ],
+    [
+      "continuum (n)",
+      "continuous (adj)"
+    ]
+  ],
+  [
+    "continuity",
+    "noun",
+    "/ˌkɒntɪˈnjuːəti/",
+    "tính liên tục, kế thừa",
+    "Stable staffing ensures continuity of care for elderly patients in community clinics.",
+    "Nhân sự ổn định đảm bảo tính liên tục trong chăm sóc bệnh nhân cao tuổi tại trạm y tế cộng đồng.",
+    "abstract",
+    "6.5",
+    [
+      "ensure continuity",
+      "continuity of care"
+    ],
+    [
+      "consistency",
+      "stability",
+      "persistence"
+    ],
+    [
+      "continue (v)",
+      "continuous (adj)",
+      "continuity (n)"
+    ]
+  ],
+  [
+    "disruption",
+    "noun",
+    "/dɪsˈrʌpʃn/",
+    "sự gián đoạn, xáo trộn",
+    "Severe storms caused widespread disruption to ferry routes and coastal rail services.",
+    "Bão lớn gây ra sự gián đoạn trên diện rộng đối với tuyến phà và đường sắt ven biển.",
+    "abstract",
+    "6.5",
+    [
+      "major disruption",
+      "supply disruption"
+    ],
+    [
+      "interruption",
+      "disturbance",
+      "turmoil"
+    ],
+    [
+      "disrupt (v)",
+      "disruption (n)",
+      "disruptive (adj)"
+    ]
+  ],
+  [
+    "intervention",
+    "noun",
+    "/ˌɪntəˈvenʃn/",
+    "sự can thiệp (chính sách, y tế)",
+    "Early classroom intervention helps struggling readers catch up before secondary school.",
+    "Sự can thiệp sớm trong lớp học giúp học sinh đọc chậm theo kịp trước bậc trung học.",
+    "abstract",
+    "6.5",
+    [
+      "government intervention",
+      "early intervention"
+    ],
+    [
+      "action",
+      "involvement",
+      "mediation"
+    ],
+    [
+      "intervene (v)",
+      "intervention (n)"
+    ]
+  ],
+  [
+    "implementation",
+    "noun",
+    "/ˌɪmplɪmenˈteɪʃn/",
+    "việc triển khai thực hiện",
+    "Weak local oversight slowed the implementation of new recycling regulations.",
+    "Giám sát địa phương yếu kém đã làm chậm việc triển khai các quy định tái chế mới.",
+    "abstract",
+    "6.5",
+    [
+      "policy implementation",
+      "successful implementation"
+    ],
+    [
+      "execution",
+      "application",
+      "rollout"
+    ],
+    [
+      "implement (v)",
+      "implementation (n)"
+    ]
+  ],
+  [
+    "compliance",
+    "noun",
+    "/kəmˈplaɪəns/",
+    "sự tuân thủ quy định",
+    "Regular audits raised factory compliance with wastewater treatment standards.",
+    "Các đợt kiểm toán định kỳ đã nâng cao mức độ tuân thủ tiêu chuẩn xử lý nước thải tại nhà máy.",
+    "abstract",
+    "6.5",
+    [
+      "regulatory compliance",
+      "ensure compliance"
+    ],
+    [
+      "adherence",
+      "obedience",
+      "conformity"
+    ],
+    [
+      "comply (v)",
+      "compliance (n)",
+      "compliant (adj)"
+    ]
+  ],
+  [
+    "accountability",
+    "noun",
+    "/əˌkaʊntəˈbɪləti/",
+    "trách nhiệm giải trình",
+    "Publishing annual spending reports strengthens public accountability in city government.",
+    "Công bố báo cáo chi tiêu hằng năm củng cố trách nhiệm giải trình công của chính quyền thành phố.",
+    "abstract",
+    "6.5",
+    [
+      "public accountability",
+      "greater accountability"
+    ],
+    [
+      "responsibility",
+      "answerability",
+      "transparency"
+    ],
+    [
+      "accountable (adj)",
+      "accountability (n)"
+    ]
+  ],
+  [
+    "transparency",
+    "noun",
+    "/trænsˈpærənsi/",
+    "tính minh bạch",
+    "Greater transparency in food labeling empowers shoppers to compare sugar levels easily.",
+    "Tính minh bạch cao hơn trên nhãn thực phẩm giúp người mua dễ so sánh hàm lượng đường.",
+    "abstract",
+    "6.5",
+    [
+      "financial transparency",
+      "greater transparency"
+    ],
+    [
+      "openness",
+      "clarity",
+      "honesty"
+    ],
+    [
+      "transparent (adj)",
+      "transparency (n)",
+      "transparently (adv)"
+    ]
+  ],
+  [
+    "discretion",
+    "noun",
+    "/dɪˈskreʃn/",
+    "quyền tự quyết cân nhắc, sự kín đáo",
+    "Headteachers retain limited discretion over how supplementary tutoring funds are spent.",
+    "Hiệu trưởng vẫn giữ quyền tự quyết có giới hạn trong cách chi ngân sách phụ đạo bổ sung.",
+    "abstract",
+    "6.5",
+    [
+      "at one's discretion",
+      "broad discretion"
+    ],
+    [
+      "judgment",
+      "autonomy",
+      "choice"
+    ],
+    [
+      "discretionary (adj)",
+      "discretion (n)",
+      "discreet (adj)"
+    ]
+  ],
+  [
+    "jurisdiction",
+    "noun",
+    "/ˌdʒʊərɪsˈdɪkʃn/",
+    "thẩm quyền pháp lý",
+    "Cross-border online fraud often falls outside a single national police jurisdiction.",
+    "Gian lận trực tuyến xuyên biên giới thường nằm ngoài thẩm quyền pháp lý của một lực lượng cảnh sát quốc gia.",
+    "abstract",
+    "6.5",
+    [
+      "legal jurisdiction",
+      "outside jurisdiction"
+    ],
+    [
+      "authority",
+      "domain",
+      "control"
+    ],
+    [
+      "jurisdiction (n)",
+      "jurisdictional (adj)"
+    ]
+  ],
+  [
+    "mandate",
+    "noun",
+    "/ˈmændeɪt/",
+    "nhiệm vụ được giao, thẩm quyền ủy nhiệm",
+    "The independent watchdog received a clear mandate to inspect municipal water plants.",
+    "Cơ quan giám sát độc lập được giao nhiệm vụ rõ ràng là thanh tra các nhà máy nước đô thị.",
+    "abstract",
+    "6.5",
+    [
+      "clear mandate",
+      "broad mandate"
+    ],
+    [
+      "authority",
+      "remit",
+      "directive"
+    ],
+    [
+      "mandate (n)",
+      "mandatory (adj)"
+    ]
+  ],
+  [
+    "provision",
+    "noun",
+    "/prəˈvɪʒn/",
+    "sự cung cấp, điều khoản quy định",
+    "Adequate provision of childcare enables more parents to return to full-time employment.",
+    "Việc cung cấp đầy đủ dịch vụ giữ trẻ giúp nhiều phụ huynh quay lại làm việc toàn thời gian.",
+    "abstract",
+    "6.5",
+    [
+      "service provision",
+      "provision of care"
+    ],
+    [
+      "supply",
+      "delivery",
+      "allocation"
+    ],
+    [
+      "provide (v)",
+      "provision (n)",
+      "provisional (adj)"
+    ]
+  ],
+  [
+    "governance",
+    "noun",
+    "/ˈɡʌvənəns/",
+    "công tác quản trị, điều hành",
+    "Transparent urban governance helps cities spend transit funds where commuters need them most.",
+    "Công tác quản trị đô thị minh bạch giúp thành phố chi ngân sách giao thông đúng nơi người đi lại cần nhất.",
+    "abstract",
+    "6.5",
+    [
+      "corporate governance",
+      "good governance"
+    ],
+    [
+      "administration",
+      "management",
+      "oversight"
+    ],
+    [
+      "govern (v)",
+      "governance (n)"
+    ]
+  ],
+  [
+    "capacity",
+    "noun",
+    "/kəˈpæsəti/",
+    "năng lực, sức chứa",
+    "Hospital emergency wards reached full capacity during the peak winter flu wave.",
+    "Khoa cấp cứu bệnh viện đạt hết sức chứa trong đợt đỉnh dịch cúm mùa đông.",
+    "abstract",
+    "6.5",
+    [
+      "full capacity",
+      "storage capacity"
+    ],
+    [
+      "ability",
+      "volume",
+      "capability"
+    ],
+    [
+      "capacity (n)",
+      "capable (adj)",
+      "capacitate (v)"
+    ]
+  ],
+  [
+    "utility",
+    "noun",
+    "/juːˈtɪləti/",
+    "tính hữu ích thực tiễn",
+    "Scholars questioned the practical utility of memorizing dates without historical context.",
+    "Các học giả đặt câu hỏi về tính hữu ích thực tiễn của việc học thuộc ngày tháng mà thiếu bối cảnh lịch sử.",
+    "abstract",
+    "6.5",
+    [
+      "practical utility",
+      "economic utility"
+    ],
+    [
+      "usefulness",
+      "value",
+      "benefit"
+    ],
+    [
+      "utility (n)",
+      "utilize (v)",
+      "utilitarian (adj)"
+    ]
+  ],
+  [
+    "efficacy",
+    "noun",
+    "/ˈefɪkəsi/",
+    "tính hiệu nghiệm, hiệu quả thực chứng",
+    "Large clinical trials are essential to verify the efficacy of any new vaccine.",
+    "Các thử nghiệm lâm sàng lớn là thiết yếu để xác minh tính hiệu nghiệm của bất kỳ vắc-xin mới nào.",
+    "abstract",
+    "6.5",
+    [
+      "proven efficacy",
+      "vaccine efficacy"
+    ],
+    [
+      "effectiveness",
+      "potency",
+      "success"
+    ],
+    [
+      "efficacy (n)",
+      "efficacious (adj)"
+    ]
+  ],
+  [
+    "validity",
+    "noun",
+    "/vəˈlɪdəti/",
+    "tính hợp lệ, độ chuẩn xác",
+    "Peer review safeguards the scientific validity of studies published in academic journals.",
+    "Phản biện đồng cấp bảo vệ tính chuẩn xác khoa học của các nghiên cứu đăng trên tạp chí học thuật.",
+    "abstract",
+    "6.5",
+    [
+      "scientific validity",
+      "test the validity"
+    ],
+    [
+      "soundness",
+      "accuracy",
+      "legitimacy"
+    ],
+    [
+      "valid (adj)",
+      "validity (n)",
+      "validate (v)"
+    ]
+  ],
+  [
+    "reliability",
+    "noun",
+    "/rɪˌlaɪəˈbɪləti/",
+    "độ tin cậy, tính ổn định",
+    "Commuters prioritize punctuality and reliability over slightly lower train fares.",
+    "Người đi làm ưu tiên sự đúng giờ và độ tin cậy hơn là giá vé tàu rẻ hơn một chút.",
+    "abstract",
+    "6.5",
+    [
+      "high reliability",
+      "reliability of data"
+    ],
+    [
+      "dependability",
+      "consistency",
+      "trustworthiness"
+    ],
+    [
+      "rely (v)",
+      "reliable (adj)",
+      "reliability (n)"
+    ]
+  ],
+  [
+    "sustainability",
+    "noun",
+    "/səˌsteɪnəˈbɪləti/",
+    "tính bền vững",
+    "Investors increasingly assess corporate sustainability alongside quarterly profit margins.",
+    "Nhà đầu tư ngày càng đánh giá tính bền vững của doanh nghiệp song song với biên lợi nhuận quý.",
+    "abstract",
+    "6.5",
+    [
+      "environmental sustainability",
+      "long-term sustainability"
+    ],
+    [
+      "durability",
+      "viability",
+      "longevity"
+    ],
+    [
+      "sustain (v)",
+      "sustainable (adj)",
+      "sustainability (n)"
+    ]
+  ],
+  [
+    "flexibility",
+    "noun",
+    "/ˌfleksəˈbɪləti/",
+    "sự linh hoạt",
+    "Schedule flexibility allows working parents to manage school runs more smoothly.",
+    "Sự linh hoạt về lịch trình cho phép phụ huynh đi làm sắp xếp việc đưa đón con thuận lợi hơn.",
+    "abstract",
+    "6.5",
+    [
+      "greater flexibility",
+      "workplace flexibility"
+    ],
+    [
+      "adaptability",
+      "versatility",
+      "agility"
+    ],
+    [
+      "flexible (adj)",
+      "flexibility (n)",
+      "flexibly (adv)"
+    ]
+  ],
+  [
+    "adaptability",
+    "noun",
+    "/əˌdæptəˈbɪləti/",
+    "khả năng thích nghi",
+    "Employer surveys rank adaptability among the top skills for rapidly changing industries.",
+    "Khảo sát nhà tuyển dụng xếp khả năng thích nghi vào nhóm kỹ năng hàng đầu cho các ngành biến đổi nhanh.",
+    "abstract",
+    "6.5",
+    [
+      "high adaptability",
+      "cultural adaptability"
+    ],
+    [
+      "flexibility",
+      "versatility",
+      "resourcefulness"
+    ],
+    [
+      "adapt (v)",
+      "adaptable (adj)",
+      "adaptability (n)"
+    ]
+  ],
+  [
+    "complexity",
+    "noun",
+    "/kəmˈpleksəti/",
+    "tính phức tạp",
+    "The complexity of global supply chains makes rapid disruption harder to contain.",
+    "Tính phức tạp của chuỗi cung ứng toàn cầu khiến sự gián đoạn nhanh khó bị kiểm soát hơn.",
+    "abstract",
+    "6.5",
+    [
+      "growing complexity",
+      "sheer complexity"
+    ],
+    [
+      "intricacy",
+      "difficulty",
+      "sophistication"
+    ],
+    [
+      "complex (adj)",
+      "complexity (n)"
+    ]
+  ],
+  [
+    "uniformity",
+    "noun",
+    "/ˌjuːnɪˈfɔːməti/",
+    "tính đồng nhất, đồng bộ",
+    "National curricula aim for uniformity, though local classrooms require tailored pacing.",
+    "Chương trình quốc gia hướng tới tính đồng nhất dù các lớp địa phương cần nhịp độ riêng.",
+    "abstract",
+    "6.5",
+    [
+      "lack of uniformity",
+      "strict uniformity"
+    ],
+    [
+      "consistency",
+      "standardization",
+      "sameness"
+    ],
+    [
+      "uniform (adj)",
+      "uniformity (n)",
+      "uniformly (adv)"
+    ]
+  ],
+  [
+    "heterogeneity",
+    "noun",
+    "/ˌhetərədʒəˈniːəti/",
+    "tính không đồng nhất, sự đa dạng thành phần",
+    "High heterogeneity among student backgrounds requires flexible teaching strategies in lectures.",
+    "Sự đa dạng cao trong nền tảng sinh viên đòi hỏi chiến lược giảng dạy linh hoạt hơn.",
+    "abstract",
+    "6.5",
+    [
+      "cultural heterogeneity",
+      "regional heterogeneity"
+    ],
+    [
+      "diversity",
+      "variety",
+      "variation"
+    ],
+    [
+      "heterogeneous (adj)",
+      "heterogeneity (n)"
+    ]
+  ],
+  [
+    "homogeneity",
+    "noun",
+    "/ˌhɒmədʒəˈniːəti/",
+    "sự thuần nhất, thiếu đa dạng",
+    "Excessive homogeneity in news feeds can narrow readers' exposure to contrasting views.",
+    "Sự thuần nhất quá mức trên bảng tin có thể thu hẹp mức độ tiếp xúc với quan điểm trái chiều.",
+    "abstract",
+    "6.5",
+    [
+      "cultural homogeneity",
+      "social homogeneity"
+    ],
+    [
+      "uniformity",
+      "sameness",
+      "consistency"
+    ],
+    [
+      "homogeneous (adj)",
+      "homogeneity (n)"
+    ]
+  ],
+  [
+    "fragmentation",
+    "noun",
+    "/ˌfræɡmənˈteɪʃn/",
+    "sự phân mảnh, chia cắt",
+    "Habitat fragmentation isolates small animal populations and reduces genetic health.",
+    "Sự phân mảnh môi trường sống cô lập các quần thể động vật nhỏ và làm suy giảm sức khỏe di truyền.",
+    "abstract",
+    "6.5",
+    [
+      "habitat fragmentation",
+      "market fragmentation"
+    ],
+    [
+      "division",
+      "splitting",
+      "breakup"
+    ],
+    [
+      "fragment (n)",
+      "fragmented (adj)",
+      "fragmentation (n)"
+    ]
+  ],
+  [
+    "consolidation",
+    "noun",
+    "/kənˌsɒlɪˈdeɪʃn/",
+    "sự hợp nhất, củng cố",
+    "Industry consolidation often reduces competition among regional airline carriers.",
+    "Sự hợp nhất ngành thường làm giảm mức độ cạnh tranh giữa các hãng hàng không khu vực.",
+    "abstract",
+    "6.5",
+    [
+      "market consolidation",
+      "period of consolidation"
+    ],
+    [
+      "merger",
+      "strengthening",
+      "unification"
+    ],
+    [
+      "consolidate (v)",
+      "consolidation (n)"
+    ]
+  ],
+  [
+    "integration",
+    "noun",
+    "/ˌɪntɪˈɡreɪʃn/",
+    "sự tích hợp, hội nhập",
+    "Smooth integration of digital records speeds up referrals between local clinics and hospitals.",
+    "Việc tích hợp trơn tru hồ sơ số giúp đẩy nhanh chuyển tuyến giữa phòng khám địa phương và bệnh viện.",
+    "abstract",
+    "6.5",
+    [
+      "seamless integration",
+      "economic integration"
+    ],
+    [
+      "combination",
+      "inclusion",
+      "unification"
+    ],
+    [
+      "integrate (v)",
+      "integration (n)",
+      "integrated (adj)"
+    ]
+  ],
+  [
+    "interdependence",
+    "noun",
+    "/ˌɪntədɪˈpendəns/",
+    "sự phụ thuộc lẫn nhau",
+    "Modern trade highlights the deep interdependence of manufacturing nations and exporters.",
+    "Thương mại hiện đại làm nổi bật sự phụ thuộc lẫn nhau sâu sắc giữa các nước sản xuất và xuất khẩu.",
+    "abstract",
+    "6.5",
+    [
+      "global interdependence",
+      "mutual interdependence"
+    ],
+    [
+      "mutual reliance",
+      "interconnection",
+      "reciprocity"
+    ],
+    [
+      "interdependent (adj)",
+      "interdependence (n)"
+    ]
+  ],
+  [
+    "imbalance",
+    "noun",
+    "/ɪmˈbæləns/",
+    "sự mất cân bằng",
+    "A persistent imbalance between housing supply and population growth pushes rents higher.",
+    "Sự mất cân bằng kéo dài giữa nguồn cung nhà ở và tăng dân số đẩy giá thuê lên cao.",
+    "abstract",
+    "6.5",
+    [
+      "severe imbalance",
+      "trade imbalance"
+    ],
+    [
+      "disparity",
+      "inequality",
+      "mismatch"
+    ],
+    [
+      "balance (n)",
+      "imbalance (n)",
+      "imbalanced (adj)"
+    ]
+  ],
+  [
+    "inequity",
+    "noun",
+    "/ɪnˈekwəti/",
+    "sự bất công, thiếu công bằng",
+    "Funding formulas based solely on property taxes deepen inequity across school districts.",
+    "Công thức tài trợ chỉ dựa trên thuế tài sản làm sâu sắc thêm sự bất công giữa các quận học.",
+    "abstract",
+    "6.5",
+    [
+      "social inequity",
+      "address inequity"
+    ],
+    [
+      "unfairness",
+      "injustice",
+      "disparity"
+    ],
+    [
+      "equity (n)",
+      "inequity (n)",
+      "inequitable (adj)"
+    ]
+  ],
+  [
+    "marginalization",
+    "noun",
+    "/ˌmɑːdʒɪnəlaɪˈzeɪʃn/",
+    "sự bị gạt ra bên lề xã hội",
+    "Lack of broadband access intensifies the economic marginalization of remote villages.",
+    "Thiếu truy cập băng thông rộng làm trầm trọng thêm sự bị gạt ra bên lề kinh tế của các làng xa xôi.",
+    "abstract",
+    "6.5",
+    [
+      "social marginalization",
+      "risk of marginalization"
+    ],
+    [
+      "exclusion",
+      "isolation",
+      "sidelining"
+    ],
+    [
+      "marginalize (v)",
+      "marginalization (n)",
+      "marginal (adj)"
+    ]
+  ],
+  [
+    "alienation",
+    "noun",
+    "/ˌeɪliəˈneɪʃn/",
+    "sự xa lánh, cảm giác lạc lõng",
+    "Long solo commutes can foster social alienation among newly arrived city residents.",
+    "Những chuyến đi làm một mình kéo dài có thể tạo cảm giác xa lánh ở cư dân thành phố mới chuyển đến.",
+    "abstract",
+    "6.5",
+    [
+      "sense of alienation",
+      "social alienation"
+    ],
+    [
+      "isolation",
+      "estrangement",
+      "detachment"
+    ],
+    [
+      "alienate (v)",
+      "alienation (n)",
+      "alienated (adj)"
+    ]
+  ],
+  [
+    "displacement",
+    "noun",
+    "/dɪsˈpleɪsmənt/",
+    "sự di dời, thay thế vị trí",
+    "Rising sea levels could trigger large-scale displacement of low-lying island communities.",
+    "Mực nước biển dâng có thể gây ra sự di dời quy mô lớn của các cộng đồng đảo vùng trũng.",
+    "abstract",
+    "6.5",
+    [
+      "job displacement",
+      "forced displacement"
+    ],
+    [
+      "relocation",
+      "uprooting",
+      "replacement"
+    ],
+    [
+      "displace (v)",
+      "displacement (n)"
+    ]
+  ],
+  [
+    "influx",
+    "noun",
+    "/ˈɪnflʌks/",
+    "làn sóng đổ vào ồ ạt",
+    "The sudden influx of seasonal visitors strained local water and waste systems.",
+    "Làn sóng du khách theo mùa đổ vào đột ngột gây áp lực lên hệ thống nước và rác thải địa phương.",
+    "abstract",
+    "6.5",
+    [
+      "sudden influx",
+      "influx of tourists"
+    ],
+    [
+      "inflow",
+      "surge",
+      "rush"
+    ],
+    [
+      "influx (n)"
+    ]
+  ],
+  [
+    "outflow",
+    "noun",
+    "/ˈaʊtfləʊ/",
+    "dòng chảy ra, sự thất thoát ra ngoài",
+    "Rising living costs accelerated the outflow of young graduates from the capital.",
+    "Chi phí sinh hoạt tăng cao đẩy nhanh dòng chảy ra của sinh viên mới tốt nghiệp khỏi thủ đô.",
+    "abstract",
+    "6.5",
+    [
+      "capital outflow",
+      "steady outflow"
+    ],
+    [
+      "exodus",
+      "drain",
+      "departure"
+    ],
+    [
+      "outflow (n)"
+    ]
+  ],
+  [
+    "retention rate",
+    "noun phrase",
+    "/rɪˈtenʃn reɪt/",
+    "tỷ lệ giữ chân, duy trì",
+    "The university raised its first-year retention rate by pairing freshmen with advisors.",
+    "Trường đại học đã nâng tỷ lệ giữ chân sinh viên năm nhất nhờ ghép đôi với cố vấn học tập.",
+    "abstract",
+    "6.5",
+    [
+      "high retention rate",
+      "customer retention rate"
+    ],
+    [
+      "stay rate",
+      "persistence rate",
+      "loyalty level"
+    ],
+    [
+      "retain (v)",
+      "retention (n)"
+    ]
+  ],
+  [
+    "attrition",
+    "noun",
+    "/əˈtrɪʃn/",
+    "sự hao hụt nhân sự dần dần",
+    "High nurse attrition leaves rural hospitals reliant on expensive temporary staff.",
+    "Tình trạng hao hụt điều dưỡng cao khiến bệnh viện nông thôn phụ thuộc vào nhân sự tạm thời đắt đỏ.",
+    "abstract",
+    "6.5",
+    [
+      "staff attrition",
+      "attrition rate"
+    ],
+    [
+      "turnover",
+      "erosion",
+      "loss"
+    ],
+    [
+      "attrition (n)"
+    ]
+  ],
+  [
+    "turnover",
+    "noun",
+    "/ˈtɜːnəʊvə/",
+    "tỷ lệ luân chuyển nhân sự, doanh thu",
+    "Frequent employee turnover raises recruitment costs and weakens institutional knowledge.",
+    "Tỷ lệ nghỉ việc thường xuyên làm tăng chi phí tuyển dụng và làm yếu đi tri thức tổ chức.",
+    "abstract",
+    "6.5",
+    [
+      "staff turnover",
+      "high turnover"
+    ],
+    [
+      "attrition",
+      "churn",
+      "revenue"
+    ],
+    [
+      "turnover (n)"
+    ]
+  ],
+  [
+    "bottleneck",
+    "noun",
+    "/ˈbɒtlnek/",
+    "điểm nghẽn cản trở tiến độ",
+    "Customs delays remain the main bottleneck slowing regional agricultural exports.",
+    "Chậm trễ hải quan vẫn là điểm nghẽn chính làm chậm xuất khẩu nông sản trong khu vực.",
+    "abstract",
+    "6.5",
+    [
+      "major bottleneck",
+      "supply bottleneck"
+    ],
+    [
+      "obstruction",
+      "choke point",
+      "constraint"
+    ],
+    [
+      "bottleneck (n)"
+    ]
+  ],
+  [
+    "trade-off",
+    "noun",
+    "/ˈtreɪd ɒf/",
+    "sự đánh đổi giữa hai mục tiêu",
+    "Policy planners face a difficult trade-off between faster growth and lower carbon emissions.",
+    "Các nhà hoạch định chính sách đối mặt sự đánh đổi khó khăn giữa tăng trưởng nhanh hơn và giảm khí thải.",
+    "abstract",
+    "6.5",
+    [
+      "difficult trade-off",
+      "inevitable trade-off"
+    ],
+    [
+      "compromise",
+      "balance",
+      "exchange"
+    ],
+    [
+      "trade-off (n)"
+    ]
+  ],
+  [
+    "spillover",
+    "noun",
+    "/ˈspɪləʊvə/",
+    "hiệu ứng lan tỏa phụ",
+    "Tourism investment generates positive spillover effects for local bakeries and taxi drivers.",
+    "Đầu tư du lịch tạo ra hiệu ứng lan tỏa tích cực cho các tiệm bánh và tài xế taxi địa phương.",
+    "abstract",
+    "6.5",
+    [
+      "spillover effect",
+      "economic spillover"
+    ],
+    [
+      "knock-on effect",
+      "secondary impact",
+      "by-product"
+    ],
+    [
+      "spill over (v)",
+      "spillover (n)"
+    ]
+  ],
+  [
+    "setback",
+    "noun",
+    "/ˈsetbæk/",
+    "bước lùi, trở ngại bất ngờ",
+    "Supply delays represented a temporary setback rather than a permanent failure.",
+    "Chậm trễ nguồn cung chỉ là bước lùi tạm thời chứ không phải thất bại vĩnh viễn.",
+    "abstract",
+    "6.5",
+    [
+      "major setback",
+      "temporary setback"
+    ],
+    [
+      "obstacle",
+      "reverse",
+      "difficulty"
+    ],
+    [
+      "set back (v)",
+      "setback (n)"
+    ]
+  ],
+  [
+    "breakthrough",
+    "noun",
+    "/ˈbreɪkθruː/",
+    "bước đột phá lớn",
+    "Battery storage represents a decisive breakthrough for wind and solar energy grids.",
+    "Công nghệ lưu trữ pin là một bước đột phá mang tính quyết định đối với lưới điện gió và mặt trời.",
+    "abstract",
+    "6.5",
+    [
+      "major breakthrough",
+      "scientific breakthrough"
+    ],
+    [
+      "advance",
+      "leap forward",
+      "discovery"
+    ],
+    [
+      "breakthrough (n)"
+    ]
+  ],
+  [
+    "upsurge",
+    "noun",
+    "/ˈʌpsɜːdʒ/",
+    "sự bùng tăng đột ngột",
+    "An upsurge in online fraud prompted banks to strengthen two-factor verification.",
+    "Sự bùng tăng đột ngột của gian lận trực tuyến thúc đẩy ngân hàng siết chặt xác thực hai lớp.",
+    "abstract",
+    "6.5",
+    [
+      "sharp upsurge",
+      "upsurge in demand"
+    ],
+    [
+      "surge",
+      "spike",
+      "jump"
+    ],
+    [
+      "upsurge (n)",
+      "surge (v)"
+    ]
+  ],
+  [
+    "downturn",
+    "noun",
+    "/ˈdaʊntɜːn/",
+    "giai đoạn suy thoái, chững lại",
+    "Export manufacturers trimmed overtime shifts during the regional manufacturing downturn.",
+    "Các nhà sản xuất xuất khẩu cắt giảm ca làm thêm trong giai đoạn suy giảm sản xuất của khu vực.",
+    "abstract",
+    "6.5",
+    [
+      "sharp downturn",
+      "economic downturn"
+    ],
+    [
+      "slump",
+      "slowdown",
+      "decline"
+    ],
+    [
+      "downturn (n)"
+    ]
+  ],
+  [
+    "restructuring",
+    "noun",
+    "/ˌriːˈstrʌktʃərɪŋ/",
+    "sự tái cơ cấu toàn diện",
+    "Debt restructuring gave the municipal rail operator breathing room to modernize aging tracks.",
+    "Việc tái cơ cấu nợ tạo khoảng thở cho đơn vị đường sắt đô thị hiện đại hóa đường ray cũ.",
+    "abstract",
+    "6.5",
+    [
+      "debt restructuring",
+      "corporate restructuring"
+    ],
+    [
+      "reorganization",
+      "overhaul",
+      "reform"
+    ],
+    [
+      "restructure (v)",
+      "restructuring (n)"
+    ]
+  ],
+  [
+    "revamp",
+    "noun",
+    "/ˈriːvæmp/",
+    "sự cải tiến, làm mới diện mạo",
+    "Following a thorough revamp, the town library doubled its weekend student attendance.",
+    "Sau đợt cải tiến toàn diện, thư viện thị trấn đã tăng gấp đôi lượt học sinh đến cuối tuần.",
+    "abstract",
+    "6.5",
+    [
+      "thorough revamp",
+      "website revamp"
+    ],
+    [
+      "overhaul",
+      "redesign",
+      "renovation"
+    ],
+    [
+      "revamp (v)",
+      "revamp (n)"
+    ]
+  ],
+  [
+    "feasibility study",
+    "noun phrase",
+    "/ˌfiːzəˈbɪləti ˈstʌdi/",
+    "nghiên cứu tính khả thi",
+    "City engineers completed a feasibility study before approving the underground cycle tunnel.",
+    "Các kỹ sư thành phố đã hoàn tất nghiên cứu tính khả thi trước khi duyệt đường hầm xe đạp ngầm.",
+    "abstract",
+    "6.5",
+    [
+      "conduct a feasibility study",
+      "initial feasibility study"
+    ],
+    [
+      "viability assessment",
+      "pilot evaluation",
+      "preliminary review"
+    ],
+    [
+      "feasible (adj)",
+      "feasibility (n)"
+    ]
+  ],
+  [
+    "accountability gap",
+    "noun phrase",
+    "/əˌkaʊntəˈbɪləti ɡæp/",
+    "khoảng trống về trách nhiệm giải trình",
+    "Outsourcing water billing without strict audits created a wide accountability gap.",
+    "Thuê ngoài việc thu tiền nước mà thiếu kiểm toán chặt chẽ đã tạo ra khoảng trống trách nhiệm giải trình lớn.",
+    "abstract",
+    "6.5",
+    [
+      "close the accountability gap",
+      "wide accountability gap"
+    ],
+    [
+      "oversight deficit",
+      "responsibility gap",
+      "governance flaw"
+    ],
+    [
+      "accountable (adj)",
+      "accountability (n)"
+    ]
+  ],
+  [
+    "benchmark",
+    "noun",
+    "/ˈbentʃmɑːk/",
+    "chuẩn mực đối chiếu",
+    "International literacy surveys act as a useful benchmark for tracking school reforms.",
+    "Các khảo sát biết chữ quốc tế đóng vai trò là chuẩn mực hữu ích để theo dõi cải cách giáo dục.",
+    "abstract",
+    "6.5",
+    [
+      "industry benchmark",
+      "set a benchmark"
+    ],
+    [
+      "standard",
+      "yardstick",
+      "reference point"
+    ],
+    [
+      "benchmark (n)",
+      "benchmarking (n)"
+    ]
+  ],
+  [
+    "metric",
+    "noun",
+    "/ˈmetrɪk/",
+    "chỉ số đo lường",
+    "Graduates' employment rate is only one metric for judging a university's true quality.",
+    "Tỷ lệ việc làm của sinh viên tốt nghiệp chỉ là một chỉ số đo lường chất lượng thực sự của trường đại học.",
+    "abstract",
+    "6.5",
+    [
+      "key metric",
+      "performance metric"
+    ],
+    [
+      "measure",
+      "indicator",
+      "criterion"
+    ],
+    [
+      "metric (n)",
+      "metrical (adj)"
+    ]
+  ],
+  [
+    "criterion",
+    "noun",
+    "/kraɪˈtɪəriən/",
+    "tiêu chí đánh giá",
+    "Long-term durability should be a central criterion when cities procure public buses.",
+    "Độ bền dài hạn nên là tiêu chí cốt lõi khi các thành phố mua sắm xe buýt công cộng.",
+    "abstract",
+    "6.5",
+    [
+      "key criterion",
+      "strict criterion"
+    ],
+    [
+      "standard",
+      "requirement",
+      "measure"
+    ],
+    [
+      "criterion (n)",
+      "criteria (n)"
+    ]
+  ],
+  [
+    "proxy",
+    "noun",
+    "/ˈprɒksi/",
+    "thước đo gián tiếp, đại diện",
+    "Income is frequently used as a rough proxy for overall household living standards.",
+    "Thu nhập thường được dùng làm thước đo gián tiếp tương đối cho mức sống hộ gia đình.",
+    "abstract",
+    "6.5",
+    [
+      "rough proxy",
+      "proxy indicator"
+    ],
+    [
+      "substitute",
+      "representative",
+      "surrogate"
+    ],
+    [
+      "proxy (n)"
+    ]
+  ],
+  [
+    "determinant",
+    "noun",
+    "/dɪˈtɜːmɪnənt/",
+    "yếu tố quyết định",
+    "Early nutrition is a major determinant of cognitive health in later childhood.",
+    "Dinh dưỡng đầu đời là yếu tố quyết định lớn đối với sức khỏe nhận thức khi trẻ lớn lên.",
+    "abstract",
+    "6.5",
+    [
+      "key determinant",
+      "social determinant"
+    ],
+    [
+      "factor",
+      "driver",
+      "cause"
+    ],
+    [
+      "determine (v)",
+      "determinant (n)",
+      "deterministic (adj)"
+    ]
+  ],
+  [
+    "underpinning",
+    "noun",
+    "/ˌʌndəˈpɪnɪŋ/",
+    "nền tảng củng cố",
+    "Strong vocational colleges provide the essential underpinning for regional manufacturing.",
+    "Các trường nghề vững mạnh tạo nền tảng thiết yếu cho ngành sản xuất khu vực.",
+    "abstract",
+    "6.5",
+    [
+      "theoretical underpinning",
+      "economic underpinning"
+    ],
+    [
+      "foundation",
+      "basis",
+      "support"
+    ],
+    [
+      "underpin (v)",
+      "underpinning (n)"
+    ]
+  ],
+  [
+    "substantiate",
+    "verb",
+    "/səbˈstænʃieɪt/",
+    "chứng minh bằng bằng chứng cụ thể",
+    "The researcher cited three longitudinal datasets to substantiate her initial claim.",
+    "Nhà nghiên cứu đã trích dẫn ba bộ dữ liệu dài hạn để chứng minh nhận định ban đầu của mình.",
+    "paraphrase",
+    "6.5",
+    [
+      "substantiate a claim",
+      "substantiate with evidence"
+    ],
+    [
+      "verify",
+      "prove",
+      "back up"
+    ],
+    [
+      "substantiate (v)",
+      "substantiation (n)",
+      "unsubstantiated (adj)"
+    ]
+  ],
+  [
+    "outweigh",
+    "verb",
+    "/ˌaʊtˈweɪ/",
+    "lớn hơn, vượt trội hơn (lợi ích/rủi ro)",
+    "Most reviewers agreed that the long-term health savings outweigh the initial program cost.",
+    "Đa số nhà đánh giá đồng ý rằng khoản tiết kiệm y tế dài hạn vượt trội hơn chi phí ban đầu.",
+    "paraphrase",
+    "6.5",
+    [
+      "far outweigh",
+      "outweigh the drawbacks"
+    ],
+    [
+      "exceed",
+      "surpass",
+      "be greater than"
+    ],
+    [
+      "outweigh (v)"
+    ]
+  ],
+  [
+    "give rise to",
+    "verb phrase",
+    "/ɡɪv raɪz tuː/",
+    "làm phát sinh, gây ra",
+    "Unplanned coastal construction can give rise to severe flooding during heavy monsoon rains.",
+    "Xây dựng ven biển không theo quy hoạch có thể làm phát sinh lũ lụt nghiêm trọng trong mùa mưa lớn.",
+    "paraphrase",
+    "6.5",
+    [
+      "give rise to concern",
+      "give rise to conflict"
+    ],
+    [
+      "trigger",
+      "lead to",
+      "cause"
+    ],
+    [
+      "rise (n)",
+      "rising (adj)"
+    ]
+  ],
+  [
+    "in tandem with",
+    "phrase",
+    "/ɪn ˈtændəm wɪð/",
+    "song hành cùng với",
+    "Cleaner buses work best in tandem with dedicated lanes that shorten commuter journeys.",
+    "Xe buýt sạch hoạt động tốt nhất khi song hành cùng làn đường riêng rút ngắn hành trình.",
+    "paraphrase",
+    "6.5",
+    [
+      "work in tandem with",
+      "develop in tandem with"
+    ],
+    [
+      "alongside",
+      "together with",
+      "jointly with"
+    ],
+    [
+      "tandem (n)"
+    ]
+  ],
+  [
+    "susceptible to",
+    "adj phrase",
+    "/səˈseptəbl tuː/",
+    "dễ bị ảnh hưởng bởi, nhạy cảm với",
+    "Older coastal buildings are especially susceptible to corrosion from salty sea air.",
+    "Các tòa nhà ven biển cũ đặc biệt dễ bị ảnh hưởng bởi sự ăn mòn từ không khí biển mặn.",
+    "paraphrase",
+    "6.5",
+    [
+      "highly susceptible to",
+      "susceptible to stress"
+    ],
+    [
+      "vulnerable to",
+      "prone to",
+      "exposed to"
+    ],
+    [
+      "susceptible (adj)",
+      "susceptibility (n)"
+    ]
+  ],
+  [
+    "detract from",
+    "verb phrase",
+    "/dɪˈtrækt frɒm/",
+    "làm giảm giá trị, sức hấp dẫn của",
+    "Crowded billboards detract from the historic charm of the pedestrian quarter.",
+    "Biển quảng cáo dày đặc làm giảm vẻ đẹp lịch sử của khu phố đi bộ.",
+    "paraphrase",
+    "6.5",
+    [
+      "detract from the quality",
+      "detract from enjoyment"
+    ],
+    [
+      "diminish",
+      "undermine",
+      "reduce"
+    ],
+    [
+      "detract (v)",
+      "detractor (n)"
+    ]
+  ],
+  [
+    "reconcile",
+    "verb",
+    "/ˈrekənsaɪl/",
+    "dung hòa, làm cho tương thích",
+    "Mayors struggle to reconcile rapid tourism growth with affordable rents for local workers.",
+    "Các thị trưởng chật vật dung hòa tăng trưởng du lịch nhanh với giá thuê vừa túi tiền cho người lao động địa phương.",
+    "paraphrase",
+    "6.5",
+    [
+      "reconcile differences",
+      "reconcile growth with"
+    ],
+    [
+      "harmonize",
+      "balance",
+      "align"
+    ],
+    [
+      "reconcile (v)",
+      "reconciliation (n)"
+    ]
+  ],
+  [
+    "precipitate",
+    "verb",
+    "/prɪˈsɪpɪteɪt/",
+    "làm bùng phát đột ngột, đẩy nhanh",
+    "A sudden shortage of semiconductors can precipitate shutdowns across car assembly lines.",
+    "Tình trạng thiếu chip đột ngột có thể làm bùng phát việc ngừng hoạt động ở các dây chuyền lắp ráp ô tô.",
+    "paraphrase",
+    "6.5",
+    [
+      "precipitate a crisis",
+      "precipitate decline"
+    ],
+    [
+      "trigger",
+      "hasten",
+      "spark"
+    ],
+    [
+      "precipitate (v)",
+      "precipitation (n)"
+    ]
+  ],
+  [
+    "impede",
+    "verb",
+    "/ɪmˈpiːd/",
+    "cản trở, làm chậm tiến triển",
+    "Incompatible software systems often impede cooperation between regional clinics.",
+    "Hệ thống phần mềm không tương thích thường cản trở sự hợp tác giữa các phòng khám khu vực.",
+    "paraphrase",
+    "6.5",
+    [
+      "impede progress",
+      "impede growth"
+    ],
+    [
+      "hinder",
+      "obstruct",
+      "hamper"
+    ],
+    [
+      "impede (v)",
+      "impediment (n)"
+    ]
+  ],
+  [
+    "circumvent",
+    "verb",
+    "/ˌsɜːkəmˈvent/",
+    "lách luật, đi vòng qua rào cản",
+    "Stricter verification prevents automated accounts from circumventing platform safety rules.",
+    "Xác minh nghiêm ngặt hơn ngăn tài khoản tự động lách qua các quy tắc an toàn của nền tảng.",
+    "paraphrase",
+    "6.5",
+    [
+      "circumvent regulations",
+      "circumvent restrictions"
+    ],
+    [
+      "bypass",
+      "evade",
+      "get around"
+    ],
+    [
+      "circumvent (v)",
+      "circumvention (n)"
+    ]
+  ],
+  [
+    "correlate with",
+    "verb phrase",
+    "/ˈkɒrəleɪt wɪð/",
+    "tương quan với, biến thiên cùng",
+    "Daily reading time tends to correlate with stronger vocabulary across all grade levels.",
+    "Thời gian đọc hằng ngày có xu hướng tương quan với vốn từ rộng hơn ở mọi cấp lớp.",
+    "paraphrase",
+    "6.5",
+    [
+      "closely correlate with",
+      "strongly correlate with"
+    ],
+    [
+      "link to",
+      "align with",
+      "correspond to"
+    ],
+    [
+      "correlate (v)",
+      "correlation (n)"
+    ]
+  ],
+  [
+    "hinge on",
+    "verb phrase",
+    "/hɪndʒ ɒn/",
+    "phụ thuộc hoàn toàn vào",
+    "The success of curbside composting will hinge on consistent household sorting habits.",
+    "Thành công của việc ủ phân hữu cơ tại nguồn sẽ phụ thuộc vào thói quen phân loại đều đặn của hộ gia đình.",
+    "paraphrase",
+    "6.5",
+    [
+      "hinge on funding",
+      "hinge on cooperation"
+    ],
+    [
+      "depend on",
+      "rely on",
+      "rest on"
+    ],
+    [
+      "hinge (v)"
+    ]
+  ],
+  [
+    "offset",
+    "verb",
+    "/ˌɒfˈset/",
+    "bù đắp lại (tác động tiêu cực)",
+    "Planting urban trees helps offset some of the heat trapped by concrete roads.",
+    "Trồng cây đô thị giúp bù đắp một phần lượng nhiệt bị giữ lại bởi mặt đường bê tông.",
+    "paraphrase",
+    "6.5",
+    [
+      "offset emissions",
+      "offset higher costs"
+    ],
+    [
+      "counterbalance",
+      "compensate for",
+      "balance out"
+    ],
+    [
+      "offset (v)",
+      "offsetting (adj)"
+    ]
+  ],
+  [
+    "prevail",
+    "verb",
+    "/prɪˈveɪl/",
+    "chiếm ưu thế, tiếp tục tồn tại",
+    "Traditional paper tickets still prevail on rural bus routes without wireless coverage.",
+    "Vé giấy truyền thống vẫn chiếm ưu thế trên các tuyến xe buýt nông thôn thiếu sóng mạng.",
+    "paraphrase",
+    "6.5",
+    [
+      "prevail over",
+      "still prevail"
+    ],
+    [
+      "dominate",
+      "persist",
+      "win out"
+    ],
+    [
+      "prevail (v)",
+      "prevailing (adj)",
+      "prevalent (adj)"
+    ]
+  ],
+  [
+    "replicate",
+    "verb",
+    "/ˈreplɪkeɪt/",
+    "tái tạo, lặp lại chính xác kết quả",
+    "Independent labs failed to replicate the dramatic memory gains reported in the first trial.",
+    "Các phòng thí nghiệm độc lập không tái tạo được mức cải thiện trí nhớ ấn tượng như thử nghiệm đầu.",
+    "paraphrase",
+    "6.5",
+    [
+      "replicate results",
+      "replicate a study"
+    ],
+    [
+      "reproduce",
+      "duplicate",
+      "repeat"
+    ],
+    [
+      "replicate (v)",
+      "replication (n)"
+    ]
+  ],
+  [
+    "curb demand",
+    "verb phrase",
+    "/kɜːb dɪˈmɑːnd/",
+    "kiềm chế nhu cầu tiêu thụ",
+    "Tiered pricing was introduced to curb demand for electricity during hot summer afternoons.",
+    "Giá điện bậc thang được áp dụng nhằm kiềm chế nhu cầu điện vào các buổi chiều hè nóng bức.",
+    "paraphrase",
+    "6.5",
+    [
+      "help curb demand",
+      "aim to curb demand"
+    ],
+    [
+      "restrain usage",
+      "reduce demand",
+      "limit consumption"
+    ],
+    [
+      "curb (v)",
+      "demand (n)"
+    ]
+  ],
+  [
+    "trigger",
+    "verb",
+    "/ˈtrɪɡə/",
+    "kích hoạt, châm ngòi cho",
+    "Sudden fuel hikes frequently trigger public protests over commuting expenses.",
+    "Giá nhiên liệu tăng đột ngột thường châm ngòi cho làn sóng phản đối về chi phí đi lại.",
+    "paraphrase",
+    "6.5",
+    [
+      "trigger a reaction",
+      "trigger debate"
+    ],
+    [
+      "spark",
+      "prompt",
+      "initiate"
+    ],
+    [
+      "trigger (v)",
+      "trigger (n)"
+    ]
+  ],
+  [
+    "elicit",
+    "verb",
+    "/ɪˈlɪsɪt/",
+    "khơi gợi, thu được (phản hồi, thông tin)",
+    "Open-ended interview questions elicit richer explanations than simple yes-no polls.",
+    "Câu hỏi phỏng vấn mở khơi gợi lời giải thích phong phú hơn khảo sát có–không đơn giản.",
+    "paraphrase",
+    "6.5",
+    [
+      "elicit a response",
+      "elicit feedback"
+    ],
+    [
+      "draw out",
+      "prompt",
+      "evoke"
+    ],
+    [
+      "elicit (v)",
+      "elicitation (n)"
+    ]
+  ],
+  [
+    "entail",
+    "verb",
+    "/ɪnˈteɪl/",
+    "kéo theo, đòi hỏi tất yếu",
+    "Switching to electric buses entails substantial upfront spending on charging depots.",
+    "Chuyển sang xe buýt điện đòi hỏi khoản chi ban đầu lớn cho trạm sạc.",
+    "paraphrase",
+    "6.5",
+    [
+      "entail significant cost",
+      "entail major changes"
+    ],
+    [
+      "involve",
+      "require",
+      "necessitate"
+    ],
+    [
+      "entail (v)",
+      "entailment (n)"
+    ]
+  ],
+  [
+    "necessitate",
+    "verb",
+    "/nəˈsesɪteɪt/",
+    "làm cho trở nên cần thiết",
+    "Aging water mains necessitate scheduled nighttime shutdowns during major repairs.",
+    "Đường ống nước cũ đòi hỏi phải tạm ngắt nước vào ban đêm trong các đợt sửa chữa lớn.",
+    "paraphrase",
+    "6.5",
+    [
+      "necessitate reform",
+      "necessitate investment"
+    ],
+    [
+      "require",
+      "demand",
+      "call for"
+    ],
+    [
+      "necessary (adj)",
+      "necessitate (v)",
+      "necessity (n)"
+    ]
+  ],
+  [
+    "reinforce",
+    "verb",
+    "/ˌriːɪnˈfɔːs/",
+    "củng cố thêm, làm mạnh thêm",
+    "Hands-on workshops reinforce the theoretical concepts introduced during morning lectures.",
+    "Các buổi thực hành củng cố thêm những khái niệm lý thuyết được giới thiệu trong bài giảng buổi sáng.",
+    "paraphrase",
+    "6.5",
+    [
+      "reinforce learning",
+      "reinforce stereotypes"
+    ],
+    [
+      "strengthen",
+      "bolster",
+      "support"
+    ],
+    [
+      "reinforce (v)",
+      "reinforcement (n)"
+    ]
+  ],
+  [
+    "undergo",
+    "verb",
+    "/ˌʌndəˈɡəʊ/",
+    "trải qua (quá trình biến đổi)",
+    "Every food processing plant must undergo unannounced hygiene inspections twice a year.",
+    "Mọi nhà máy chế biến thực phẩm phải trải qua kiểm tra vệ sinh đột xuất hai lần mỗi năm.",
+    "paraphrase",
+    "6.5",
+    [
+      "undergo revision",
+      "undergo training"
+    ],
+    [
+      "experience",
+      "go through",
+      "endure"
+    ],
+    [
+      "undergo (v)"
+    ]
+  ],
+  [
+    "harness",
+    "verb",
+    "/ˈhɑːnɪs/",
+    "khai thác, tận dụng hiệu quả",
+    "Tidal turbines allow island nations to harness predictable ocean currents for power.",
+    "Tua-bin thủy triều giúp các quốc đảo khai thác dòng hải lưu dễ dự đoán để phát điện.",
+    "paraphrase",
+    "6.5",
+    [
+      "harness potential",
+      "harness solar power"
+    ],
+    [
+      "utilize",
+      "tap into",
+      "channel"
+    ],
+    [
+      "harness (v)"
+    ]
+  ],
+  [
+    "mobilize",
+    "verb",
+    "/ˈməʊbəlaɪz/",
+    "huy động (nguồn lực, cộng đồng)",
+    "Local charities quickly mobilized volunteers to deliver drinking water after the storm.",
+    "Các tổ chức từ thiện địa phương nhanh chóng huy động tình nguyện viên cung cấp nước uống sau bão.",
+    "paraphrase",
+    "6.5",
+    [
+      "mobilize resources",
+      "mobilize volunteers"
+    ],
+    [
+      "rally",
+      "deploy",
+      "marshal"
+    ],
+    [
+      "mobilize (v)",
+      "mobilization (n)"
+    ]
+  ],
+  [
+    "consolidate",
+    "verb",
+    "/kənˈsɒlɪdeɪt/",
+    "củng cố vững chắc, hợp nhất",
+    "Reviewing notes within twenty-four hours helps learners consolidate newly acquired terms.",
+    "Ôn lại ghi chú trong vòng hai mươi tư giờ giúp người học củng cố vững chắc từ vựng mới tiếp thu.",
+    "paraphrase",
+    "6.5",
+    [
+      "consolidate knowledge",
+      "consolidate operations"
+    ],
+    [
+      "strengthen",
+      "combine",
+      "solidify"
+    ],
+    [
+      "consolidate (v)",
+      "consolidation (n)"
+    ]
+  ],
+  [
+    "streamline processes",
+    "verb phrase",
+    "/ˈstriːmlaɪn ˈprəʊsesɪz/",
+    "tinh giản quy trình",
+    "Online portals streamline processes that previously required three separate office visits.",
+    "Cổng trực tuyến tinh giản các quy trình vốn trước đây đòi hỏi ba lượt đến cơ quan.",
+    "paraphrase",
+    "6.5",
+    [
+      "streamline processes quickly",
+      "help streamline processes"
+    ],
+    [
+      "simplify workflows",
+      "improve efficiency",
+      "cut red tape"
+    ],
+    [
+      "streamline (v)",
+      "process (n)"
+    ]
+  ],
+  [
+    "curb spending",
+    "verb phrase",
+    "/kɜːb ˈspendɪŋ/",
+    "thắt chặt chi tiêu",
+    "Several municipalities froze non-essential hiring to curb spending during the recession.",
+    "Một số chính quyền đô thị đã đóng băng tuyển dụng không thiết yếu để thắt chặt chi tiêu trong suy thoái.",
+    "paraphrase",
+    "6.5",
+    [
+      "curb spending growth",
+      "measures to curb spending"
+    ],
+    [
+      "cut expenditure",
+      "restrain budgets",
+      "trim costs"
+    ],
+    [
+      "curb (v)",
+      "spend (v)"
+    ]
+  ],
+  [
+    "bear the brunt",
+    "verb phrase",
+    "/beə ðə brʌnt/",
+    "gánh chịu hậu quả nặng nề nhất",
+    "Low-income renters often bear the brunt of sudden spikes in winter heating bills.",
+    "Người thuê nhà thu nhập thấp thường gánh chịu hậu quả nặng nề nhất khi hóa đơn sưởi mùa đông tăng vọt.",
+    "paraphrase",
+    "6.5",
+    [
+      "bear the brunt of",
+      "bear the brunt directly"
+    ],
+    [
+      "suffer most from",
+      "absorb the worst",
+      "carry the burden"
+    ],
+    [
+      "brunt (n)"
+    ]
+  ],
+  [
+    "pave the way",
+    "verb phrase",
+    "/peɪv ðə weɪ/",
+    "mở đường, tạo tiền đề",
+    "Early community trials helped pave the way for nationwide bike-sharing networks.",
+    "Các đợt thử nghiệm cộng đồng sớm giúp mở đường cho mạng lưới xe đạp chia sẻ toàn quốc.",
+    "paraphrase",
+    "6.5",
+    [
+      "help pave the way",
+      "pave the way toward"
+    ],
+    [
+      "prepare the ground",
+      "enable",
+      "open the door"
+    ],
+    [
+      "pave (v)"
+    ]
+  ],
+  [
+    "phase in",
+    "phrasal verb",
+    "/feɪz ɪn/",
+    "triển khai từng bước dần dần",
+    "The ministry plans to phase in stricter packaging labels over the next three years.",
+    "Bộ dự kiến triển khai từng bước quy định nhãn bao bì chặt chẽ hơn trong ba năm tới.",
+    "paraphrase",
+    "6.5",
+    [
+      "gradually phase in",
+      "phase in new rules"
+    ],
+    [
+      "introduce gradually",
+      "roll out slowly",
+      "bring in"
+    ],
+    [
+      "phase (v)",
+      "phased (adj)"
+    ]
+  ],
+  [
+    "revert to",
+    "verb phrase",
+    "/rɪˈvɜːt tuː/",
+    "quay trở lại (trạng thái cũ)",
+    "Without ongoing reminders, drivers quickly revert to older, less fuel-efficient habits.",
+    "Nếu thiếu nhắc nhở liên tục, tài xế nhanh chóng quay trở lại thói quen cũ tốn nhiên liệu hơn.",
+    "paraphrase",
+    "6.5",
+    [
+      "revert to normal",
+      "revert to earlier methods"
+    ],
+    [
+      "return to",
+      "fall back on",
+      "go back to"
+    ],
+    [
+      "revert (v)",
+      "reversion (n)"
+    ]
+  ],
+  [
+    "subsume",
+    "verb",
+    "/səbˈsjuːm/",
+    "bao gộp, gộp vào phạm trù rộng hơn",
+    "Smaller local dialects are gradually subsumed under dominant national broadcast languages.",
+    "Các phương ngữ địa phương nhỏ dần bị gộp vào ngôn ngữ phát thanh quốc gia chiếm ưu thế.",
+    "paraphrase",
+    "6.5",
+    [
+      "be subsumed under",
+      "subsumed into"
+    ],
+    [
+      "absorb",
+      "incorporate",
+      "include"
+    ],
+    [
+      "subsume (v)"
+    ]
+  ],
+  [
+    "align with",
+    "verb phrase",
+    "/əˈlaɪn wɪð/",
+    "phù hợp, đồng nhất với",
+    "Vocational training curricula must align with actual skill demands in local factories.",
+    "Chương trình đào tạo nghề phải phù hợp với nhu cầu kỹ năng thực tế tại các nhà máy địa phương.",
+    "paraphrase",
+    "6.5",
+    [
+      "closely align with",
+      "align with goals"
+    ],
+    [
+      "match",
+      "correspond to",
+      "fit with"
+    ],
+    [
+      "align (v)",
+      "alignment (n)"
+    ]
+  ],
+  [
+    "divert",
+    "verb",
+    "/daɪˈvɜːt/",
+    "chuyển hướng (ngân sách, giao thông)",
+    "Heavy investment in ring roads can divert funds away from neighborhood bus upgrades.",
+    "Đầu tư lớn vào đường vành đai có thể chuyển hướng ngân sách khỏi việc nâng cấp xe buýt khu dân cư.",
+    "paraphrase",
+    "6.5",
+    [
+      "divert funds",
+      "divert traffic"
+    ],
+    [
+      "redirect",
+      "reroute",
+      "channel away"
+    ],
+    [
+      "divert (v)",
+      "diversion (n)"
+    ]
+  ],
+  [
+    "escalate",
+    "verb",
+    "/ˈeskəleɪt/",
+    "leo thang, tăng nghiêm trọng",
+    "Minor neighborhood parking disputes can escalate quickly without clear municipal rules.",
+    "Tranh chấp đỗ xe nhỏ trong khu dân cư có thể leo thang nhanh chóng nếu thiếu quy định rõ ràng.",
+    "paraphrase",
+    "6.5",
+    [
+      "escalate into",
+      "rapidly escalate"
+    ],
+    [
+      "intensify",
+      "worsen",
+      "spiral"
+    ],
+    [
+      "escalate (v)",
+      "escalation (n)"
+    ]
+  ],
+  [
+    "subside",
+    "verb",
+    "/səbˈsaɪd/",
+    "lắng xuống, dịu bớt",
+    "Coastal flooding typically begins to subside once peak tide levels pass after midnight.",
+    "Lũ lụt ven biển thường bắt đầu rút xuống sau khi đỉnh triều đi qua sau nửa đêm.",
+    "paraphrase",
+    "6.5",
+    [
+      "gradually subside",
+      "fears subside"
+    ],
+    [
+      "ease",
+      "recede",
+      "diminish"
+    ],
+    [
+      "subside (v)",
+      "subsidence (n)"
+    ]
+  ],
+  [
+    "intensify",
+    "verb",
+    "/ɪnˈtensɪfaɪ/",
+    "tăng cường độ, trở nên gay gắt",
+    "Competition for skilled engineers continues to intensify across major tech hubs.",
+    "Sự cạnh tranh tuyển dụng kỹ sư lành nghề tiếp tục trở nên gay gắt tại các trung tâm công nghệ lớn.",
+    "paraphrase",
+    "6.5",
+    [
+      "sharply intensify",
+      "competition intensifies"
+    ],
+    [
+      "heighten",
+      "deepen",
+      "escalate"
+    ],
+    [
+      "intense (adj)",
+      "intensify (v)",
+      "intensity (n)"
+    ]
+  ],
+  [
+    "lessen",
+    "verb",
+    "/ˈlesn/",
+    "làm dịu bớt, giảm nhẹ",
+    "Installing double-glazed windows can substantially lessen traffic noise inside apartments.",
+    "Lắp cửa kính hai lớp có thể làm giảm đáng kể tiếng ồn giao thông bên trong căn hộ.",
+    "paraphrase",
+    "6.5",
+    [
+      "lessen the impact",
+      "lessen the burden"
+    ],
+    [
+      "reduce",
+      "ease",
+      "alleviate"
+    ],
+    [
+      "less (adv)",
+      "lessen (v)"
+    ]
+  ],
+  [
+    "extrapolate",
+    "verb",
+    "/ɪkˈstræpəleɪt/",
+    "ngoại suy, suy rộng từ dữ liệu sẵn có",
+    "Analysts should avoid trying to extrapolate national trends from a single coastal survey.",
+    "Các nhà phân tích nên tránh ngoại suy xu hướng toàn quốc chỉ từ một cuộc khảo sát ven biển.",
+    "paraphrase",
+    "6.5",
+    [
+      "extrapolate from data",
+      "extrapolate trends"
+    ],
+    [
+      "infer",
+      "project",
+      "generalize from"
+    ],
+    [
+      "extrapolate (v)",
+      "extrapolation (n)"
+    ]
+  ],
+  [
+    "counteract",
+    "verb",
+    "/ˌkaʊntərˈækt/",
+    "làm mất tác dụng, chống lại",
+    "Regular brisk walking helps counteract the health risks of long hours at a desk.",
+    "Đi bộ nhanh đều đặn giúp chống lại các rủi ro sức khỏe từ việc ngồi bàn làm việc nhiều giờ.",
+    "paraphrase",
+    "6.5",
+    [
+      "counteract the effects",
+      "counteract inflation"
+    ],
+    [
+      "offset",
+      "neutralize",
+      "oppose"
+    ],
+    [
+      "counteract (v)",
+      "counteractive (adj)"
+    ]
+  ],
+  [
+    "neutralize",
+    "verb",
+    "/ˈnjuːtrəlaɪz/",
+    "trung hòa, vô hiệu hóa",
+    "Vegetated buffer strips neutralize fertilizer runoff before it enters nearby rivers.",
+    "Các dải cây đệm giúp trung hòa nước chảy tràn chứa phân bón trước khi đổ ra sông gần đó.",
+    "paraphrase",
+    "6.5",
+    [
+      "neutralize pollutants",
+      "neutralize the risk"
+    ],
+    [
+      "counteract",
+      "cancel out",
+      "nullify"
+    ],
+    [
+      "neutral (adj)",
+      "neutralize (v)",
+      "neutralization (n)"
+    ]
+  ],
+  [
+    "render",
+    "verb",
+    "/ˈrendə/",
+    "khiến cho trở nên",
+    "Rapid software updates can render older classroom laptops unusable within four years.",
+    "Cập nhật phần mềm nhanh có thể khiến máy tính xách tay lớp học đời cũ không thể sử dụng trong bốn năm.",
+    "paraphrase",
+    "6.5",
+    [
+      "render obsolete",
+      "render ineffective"
+    ],
+    [
+      "make",
+      "leave",
+      "turn"
+    ],
+    [
+      "render (v)",
+      "rendering (n)"
+    ]
+  ],
+  [
+    "yield",
+    "verb",
+    "/jiːld/",
+    "mang lại (kết quả, sản lượng)",
+    "Pilot recycling campaigns often yield valuable lessons before a citywide launch.",
+    "Các chiến dịch tái chế thí điểm thường mang lại bài học quý giá trước khi triển khai toàn thành phố.",
+    "paraphrase",
+    "6.5",
+    [
+      "yield insights",
+      "yield results"
+    ],
+    [
+      "produce",
+      "generate",
+      "deliver"
+    ],
+    [
+      "yield (v)",
+      "yield (n)"
+    ]
+  ],
+  [
+    "derive from",
+    "verb phrase",
+    "/dɪˈraɪv frɒm/",
+    "bắt nguồn từ, có được từ",
+    "Nearly half of the region's electricity still derives from imported natural gas.",
+    "Gần một nửa sản lượng điện của khu vực vẫn bắt nguồn từ khí đốt tự nhiên nhập khẩu.",
+    "paraphrase",
+    "6.5",
+    [
+      "derive benefit from",
+      "largely derive from"
+    ],
+    [
+      "originate from",
+      "come from",
+      "stem from"
+    ],
+    [
+      "derive (v)",
+      "derivation (n)",
+      "derivative (adj)"
+    ]
+  ],
+  [
+    "comply with",
+    "verb phrase",
+    "/kəmˈplaɪ wɪð/",
+    "tuân thủ theo",
+    "Online lenders must comply with strict rules governing interest rate disclosures.",
+    "Các đơn vị cho vay trực tuyến phải tuân thủ quy định nghiêm ngặt về công bố lãi suất.",
+    "paraphrase",
+    "6.5",
+    [
+      "comply with regulations",
+      "fail to comply with"
+    ],
+    [
+      "adhere to",
+      "obey",
+      "abide by"
+    ],
+    [
+      "comply (v)",
+      "compliance (n)",
+      "compliant (adj)"
+    ]
+  ],
+  [
+    "adhere to",
+    "verb phrase",
+    "/ədˈhɪə tuː/",
+    "bám sát, tuân theo chặt chẽ",
+    "Exam candidates should adhere to the specified word limit in Note Completion tasks.",
+    "Thí sinh nên bám sát giới hạn từ quy định trong phần điền ghi chú.",
+    "paraphrase",
+    "6.5",
+    [
+      "strictly adhere to",
+      "adhere to guidelines"
+    ],
+    [
+      "follow",
+      "stick to",
+      "comply with"
+    ],
+    [
+      "adhere (v)",
+      "adherence (n)"
+    ]
+  ],
+  [
+    "obstruct",
+    "verb",
+    "/əbˈstrʌkt/",
+    "ngăn cản, chắn đường",
+    "Illegal curbside parking can obstruct emergency vehicles during busy morning hours.",
+    "Đỗ xe trái phép sát lề có thể cản trở xe cấp cứu trong giờ cao điểm buổi sáng.",
+    "paraphrase",
+    "6.5",
+    [
+      "obstruct progress",
+      "obstruct access"
+    ],
+    [
+      "block",
+      "impede",
+      "hinder"
+    ],
+    [
+      "obstruct (v)",
+      "obstruction (n)",
+      "obstructive (adj)"
+    ]
+  ],
+  [
+    "surmount",
+    "verb",
+    "/səˈmaʊnt/",
+    "vượt qua (khó khăn, rào cản)",
+    "Smaller clinics often struggle to surmount the upfront cost of digital imaging gear.",
+    "Các phòng khám nhỏ thường chật vật vượt qua chi phí ban đầu của thiết bị chẩn đoán hình ảnh số.",
+    "paraphrase",
+    "6.5",
+    [
+      "surmount barriers",
+      "surmount difficulties"
+    ],
+    [
+      "overcome",
+      "conquer",
+      "get past"
+    ],
+    [
+      "surmount (v)",
+      "insurmountable (adj)"
+    ]
+  ],
+  [
+    "overhaul",
+    "verb",
+    "/ˌəʊvəˈhɔːl/",
+    "cải tổ, đại tu toàn bộ",
+    "The port authority plans to overhaul customs screening to reduce container wait times.",
+    "Cảng vụ dự kiến cải tổ khâu kiểm tra hải quan nhằm giảm thời gian chờ container.",
+    "paraphrase",
+    "6.5",
+    [
+      "overhaul a system",
+      "completely overhaul"
+    ],
+    [
+      "revamp",
+      "restructure",
+      "modernize"
+    ],
+    [
+      "overhaul (v)",
+      "overhaul (n)"
+    ]
+  ],
+  [
+    "realign",
+    "verb",
+    "/ˌriːəˈlaɪn/",
+    "điều chỉnh lại cho khớp",
+    "Regional colleges regularly realign course content to match emerging green-energy jobs.",
+    "Các trường cao đẳng khu vực thường xuyên điều chỉnh lại giáo trình để khớp với ngành năng lượng xanh mới.",
+    "paraphrase",
+    "6.5",
+    [
+      "realign priorities",
+      "realign curricula"
+    ],
+    [
+      "readjust",
+      "rebalance",
+      "reorient"
+    ],
+    [
+      "align (v)",
+      "realign (v)",
+      "realignment (n)"
+    ]
+  ],
+  [
+    "displace",
+    "verb",
+    "/dɪsˈpleɪs/",
+    "thay thế, đẩy rời khỏi vị trí",
+    "New supermarket chains can gradually displace smaller independent neighborhood shops.",
+    "Các chuỗi siêu thị mới có thể dần thay thế những cửa hàng độc lập nhỏ trong khu dân cư.",
+    "paraphrase",
+    "6.5",
+    [
+      "displace workers",
+      "displace residents"
+    ],
+    [
+      "replace",
+      "uproot",
+      "supplant"
+    ],
+    [
+      "displace (v)",
+      "displacement (n)"
+    ]
+  ],
+  [
+    "inhibit",
+    "verb",
+    "/ɪnˈhɪbɪt/",
+    "ức chế, kìm hãm phát triển",
+    "Fear of making mistakes can inhibit reluctant learners from speaking aloud in class.",
+    "Nỗi sợ mắc lỗi có thể kìm hãm học viên rụt rè phát biểu thành tiếng trên lớp.",
+    "paraphrase",
+    "6.5",
+    [
+      "inhibit growth",
+      "inhibit creativity"
+    ],
+    [
+      "restrain",
+      "hinder",
+      "suppress"
+    ],
+    [
+      "inhibit (v)",
+      "inhibition (n)",
+      "inhibitor (n)"
+    ]
+  ],
+  [
+    "stifle",
+    "verb",
+    "/ˈstaɪfl/",
+    "bóp nghẹt, ngăn chặn sự nảy nở",
+    "Overly rigid testing regimes may stifle curiosity and independent problem-solving.",
+    "Chế độ thi cử quá cứng nhắc có thể bóp nghẹt sự tò mò và khả năng tự giải quyết vấn đề.",
+    "paraphrase",
+    "6.5",
+    [
+      "stifle innovation",
+      "stifle debate"
+    ],
+    [
+      "suppress",
+      "smother",
+      "curb"
+    ],
+    [
+      "stifle (v)",
+      "stifling (adj)"
+    ]
+  ],
+  [
+    "induce",
+    "verb",
+    "/ɪnˈdjuːs/",
+    "gây ra, thúc đẩy tạo nên",
+    "Prolonged exposure to bright blue light at night can induce sleep disruption.",
+    "Tiếp xúc kéo dài với ánh sáng xanh chói vào ban đêm có thể gây rối loạn giấc ngủ.",
+    "paraphrase",
+    "6.5",
+    [
+      "induce stress",
+      "induce change"
+    ],
+    [
+      "cause",
+      "trigger",
+      "bring on"
+    ],
+    [
+      "induce (v)",
+      "inducement (n)"
+    ]
+  ],
+  [
+    "exert",
+    "verb",
+    "/ɪɡˈzɜːt/",
+    "tạo ra tác động, vận dụng (ảnh hưởng)",
+    "Peer groups exert considerable influence over teenagers' music and fashion choices.",
+    "Nhóm bạn đồng trang lứa tạo ra ảnh hưởng đáng kể lên lựa chọn âm nhạc và thời trang của thanh thiếu niên.",
+    "paraphrase",
+    "6.5",
+    [
+      "exert influence",
+      "exert control"
+    ],
+    [
+      "apply",
+      "exercise",
+      "wield"
+    ],
+    [
+      "exert (v)",
+      "exertion (n)"
+    ]
+  ],
+  [
+    "manifest",
+    "verb",
+    "/ˈmænɪfest/",
+    "biểu hiện rõ ra bên ngoài",
+    "Chronic workplace exhaustion often manifests as irritability and declining concentration.",
+    "Sự kiệt sức mãn tính nơi làm việc thường biểu hiện ra bên ngoài qua sự cáu gắt và giảm tập trung.",
+    "paraphrase",
+    "6.5",
+    [
+      "manifest itself as",
+      "clearly manifest"
+    ],
+    [
+      "appear",
+      "emerge",
+      "show"
+    ],
+    [
+      "manifest (v)",
+      "manifestation (n)"
+    ]
+  ],
+  [
+    "materialize",
+    "verb",
+    "/məˈtɪəriəlaɪz/",
+    "trở thành hiện thực",
+    "The promised commuter rail line never materialized after regional budgets were cut.",
+    "Tuyến tàu ngoại ô được hứa hẹn đã không bao giờ thành hiện thực sau khi ngân sách vùng bị cắt giảm.",
+    "paraphrase",
+    "6.5",
+    [
+      "fail to materialize",
+      "eventually materialize"
+    ],
+    [
+      "occur",
+      "emerge",
+      "come true"
+    ],
+    [
+      "material (adj)",
+      "materialize (v)"
+    ]
+  ],
+  [
+    "constrain",
+    "verb",
+    "/kənˈstreɪn/",
+    "giới hạn, bó buộc phạm vi",
+    "Short leases constrain small cafe owners from investing in energy-saving equipment.",
+    "Hợp đồng thuê ngắn hạn giới hạn các chủ quán cà phê nhỏ đầu tư vào thiết bị tiết kiệm điện.",
+    "paraphrase",
+    "6.5",
+    [
+      "severely constrain",
+      "constrain choice"
+    ],
+    [
+      "restrict",
+      "limit",
+      "confine"
+    ],
+    [
+      "constrain (v)",
+      "constraint (n)",
+      "constrained (adj)"
+    ]
+  ],
+  [
+    "augment",
+    "verb",
+    "/ɔːɡˈment/",
+    "bổ sung thêm, làm tăng cường",
+    "Online audio clips augment classroom listening practice between weekly lessons.",
+    "Các đoạn âm thanh trực tuyến bổ sung thêm cho luyện nghe trên lớp giữa các buổi học hằng tuần.",
+    "paraphrase",
+    "6.5",
+    [
+      "augment income",
+      "augment training"
+    ],
+    [
+      "supplement",
+      "boost",
+      "expand"
+    ],
+    [
+      "augment (v)",
+      "augmentation (n)"
+    ]
+  ],
+  [
+    "utilize",
+    "verb",
+    "/ˈjuːtɪlaɪz/",
+    "sử dụng có hiệu quả",
+    "Rooftop gardens utilize otherwise idle concrete space to cool crowded urban blocks.",
+    "Vườn trên mái tận dụng khoảng bê tông bỏ không để làm mát các khối nhà đô thị đông đúc.",
+    "paraphrase",
+    "6.5",
+    [
+      "fully utilize",
+      "utilize resources"
+    ],
+    [
+      "employ",
+      "harness",
+      "use"
+    ],
+    [
+      "utilize (v)",
+      "utility (n)",
+      "utilization (n)"
+    ]
+  ],
+  [
+    "incorporate",
+    "verb",
+    "/ɪnˈkɔːpəreɪt/",
+    "lồng ghép, tích hợp vào",
+    "Modern city parks incorporate rainwater basins to soften sudden summer storms.",
+    "Các công viên hiện đại lồng ghép hồ chứa nước mưa để giảm ngập khi bão hè bất chợt.",
+    "paraphrase",
+    "6.5",
+    [
+      "incorporate feedback",
+      "incorporate into"
+    ],
+    [
+      "integrate",
+      "include",
+      "embed"
+    ],
+    [
+      "incorporate (v)",
+      "incorporation (n)"
+    ]
+  ],
+  [
+    "embed",
+    "verb",
+    "/ɪmˈbed/",
+    "gắn sâu, tích hợp chặt",
+    "Schools increasingly embed digital safety modules into core computing classes.",
+    "Nhà trường ngày càng gắn sâu nội dung an toàn số vào các giờ tin học cốt lõi.",
+    "paraphrase",
+    "6.5",
+    [
+      "embed within",
+      "deeply embedded"
+    ],
+    [
+      "integrate",
+      "implant",
+      "weave into"
+    ],
+    [
+      "embed (v)",
+      "embedded (adj)"
+    ]
+  ],
+  [
+    "permeate",
+    "verb",
+    "/ˈpɜːmieɪt/",
+    "thấm sâu, lan tỏa khắp",
+    "Mobile messaging now permeates nearly every aspect of modern university coordination.",
+    "Nhắn tin di động hiện thấm sâu vào hầu hết mọi khía cạnh điều phối đại học hiện đại.",
+    "paraphrase",
+    "6.5",
+    [
+      "permeate society",
+      "permeate daily life"
+    ],
+    [
+      "pervade",
+      "spread through",
+      "saturate"
+    ],
+    [
+      "permeate (v)",
+      "permeation (n)"
+    ]
+  ],
+  [
+    "rejuvenate",
+    "verb",
+    "/rɪˈdʒuːvəneɪt/",
+    "làm hồi sinh, trẻ hóa",
+    "Evening cultural markets helped rejuvenate the city's quiet historic riverfront.",
+    "Chợ văn hóa buổi tối đã giúp hồi sinh khu bờ sông lịch sử vốn trầm lắng của thành phố.",
+    "paraphrase",
+    "6.5",
+    [
+      "rejuvenate downtown",
+      "rejuvenate local trade"
+    ],
+    [
+      "revitalize",
+      "renew",
+      "revive"
+    ],
+    [
+      "rejuvenate (v)",
+      "rejuvenation (n)"
+    ]
+  ],
+  [
+    "prolong",
+    "verb",
+    "/prəˈlɒŋ/",
+    "kéo dài thời gian tồn tại",
+    "Regular battery care can prolong the useful lifespan of electric delivery vans.",
+    "Chăm sóc pin định kỳ có thể kéo dài tuổi thọ hữu ích của xe tải giao hàng điện.",
+    "paraphrase",
+    "6.5",
+    [
+      "prolong lifespan",
+      "prolong the debate"
+    ],
+    [
+      "extend",
+      "lengthen",
+      "sustain"
+    ],
+    [
+      "prolong (v)",
+      "prolonged (adj)"
+    ]
+  ],
+  [
+    "abate",
+    "verb",
+    "/əˈbeɪt/",
+    "dịu lại, giảm bớt cường độ",
+    "Tourist crowds rarely abate before late autumn in popular Mediterranean ports.",
+    "Lượng du khách đông đúc hiếm khi dịu bớt trước cuối thu tại các cảng Địa Trung Hải nổi tiếng.",
+    "paraphrase",
+    "6.5",
+    [
+      "gradually abate",
+      "storm abates"
+    ],
+    [
+      "subside",
+      "ease",
+      "decline"
+    ],
+    [
+      "abate (v)",
+      "abatement (n)"
+    ]
+  ],
+  [
+    "deter",
+    "verb",
+    "/dɪˈtɜː/",
+    "răn đe, ngăn chặn hành vi",
+    "Brighter alley lighting can deter petty theft without raising policing costs.",
+    "Đèn chiếu sáng ngõ hẻm sáng hơn có thể răn đe trộm vặt mà không tăng chi phí tuần tra.",
+    "paraphrase",
+    "6.5",
+    [
+      "deter offenders",
+      "deter investment"
+    ],
+    [
+      "discourage",
+      "prevent",
+      "dissuade"
+    ],
+    [
+      "deter (v)",
+      "deterrent (n)",
+      "deterrence (n)"
+    ]
+  ],
+  [
+    "incentivize",
+    "verb",
+    "/ɪnˈsentɪvaɪz/",
+    "tạo động lực khuyến khích",
+    "Lower parking fees incentivize drivers to switch to shared electric vehicles.",
+    "Phí đỗ xe thấp hơn khuyến khích tài xế chuyển sang xe điện dùng chung.",
+    "paraphrase",
+    "6.5",
+    [
+      "incentivize recycling",
+      "financially incentivize"
+    ],
+    [
+      "encourage",
+      "motivate",
+      "stimulate"
+    ],
+    [
+      "incentive (n)",
+      "incentivize (v)"
+    ]
+  ],
+  [
+    "subsidize",
+    "verb",
+    "/ˈsʌbsɪdaɪz/",
+    "trợ cấp chi phí",
+    "Local authorities subsidize student bus passes to ease daily household expenses.",
+    "Chính quyền địa phương trợ cấp vé xe buýt học sinh nhằm giảm bớt chi tiêu hằng ngày cho hộ gia đình.",
+    "paraphrase",
+    "6.5",
+    [
+      "heavily subsidize",
+      "subsidize transit"
+    ],
+    [
+      "fund",
+      "support financially",
+      "underwrite"
+    ],
+    [
+      "subsidy (n)",
+      "subsidize (v)",
+      "subsidized (adj)"
+    ]
+  ],
+  [
+    "underwrite",
+    "verb",
+    "/ˌʌndəˈraɪt/",
+    "bảo lãnh tài chính, tài trợ chi phí",
+    "Public grants helped underwrite the early research behind low-cost solar cells.",
+    "Các khoản tài trợ công đã giúp bảo trợ chi phí nghiên cứu ban đầu cho pin mặt trời giá rẻ.",
+    "paraphrase",
+    "6.5",
+    [
+      "underwrite the cost",
+      "underwrite a project"
+    ],
+    [
+      "finance",
+      "sponsor",
+      "fund"
+    ],
+    [
+      "underwrite (v)",
+      "underwriting (n)"
+    ]
+  ],
+  [
+    "rectify",
+    "verb",
+    "/ˈrektɪfaɪ/",
+    "khắc phục, sửa chữa sai sót",
+    "Engineers worked overnight to rectify a signaling fault on the suburban rail line.",
+    "Các kỹ sư làm việc xuyên đêm để khắc phục lỗi tín hiệu trên tuyến đường sắt ngoại ô.",
+    "paraphrase",
+    "6.5",
+    [
+      "rectify an error",
+      "rectify the problem"
+    ],
+    [
+      "correct",
+      "fix",
+      "remedy"
+    ],
+    [
+      "rectify (v)",
+      "rectification (n)"
+    ]
+  ],
+  [
+    "supplant",
+    "verb",
+    "/səˈplɑːnt/",
+    "dần thay thế hoàn toàn",
+    "Digital maps quickly supplanted folded paper atlases among younger motorists.",
+    "Bản đồ số nhanh chóng thay thế hoàn toàn tập bản đồ giấy gấp trong nhóm tài xế trẻ.",
+    "paraphrase",
+    "6.5",
+    [
+      "gradually supplant",
+      "supplant traditional media"
+    ],
+    [
+      "replace",
+      "supersede",
+      "displace"
+    ],
+    [
+      "supplant (v)"
+    ]
+  ],
+  [
+    "supersede",
+    "verb",
+    "/ˌsuːpəˈsiːd/",
+    "thay thế vị trí cũ bằng bản mới hơn",
+    "Stricter energy codes automatically supersede guidelines written ten years ago.",
+    "Quy chuẩn năng lượng chặt chẽ hơn tự động thay thế các hướng dẫn viết từ mười năm trước.",
+    "paraphrase",
+    "6.5",
+    [
+      "supersede older rules",
+      "quickly supersede"
+    ],
+    [
+      "replace",
+      "supplant",
+      "render obsolete"
+    ],
+    [
+      "supersede (v)",
+      "supersession (n)"
+    ]
+  ],
+  [
+    "compel",
+    "verb",
+    "/kəmˈpel/",
+    "buộc phải, thôi thúc mạnh mẽ",
+    "Repeated water shortages may compel arid cities to invest in desalination plants.",
+    "Tình trạng thiếu nước lặp lại có thể buộc các thành phố khô hạn đầu tư nhà máy khử mặn.",
+    "paraphrase",
+    "6.5",
+    [
+      "compel compliance",
+      "feel compelled to"
+    ],
+    [
+      "force",
+      "oblige",
+      "require"
+    ],
+    [
+      "compel (v)",
+      "compelling (adj)",
+      "compulsion (n)"
+    ]
+  ],
+  [
+    "oblige",
+    "verb",
+    "/əˈblaɪdʒ/",
+    "bắt buộc về mặt quy định",
+    "New consumer laws oblige retailers to publish clear repairability scores on appliances.",
+    "Luật tiêu dùng mới bắt buộc nhà bán lẻ công bố điểm dễ sửa chữa rõ ràng trên thiết bị.",
+    "paraphrase",
+    "6.5",
+    [
+      "legally oblige",
+      "oblige firms to"
+    ],
+    [
+      "require",
+      "compel",
+      "mandate"
+    ],
+    [
+      "oblige (v)",
+      "obligation (n)",
+      "obligatory (adj)"
+    ]
+  ],
+  [
+    "deplete reserves",
+    "verb phrase",
+    "/dɪˈpliːt rɪˈzɜːvz/",
+    "làm cạn kiệt nguồn dự trữ",
+    "Decades of intensive pumping continue to deplete reserves beneath major farming plains.",
+    "Nhiều thập kỷ bơm nước cường độ cao tiếp tục làm cạn kiệt nguồn dự trữ dưới các đồng bằng canh tác lớn.",
+    "paraphrase",
+    "6.5",
+    [
+      "rapidly deplete reserves",
+      "deplete reserves of"
+    ],
+    [
+      "exhaust supplies",
+      "drain stocks",
+      "use up reserves"
+    ],
+    [
+      "deplete (v)",
+      "reserve (n)"
+    ]
+  ],
+  [
+    "offset carbon",
+    "verb phrase",
+    "/ˌɒfˈset ˈkɑːbən/",
+    "bù đắp lượng phát thải carbon",
+    "Airlines offer optional schemes allowing flyers to offset carbon through forest restoration.",
+    "Các hãng bay cung cấp chương trình tùy chọn cho phép hành khách bù đắp carbon qua phục hồi rừng.",
+    "paraphrase",
+    "6.5",
+    [
+      "help offset carbon",
+      "offset carbon emissions"
+    ],
+    [
+      "balance emissions",
+      "compensate carbon",
+      "neutralize output"
+    ],
+    [
+      "offset (v)",
+      "carbon (n)"
+    ]
+  ],
+  [
+    "curtail freedom",
+    "verb phrase",
+    "/kɜːˈteɪl ˈfriːdəm/",
+    "thu hẹp quyền tự do",
+    "Critics warn that sweeping surveillance powers can curtail freedom of peaceful assembly.",
+    "Giới phê bình cảnh báo quyền giám sát quá rộng có thể thu hẹp tự do hội họp hòa bình.",
+    "paraphrase",
+    "6.5",
+    [
+      "severely curtail freedom",
+      "curtail freedom of"
+    ],
+    [
+      "restrict liberty",
+      "limit rights",
+      "reduce autonomy"
+    ],
+    [
+      "curtail (v)",
+      "freedom (n)"
+    ]
+  ],
+  [
+    "foster innovation",
+    "verb phrase",
+    "/ˈfɒstər ˌɪnəˈveɪʃn/",
+    "nuôi dưỡng đổi mới sáng tạo",
+    "Small research grants help foster innovation among university engineering teams.",
+    "Các khoản tài trợ nghiên cứu nhỏ giúp nuôi dưỡng đổi mới sáng tạo trong nhóm kỹ thuật đại học.",
+    "paraphrase",
+    "6.5",
+    [
+      "foster innovation locally",
+      "help foster innovation"
+    ],
+    [
+      "encourage creativity",
+      "promote invention",
+      "spur progress"
+    ],
+    [
+      "foster (v)",
+      "innovation (n)"
+    ]
+  ],
+  [
+    "yield dividends",
+    "verb phrase",
+    "/jiːld ˈdɪvɪdendz/",
+    "mang lại lợi ích xứng đáng về sau",
+    "Sustained investment in early childhood reading tends to yield dividends decades later.",
+    "Đầu tư bền bỉ vào việc đọc sớm cho trẻ thường mang lại lợi ích xứng đáng nhiều thập kỷ sau.",
+    "paraphrase",
+    "6.5",
+    [
+      "eventually yield dividends",
+      "yield dividends in"
+    ],
+    [
+      "pay off",
+      "bring rewards",
+      "produce returns"
+    ],
+    [
+      "yield (v)",
+      "dividend (n)"
+    ]
+  ],
+  [
+    "stem the tide",
+    "verb phrase",
+    "/stem ðə taɪd/",
+    "ngăn chặn đà lan rộng tiêu cực",
+    "Better pay alone cannot stem the tide of experienced teachers leaving crowded districts.",
+    "Chỉ tăng lương không thể ngăn chặn đà giáo viên giàu kinh nghiệm rời bỏ các quận đông đúc.",
+    "paraphrase",
+    "6.5",
+    [
+      "stem the tide of",
+      "help stem the tide"
+    ],
+    [
+      "halt the spread",
+      "slow the wave",
+      "check the flow"
+    ],
+    [
+      "stem (v)",
+      "tide (n)"
+    ]
+  ],
+  [
+    "spur demand",
+    "verb phrase",
+    "/spɜː dɪˈmɑːnd/",
+    "kích thích nhu cầu",
+    "Tax rebates helped spur demand for home heat pumps across colder northern provinces.",
+    "Hoàn thuế đã giúp kích thích nhu cầu lắp máy bơm nhiệt gia đình tại các tỉnh phía bắc lạnh giá.",
+    "paraphrase",
+    "6.5",
+    [
+      "spur demand for",
+      "help spur demand"
+    ],
+    [
+      "boost demand",
+      "stimulate buying",
+      "drive interest"
+    ],
+    [
+      "spur (v)",
+      "demand (n)"
+    ]
+  ],
+  [
+    "erode trust",
+    "verb phrase",
+    "/ɪˈrəʊd trʌst/",
+    "làm xói mòn niềm tin",
+    "Repeated privacy failures quickly erode trust between social platforms and their users.",
+    "Các sự cố quyền riêng tư lặp lại nhanh chóng làm xói mòn niềm tin giữa nền tảng mạng xã hội và người dùng.",
+    "paraphrase",
+    "6.5",
+    [
+      "erode trust in",
+      "gradually erode trust"
+    ],
+    [
+      "weaken confidence",
+      "undermine faith",
+      "damage credibility"
+    ],
+    [
+      "erode (v)",
+      "trust (n)"
+    ]
+  ],
+  [
+    "alleviate congestion",
+    "verb phrase",
+    "/əˈliːvieɪt kənˈdʒestʃən/",
+    "giảm bớt ùn tắc",
+    "Staggered school start times helped alleviate congestion near major intersections.",
+    "Lệch giờ vào học giúp giảm bớt ùn tắc gần các giao lộ lớn.",
+    "paraphrase",
+    "6.5",
+    [
+      "help alleviate congestion",
+      "alleviate congestion during"
+    ],
+    [
+      "ease traffic",
+      "reduce bottlenecks",
+      "relieve crowding"
+    ],
+    [
+      "alleviate (v)",
+      "congestion (n)"
+    ]
+  ],
+  [
+    "bolster resilience",
+    "verb phrase",
+    "/ˈbəʊlstə rɪˈzɪliəns/",
+    "tăng cường sức chống chịu",
+    "Backup solar microgrids bolster resilience during severe coastal typhoons.",
+    "Lưới điện mặt trời vi mô dự phòng tăng cường sức chống chịu trong các cơn bão ven biển mạnh.",
+    "paraphrase",
+    "6.5",
+    [
+      "bolster resilience against",
+      "help bolster resilience"
+    ],
+    [
+      "strengthen durability",
+      "build toughness",
+      "reinforce capacity"
+    ],
+    [
+      "bolster (v)",
+      "resilience (n)"
+    ]
+  ],
+  [
+    "mitigate risks",
+    "verb phrase",
+    "/ˈmɪtɪɡeɪt rɪsks/",
+    "giảm thiểu rủi ro",
+    "Diversifying suppliers helps manufacturers mitigate risks linked to extreme weather.",
+    "Đa dạng hóa nhà cung cấp giúp nhà sản xuất giảm thiểu rủi ro gắn với thời tiết cực đoan.",
+    "paraphrase",
+    "6.5",
+    [
+      "mitigate risks effectively",
+      "help mitigate risks"
+    ],
+    [
+      "reduce dangers",
+      "lower exposure",
+      "limit threats"
+    ],
+    [
+      "mitigate (v)",
+      "risk (n)"
+    ]
+  ],
+  [
+    "exacerbate inequality",
+    "verb phrase",
+    "/ɪɡˈzæsəbeɪt ˌɪnɪˈkwɒləti/",
+    "làm trầm trọng thêm bất bình đẳng",
+    "Unequal broadband coverage can exacerbate inequality in access to online coursework.",
+    "Độ phủ băng thông rộng không đồng đều có thể làm trầm trọng thêm bất bình đẳng trong tiếp cận học trực tuyến.",
+    "paraphrase",
+    "6.5",
+    [
+      "further exacerbate inequality",
+      "exacerbate inequality between"
+    ],
+    [
+      "worsen disparity",
+      "deepen unfairness",
+      "aggravate gaps"
+    ],
+    [
+      "exacerbate (v)",
+      "inequality (n)"
+    ]
+  ],
+  [
+    "bridge divides",
+    "verb phrase",
+    "/brɪdʒ dɪˈvaɪdz/",
+    "thu hẹp sự chia rẽ",
+    "Shared community libraries help bridge divides between longtime residents and newcomers.",
+    "Thư viện cộng đồng chung giúp thu hẹp sự chia rẽ giữa cư dân lâu năm và người mới đến.",
+    "paraphrase",
+    "6.5",
+    [
+      "bridge divides across",
+      "help bridge divides"
+    ],
+    [
+      "close gaps",
+      "unite groups",
+      "reduce polarization"
+    ],
+    [
+      "bridge (v)",
+      "divide (n)"
+    ]
+  ],
+  [
+    "warrant scrutiny",
+    "verb phrase",
+    "/ˈwɒrənt ˈskruːtəni/",
+    "đáng được kiểm tra kỹ lưỡng",
+    "Private contracts involving public land clearly warrant scrutiny from independent auditors.",
+    "Các hợp đồng tư nhân liên quan đất công rõ ràng đáng được kiểm toán viên độc lập kiểm tra kỹ lưỡng.",
+    "paraphrase",
+    "6.5",
+    [
+      "warrant scrutiny by",
+      "closely warrant scrutiny"
+    ],
+    [
+      "deserve review",
+      "require inspection",
+      "call for oversight"
+    ],
+    [
+      "warrant (v)",
+      "scrutiny (n)"
+    ]
+  ],
+  [
+    "account for differences",
+    "verb phrase",
+    "/əˈkaʊnt fɔː ˈdɪfrənsɪz/",
+    "giải thích cho sự khác biệt",
+    "Regional climate alone cannot account for differences in residential energy consumption.",
+    "Chỉ riêng khí hậu vùng không thể giải thích cho sự khác biệt về tiêu thụ năng lượng hộ gia đình.",
+    "paraphrase",
+    "6.5",
+    [
+      "help account for differences",
+      "account for differences in"
+    ],
+    [
+      "explain variation",
+      "justify gaps",
+      "clarify disparity"
+    ],
+    [
+      "account (v)",
+      "difference (n)"
+    ]
+  ]
+]

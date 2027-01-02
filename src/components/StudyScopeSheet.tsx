@@ -4,6 +4,7 @@ import { CATALOG_EXPECTED_COUNTS } from '../data/catalogCore';
 import {
   GLOBAL_SUCCESS_11_UNITS,
   IELTS_4_TO_6_TOPICS,
+  IELTS_65_TOPICS,
   OXFORD_3000_LEVELS
 } from '../data/decks';
 import {
@@ -36,6 +37,7 @@ const BUILT_IN_DECKS: Array<{
   label: string;
 }> = [
   { id: 'ielts4to6', icon: '🎯', label: 'IELTS 4.0–6.0' },
+  { id: 'ielts6to65', icon: '🚀', label: 'IELTS 6.0–6.5' },
   { id: 'oxford3000', icon: '🌍', label: 'Oxford 3000' },
   { id: 'grade11', icon: '📘', label: 'Tiếng Anh 11' }
 ];
@@ -114,18 +116,22 @@ export function StudyScopeSheet({
       ? GLOBAL_SUCCESS_11_UNITS
       : activeDeckId === 'ielts4to6'
         ? IELTS_4_TO_6_TOPICS
-        : activeDeckId === 'oxford3000'
-          ? OXFORD_3000_LEVELS
-          : extractCustomDeckTags(deckCards);
+        : activeDeckId === 'ielts6to65'
+          ? IELTS_65_TOPICS
+          : activeDeckId === 'oxford3000'
+            ? OXFORD_3000_LEVELS
+            : extractCustomDeckTags(deckCards);
 
   const subGroupTitle =
     activeDeckId === 'grade11'
       ? 'Chọn Unit'
       : activeDeckId === 'ielts4to6'
         ? 'Chọn Chủ đề IELTS'
-        : activeDeckId === 'oxford3000'
-          ? 'Chọn Cấp độ CEFR'
-          : 'Lọc theo nhãn (Tag)';
+        : activeDeckId === 'ielts6to65'
+          ? 'Chọn Nhóm học thuật 6.5'
+          : activeDeckId === 'oxford3000'
+            ? 'Chọn Cấp độ CEFR'
+            : 'Lọc theo nhãn (Tag)';
 
   const getDeckStats = (deckId: DeckId) => {
     const list = cards.filter((c) => inferDeck(c) === deckId);

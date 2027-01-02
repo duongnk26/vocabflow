@@ -9,7 +9,7 @@ import {
   MATURE_INTERVAL_DAYS
 } from './sm2';
 import { computeFutureDueForecast, type ForecastDay } from './stats';
-import type { EffectiveCard, ExamPaceScope } from '../types/vocab';
+import type { EffectiveCard, ExamPaceScope, UserTargetBand } from '../types/vocab';
 
 export const EXAM_MASTERY_BUFFER_DAYS = MATURE_INTERVAL_DAYS;
 export const RECOMMENDED_MAX_NEW_PER_DAY = 50;
@@ -106,7 +106,7 @@ export function sanitizeExamDate(value: unknown): string | null {
 }
 
 export function sanitizeExamScope(value: unknown): ExamPaceScope {
-  if (value === 'ielts_only' || value === 'ielts_full' || value === 'all') {
+  if (value === 'ielts_only' || value === 'ielts_65' || value === 'ielts_full' || value === 'all') {
     return value;
   }
   return 'ielts_only';
@@ -114,14 +114,20 @@ export function sanitizeExamScope(value: unknown): ExamPaceScope {
 
 export function filterCardsForExamScope(
   cards: EffectiveCard[],
-  scope: ExamPaceScope
+  scope: ExamPaceScope,
+  targetBand: UserTargetBand = '6.0'
 ): EffectiveCard[] {
   return cards.filter((c) => {
     if (c.isSuspended) return false;
     if (scope === 'all') return true;
     const deck = inferDeck(c);
     if (scope === 'ielts_only') return deck === 'ielts4to6';
-    return deck === 'ielts4to6' || deck === 'oxford3000';
+    if (scope === 'ielts_65') return deck === 'ielts6to65';
+    return (
+      deck === 'ielts4to6' ||
+      deck === 'oxford3000' ||
+      (targetBand === '6.5' && deck === 'ielts6to65')
+    );
   });
 }
 
@@ -159,6 +165,7 @@ export function computeExamPlan(
   options?: {
     examDate?: string | null;
     scope?: ExamPaceScope;
+    targetBand?: UserTargetBand;
     now?: number;
     rolloverHour?: number;
     currentNewLimit?: number;
@@ -167,10 +174,11 @@ export function computeExamPlan(
   const now = options?.now ?? Date.now();
   const rolloverHour = options?.rolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
   const scope = sanitizeExamScope(options?.scope);
+  const targetBand: UserTargetBand = options?.targetBand === '6.5' ? '6.5' : '6.0';
   const examDate = sanitizeExamDate(options?.examDate);
   const todayDate = getStudyDateStr(new Date(now), rolloverHour);
 
-  const scopedCards = filterCardsForExamScope(cards, scope);
+  const scopedCards = filterCardsForExamScope(cards, scope, targetBand);
   let masteredCards = 0;
   let learningCards = 0;
   let remainingNewCards = 0;

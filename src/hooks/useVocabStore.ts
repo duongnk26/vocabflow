@@ -12,6 +12,7 @@ import {
   inferDeck
 } from '../domain/deckHelpers';
 import { isBuiltInDeckId, isCustomDeckId } from '../domain/customDecks';
+import { isDeckLoaded } from '../data/catalogLoader';
 import type { ParsedImportRow } from '../domain/importParser';
 import { formatOAuthErrorMessage, parseOAuthRedirect } from '../domain/oauth';
 import { normalizeNotificationSettings } from '../domain/notificationSchedule';
@@ -669,12 +670,12 @@ export function useVocabStore(showToast: (msg: string) => void) {
   }, [refreshFromRepo]);
 
   const ensureParaphraseCatalog = useCallback(async () => {
-    await repository.ensureDecksLoaded(['ielts4to6', 'oxford3000']);
+    await repository.ensureDecksLoaded(['ielts4to6', 'ielts6to65', 'oxford3000']);
     await refreshFromRepo();
   }, [refreshFromRepo]);
 
   const ensureLexicalDrillCatalog = useCallback(async () => {
-    await repository.ensureDecksLoaded(['ielts4to6', 'oxford3000']);
+    await repository.ensureDecksLoaded(['ielts4to6', 'ielts6to65', 'oxford3000']);
     await refreshFromRepo();
   }, [refreshFromRepo]);
 
@@ -994,7 +995,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
       if (vocabItems.length === 0) return 0;
       setSaveState('saving');
 
-      await repository.ensureDecksLoaded(['ielts4to6', 'oxford3000']);
+      await repository.ensureDecksLoaded(['ielts4to6', 'ielts6to65', 'oxford3000']);
       const hydrated = await repository.loadHydrated();
       const allCards = hydrated.cards;
       const allCustomDecks = hydrated.customDecks;
@@ -1027,7 +1028,7 @@ export function useVocabStore(showToast: (msg: string) => void) {
       const lookupByWord = new Map<string, EffectiveCard>();
       for (const c of allCards) {
         const key = c.word.trim().toLowerCase();
-        if (!lookupByWord.has(key) || c.deck === 'ielts4to6') {
+        if (!lookupByWord.has(key) || c.deck === 'ielts4to6' || c.deck === 'ielts6to65') {
           lookupByWord.set(key, c);
         }
       }
@@ -1257,10 +1258,13 @@ export function useVocabStore(showToast: (msg: string) => void) {
       applyThemeToDocument(next.theme);
       configureTts({ audioSource: next.audioSource ?? 'online_first' });
       await repository.saveSettings(next);
+      if (next.targetBand === '6.5' && !isDeckLoaded('ielts6to65')) {
+        void repository.ensureDecksLoaded(['ielts6to65']).then(() => refreshFromRepo());
+      }
       showToast('Đã lưu cài đặt.');
       queueBackgroundSync();
     },
-    [applyThemeToDocument, queueBackgroundSync, showToast]
+    [applyThemeToDocument, queueBackgroundSync, refreshFromRepo, showToast]
   );
 
   const toggleTheme = useCallback(async () => {

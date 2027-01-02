@@ -339,6 +339,8 @@ export function lookupCatalogWord(
   const lookupExact = (k: string): { card: CatalogCard; source: BuiltInDeckId } | null => {
     const ielts = catalog.ieltsByWord.get(k);
     if (ielts) return { card: ielts, source: 'ielts4to6' };
+    const ielts65 = catalog.ielts65ByWord.get(k);
+    if (ielts65) return { card: ielts65, source: 'ielts6to65' };
     const ox = catalog.oxfordByWord.get(k);
     if (ox) return { card: ox, source: 'oxford3000' };
     const g11 = catalog.grade11ByWord.get(k);

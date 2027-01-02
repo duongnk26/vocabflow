@@ -28,7 +28,7 @@
 | **`v2.3`** | Coach Snapshot Tuần (1 chạm) | GĐ 2A | Không | Tuần 3 | `Done` | Nhánh `feat/v2.3-coach-snapshot` — `coachExport.ts` + `CoachSnapshotModal.tsx` (text Zalo/Messenger + PNG Canvas 2D 1080×1350, 0 chi phí DB) |
 | **`v2.4`** | Study Assignments & Photo Proof | GĐ 2A | Không | Tuần 4–5 | `Done` | Nhánh `feat/v2.4-study-assignments` — Dexie `v4`, giao bài trong/ngoài app + nạp lịch mẫu tuần, nén ảnh local, nối Weekly IELTS/Combo Shield & Coach Snapshot |
 | **`v2.5`** | Micro-drills 6.5 & PWA Guardrails | GĐ 2A | Không | Tuần 5–6 | `Done` | Nhánh `feat/v2.5-microdrills-65-pwa-guardrails` — 60 câu `Writing Error Hunt` + +27 Distractors (72 câu, 131 audio) + +24 Sentence Lab Band 6.0–6.5 (64 câu) + `globIgnores` & runtime `CacheFirst` |
-| **`v2.6`** | Bộ từ `ielts6to65` & Target Band 6.5 | GĐ 2A | Không | Tuần 7–8 | `Planned` | 250–300 từ `ielts65:...` (0 MB MP3 mới), nấc Band 6.5 trên `ReadinessDashboard` |
+| **`v2.6`** | Bộ từ `ielts6to65` & Target Band 6.5 | GĐ 2A | Không | Tuần 7–8 | `Done` | Nhánh `feat/v2.6-ielts6to65-target-band-65` — 270 mục `ielts65:...` (0 MB MP3 mới, lazy chunk), nấc Band 6.5 trên `ReadinessDashboard`, `ExamPlanner`, `Settings` |
 | **`v2.7`** | Engine `Book Answer Sheet` + Sách Đợt 1 | GĐ 2B | Có *(Đợt 1)* | Tuần 8–9 | `Planned` | Phiếu trả lời 9 dạng câu, bấm giờ, lưu WIP, đẩy từ sai vào FSRS + `validate-books.py` |
 | **`v2.8.1`** | Content Pack: Sách Đợt 2 (Cam 16–17) | GĐ 2B | Có *(Đợt 2)* | Tháng 3–4 | `Planned` | Data-only release (`src/data/books/`) |
 | **`v2.8.2`** | Content Pack: Sách Đợt 3 (Cam 18–19/20) | GĐ 2B | Có *(Đợt 3)* | Tháng 5–6 | `Planned` | Data-only release + preset lịch Full Mock Test 90p |
@@ -68,9 +68,9 @@
 - [x] Mở rộng nhẹ `listeningDistractors.json` (+27 câu Band `6.0–6.5`, 42 MP3 mới, tổng `public/audio` ≤ 55 MB) & `readingSentences.json` (+24 câu phức Passage 3 nguồn mở OpenStax CC BY 4.0 & Tier 3).
 - [x] Cấu hình `manualChunks` + `globIgnores` trong `vite.config.ts` & runtime `CacheFirst` trong `src/sw.ts` để chặn precache các chunk dữ liệu lớn.
 
-### `v2.6` — Bộ từ `ielts6to65` & Target Band 6.5 (`Planned`)
-- [ ] Tạo `src/data/ielts6to65.json` (250–300 mục, `cardId` `ielts65:<topic>:<slug>`, lazy chunk riêng, audio on-demand `/api/tts` / Web Speech = 0 MB MP3).
-- [ ] Mở rộng `BuiltInDeckId`, `IeltsBandTarget`, `UserSettings.targetBand?: '6.0' | '6.5'`, `catalogLoader.ts`, `examPlanner.ts`, `ReadinessDashboard.tsx`.
+### `v2.6` — Bộ từ `ielts6to65` & Target Band 6.5 (`Done`)
+- [x] Tạo `src/data/ielts6to65.json` (270 mục: `hedging` 90, `abstract` 90, `paraphrase` 90; `cardId` `ielts65:<topic>:<slug>`, lazy chunk `ielts6to65-data`, audio on-demand `/api/tts` / Web Speech = 0 MB MP3) + `scripts/validate-ielts6to65.py`.
+- [x] Mở rộng `BuiltInDeckId`, `IeltsBandTarget`, `UserSettings.targetBand?: '6.0' | '6.5'`, `catalogLoader.ts`, `examPlanner.ts`, `ReadinessDashboard.tsx`, `SettingsView.tsx`, `ParaphraseMatchView.tsx`.
 
 ### `v2.7` — Engine `Book Answer Sheet` + Sách Đợt 1 (`Planned`)
 - [ ] Tạo `src/domain/bookAnswerSheet.ts` (9 `questionType`, biến thể US/UK & `(optional)`, chỉ metadata & đáp án).

@@ -18,6 +18,7 @@ import {
 import {
   GLOBAL_SUCCESS_11_UNITS,
   IELTS_4_TO_6_TOPICS,
+  IELTS_65_TOPICS,
   OXFORD_3000_LEVELS
 } from '../data/decks';
 import { isCustomDeckId } from '../domain/customDecks';
@@ -172,6 +173,7 @@ export function VocabView({
   const g11Total = useMemo(() => cards.filter((c) => inferDeck(c) === 'grade11').length, [cards]);
   const oxTotal = useMemo(() => cards.filter((c) => inferDeck(c) === 'oxford3000').length, [cards]);
   const ieltsTotal = useMemo(() => cards.filter((c) => inferDeck(c) === 'ielts4to6').length, [cards]);
+  const ielts65Total = useMemo(() => cards.filter((c) => inferDeck(c) === 'ielts6to65').length, [cards]);
 
   const customDeckById = useMemo(
     () => new Map(customDecks.map((d) => [d.id, d])),
@@ -206,6 +208,13 @@ export function VocabView({
         count: deckScoped.filter((c) => matchesUnitFilter(c, t.id)).length
       })).filter((t) => t.count > 0);
     }
+    if (effectiveDeckFilter === 'ielts6to65') {
+      return IELTS_65_TOPICS.map((t) => ({
+        id: t.id,
+        label: t.label,
+        count: deckScoped.filter((c) => matchesUnitFilter(c, t.id)).length
+      })).filter((t) => t.count > 0);
+    }
     if (effectiveDeckFilter === 'oxford3000') {
       return OXFORD_3000_LEVELS.map((l) => ({
         id: l.id,
@@ -228,9 +237,11 @@ export function VocabView({
       ? 'Lọc theo Unit'
       : effectiveDeckFilter === 'ielts4to6'
         ? 'Lọc theo Chủ đề IELTS'
-        : effectiveDeckFilter === 'oxford3000'
-          ? 'Lọc theo Cấp độ CEFR'
-          : 'Lọc theo nhãn (Tag)';
+        : effectiveDeckFilter === 'ielts6to65'
+          ? 'Lọc theo Nhóm học thuật 6.5'
+          : effectiveDeckFilter === 'oxford3000'
+            ? 'Lọc theo Cấp độ CEFR'
+            : 'Lọc theo nhãn (Tag)';
 
   const tagScoped = useMemo(() => {
     if (tagFilter === 'all') return deckScoped;
@@ -298,6 +309,7 @@ export function VocabView({
     let deckLabel = '📚 Tất cả kho';
     if (effectiveDeckFilter === 'grade11') deckLabel = '📘 Anh 11';
     else if (effectiveDeckFilter === 'ielts4to6') deckLabel = '🎯 IELTS 4→6';
+    else if (effectiveDeckFilter === 'ielts6to65') deckLabel = '🚀 IELTS 6.5';
     else if (effectiveDeckFilter === 'oxford3000') deckLabel = '🌍 Oxford 3000';
     else if (activeCustomDeck) deckLabel = `${activeCustomDeck.icon} ${activeCustomDeck.name}`;
 
@@ -848,6 +860,7 @@ export function VocabView({
                     { id: 'all' as const, icon: '📚', label: 'Tất cả kho', count: cards.length },
                     { id: 'grade11' as const, icon: '📘', label: 'Tiếng Anh 11', count: g11Total },
                     { id: 'ielts4to6' as const, icon: '🎯', label: 'IELTS 4.0–6.0', count: ieltsTotal },
+                    { id: 'ielts6to65' as const, icon: '🚀', label: 'IELTS 6.0–6.5', count: ielts65Total },
                     { id: 'oxford3000' as const, icon: '🌍', label: 'Oxford 3000', count: oxTotal }
                   ].map((d) => {
                     const active = effectiveDeckFilter === d.id;

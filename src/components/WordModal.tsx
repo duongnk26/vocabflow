@@ -157,6 +157,7 @@ export function WordModal({
             >
               <optgroup label="Kho từ chuẩn">
                 <option value="ielts4to6">🎯 IELTS 4.0 → 6.0</option>
+                <option value="ielts6to65">🚀 IELTS 6.0 → 6.5</option>
                 <option value="oxford3000">🌍 Oxford 3000</option>
                 <option value="grade11">📘 Tiếng Anh 11</option>
               </optgroup>

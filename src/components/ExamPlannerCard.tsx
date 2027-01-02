@@ -18,6 +18,7 @@ import {
   formatIsoDateVi,
   sanitizeExamScope
 } from '../domain/examPlanner';
+import { sanitizeUserTargetBand } from '../domain/stats';
 import { DEFAULT_LEECH_THRESHOLD } from '../domain/sm2';
 import { speakText } from '../domain/tts';
 import type {
@@ -38,7 +39,8 @@ interface ExamPlannerCardProps {
 
 const SCOPE_OPTIONS: ReadonlyArray<{ id: ExamPaceScope; label: string }> = [
   { id: 'ielts_only', label: 'IELTS 4→6' },
-  { id: 'ielts_full', label: 'Oxford + IELTS' },
+  { id: 'ielts_65', label: 'IELTS 6.5' },
+  { id: 'ielts_full', label: 'Ox + IELTS' },
   { id: 'all', label: 'Toàn bộ' }
 ];
 
@@ -63,28 +65,32 @@ export function ExamPlannerCard({
   const rolloverHour = settings.dayRolloverHour ?? DEFAULT_DAY_ROLLOVER_HOUR;
   const leechThreshold = settings.leechThreshold ?? DEFAULT_LEECH_THRESHOLD;
   const scope = sanitizeExamScope(settings.examScope);
+  const targetBand = sanitizeUserTargetBand(settings.targetBand);
 
   const currentScopeNewLimit = useMemo(() => {
     if (scope === 'ielts_only') return getDeckLimits(settings, 'ielts4to6').dailyNewLimit;
+    if (scope === 'ielts_65') return getDeckLimits(settings, 'ielts6to65').dailyNewLimit;
     if (scope === 'ielts_full') {
       return (
         getDeckLimits(settings, 'ielts4to6').dailyNewLimit +
-        getDeckLimits(settings, 'oxford3000').dailyNewLimit
+        getDeckLimits(settings, 'oxford3000').dailyNewLimit +
+        (targetBand === '6.5' ? getDeckLimits(settings, 'ielts6to65').dailyNewLimit : 0)
       );
     }
     return settings.dailyNewLimit ?? 15;
-  }, [scope, settings]);
+  }, [scope, settings, targetBand]);
 
   const plan = useMemo(
     () =>
       computeExamPlan(cards, {
         examDate: settings.examDate,
         scope,
+        targetBand,
         now,
         rolloverHour,
         currentNewLimit: currentScopeNewLimit
       }),
-    [cards, settings.examDate, scope, now, rolloverHour, currentScopeNewLimit]
+    [cards, settings.examDate, scope, targetBand, now, rolloverHour, currentScopeNewLimit]
   );
 
   const leechSummary = useMemo(
@@ -124,10 +130,43 @@ export function ExamPlannerCard({
       return;
     }
 
+    if (scope === 'ielts_65') {
+      const ielts65Cur = getDeckLimits(settings, 'ielts6to65');
+      await onUpdateSettings({
+        ...settings,
+        deckLimits: {
+          ...currentDeckLimits,
+          ielts6to65: { ...ielts65Cur, dailyNewLimit: targetLimit }
+        }
+      });
+      onToast?.(`Đã đặt hạn mức IELTS 6.5: ${targetLimit} từ mới/ngày.`);
+      return;
+    }
+
     if (scope === 'ielts_full') {
       const ieltsCur = getDeckLimits(settings, 'ielts4to6');
       const oxCur = getDeckLimits(settings, 'oxford3000');
-      const ieltsShare = Math.max(5, Math.min(targetLimit, Math.round(targetLimit * 0.4 / 5) * 5));
+      if (targetBand === '6.5') {
+        const ielts65Cur = getDeckLimits(settings, 'ielts6to65');
+        const ieltsShare = Math.max(5, Math.min(targetLimit, Math.round((targetLimit * 0.35) / 5) * 5));
+        const ielts65Share = Math.max(5, Math.min(targetLimit, Math.round((targetLimit * 0.25) / 5) * 5));
+        const oxShare = Math.max(5, Math.min(50, Math.round((targetLimit - ieltsShare - ielts65Share) / 5) * 5));
+        await onUpdateSettings({
+          ...settings,
+          dailyNewLimit: targetLimit,
+          deckLimits: {
+            ...currentDeckLimits,
+            ielts4to6: { ...ieltsCur, dailyNewLimit: ieltsShare },
+            ielts6to65: { ...ielts65Cur, dailyNewLimit: ielts65Share },
+            oxford3000: { ...oxCur, dailyNewLimit: oxShare }
+          }
+        });
+        onToast?.(
+          `Đã chia nhịp học: IELTS 4→6 (${ieltsShare}) + 6.5 (${ielts65Share}) + Oxford (${oxShare}) từ mới/ngày.`
+        );
+        return;
+      }
+      const ieltsShare = Math.max(5, Math.min(targetLimit, Math.round((targetLimit * 0.4) / 5) * 5));
       const oxShare = Math.max(5, Math.min(50, Math.round((targetLimit - ieltsShare) / 5) * 5));
       await onUpdateSettings({
         ...settings,
@@ -222,8 +261,8 @@ export function ExamPlannerCard({
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-1.5 flex-wrap">
-            <div className="flex items-center gap-1.5">
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
               {QUICK_DATE_OFFSETS.map((preset) => (
                 <button
                   key={preset.days}
@@ -231,25 +270,32 @@ export function ExamPlannerCard({
                   onClick={() =>
                     handleSetExamDate(getLocalDateStr(new Date(now), preset.days))
                   }
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 dark:bg-slate-700/70 dark:hover:bg-indigo-950/50 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 transition active:scale-95"
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 dark:bg-slate-700/70 dark:hover:bg-indigo-950/50 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 transition active:scale-95"
                 >
                   {preset.label}
                 </button>
               ))}
             </div>
 
-            {/* Scope Selector */}
-            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900/80 p-0.5">
+            {/* Scope Selector — dedicated full-width 4-column row for mobile ergonomics */}
+            <div
+              role="group"
+              aria-label="Phạm vi ôn tập theo ngày thi"
+              className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 dark:bg-slate-900/80 p-1"
+            >
               {SCOPE_OPTIONS.map((opt) => {
                 const active = scope === opt.id;
                 return (
                   <button
                     key={opt.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => handleSetScope(opt.id)}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition ${
+                    className={`min-h-[34px] px-1.5 py-1 rounded-lg text-[11px] font-bold truncate transition active:scale-[0.98] ${
                       active
-                        ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
+                        ? opt.id === 'ielts_65'
+                          ? 'bg-gradient-to-r from-fuchsia-600 to-rose-500 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
                         : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >

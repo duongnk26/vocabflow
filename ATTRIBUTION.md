@@ -64,12 +64,17 @@ Each attributed item carries an explicit `sourceAttribution` object (`source`, `
 
 # IELTS Vocabulary, Writing & Speaking Datasets
 
-## 1. Academic Alignment — `src/data/ielts4to6.json` & `src/data/oxford3000Enrichment.json`
+## 1. Academic Alignment — `src/data/ielts4to6.json`, `src/data/ielts6to65.json` & `src/data/oxford3000Enrichment.json`
 - [`src/data/ielts4to6.json`](src/data/ielts4to6.json) (682 entries, immutable `ielts:<topic>:<slug>` IDs) and [`src/data/oxford3000Enrichment.json`](src/data/oxford3000Enrichment.json) (320 B1/B2 sidecar entries keyed to `ox3k:<slug>`) are curated learner datasets cross-checked against:
   - Oxford 3000/5000 CEFR tier classification (`src/data/oxford3000.json`)
   - Academic Word List (Coxhead) topic principles and academic collocation usage
   - Phonetic transcriptions aligned with `open-dict-data/ipa-dict` (CC BY-SA) conventions
 - Audited in `v2.2` to remove synthetic template/truncated collocations, align `wordFamily` format (`word (pos)`), and recalibrate CEFR-to-band targets (`effectively`, `meanwhile` → `5.5`).
+- [`src/data/ielts6to65.json`](src/data/ielts6to65.json) (270 entries added in `v2.6`, immutable `ielts65:<topic>:<slug>` IDs across `hedging` 90, `abstract` 90, `paraphrase` 90; 0 headword overlap with `ielts4to6.json`) is a curated Band 6.0→6.5 academic dataset aligned with:
+  - Academic Word List (Coxhead) and New Academic Word List (NAWL) academic vocabulary selection principles
+  - Pearson Academic Collocation List natural collocation patterns
+  - Phonetic transcriptions aligned with `open-dict-data/ipa-dict` (CC BY-SA) conventions
+  - **Audio:** 0 MB static MP3s bundled (on-demand Dictionary API / `/api/tts` cached locally in IndexedDB with Web Speech API fallback).
 
 ## 2. Controlled Synthetic Micro-Drills (Tier 3 — Writing & Speaking)
 - [`src/data/writingTask1.json`](src/data/writingTask1.json) (30 drills), [`src/data/writingTask2.json`](src/data/writingTask2.json) (105 drills), [`src/data/writingGuided.json`](src/data/writingGuided.json) (25 prompts), [`src/data/writingParagraphs.json`](src/data/writingParagraphs.json) (18 PEEL/Overview prompts), [`src/data/writingErrorHunt.json`](src/data/writingErrorHunt.json) (60 two-beat Error Hunt drills added in `v2.5`: `word_form` 20, `active_passive` 15, `cohesion` 15, `agreement_tense` 10), and [`src/data/speakingCueCards.json`](src/data/speakingCueCards.json) (24 Cue Cards + 72 Part 3 prompts with neural TTS audio in `public/audio/speaking/`) are **original synthetic practice materials**, not official Cambridge IELTS exams.

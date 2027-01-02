@@ -1,6 +1,7 @@
 import type { BuiltInDeckId, CatalogCard } from '../types/vocab';
 import {
   buildGrade11StableId,
+  buildIelts65StableId,
   buildIeltsStableId,
   buildOxfordStableId,
   extractUnitNumber,
@@ -8,16 +9,19 @@ import {
 } from './decks';
 import { SEED_WORDS, type RawSeedWord } from './grade11';
 import type { RawIeltsSeedWord } from './ielts4to6';
+import type { RawIelts65SeedWord } from './ielts6to65';
 
-// Preserve v1 base timestamp ordering: Grade 11 -> Oxford 3000 -> IELTS 4.0-6.0.
+// Preserve v1 base timestamp ordering: Grade 11 -> Oxford 3000 -> IELTS 4.0-6.0 -> IELTS 6.0-6.5.
 export const GRADE11_BASE_ORDER = 1_000_000;
 export const OXFORD_BASE_ORDER = 2_000_000;
 export const IELTS_BASE_ORDER = 3_000_000;
+export const IELTS65_BASE_ORDER = 4_000_000;
 
 export const CATALOG_EXPECTED_COUNTS: Record<BuiltInDeckId, number> = {
   grade11: SEED_WORDS.length,
   oxford3000: 3446,
-  ielts4to6: 682
+  ielts4to6: 682,
+  ielts6to65: 270
 };
 
 function toCatalogCard(
@@ -50,25 +54,30 @@ export interface StaticCatalog {
   grade11Cards: CatalogCard[];
   oxfordCards: CatalogCard[];
   ieltsCards: CatalogCard[];
+  ielts65Cards: CatalogCard[];
   byId: Map<string, CatalogCard>;
   grade11ByWordAndUnit: Map<string, CatalogCard>;
   grade11ByWord: Map<string, CatalogCard[]>;
   oxfordByWord: Map<string, CatalogCard>;
   ieltsByWord: Map<string, CatalogCard>;
+  ielts65ByWord: Map<string, CatalogCard>;
 }
 
 export function assembleStaticCatalog(options?: {
   oxfordRows?: RawSeedWord[];
   ieltsRows?: RawIeltsSeedWord[];
+  ielts65Rows?: RawIelts65SeedWord[];
 }): StaticCatalog {
   const grade11Cards: CatalogCard[] = [];
   const oxfordCards: CatalogCard[] = [];
   const ieltsCards: CatalogCard[] = [];
+  const ielts65Cards: CatalogCard[] = [];
   const byId = new Map<string, CatalogCard>();
   const grade11ByWordAndUnit = new Map<string, CatalogCard>();
   const grade11ByWord = new Map<string, CatalogCard[]>();
   const oxfordByWord = new Map<string, CatalogCard>();
   const ieltsByWord = new Map<string, CatalogCard>();
+  const ielts65ByWord = new Map<string, CatalogCard>();
 
   SEED_WORDS.forEach((raw, idx) => {
     let cardId = raw.stableId || buildGrade11StableId(raw.word, raw.tag, idx);
@@ -126,16 +135,35 @@ export function assembleStaticCatalog(options?: {
     });
   }
 
+  if (options?.ielts65Rows) {
+    options.ielts65Rows.forEach((raw, idx) => {
+      let cardId = buildIelts65StableId(raw.word, raw.topicId, idx);
+      if (byId.has(cardId)) {
+        cardId = `${cardId}-${idx}`;
+      }
+      const card = toCatalogCard(raw, cardId, 'ielts6to65', IELTS65_BASE_ORDER + idx * 10);
+      ielts65Cards.push(card);
+      byId.set(card.cardId, card);
+
+      const wKey = card.word.toLowerCase().trim();
+      if (!ielts65ByWord.has(wKey)) {
+        ielts65ByWord.set(wKey, card);
+      }
+    });
+  }
+
   return {
-    allCards: [...grade11Cards, ...oxfordCards, ...ieltsCards],
+    allCards: [...grade11Cards, ...oxfordCards, ...ieltsCards, ...ielts65Cards],
     grade11Cards,
     oxfordCards,
     ieltsCards,
+    ielts65Cards,
     byId,
     grade11ByWordAndUnit,
     grade11ByWord,
     oxfordByWord,
-    ieltsByWord
+    ieltsByWord,
+    ielts65ByWord
   };
 }
 

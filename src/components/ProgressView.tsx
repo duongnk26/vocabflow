@@ -4,7 +4,7 @@ import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
 import { computeDeckDueCounts } from '../domain/deckHelpers';
 import { computeWorkloadForecast, formatIsoDateVi } from '../domain/examPlanner';
 import { MATURE_INTERVAL_DAYS } from '../domain/sm2';
-import { computeIeltsReadinessTiers } from '../domain/stats';
+import { computeIeltsReadinessTiers, sanitizeUserTargetBand } from '../domain/stats';
 import { SHIELD_FORGE_DAYS, type StreakEvaluation } from '../domain/streak';
 import { ExamPlannerCard } from './ExamPlannerCard';
 import { ReadinessDashboard } from './ReadinessDashboard';
@@ -108,11 +108,15 @@ export function ProgressView({
     [workload.days, selectedForecastDate]
   );
 
-  const isIeltsFocused = activeStudyDeck === 'ielts4to6' || activeStudyDeck === 'oxford3000';
+  const targetBand = sanitizeUserTargetBand(settings.targetBand);
+  const isIeltsFocused =
+    activeStudyDeck === 'ielts4to6' ||
+    activeStudyDeck === 'ielts6to65' ||
+    activeStudyDeck === 'oxford3000';
   const ieltsBandPreview = useMemo(() => {
     if (isIeltsFocused) return null;
-    return computeIeltsReadinessTiers(cards).estimatedBand.toFixed(1);
-  }, [cards, isIeltsFocused]);
+    return computeIeltsReadinessTiers(cards, { targetBand }).estimatedBand.toFixed(1);
+  }, [cards, isIeltsFocused, targetBand]);
 
   return (
     <section className="flex-1 overflow-y-auto p-4 space-y-4 pb-8">
@@ -342,7 +346,7 @@ export function ProgressView({
       {/* IELTS Reading Progress & Actionable Recommendations */}
       <ReadingProgressCard onOpenReading={onOpenReading} />
 
-      {/* IELTS 4.0 -> 6.0 Readiness Dashboard (auto-expanded when on IELTS/Oxford, collapsible otherwise) */}
+      {/* IELTS 4.0 -> 6.0 / 6.5 Readiness Dashboard (auto-expanded when on IELTS/Oxford, collapsible otherwise) */}
       {isIeltsFocused ? (
         <ReadinessDashboard
           cards={cards}
@@ -362,7 +366,7 @@ export function ProgressView({
             <span className="flex items-center gap-2 min-w-0">
               <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
               <span className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                Lộ trình IELTS 4.0 → 6.0
+                Lộ trình IELTS 4.0 → {targetBand}
               </span>
             </span>
             <span className="flex items-center gap-2 shrink-0">

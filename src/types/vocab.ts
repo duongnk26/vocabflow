@@ -1,4 +1,4 @@
-export type BuiltInDeckId = 'grade11' | 'oxford3000' | 'ielts4to6';
+export type BuiltInDeckId = 'grade11' | 'oxford3000' | 'ielts4to6' | 'ielts6to65';
 export type DeckId = BuiltInDeckId | (string & {});
 export type CustomDeckColor =
   | 'indigo'
@@ -97,8 +97,9 @@ export type ConcreteStudyMode = 'flashcard' | 'dictation' | 'cloze' | 'vi_to_en'
 export type StudyMode = ConcreteStudyMode | 'mixed_smart';
 export type SpellingTolerance = 'us_uk' | 'strict';
 export type DictationStyle = 'word' | 'sentence';
-export type IeltsBandTarget = '4.5' | '5.0' | '5.5' | '6.0';
-export type ExamPaceScope = 'ielts_only' | 'ielts_full' | 'all';
+export type IeltsBandTarget = '4.5' | '5.0' | '5.5' | '6.0' | '6.5';
+export type UserTargetBand = '6.0' | '6.5';
+export type ExamPaceScope = 'ielts_only' | 'ielts_65' | 'ielts_full' | 'all';
 
 export type WeeklyDigestDay = 'sun' | 'mon';
 
@@ -292,6 +293,7 @@ export interface UserSettings {
   audioSource?: AudioSourcePreference;
   examDate?: string | null;
   examScope?: ExamPaceScope;
+  targetBand?: UserTargetBand;
   notifications?: NotificationSettings;
 }
 

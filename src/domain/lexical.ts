@@ -1,6 +1,12 @@
 import type { IeltsBandTarget, LexicalEnrichment } from '../types/vocab.js';
 
-export const VALID_BAND_TARGETS: readonly IeltsBandTarget[] = ['4.5', '5.0', '5.5', '6.0'] as const;
+export const VALID_BAND_TARGETS: readonly IeltsBandTarget[] = [
+  '4.5',
+  '5.0',
+  '5.5',
+  '6.0',
+  '6.5'
+] as const;
 export const MAX_PERSONAL_SENTENCE_LEN = 300;
 
 const VALID_BAND_SET = new Set<string>(VALID_BAND_TARGETS);

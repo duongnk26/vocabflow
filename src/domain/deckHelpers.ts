@@ -19,12 +19,13 @@ const IELTS_BAND_SORT_RANK: Record<string, number> = {
   '4.5': 1,
   '5.0': 2,
   '5.5': 3,
-  '6.0': 4
+  '6.0': 4,
+  '6.5': 5
 };
 
 export function getIeltsBandRank(bandTarget?: EffectiveCard['bandTarget']): number {
-  if (!bandTarget) return 5;
-  return IELTS_BAND_SORT_RANK[bandTarget] ?? 5;
+  if (!bandTarget) return 6;
+  return IELTS_BAND_SORT_RANK[bandTarget] ?? 6;
 }
 
 export function countCardWords(word: string): number {
@@ -37,7 +38,7 @@ export function countCardWords(word: string): number {
 
 /**
  * Sort unlearned (`new`) cards for the study queue:
- * - For `ielts4to6`: lower bandTarget first (4.5 -> 5.0 -> 5.5 -> 6.0),
+ * - For `ielts4to6` / `ielts6to65`: lower bandTarget first (4.5 -> 5.0 -> 5.5 -> 6.0 -> 6.5),
  *   then single words before multi-word phrases (ascending word count),
  *   then stable catalog/creation order (`createdAt`).
  * - For all other decks (`oxford3000`, `grade11`, custom decks): preserve `createdAt` order.
@@ -47,7 +48,7 @@ export function compareNewCards(
   b: EffectiveCard,
   deckFilter: DeckId
 ): number {
-  if (deckFilter === 'ielts4to6') {
+  if (deckFilter === 'ielts4to6' || deckFilter === 'ielts6to65') {
     const bandDiff = getIeltsBandRank(a.bandTarget) - getIeltsBandRank(b.bandTarget);
     if (bandDiff !== 0) return bandDiff;
 
@@ -64,6 +65,9 @@ export function inferDeck(card: { deck?: string | null; tag?: string | null } | 
   const tag = String(card?.tag || '').toLowerCase();
   if (tag.startsWith('unit ') || tag.includes('global success')) {
     return 'grade11';
+  }
+  if (tag.startsWith('ielts 6.5:')) {
+    return 'ielts6to65';
   }
   if (tag.startsWith('ielts:') || tag.startsWith('ielts ')) {
     return 'ielts4to6';

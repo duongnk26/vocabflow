@@ -15,16 +15,19 @@ import { formatCacheBytes, type AudioCacheStats } from '../domain/audioCache';
 import { DEFAULT_DAY_ROLLOVER_HOUR } from '../domain/date';
 import { getDeckLimits } from '../domain/deckHelpers';
 import { NEW_CARD_LIMIT_STEPS } from '../domain/examPlanner';
+import { sanitizeUserTargetBand } from '../domain/stats';
 import { DEFAULT_DESIRED_RETENTION, DEFAULT_MAX_INTERVAL_DAYS } from '../domain/sm2';
 import { clearAudioCache, getAudioCacheStats } from '../domain/tts';
 import type {
   AudioSourcePreference,
+  BuiltInDeckId,
   CustomDeck,
   MigrationMetaRecord,
   NewCardOrder,
   ReviewLog,
   ReviewOrder,
-  UserSettings
+  UserSettings,
+  UserTargetBand
 } from '../types/vocab';
 import { NotificationSettingsCard } from './NotificationSettingsCard';
 
@@ -100,9 +103,11 @@ export function SettingsView({
   const g11Limits = getDeckLimits(settings, 'grade11');
   const oxLimits = getDeckLimits(settings, 'oxford3000');
   const ieltsLimits = getDeckLimits(settings, 'ielts4to6');
+  const ielts65Limits = getDeckLimits(settings, 'ielts6to65');
+  const targetBand: UserTargetBand = sanitizeUserTargetBand(settings.targetBand);
 
   const updateDeckLimit = (
-    deck: 'grade11' | 'oxford3000' | 'ielts4to6',
+    deck: BuiltInDeckId,
     patch: Partial<{ dailyNewLimit: number; dailyReviewLimit: number }>
   ) => {
     const current = getDeckLimits(settings, deck);
@@ -357,6 +362,34 @@ export function SettingsView({
           </div>
         </div>
 
+        {/* Target IELTS Band */}
+        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-700/60">
+          <div className="min-w-0">
+            <div className="text-sm font-medium">Mục tiêu Band IELTS</div>
+            <div className="text-xs text-slate-400">
+              Bật 6.5 để mở thêm nấc từ học thuật P3/P4 trên tiến độ
+            </div>
+          </div>
+          <div role="group" aria-label="Mục tiêu Band IELTS" className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900/80 p-1 shrink-0">
+            {(
+              [
+                ['6.0', '🎯 6.0'],
+                ['6.5', '🚀 6.5']
+              ] as const
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                aria-pressed={targetBand === val}
+                onClick={() => onUpdateSettings({ ...settings, targetBand: val })}
+                className={segmentedBtn(targetBand === val)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Auto-play toggle */}
         <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-700/60">
           <label htmlFor={`${idPrefix}-autoplay`} className="cursor-pointer pr-2">
@@ -400,6 +433,7 @@ export function SettingsView({
         <div className="space-y-2.5">
           {[
             { id: 'ielts4to6' as const, label: '🎯 IELTS 4.0 → 6.0', limits: ieltsLimits },
+            { id: 'ielts6to65' as const, label: '🚀 IELTS 6.0 → 6.5', limits: ielts65Limits },
             { id: 'grade11' as const, label: '📘 Tiếng Anh 11', limits: g11Limits },
             { id: 'oxford3000' as const, label: '🌍 Oxford 3000', limits: oxLimits }
           ].map((deck) => (

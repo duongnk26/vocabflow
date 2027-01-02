@@ -5,7 +5,7 @@ import type { DeckId, EffectiveCard } from '../types/vocab';
 
 export type ParaphraseDirection = 'context_to_paraphrase' | 'paraphrase_to_word';
 export type ParaphraseScope = 'current_deck' | 'all_ielts';
-export type ParaphraseBandFilter = 'all' | '4.5-5.0' | '5.5' | '6.0';
+export type ParaphraseBandFilter = 'all' | '4.5-5.0' | '5.5' | '6.0' | '6.5';
 export type ParaphraseTopicFilter = 'all' | string;
 
 const CONTENT_STOPWORDS = new Set<string>([

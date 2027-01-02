@@ -99,6 +99,35 @@ describe('Exam Planner — date validation & pace calculator', () => {
     expect(fullPlan.remainingNewCards).toBe(301);
     expect(fullPlan.recommendedNewPerDay).toBe(11); // ceil(301 / 30)
     expect(fullPlan.suggestedPresetLimit).toBe(15);
+
+    const with65Cards: EffectiveCard[] = [
+      ...cards,
+      makeCard({ id: 'i65-1', deck: 'ielts6to65', isNew: true }),
+      makeCard({ id: 'i65-2', deck: 'ielts6to65', isNew: true })
+    ];
+    const plan65Only = computeExamPlan(with65Cards, {
+      examDate,
+      scope: 'ielts_65',
+      targetBand: '6.5',
+      now
+    });
+    expect(plan65Only.remainingNewCards).toBe(2);
+
+    const full60 = computeExamPlan(with65Cards, {
+      examDate,
+      scope: 'ielts_full',
+      targetBand: '6.0',
+      now
+    });
+    expect(full60.remainingNewCards).toBe(301);
+
+    const full65 = computeExamPlan(with65Cards, {
+      examDate,
+      scope: 'ielts_full',
+      targetBand: '6.5',
+      now
+    });
+    expect(full65.remainingNewCards).toBe(303);
   });
 
   it('switches to consolidation phase within the final 21 days', () => {

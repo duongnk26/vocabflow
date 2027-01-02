@@ -389,4 +389,38 @@ describe('Collocation & Word Form Drill domain engine', () => {
       }
     }
   });
+
+  it('generates clean collocation and word-form drills from ielts6to65', () => {
+    const cards = composeEffectiveCards(STATIC_CATALOG, [], []).filter(
+      (c) => c.deck === 'ielts6to65'
+    );
+    const rng = makeSeededRng(2027);
+    const colSession = buildLexicalDrillSession({
+      allCards: cards,
+      deckFilter: 'ielts6to65',
+      unitFilter: 'all',
+      scope: 'current_deck',
+      mode: 'collocation',
+      count: 20,
+      rng
+    });
+    expect(colSession.questions.length).toBeGreaterThanOrEqual(15);
+    for (const q of colSession.questions) {
+      expect(q.options.filter((o) => o.isCorrect).length).toBe(1);
+    }
+
+    const wfSession = buildLexicalDrillSession({
+      allCards: cards,
+      deckFilter: 'ielts6to65',
+      unitFilter: 'all',
+      scope: 'current_deck',
+      mode: 'word_form',
+      count: 20,
+      rng
+    });
+    expect(wfSession.questions.length).toBeGreaterThanOrEqual(15);
+    for (const q of wfSession.questions) {
+      expect(q.options.filter((o) => o.isCorrect).length).toBe(1);
+    }
+  });
 });

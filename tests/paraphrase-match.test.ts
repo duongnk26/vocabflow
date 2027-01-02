@@ -339,6 +339,29 @@ describe('Paraphrase Match domain engine', () => {
     expect(retry).toHaveLength(3);
   });
 
+  it('generates valid 4-option collision-free questions across ielts6to65 with band 6.5 filter', () => {
+    const allCards = composeEffectiveCards(STATIC_CATALOG, [], []);
+    const { questions, effectiveScope, totalEligibleInScope } = buildParaphraseSession({
+      allCards,
+      deckFilter: 'ielts6to65',
+      unitFilter: 'all',
+      scope: 'current_deck',
+      bandFilter: '6.5',
+      count: 30,
+      rng: () => 0.41
+    });
+
+    expect(effectiveScope).toBe('current_deck');
+    expect(totalEligibleInScope).toBe(STATIC_CATALOG.ielts65Cards.length);
+    expect(questions).toHaveLength(30);
+
+    for (const q of questions) {
+      expect(q.card.bandTarget).toBe('6.5');
+      expect(q.options).toHaveLength(4);
+      expect(q.options.filter((o) => o.isCorrect)).toHaveLength(1);
+    }
+  });
+
   it('falls back to all_ielts scope when active deck has 0 synonym cards (e.g. grade11)', () => {
     const allCards = composeEffectiveCards(STATIC_CATALOG, [], []);
     const res = buildParaphraseSession({

@@ -234,7 +234,8 @@ describe('Anki-style study queue', () => {
 
     expect(getIeltsBandRank('4.5')).toBe(1);
     expect(getIeltsBandRank('6.0')).toBe(4);
-    expect(getIeltsBandRank(undefined)).toBe(5);
+    expect(getIeltsBandRank('6.5')).toBe(5);
+    expect(getIeltsBandRank(undefined)).toBe(6);
     expect(countCardWords('pursue higher education')).toBe(3);
     expect(countCardWords('long-term')).toBe(1);
   });

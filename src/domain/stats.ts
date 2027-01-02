@@ -5,7 +5,8 @@ import type {
   BuiltInDeckId,
   EffectiveCard,
   ReviewLog,
-  UserSettings
+  UserSettings,
+  UserTargetBand
 } from '../types/vocab';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,7 +30,11 @@ export interface ForecastDay {
   count: number;
 }
 
-export type ReadinessTierId = 'a1_a2' | 'b1' | 'b2' | 'ielts_topics';
+export type ReadinessTierId = 'a1_a2' | 'b1' | 'b2' | 'ielts_topics' | 'ielts_65';
+
+export function sanitizeUserTargetBand(raw: unknown): UserTargetBand {
+  return raw === '6.5' ? '6.5' : '6.0';
+}
 
 export interface ReadinessTierProgress {
   id: ReadinessTierId;
@@ -45,6 +50,7 @@ export interface ReadinessTierProgress {
 }
 
 export interface IeltsReadinessSummary {
+  targetBand: UserTargetBand;
   tiers: ReadinessTierProgress[];
   totalCards: number;
   totalStudied: number;
@@ -73,6 +79,7 @@ export type RecommendationId =
   | 'low_retention'
   | 'low_spelling'
   | 'foundation_first'
+  | 'start_ielts_65'
   | 'try_spelling_mode'
   | 'on_track';
 
@@ -80,7 +87,8 @@ export type RecommendationActionType =
   | 'lower_new_limit'
   | 'raise_retention'
   | 'practice_spelling'
-  | 'focus_a1_a2';
+  | 'focus_a1_a2'
+  | 'focus_ielts_65';
 
 export interface ReadinessRecommendation {
   id: RecommendationId;
@@ -189,19 +197,25 @@ function buildTierStats(
 }
 
 /**
- * Compute IELTS 4.0 -> 6.0 mastery progress across the 4 curriculum tiers
- * (A1-A2 Foundation, B1 Core, B2 Academic, IELTS Topics & Collocations).
+ * Compute IELTS 4.0 -> 6.0 (or 6.5) mastery progress across 4 (or 5) curriculum tiers.
  */
-export function computeIeltsReadinessTiers(cards: EffectiveCard[]): IeltsReadinessSummary {
+export function computeIeltsReadinessTiers(
+  cards: EffectiveCard[],
+  options?: { targetBand?: UserTargetBand }
+): IeltsReadinessSummary {
+  const targetBand = sanitizeUserTargetBand(options?.targetBand);
   const a1a2Cards: EffectiveCard[] = [];
   const b1Cards: EffectiveCard[] = [];
   const b2Cards: EffectiveCard[] = [];
   const ieltsCards: EffectiveCard[] = [];
+  const ielts65Cards: EffectiveCard[] = [];
 
   for (const c of cards) {
     const deck = inferDeck(c);
     if (deck === 'ielts4to6') {
       ieltsCards.push(c);
+    } else if (deck === 'ielts6to65') {
+      ielts65Cards.push(c);
     } else if (deck === 'oxford3000') {
       if (matchesUnitFilter(c, 'a1-a2')) {
         a1a2Cards.push(c);
@@ -227,15 +241,32 @@ export function computeIeltsReadinessTiers(cards: EffectiveCard[]): IeltsReadine
     )
   ];
 
+  if (targetBand === '6.5') {
+    tiers.push(
+      buildTierStats(
+        'ielts_65',
+        'IELTS 6.5 Academic & Paraphrase',
+        'Band 6.0–6.5',
+        'ielts6to65',
+        'all',
+        ielts65Cards
+      )
+    );
+  }
+
   const totalCards = tiers.reduce((sum, t) => sum + t.total, 0);
   const totalStudied = tiers.reduce((sum, t) => sum + t.studied, 0);
   const totalMastered = tiers.reduce((sum, t) => sum + t.mastered, 0);
 
   const overallPct =
     tiers.length > 0 ? round1(tiers.reduce((sum, t) => sum + t.masteredPct, 0) / tiers.length) : 0;
-  const estimatedBand = Math.min(6.0, Math.max(4.0, round1(4.0 + (overallPct / 100) * 2.0)));
+  const estimatedBand =
+    targetBand === '6.5'
+      ? Math.min(6.5, Math.max(4.0, round1(4.0 + (overallPct / 100) * 2.5)))
+      : Math.min(6.0, Math.max(4.0, round1(4.0 + (overallPct / 100) * 2.0)));
 
   return {
+    targetBand,
     tiers,
     totalCards,
     totalStudied,
@@ -453,6 +484,27 @@ export function generateReadinessRecommendations(input: {
     });
   }
 
+  // Rule 3b: Ready to begin Band 6.5 academic deck
+  const ieltsTopics = readiness.tiers.find((t) => t.id === 'ielts_topics');
+  const ielts65 = readiness.tiers.find((t) => t.id === 'ielts_65');
+  if (
+    readiness.targetBand === '6.5' &&
+    ieltsTopics &&
+    ielts65 &&
+    ieltsTopics.masteredPct >= 60 &&
+    ielts65.studied === 0
+  ) {
+    recs.push({
+      id: 'start_ielts_65',
+      severity: 'info',
+      title: 'Bạn đã sẵn sàng mở bộ IELTS 6.0 → 6.5',
+      description:
+        'Nấc IELTS 4.0–6.0 đã vững ≥60%. Hãy bắt đầu 270 mục Hedging, danh từ học thuật & paraphrase P3/P4 để kéo Reading/Listening lên 6.5.',
+      actionLabel: 'Bắt đầu bộ IELTS 6.5',
+      actionType: 'focus_ielts_65'
+    });
+  }
+
   // Rule 4: Active learner with zero spelling attempts in 30d
   if (retention30d.totalReviews >= RETENTION_MIN_SAMPLE && spelling30d.totalAttempts === 0) {
     recs.push({
@@ -472,9 +524,9 @@ export function generateReadinessRecommendations(input: {
     recs.push({
       id: 'on_track',
       severity: 'success',
-      title: `Đang đi đúng lộ trình IELTS 6.0 (Tỷ lệ nhớ 30 ngày: ${retention30d.retentionPct}%)`,
+      title: `Đang đi đúng lộ trình IELTS ${readiness.targetBand} (Tỷ lệ nhớ 30 ngày: ${retention30d.retentionPct}%)`,
       description:
-        'Tỷ lệ ghi nhớ và cân bằng độ khó đều ổn định. Hãy duy trì chuỗi học đều mỗi ngày để nâng số từ đã thuộc ở cả 4 nấc.'
+        `Tỷ lệ ghi nhớ và cân bằng độ khó đều ổn định. Hãy duy trì chuỗi học đều mỗi ngày để nâng số từ đã thuộc ở cả ${readiness.tiers.length} nấc.`
     });
   }
 

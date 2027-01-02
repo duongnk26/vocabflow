@@ -58,6 +58,12 @@ const BUILT_IN_META: Array<{
     subtitle: '12 chủ đề học thuật AWL & collocations'
   },
   {
+    id: 'ielts6to65',
+    icon: '🚀',
+    title: 'IELTS 6.0 → 6.5',
+    subtitle: 'Hedging, Danh từ học thuật & Paraphrase P3/P4'
+  },
+  {
     id: 'oxford3000',
     icon: '🌍',
     title: 'Oxford 3000',

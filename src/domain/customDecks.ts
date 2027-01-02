@@ -1,6 +1,11 @@
 import type { BuiltInDeckId, CustomDeck, CustomDeckColor, DeckId } from '../types/vocab.js';
 
-export const BUILT_IN_DECK_IDS: readonly BuiltInDeckId[] = ['ielts4to6', 'oxford3000', 'grade11'];
+export const BUILT_IN_DECK_IDS: readonly BuiltInDeckId[] = [
+  'ielts4to6',
+  'ielts6to65',
+  'oxford3000',
+  'grade11'
+];
 
 export const CUSTOM_DECK_ID_PREFIX = 'deck:';
 const CUSTOM_DECK_ID_REGEX = /^deck:[a-z0-9_-]{3,80}$/i;
@@ -93,7 +98,7 @@ export const CUSTOM_DECK_COLOR_STYLES: Record<
 };
 
 export function isBuiltInDeckId(raw: unknown): raw is BuiltInDeckId {
-  return raw === 'grade11' || raw === 'oxford3000' || raw === 'ielts4to6';
+  return raw === 'grade11' || raw === 'oxford3000' || raw === 'ielts4to6' || raw === 'ielts6to65';
 }
 
 export function isCustomDeckId(raw: unknown): raw is string {

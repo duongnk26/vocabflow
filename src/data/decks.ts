@@ -38,6 +38,12 @@ export const IELTS_4_TO_6_TOPICS: DeckSubFilter[] = [
   { id: 'awl', label: 'AWL Core' }
 ];
 
+export const IELTS_65_TOPICS: DeckSubFilter[] = [
+  { id: 'hedging', label: 'Hedging & Lập trường' },
+  { id: 'abstract', label: 'Danh từ học thuật' },
+  { id: 'paraphrase', label: 'Paraphrase P3/P4' }
+];
+
 export function slugifyWord(word: string): string {
   return String(word || '')
     .toLowerCase()
@@ -71,4 +77,14 @@ export function buildIeltsStableId(
   const topicSlug = slugifyWord(topicId) || 'core';
   const wordSlug = slugifyWord(word) || `word-${fallbackIndex ?? 0}`;
   return `ielts:${topicSlug}:${wordSlug}`;
+}
+
+export function buildIelts65StableId(
+  word: string,
+  topicId: string,
+  fallbackIndex?: number
+): string {
+  const topicSlug = slugifyWord(topicId) || 'core';
+  const wordSlug = slugifyWord(word) || `word-${fallbackIndex ?? 0}`;
+  return `ielts65:${topicSlug}:${wordSlug}`;
 }

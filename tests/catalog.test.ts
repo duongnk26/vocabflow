@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STATIC_CATALOG } from '../src/data/catalog';
 import ieltsAudioManifest from '../src/data/ieltsAudioManifest.json';
-import { IELTS_4_TO_6_TOPICS } from '../src/data/decks';
+import { IELTS_4_TO_6_TOPICS, IELTS_65_TOPICS } from '../src/data/decks';
 import { buildStaticAudioKey } from '../src/domain/staticAudioManifest';
 import {
   isLegacyPlaceholderMeaning,
@@ -196,6 +196,38 @@ describe('Static dictionary catalog', () => {
       expect(entries[sentenceKey], `missing example audio for ${c.word}`).toMatch(
         /^\/audio\/ielts\/examples\/ielts-ex-\d{3}\.mp3$/
       );
+    }
+  });
+
+  it('contains 250-300 curated IELTS 6.0-6.5 entries across 3 tracks with zero overlap with ielts4to6', () => {
+    const ielts65 = STATIC_CATALOG.ielts65Cards;
+    expect(ielts65.length).toBeGreaterThanOrEqual(250);
+    expect(ielts65.length).toBeLessThanOrEqual(300);
+
+    const ielts46Words = new Set(
+      STATIC_CATALOG.ieltsCards.map((c) => c.word.trim().toLowerCase())
+    );
+    const allIds = new Set(STATIC_CATALOG.allCards.map((c) => c.cardId));
+    expect(allIds.size).toBe(STATIC_CATALOG.allCards.length);
+
+    let clozeMatches = 0;
+    for (const c of ielts65) {
+      expect(c.cardId.startsWith('ielts65:')).toBe(true);
+      expect(inferDeck(c)).toBe('ielts6to65');
+      expect(c.bandTarget).toBe('6.5');
+      expect(ielts46Words.has(c.word.trim().toLowerCase()), `overlap ${c.word}`).toBe(false);
+      expect(c.ipa).toMatch(/^\/.+\/$/);
+      expect(c.collocations?.length ?? 0).toBeGreaterThanOrEqual(2);
+      expect(c.synonyms?.length ?? 0).toBeGreaterThanOrEqual(2);
+      expect(c.wordFamily?.length ?? 0).toBeGreaterThanOrEqual(1);
+      if (buildClozeSentence(c.word, c.exampleEn)) clozeMatches++;
+    }
+
+    expect(clozeMatches / ielts65.length).toBeGreaterThanOrEqual(0.98);
+
+    for (const topic of IELTS_65_TOPICS) {
+      const matched = ielts65.filter((c) => matchesUnitFilter(c, topic.id));
+      expect(matched.length, `ielts65 topic ${topic.id} too small`).toBeGreaterThanOrEqual(80);
     }
   });
 });

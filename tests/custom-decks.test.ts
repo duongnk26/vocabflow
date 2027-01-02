@@ -32,6 +32,10 @@ describe('Custom Decks domain helpers', () => {
     expect(isCustomDeckId('ielts4to6')).toBe(false);
     expect(normalizeDeckId('ielts4to6')).toBe('ielts4to6');
 
+    expect(isBuiltInDeckId('ielts6to65')).toBe(true);
+    expect(isCustomDeckId('ielts6to65')).toBe(false);
+    expect(normalizeDeckId('ielts6to65')).toBe('ielts6to65');
+
     expect(normalizeDeckId('malicious; drop table')).toBe('oxford3000');
     expect(normalizeDeckId(null)).toBe('oxford3000');
   });

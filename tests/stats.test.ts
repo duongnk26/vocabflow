@@ -93,8 +93,44 @@ describe('computeIeltsReadinessTiers', () => {
     expect(byId.ielts_topics).toMatchObject({ total: 2, mastered: 1, learning: 0, masteredPct: 50 });
 
     // (50 + 100 + 0 + 50) / 4 = 50% -> estimatedBand = 4.0 + 0.5 * 2.0 = 5.0
+    expect(summary.targetBand).toBe('6.0');
+    expect(summary.tiers).toHaveLength(4);
     expect(summary.overallPct).toBe(50);
     expect(summary.estimatedBand).toBe(5.0);
+  });
+
+  it('adds 5th IELTS 6.5 tier and scales band to 6.5 when targetBand is 6.5', () => {
+    const cards: EffectiveCard[] = [
+      makeCard({ id: 'ox3k:a1', deck: 'oxford3000', tag: 'Oxford 3000: A1-A2', isNew: false, interval: 30 }),
+      makeCard({ id: 'ox3k:b1', deck: 'oxford3000', tag: 'Oxford 3000: B1', isNew: false, interval: 30 }),
+      makeCard({ id: 'ox3k:b2', deck: 'oxford3000', tag: 'Oxford 3000: B2', isNew: false, interval: 30 }),
+      makeCard({ id: 'ielts:edu:curriculum', deck: 'ielts4to6', tag: 'IELTS: Education & Learning', isNew: false, interval: 30 }),
+      makeCard({ id: 'ielts65:hedging:plausible', deck: 'ielts6to65', tag: 'IELTS 6.5: Hedging & Stance', isNew: true, interval: 0 })
+    ];
+
+    const summary65 = computeIeltsReadinessTiers(cards, { targetBand: '6.5' });
+    expect(summary65.targetBand).toBe('6.5');
+    expect(summary65.tiers).toHaveLength(5);
+    expect(summary65.tiers[4]).toMatchObject({
+      id: 'ielts_65',
+      deckId: 'ielts6to65',
+      total: 1,
+      mastered: 0
+    });
+    // (100 + 100 + 100 + 100 + 0) / 5 = 80% -> 4.0 + 0.8 * 2.5 = 6.0
+    expect(summary65.overallPct).toBe(80);
+    expect(summary65.estimatedBand).toBe(6.0);
+
+    const recs = generateReadinessRecommendations({
+      readiness: summary65,
+      retention7d: { totalReviews: 20, passedReviews: 19, retentionPct: 95 },
+      retention30d: { totalReviews: 40, passedReviews: 38, retentionPct: 95 },
+      spelling7d: { totalAttempts: 10, correctAttempts: 9, incorrectAttempts: 1, accuracyPct: 90 },
+      spelling30d: { totalAttempts: 20, correctAttempts: 18, incorrectAttempts: 2, accuracyPct: 90 },
+      topMistakesCount: 0,
+      settings: { ...BASE_SETTINGS, targetBand: '6.5' }
+    });
+    expect(recs.some((r) => r.id === 'start_ielts_65' && r.actionType === 'focus_ielts_65')).toBe(true);
   });
 });
 

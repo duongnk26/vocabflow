@@ -15,6 +15,7 @@ import { StudyScopeSheet } from './StudyScopeSheet';
 import {
   GLOBAL_SUCCESS_11_UNITS,
   IELTS_4_TO_6_TOPICS,
+  IELTS_65_TOPICS,
   OXFORD_3000_LEVELS
 } from '../data/decks';
 import { isCustomDeckId } from '../domain/customDecks';
@@ -487,18 +488,22 @@ export function StudyView({
       ? GLOBAL_SUCCESS_11_UNITS
       : studyDeckFilter === 'ielts4to6'
         ? IELTS_4_TO_6_TOPICS
-        : studyDeckFilter === 'oxford3000'
-          ? OXFORD_3000_LEVELS
-          : extractCustomDeckTags(deckCards);
+        : studyDeckFilter === 'ielts6to65'
+          ? IELTS_65_TOPICS
+          : studyDeckFilter === 'oxford3000'
+            ? OXFORD_3000_LEVELS
+            : extractCustomDeckTags(deckCards);
 
   const activeDeckMeta =
     studyDeckFilter === 'ielts4to6'
       ? { icon: '🎯', name: 'IELTS' }
-      : studyDeckFilter === 'oxford3000'
-        ? { icon: '🌍', name: 'Oxford 3000' }
-        : studyDeckFilter === 'grade11'
-          ? { icon: '📘', name: 'Anh 11' }
-          : { icon: activeCustomDeck?.icon ?? '📚', name: activeCustomDeck?.name ?? 'Bộ từ' };
+      : studyDeckFilter === 'ielts6to65'
+        ? { icon: '🚀', name: 'IELTS 6.5' }
+        : studyDeckFilter === 'oxford3000'
+          ? { icon: '🌍', name: 'Oxford 3000' }
+          : studyDeckFilter === 'grade11'
+            ? { icon: '📘', name: 'Anh 11' }
+            : { icon: activeCustomDeck?.icon ?? '📚', name: activeCustomDeck?.name ?? 'Bộ từ' };
 
   const activeUnitLabel =
     studyUnitFilter === 'all'
